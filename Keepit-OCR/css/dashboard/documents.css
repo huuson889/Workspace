@@ -731,6 +731,8 @@ body{overflow:auto}
 .docsSource .lhnPdfHighlightGroup.lhn-blue .lhnPdfHighlightRect{background-color:#c3e4ff!important}
 .docsSource .lhnPdfHighlightGroup.lhn-orange .lhnPdfHighlightRect{background-color:#ffd0a3!important}
 .pdfTextLayer .en .w.cur{background:#a89fff99;color:transparent}
+/* Keep PDF line-break selection invisible without removing copied newlines. */
+.pdfTextLayer::selection{background:transparent}
 .pdfTextLayer .en::selection,.pdfTextLayer span::selection{background:#8c7bee66;color:transparent}
 .docsSource .para.speaking{outline:1px solid #a49cf7;outline-offset:2px;background:#bcb5ff44}
 .docsSource mark.hl{background:#ffed92a8;color:inherit;padding:0;border-radius:2px}

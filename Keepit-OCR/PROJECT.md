@@ -1,21 +1,21 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **Bản test 3.5.651:** giảm chi phí cuộn Tổng quan bằng cách bỏ đúng 4 khai báo backdrop-filter blur16/saturate180% trên các card trong hai theme; không thay layout, màu/alpha/border/shadow/reveal hay JavaScript.
-- A/B651 actual Dashboard HTTP: 10 card blur → 0; header blur12, today-card blur5, Keepitbar và các tab khác giữ nguyên. Chỉ bỏ reveal will-change/transform không giúp trong chẩn đoán nên không sửa phần đó.
-- Giữ glyph650, menuavatar/plan649, header648, Notes647/layoutscroll645/barfooter644/Documents; không đổi auth/storage/CRUD.
-- QA651:171/171 DOM/computed-style/scroll/navigation, 1512/994/650/390/283×696 sáng/tối; manual994 cuộn chuột trusted20events tới đáy và đầu/errors[]. A/B rAF994 ba vòng đảo thứ tự:43→10 frame>25ms/354frame,12→0 frame>40ms; chỉ số sandbox, không FPS thiết bị người dùng.
-- Chưa unpacked/CSP/ảnh PNG crop4×/so pixel/hardware; cần người dùng xác nhận Tổng quan cuộn liên tục trên extension thật.
+- **Bản test 3.5.652:** bỏ vệt xanh vùng chọn xuống dòng ở mép PDF bằng `.pdfTextLayer::selection{background:transparent}`; giữ rule chọn chữ tím của span/.en. Không xóa/ẩn BR hay đổi selection endpoints/renderer/toolbar.
+- Nguyên nhân: PDF.js thêm BR hasEOL; CSS absolute BR không tọa độ tạo hộp vùng chọn ở mép trái. Parent selection background xử lý phần tô mặc định của Chromium; chỉ BR::selection không đủ trong phép thử.
+- Giữ tối ưu scroll651, glyph650, menuavatar/plan649, header648, Notes647/layoutscroll645/barfooter644 và hành vi Documents; không đổi storage/CRUD/engine/JS.
+- QA652:177/177 actualDocuments import/store/renderer HTTP/API/protocol/topframeshim,4size1512/994/390/283×696 sáng/tối; xuôi/ngược/một dòng, text byte-equal baseline,4newline giữ, BR không ẩn/hình học nguyên, chọn chữ tím/errors[]. Browser994dark thấy không vệt xanh trên PDF mẫu, còn vùng chọn tím.
+- Chưa unpacked/CSP/PNGcrop4×/OSclipboard/tệpPDFngườidùng/hardware; cần người dùng kiểm vệt xanh trên tệp gốc và độ mượt Tổng quan651.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
 ### OCR — chặn nghiệm thu
-- Cần người dùng thử bản 3.5.651: sidebar/popup, cuộn OCR và scan/khung trên PDF gây lỗi trong extension thật; HTTP đã đo nhưng chưa có nghiệm thu bằng ảnh/video extension.
+- Cần người dùng thử bản 3.5.652: sidebar/popup, cuộn OCR và scan/khung trên PDF gây lỗi trong extension thật; HTTP đã đo nhưng chưa có nghiệm thu bằng ảnh/video extension.
 - Cần môi trường unpacked thật để kiểm CSP/worker/model/permission; Chrome công cụ hiện chặn chrome://extensions.
 - Cần PNG extension634 1512/390 sáng/tối, crop 4× và so pixel/trạng thái với demo; mới có DOM/số đo HTTP. Kiểm lại hai lỗi HTTP Documents/OCR trong môi trường extension thật.
 - Kiểm profile/thiết bị/tệp thực, PDF xoay/mật khẩu/lớn/hỏng, clipboard, note anchors cũ/mới, dịch/TTS/AI và fidelity Office phức tạp và picker/OS drag extension634; người dùng đã xác nhận632 kéo thả bình thường, không còn coi632 là lỗi chặn. Mẫu ảnh Việt/Hàn tổng hợp đã chạy; Hàn còn lỗi đọc giống demo trên cùng byte PNG.
 - Bản test được đóng gói theo xác nhận của người dùng; chỉ nâng trạng thái nghiệm thu sau khi kiểm đủ unpacked/ảnh, không dùng phép đo HTTP thay ảnh/pixel.
 ### Cần người dùng xác nhận
-- 651: thử cuộn Tổng quan lặp lại sau tải, sáng/tối trên thiết bị thật; A/B HTTP giảm frame chậm, chưa xác nhận cảm giác/hiệu năng thiết bị.
+- 651/652: thử cuộn Tổng quan lặp lại và chọn/copy PDF gốc ảnh27 trên extension thật; HTTP giảm frame chậm/bỏ vệt xanh trên mẫu, chưa xác nhận thiết bị/clipboard OS.
 - ScrollTàiliệu641: thửHome→Documents,resize/cuộnđáy,mở/đóngfile trên extensionthật;HTTPđãcoframeđúnglibrary,chưaunpacked/ảnhpixel.
 - 644thayquyếtđịnhđáy640:Keepitoverlaymọitabkhôngđẩyfooter,cầnuserxácnhậnextensionthật;chưahardware/crop4×.
 - Nền638: kiểm tab Tài liệu đồng bộ vùng trên khi đổi tab/theme trên extension thật; HTTP đã đối chiếu màu, chưa ảnhcrop4×.
@@ -192,6 +192,12 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 ## 5. Nhật ký
 
 Nhật ký cũ: `docs/changelog/ocr-clean-base-history.md`.
+
+**2026-11-26 | v3.5.652 | Arena sửa:**
+
+- Tóm tắt: theo yêu cầu bỏ vệt xanh bên mép PDF khi chọn chữ. Tái hiện bằng PDF.js vendored/CSS thực/PDF tổng hợp: BR hasEOL absolute không tọa độ sinh hộp chọn x=mép trang. Ẩn BR hết vệt nhưng mất newline nên loại; chỉ BR::selection transparent không đủ. Thêm parent `.pdfTextLayer::selection{background:transparent}`, giữ span/.en::selection tím và BR trong DOM; không đổi JS/renderer/toolbar/dữ liệu.
+- File: `css/dashboard/documents.css`, `manifest.json`, `PROJECT.md`, `docs/documents.md`.
+- Kiểm tra:177/177 actualDocuments HTTP/API/protocol/topframeshim, native fileinput/import/store/render PDF fixture,1512/994/390/283×696 sáng/tối; chọn nhiều dòng xuôi/ngược/một dòng, selectedtextbyte-equalbaseline(4newlinegiữ),BRcount/displaygiữ,rangegeometrykhôngđổi,purpleselectiongiữ,parenttransparent,deselect/errors[]. Browser994dark nhìn thấy hết vệt xanh, chữ tím vẫn chọn, trusted pointer drag kiểm hiển thị. CSSexactonlyruleaddition/gitdiffcheck;khôngđổiJSnhưngchưatestactionDịch/AIexternal/ghiannotationendtoend. Chưaunpacked/CSP/PNGcrop4×/pixel/OSclipboard/userPDF/hardware;khôngdùngHTTPthaynghiệmthuextension.
 
 **2026-11-26 | v3.5.651 | Arena sửa:**
 
@@ -377,9 +383,3 @@ Nhật ký cũ: `docs/changelog/ocr-clean-base-history.md`.
 - Tóm tắt: thêm một tile OCR vào đúng lưới Công cụ trong main sheet Documents, sau các tools hiện có; không thêm nhóm More riêng, không rò sang web/home/Reader. Gate viewer đang mở và OCR controller riêng với gate có chữ của Dịch/Đọc, nên ảnh/PDF scan vẫn dùng được. Reuse dispatcher doc: đóng sheet rồi gọi nút OCR thật để giữ both-open, active state và bản nháp. Chuyển5 glyph sheet và glyph OCR sang shared/icons,6 nút toolbar hydrate từ cùng nguồn, không CSS/layout/handler mới. Giữ pager621 và engine/model/renderer/navigation/store/export.
 - File: `js/shared/icons.js`, `js/content/keepit-bar.js`, `js/dashboard/documents.js`, `js/core/languages.js`, `pages/documents.html`, manifest và tài liệu liên quan; gói mới đúng tên trong `Keepit-OCR-Zip`, không đổi ZIP cũ.
 - Kiểm tra: HTTP app thật + shim extension API, PDF scan3 trang tổng hợp và PNG thật:54 nhóm ở1512×900/1233×696/900×600/673×696/390×844/320×640 × sáng/tối. Sáu bộ SVG paths giống nhau, một tile native trong grid, mở cả2/đóng main sheet/không tự run, active và draft giữ khi vào lại; en/vi/ko đúng label/tooltip; ảnh không có lớp chữ vẫn hiện/mở, thư viện không tile. Quan sát desktop HTTP và chuột thật bấm OCR tile mở cả2. Website HTTP riêng không OCR, glyph native vẫn có; syntax/diff và vendor220 hash kiểm lại. Chưa unpacked/ảnh extension622/crop4×/pixel/CSP/permission/profile/thiết bị; không dùng HTTP thay nghiệm thu. Không chạy lại nhận dạng vì engine không đổi.
-
-**2026-11-26 | v3.5.621 | Arena sửa:**
-
-- Tóm tắt: chỉ sửa UI số trang ở pager theo ảnh người dùng, phần620 khác giữ nguyên. Tái hiện pointer:coarse thật qua Chrome device toolbar: input44px + padding20px mỗi bên chỉ còn4px chữ, chevron bị min-width44px; nền wrapper rgb(21,21,23) quá đen. CSS riêng pager chia lane nhập/mũi tên24px, wrapper72px, input full-height/không chồng arrow và fill/line theo shared Settings field; OCR range không đổi. Không đổi JS/engine/navigation/storage.
-- File: `css/dashboard/documents-responsive.css`, `manifest.json`, `PROJECT.md`, `README.md`, `docs/documents.md`, `THIRD_PARTY_NOTICES.md`; ZIP mới đúng thư mục `Keepit-OCR-Zip` trên main, giữ nguyên các ZIP trước.
-- Kiểm tra: HTTP với shim API extension, PDF tổng hợp16 trang thật. 84 nhóm coarse (Chrome device toolbar, matchMedia xác nhận) +84 fine, mỗi nhóm viewport1233×696/1512×900/900×600/673×696/390×844/320×640 × sáng/tối: các giá trị1/5/16, text content40px > chữ2000~31.2px, input/arrow không chồng, chiều cao30/42 bên trong32/44, list lên/có16 mục, prev/next và chọnlist5 đổi native state. Dark fill rgba255,255,255,.08 thay nền đen, light .6. Chuột thật mở/cuộn list/chọn16 và quan sát đủ16/16. Không tuyên bố nhập liên tiếp nhiều chữ số đã nghiệm thu: một lượt tool gõ16 trả1, cần kiểm riêng cơ chế cập nhật có sẵn; bản này không sửa logic. Console.error/pageerror HTTP rỗng, vendor hash220/220; cú pháp/diff sạch. Chưa unpacked/ảnh extension621/pixel/crop4×/permission/thiết bị thật; không chạy lại OCR vì không đổi engine/JS.
