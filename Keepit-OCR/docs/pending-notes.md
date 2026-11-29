@@ -121,3 +121,14 @@ Tách từ `PROJECT.md` mục 2 để mục 2 ngắn (quy định: tối đa ~20
 ### Chưa triển khai
 - Highlight ẩn và điều hướng ↑/↓ trong danh sách xổ xuống: đã chốt phạm vi, chưa làm.
 - Hoàn thiện `LICENSE`/`PRIVACY-POLICY.md` trước khi phát hành.
+
+
+## Google Drive — UI653 đã tích hợp, engine chưa triển khai
+
+- Một nút Đồng bộ trong tab Sao lưu; không thêm tab. Export/import local giữ nguyên. UI653 chỉ disabled/off và thông báo chưa khả dụng; không được coi là bản sao lưu.
+- Phương án đã bàn: kết nối OAuth của Keepit, ổn định extension ID cho cài ZIP; quyền tối thiểu. Không dùng connector Arena làm backend extension, không token/API key vào gói sync.
+- Một bộ dữ liệu sync logic trên Drive, original PDF/Office/ảnh tùy chọn, blobs chỉ tải khi mới/đổi; tránh một file khổng lồ. Rà kho dữ liệu thực trước chốt phạm vi. Có bản phục hồi kỹ thuật gần nhất, không màn chọn lịch sử.
+- Auto opt-in:60s sau sửa cuối, tối đa5phút khi sửa liên tục, kiểm Drive khi mở/khoảng5phút đang dùng; retry/backoff/cancel-safe/job dedup. Không hứa chạy khi browser đóng/gỡ.
+- Stable IDs/version/common ancestor, gộp khác mục, conflict cùng sửa/xóa-sửa hỏi giữ máy/Drive/cảhai; giữ unresolved an toàn, không overwrite theo timestamp đơn thuần. Tombstone phân biệt máy trống mới cài với thao tác xóa.
+- Drive write phải tránh lost update/race/partial và kiểm hash; quota/revocation/network failures không phá dữ liệu. Đổi tài khoản cần xác nhận, disconnect không xóa dữ liệu.
+- Nghiệm thu:2thiếtbị,cài lại sau sync,OAuth thật,CSP/permissions,large files/resume,offline/quota/corruption/xóa-sửa/đóngbrowser;HTTPkhôngthaythếextensionthật. Trước gỡ bản chưa sync phải xuất local; giữ luồng cảnh báo.

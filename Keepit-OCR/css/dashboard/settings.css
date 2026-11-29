@@ -330,6 +330,37 @@
   #dashboardSettingsDialog .settings-window-content > .settings-search { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; transition: background-color .15s ease, box-shadow .15s ease; }
   #dashboardSettingsDialog .settings-window-content.kp-scrolled > .settings-search { background: var(--kp-band); box-shadow: 0 1px 0 var(--kp-line); }
 
+  /* Google Drive presentation in Backup; OAuth/sync remain unavailable. */
+  #dashboardSettingsDialog .settings-drive-intro { display:flex; gap:13px; align-items:center; margin-bottom:16px; }
+  #dashboardSettingsDialog .settings-drive-logo { width:40px; height:40px; flex:none; display:grid; place-items:center; border-radius:12px; background:var(--kp-tile); border:1px solid var(--kp-line); }
+  #dashboardSettingsDialog .settings-drive-logo img { width:25px; height:25px; object-fit:contain; }
+  #dashboardSettingsDialog .settings-drive-intro h3 { margin:0 0 4px; font-size:16px; color:var(--lhn-ui-strong); }
+  #dashboardSettingsDialog :is(.settings-drive-intro p,.settings-drive-scope,.settings-drive-local-help,.settings-drive-privacy) { margin:0; color:var(--lhn-ui-muted); font-size:13px; line-height:1.6; }
+  #dashboardSettingsDialog .settings-drive-card { padding:16px; margin-bottom:18px; border:1px solid var(--kp-line); border-radius:14px; background:var(--kp-tile); }
+  #dashboardSettingsDialog .settings-drive-account { display:flex; gap:10px; align-items:center; min-width:0; }
+  #dashboardSettingsDialog .settings-drive-avatar { width:32px; height:32px; flex:none; display:grid; place-items:center; border-radius:50%; background:var(--kp-hover); color:var(--lhn-ui-brand); }
+  #dashboardSettingsDialog .settings-drive-avatar svg { width:20px; height:20px; }
+  #dashboardSettingsDialog .settings-drive-account > span:last-child { min-width:0; overflow-wrap:anywhere; }
+  #dashboardSettingsDialog :is(.settings-drive-account strong,.settings-drive-status strong) { display:block; font-size:13px; font-weight:600; color:var(--lhn-ui-strong); }
+  #dashboardSettingsDialog :is(.settings-drive-account small,.settings-drive-status small) { display:block; margin-top:4px; font-size:12px; line-height:1.5; color:var(--lhn-ui-muted); }
+  #dashboardSettingsDialog .settings-drive-status-row { display:flex; justify-content:space-between; gap:14px; align-items:center; margin-top:18px; padding-top:15px; border-top:1px solid var(--kp-line); }
+  #dashboardSettingsDialog .settings-drive-status { min-width:0; }
+  #dashboardSettingsDialog .settings-drive-status > span { display:flex; align-items:center; gap:7px; }
+  #dashboardSettingsDialog .settings-drive-status i { width:7px; height:7px; flex:none; border-radius:50%; background:var(--lhn-ui-muted); }
+  #dashboardSettingsDialog .settings-drive-sync { display:inline-flex; gap:7px; align-items:center; justify-content:center; flex:none; background:var(--lhn-ui-brand); color:#fff; border-color:transparent; }
+  #dashboardSettingsDialog .settings-drive-sync svg { width:16px; height:16px; }
+  #dashboardSettingsDialog .settings-drive-sync:disabled { cursor:not-allowed; opacity:.55; }
+  #dashboardSettingsDialog .settings-drive-options .settings-preference-row { padding:15px 0; gap:20px; border-bottom:1px solid var(--kp-line); }
+  #dashboardSettingsDialog .settings-drive-scope { margin:12px 0 22px; font-size:12px; }
+  #dashboardSettingsDialog .settings-drive-local-title { margin:23px 0 0; font-size:14px; color:var(--lhn-ui-strong); }
+  #dashboardSettingsDialog .settings-drive-local-help { margin-top:5px; font-size:12px; }
+  #dashboardSettingsDialog .settings-drive-privacy { display:flex; align-items:flex-start; gap:8px; margin-top:18px; font-size:12px; }
+  #dashboardSettingsDialog .settings-drive-privacy svg { width:15px; height:15px; flex:none; margin-top:2px; }
+  @container kpset (max-width: 300px) {
+    #dashboardSettingsDialog .settings-drive-status-row { flex-direction:column; align-items:stretch; }
+    #dashboardSettingsDialog .settings-drive-sync { width:100%; }
+  }
+
   /* chi tiết đồng bộ trong các trang */
   /* nút hành động trong hàng (Xuất / Nhập / Đặt lại / Thêm / Đăng nhập…): cùng một độ rộng tối thiểu, chữ giữa */
   #dashboardSettingsDialog .settings-window-content :is(.settings-action-button, .settings-danger-button) { min-width: 120px; justify-content: center; text-align: center; white-space: nowrap; }

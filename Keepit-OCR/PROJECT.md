@@ -1,21 +1,21 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **Bản test 3.5.652:** bỏ vệt xanh vùng chọn xuống dòng ở mép PDF bằng `.pdfTextLayer::selection{background:transparent}`; giữ rule chọn chữ tím của span/.en. Không xóa/ẩn BR hay đổi selection endpoints/renderer/toolbar.
-- Nguyên nhân: PDF.js thêm BR hasEOL; CSS absolute BR không tọa độ tạo hộp vùng chọn ở mép trái. Parent selection background xử lý phần tô mặc định của Chromium; chỉ BR::selection không đủ trong phép thử.
-- Giữ tối ưu scroll651, glyph650, menuavatar/plan649, header648, Notes647/layoutscroll645/barfooter644 và hành vi Documents; không đổi storage/CRUD/engine/JS.
-- QA652:177/177 actualDocuments import/store/renderer HTTP/API/protocol/topframeshim,4size1512/994/390/283×696 sáng/tối; xuôi/ngược/một dòng, text byte-equal baseline,4newline giữ, BR không ẩn/hình học nguyên, chọn chữ tím/errors[]. Browser994dark thấy không vệt xanh trên PDF mẫu, còn vùng chọn tím.
-- Chưa unpacked/CSP/PNGcrop4×/OSclipboard/tệpPDFngườidùng/hardware; cần người dùng kiểm vệt xanh trên tệp gốc và độ mượt Tổng quan651.
+- **Bản test 3.5.653:** tích hợp UI Google Drive của demo v2 vào đúng tab Sao lưu, giữ Xuất/Nhập native; icon PNG offline đúng byte demo đã duyệt, native Settings glass/tile, i18n vi/en/ko.
+- UI-only: một nút Đồng bộ + hai công tắc tự động/tệp gốc đều disabled/off; có thông báo chưa kết nối/chưa đồng bộ, không giả tài khoản/success/progress. Không thêm OAuth/quyền mạng/handler/storage/engine.
+- Giữ PDFselection652 (người dùng đã khen/xác nhận), scroll651, glyph650, plan649/header648, Notes647/layout645/barfooter644; controllers/settings/defaults/backup.js ngoài phạm vi giữ byte.
+- QA653:571/571 actualDashboard Settings HTTP/API/protocol/topframeshim,5size1512/994/650/390/283×760 sáng/tối ×3lang;logo96px/hiện25px,route/material/overflow/disabled/localexportstyle/options/importhandler/privacyreachable/errors[]. Manual994dark và trusted pointer mở menu Xuất. Không unpacked/CSP/PNGcrop4×/pixel/device.
+- Drive chưa bảo vệ dữ liệu: vẫn cần xuất cục bộ trước khi gỡ extension; bản này chỉ tích hợp giao diện, không test hay triển khai OAuth/Drive thật.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
 ### OCR — chặn nghiệm thu
-- Cần người dùng thử bản 3.5.652: sidebar/popup, cuộn OCR và scan/khung trên PDF gây lỗi trong extension thật; HTTP đã đo nhưng chưa có nghiệm thu bằng ảnh/video extension.
+- Cần người dùng thử bản 3.5.653: sidebar/popup, cuộn OCR và scan/khung trên PDF gây lỗi trong extension thật; HTTP đã đo nhưng chưa có nghiệm thu bằng ảnh/video extension.
 - Cần môi trường unpacked thật để kiểm CSP/worker/model/permission; Chrome công cụ hiện chặn chrome://extensions.
 - Cần PNG extension634 1512/390 sáng/tối, crop 4× và so pixel/trạng thái với demo; mới có DOM/số đo HTTP. Kiểm lại hai lỗi HTTP Documents/OCR trong môi trường extension thật.
 - Kiểm profile/thiết bị/tệp thực, PDF xoay/mật khẩu/lớn/hỏng, clipboard, note anchors cũ/mới, dịch/TTS/AI và fidelity Office phức tạp và picker/OS drag extension634; người dùng đã xác nhận632 kéo thả bình thường, không còn coi632 là lỗi chặn. Mẫu ảnh Việt/Hàn tổng hợp đã chạy; Hàn còn lỗi đọc giống demo trên cùng byte PNG.
 - Bản test được đóng gói theo xác nhận của người dùng; chỉ nâng trạng thái nghiệm thu sau khi kiểm đủ unpacked/ảnh, không dùng phép đo HTTP thay ảnh/pixel.
 ### Cần người dùng xác nhận
-- 651/652: thử cuộn Tổng quan lặp lại và chọn/copy PDF gốc ảnh27 trên extension thật; HTTP giảm frame chậm/bỏ vệt xanh trên mẫu, chưa xác nhận thiết bị/clipboard OS.
+- 651: thử cuộn Tổng quan lặp lại trên thiết bị thật;652vệtxanhPDFđượcngườidùngkhen/xácnhận,songchưaQAOSclipboard/unpacked.
 - ScrollTàiliệu641: thửHome→Documents,resize/cuộnđáy,mở/đóngfile trên extensionthật;HTTPđãcoframeđúnglibrary,chưaunpacked/ảnhpixel.
 - 644thayquyếtđịnhđáy640:Keepitoverlaymọitabkhôngđẩyfooter,cầnuserxácnhậnextensionthật;chưahardware/crop4×.
 - Nền638: kiểm tab Tài liệu đồng bộ vùng trên khi đổi tab/theme trên extension thật; HTTP đã đối chiếu màu, chưa ảnhcrop4×.
@@ -23,6 +23,7 @@
 - DOCX635: kiểm font/layout, chọn chữ + notes cũ/mới, dịch/TTS/AI trên extension thật; HTTP đã qua nhưng chưa có ảnh/crop4×/CSP/OS drop.
 - Home/dashboard: giữ hay tắt popup giới thiệu thanh; Documents 3.5.503: thử lại mở/nhập/bôi đen để đóng lỗi 3.5.483–502; kéo-thả: xác nhận lại 3.5.491+.
 ### Tiếp theo
+- Drive653 mới UI trong Sao lưu; tiếp theo cần chốt OAuth/ID ổn định, version/merge/tombstone/conflict, tệp gốc tùy chọn, auto60s/5phút và kiểm cài lại/2thiếtbị/Drive thật; xem `docs/pending-notes.md`.
 - Speaking vào danh sách Thùng rác sau Dictation; Documents Batch 3 bỏ VIEWPORT/đo cao, thêm OPEN_RESULT và chuyển entry sang dashboard.
 ### Các việc mở cũ khác
 - Kiểm Documents 3.5.597–611, UI 3.5.593, popup 3.5.586 và Dictation thực; giữ toàn bộ điều kiện cũ tại `docs/pending-notes.md`.
@@ -192,6 +193,12 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 ## 5. Nhật ký
 
 Nhật ký cũ: `docs/changelog/ocr-clean-base-history.md`.
+
+**2026-11-26 | v3.5.653 | Arena sửa:**
+
+- Tóm tắt: tích hợp UI demo Google Drive v2 đã duyệt vào tab Sao lưu hiện có; đúng PNG Drive offline, card account/status, một nút Đồng bộ và hai công tắc. Chỉ UI: disabled/off, hiển thị chưa triển khai và nhắc xuất cục bộ; không tài khoản giả/giả success/timer demo/OAuth/network/storage. Xuất/Nhập native nguyên markup/handlers. Dịch vi/en/ko; không tạo tab mới.
+- File: `pages/dashboard.html`, `css/dashboard/settings.css`, `assets/icons/google-drive.png`, `js/core/languages.js`, `manifest.json`, `PROJECT.md`, `docs/modules/dashboard.md`, `docs/pending-notes.md`.
+- Kiểm tra:571/571 actualDashboardSettings HTTP/API/protocol/topframeshim,1512/994/650/390/283×760 sáng/tối ×vi/en/ko:route/overflow/material/labels/logo/disabled/localexportmarkup-style-options/importhandler/privacyreachable/errors[]. Manual994dark trustedpointer mở menuXuất. Source ngoài Backupbyte-exact,controllers/backup/settings/defaults/overview/PDFCSS/bar/icons byte-exact,manifest chỉversion,logo byte-exactdemo;nodecheck/gitdiffcheck. Chưaunpacked/CSP/PNGcrop4×/pixel/device;chưaOSfilepicker/import-exportfileendtoend/OAuth/Drive/sync;khôngtuyênbốđồngbộhoạtđộng.
 
 **2026-11-26 | v3.5.652 | Arena sửa:**
 
@@ -377,9 +384,3 @@ Nhật ký cũ: `docs/changelog/ocr-clean-base-history.md`.
 - Tóm tắt: áp dụng demo nhãn loại tệp v5 option3 đã duyệt: icon đặc màu, PDF chữ thu88%, Word W, PowerPoint P, Ảnh dùng geometry ngắn của option2. Chuyển đúng4 SVG sang shared/icons, dùng `fileLabel()` cho library cards, supported types, Đọc tiếp và vType; import dùng cùng glyph, bỏ fold pseudo/text cũ. Nhãn chữ trung tính, mark28×32/icon18, nền/viền nhạt sáng-tối theo demo; backing kính trên thumbnail giữ tương phản, viewer không backing và giữ compact hide native. Giữ filters/search/navigation/engine/model/import/store và OCR/pager622.
 - File: `js/shared/icons.js`, `js/dashboard/documents.js`, `css/dashboard/documents.css`, `pages/documents.html`, manifest và tài liệu; ZIP mới đúng thư mục, không sửa ZIP cũ.
 - Kiểm tra: HTTP app thật với shim extension API; PDF scan3 trang, DOCX2 trang, PPTX2 slide và PNG mẫu được parser/import thật. 48 nhóm:32 viewer (4 loại ×1512/900/390/320 × sáng/tối),12 library (6 kích thước × sáng/tối), both-open OCR và3 ngôn ngữ. Geometry/attrs4 SVG bằng demo v5, màu đặc đúng, mark28×32/icon18 trong control hiện; viewer compact giữ ẩn như622, không gọi 0×0 là lỗi. Hình học tolerance0.1px do reveal animation subpixel. Library không tràn320–1512, loại/nhãn en/vi/ko đúng. Syntax/diff, vendor220 hash và test công cụ kiểm lại; không dùng HTTP thay unpacked/ảnh extension/pixel/crop4×/CSP/permission/device thật; không chạy lại nhận dạng engine.
-
-**2026-11-26 | v3.5.622 | Arena sửa:**
-
-- Tóm tắt: thêm một tile OCR vào đúng lưới Công cụ trong main sheet Documents, sau các tools hiện có; không thêm nhóm More riêng, không rò sang web/home/Reader. Gate viewer đang mở và OCR controller riêng với gate có chữ của Dịch/Đọc, nên ảnh/PDF scan vẫn dùng được. Reuse dispatcher doc: đóng sheet rồi gọi nút OCR thật để giữ both-open, active state và bản nháp. Chuyển5 glyph sheet và glyph OCR sang shared/icons,6 nút toolbar hydrate từ cùng nguồn, không CSS/layout/handler mới. Giữ pager621 và engine/model/renderer/navigation/store/export.
-- File: `js/shared/icons.js`, `js/content/keepit-bar.js`, `js/dashboard/documents.js`, `js/core/languages.js`, `pages/documents.html`, manifest và tài liệu liên quan; gói mới đúng tên trong `Keepit-OCR-Zip`, không đổi ZIP cũ.
-- Kiểm tra: HTTP app thật + shim extension API, PDF scan3 trang tổng hợp và PNG thật:54 nhóm ở1512×900/1233×696/900×600/673×696/390×844/320×640 × sáng/tối. Sáu bộ SVG paths giống nhau, một tile native trong grid, mở cả2/đóng main sheet/không tự run, active và draft giữ khi vào lại; en/vi/ko đúng label/tooltip; ảnh không có lớp chữ vẫn hiện/mở, thư viện không tile. Quan sát desktop HTTP và chuột thật bấm OCR tile mở cả2. Website HTTP riêng không OCR, glyph native vẫn có; syntax/diff và vendor220 hash kiểm lại. Chưa unpacked/ảnh extension622/crop4×/pixel/CSP/permission/profile/thiết bị; không dùng HTTP thay nghiệm thu. Không chạy lại nhận dạng vì engine không đổi.
