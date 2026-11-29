@@ -123,9 +123,9 @@ Tách từ `PROJECT.md` mục 2 để mục 2 ngắn (quy định: tối đa ~20
 - Hoàn thiện `LICENSE`/`PRIVACY-POLICY.md` trước khi phát hành.
 
 
-## Google Drive — UI653 đã tích hợp, engine chưa triển khai
+## Google Drive — UI653/tương tác mô phỏng654, engine chưa triển khai
 
-- Một nút Đồng bộ trong tab Sao lưu; không thêm tab. Export/import local giữ nguyên. UI653 chỉ disabled/off và thông báo chưa khả dụng; không được coi là bản sao lưu.
+- Một nút Đồng bộ trong tab Sao lưu; không thêm tab. Export/import local giữ nguyên. 654 bật tương tác theo lựa chọn mô phỏng của người dùng: account mẫu/progress/options/disconnect, RAM-only, luôn ghi rõ mô phỏng; không được coi là bản sao lưu.
 - Phương án đã bàn: kết nối OAuth của Keepit, ổn định extension ID cho cài ZIP; quyền tối thiểu. Không dùng connector Arena làm backend extension, không token/API key vào gói sync.
 - Một bộ dữ liệu sync logic trên Drive, original PDF/Office/ảnh tùy chọn, blobs chỉ tải khi mới/đổi; tránh một file khổng lồ. Rà kho dữ liệu thực trước chốt phạm vi. Có bản phục hồi kỹ thuật gần nhất, không màn chọn lịch sử.
 - Auto opt-in:60s sau sửa cuối, tối đa5phút khi sửa liên tục, kiểm Drive khi mở/khoảng5phút đang dùng; retry/backoff/cancel-safe/job dedup. Không hứa chạy khi browser đóng/gỡ.
