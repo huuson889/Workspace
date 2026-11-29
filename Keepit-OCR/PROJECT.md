@@ -1,15 +1,15 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **Bản test 3.5.655:** sửa lệch demo: thanh progress ép tím native track/value; hộp kết nối về510px/padding24/radius18/nền đặc, avatar B/tài khoản mẫu/email và footer cấp quyền.  người dùng chọn mô phỏng; bật tương tác Drive trong tab Sao lưu như demo: một nút Đồng bộ→modal tài khoản mẫu→progress, công tắc auto/tệp, xác nhận disconnect. Không OAuth/Drive thật.
-- Nhãn mô phỏng luôn hiện, account mẫu rõ ràng, hoàn tất mô phỏng không báo sao lưu thật. State chỉ RAM, không đọc/ghi userdata/storage/network; auto chỉ toggle, không schedule. Timer gộp/cancel khi đổi tab/đóng Settings/pagehide; chọn tệp chỉ thêm phase.
-- Giữ icon653, Xuất/Nhập native, PDF652, scroll651/glyph650/menu649/header648/Notes647/layout645/barfooter644. Controllers/defaults/backup/engine/quyền manifest không đổi.
-- QA654:340/340 actualDashboardSettings HTTP/API/protocol/topframeshim;5size1512/994/650/390/283×760 sáng/tối ×3lang modal/overflow/disclosure/localbuttons,3lang connect/progress/options/files/disconnect/cancel/tabcancel/storageequal/errors[]. Trustedpointer994dark mởmodal,Escape,reopen/sampleclick. Chưaunpacked/CSP/PNGcrop4×/device/OSpicker/Drive.
-- Chức năng vẫn chỉ là bản xem thử: cần xuất cục bộ trước gỡ extension. Reload xóa trạng thái mô phỏng; không tạo bản sao trên Drive.
+- **Bản test 3.5.656:** dựng lại khối Drive từ cấu trúc/CSS demo v2 đã duyệt, không kế thừa nút action chung; Ngắt kết nối cùng hàng tài khoản, avatar G/B, dấu trạng thái và progress DIV 4px như demo. Màu tím/theme lấy đúng demo; giữ cảnh báo mô phỏng.
+- Luồng tương tác654 và modal655 không đổi; chỉ render avatar/dot/progress. State RAM, không OAuth/Drive/network/userdata/storage/autoschedule. Xuất/Nhập thật và các phần ngoài Sao lưu giữ nguyên.
+- QA656: 1921 kiểm tra A/B computed styles + hình học thẻ so demo, 600 kiểm tra intro/options/scope, 460 kiểm tra hồi quy modal/luồng/localbuttons. HTTP actualDashboard/API/protocol/topframe shim, 5 rộng1512/994/650/390/283×760, sáng/tối, vi/en/ko. Tham chiếu chuẩn hóa chiều rộng/nội dung/ngôn ngữ và tải cùng Inter để không so font fallback với font thật.
+- Đã xem live UI994 sáng sau hoàn tất; chưa có ảnh unpacked/CSP/PNGcrop4×/pixel/device/OS-picker/Drive thật. Không tuyên bố nghiệm thu extension hoặc pixel-identical với ảnh người dùng.
+- Vẫn chỉ mô phỏng: cần xuất cục bộ trước gỡ extension. Reload xóa state; không tạo bản sao trên Drive.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
 ### OCR — chặn nghiệm thu
-- Cần người dùng thử bản 3.5.655: sidebar/popup, cuộn OCR và scan/khung trên PDF gây lỗi trong extension thật; HTTP đã đo nhưng chưa có nghiệm thu bằng ảnh/video extension.
+- Cần người dùng thử bản 3.5.656: sidebar/popup, cuộn OCR và scan/khung trên PDF gây lỗi trong extension thật; HTTP đã đo nhưng chưa có nghiệm thu bằng ảnh/video extension.
 - Cần môi trường unpacked thật để kiểm CSP/worker/model/permission; Chrome công cụ hiện chặn chrome://extensions.
 - Cần PNG extension634 1512/390 sáng/tối, crop 4× và so pixel/trạng thái với demo; mới có DOM/số đo HTTP. Kiểm lại hai lỗi HTTP Documents/OCR trong môi trường extension thật.
 - Kiểm profile/thiết bị/tệp thực, PDF xoay/mật khẩu/lớn/hỏng, clipboard, note anchors cũ/mới, dịch/TTS/AI và fidelity Office phức tạp và picker/OS drag extension634; người dùng đã xác nhận632 kéo thả bình thường, không còn coi632 là lỗi chặn. Mẫu ảnh Việt/Hàn tổng hợp đã chạy; Hàn còn lỗi đọc giống demo trên cùng byte PNG.
@@ -193,6 +193,12 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 ## 5. Nhật ký
 
 Nhật ký cũ: `docs/changelog/ocr-clean-base-history.md`.
+
+**2026-11-26 | v3.5.656 | Arena sửa:**
+
+- Tóm tắt: sau ảnh31/32 và yêu cầu làm đúng demo, dựng lại Drive block từ markup/rules demo v2. Thêm account-row flex bao cả account/disconnect, avatar G/B32px, status grid5px/dot7px (neutral/busy/green done), Sync tách class action chung để giữ nền tím/theme, progress track/fill DIV4px cùng ARIA. Scope CSS riêng để không bị global button/form/heading/theme ghi đè; dùng typography/padding/material demo. Giữ nhãn simulation, không thay nội dung thành báo backup thật; không thêm conflict flow ngoài yêu cầu. Modal655 và local Xuất/Nhập không đổi.
+- File: `pages/dashboard.html`, `css/dashboard/settings.css`, `js/dashboard/settings-ui.js` (chỉ render avatar/dot/fill+ARIA), `manifest.json`, `PROJECT.md`, `docs/modules/dashboard.md`.
+- Kiểm tra: 1921/1921 A/B HTTP computed styles+hình học card/account/disconnect/status/dot/Sync/SVG ở disconnected/completed; 600/600 intro/logo/title/options/row/text/switch/scope style và kích thước; 460/460 hồi quy modal/chọn sample/progress/auto/files/disconnect/cancel/tabcancel/staletimer/storageequal/localexport/import/errors[]. Ma trận5width1512/994/650/390/283×760, sáng/tối, vi/en/ko. Demo reference dùng nguyên source, harness chuẩn hóa card/section width, text/lang và tải cùng Inter (offline demo không font-face; app có Inter GoogleFonts sẵn); không so toàn cửa sổ/layout parent. Live browser view994sáng thấy completedB/disconnectcùnghàng/núttím/dotxanh. Byte-exact ngoàiBackupHTML, modal655, local/options/scope/disclosure markup, backup/defaults/settings/i18n/overview/documents/bar/icons/logo; simulationlogic unchanged except visual render; manifest chỉversion; node/gitdiffcheck. Chưaunpacked/CSP/PNGcrop4×/pixel/device/OSpicker/realDrive; không claim extension/pixel acceptance.
 
 **2026-11-26 | v3.5.655 | Arena sửa:**
 
@@ -378,9 +384,3 @@ Nhật ký cũ: `docs/changelog/ocr-clean-base-history.md`.
 - Tóm tắt: theo ảnh40, bỏ thanh vàng cố định vBanner ở Word/PPT/ảnh (DOM, CSS và applyTools), chuyển đúng officeHint/imageHint vào popup notice native. Đổi tên popup/bulb thành Gợi ý với en/vi/ko, thêm fileHint bên cạnh body OCR; chỉ hiện OCR body/action khi thật sự thiếu chữ. Giữ lifecycle/timer/noAsk/semantic glass/mở lại bằng đèn. Các nút collapse/expand/noAsk refresh trạng thái hiện tại thay ép needsOcr=true; gate selectedFile/document ID không rò hint khi đóng/đổi tệp. Không đổi glyphs/engine/store/navigation/OCR hit-test625.
 - File: `pages/documents.html`, `css/dashboard/documents.css`, `js/dashboard/documents.js`, `ocr-controller.mjs`, `js/core/languages.js`, manifest và tài liệu; ZIP riêng đúng thư mục, giữ ZIP cũ.
 - Kiểm tra: HTTP app thật + shim:71 nhóm notice trên DOCX/PPTX2 trang/slide, PNG, native PDF và scan PDF;1512×900/673×696/390×844 ×sáng-tối. Không còn DOM/thanh vàng/khoảng trống; đúng nội dung Office/ảnh/OCR, popup absolute không đẩy trang, bật/tắt body/CTA đúng, bounds/palette/close/bulb/noAsk/force-open và reset library; i18n3 ngôn ngữ; timeout10giây thực (đợi11s) và OCRboth-open/covered. Chuột thật kéo Word “Keepit file-label chec” và PPT “Keepit file” sau đổi; overlay native vẫn pointer-none. Syntax3 file, diff, vendor220 hash và tools10/10 kiểm lại; console.error/pageerror rỗng. Chưa unpacked/ảnh extension626/pixel/crop4×/CSP/permission/device/tệp người dùng; ảnh40 là625, không coi là nghiệm thu626; không chạy nhận dạng lại.
-
-**2026-11-26 | v3.5.625 | Arena sửa:**
-
-- Tóm tắt: người dùng báo Word/PPT không chọn chữ; QA623/624 chỉ mở/render/nhãn đã bỏ sót kéo chọn. Tái hiện624 với locked=false/inert=false, elementFromPoint trả div.layer trống pointer:auto. paint() return khi `_ocrResult===undefined` hoặc không có r trước khi gắn nativeText, nên lớp OCR phủ chữ thật. Truy nguồn archive614 commit6584dc4 đã có cùng thứ tự/cache và CSS pointer:auto; chưa runtime-bisect mọi phiên bản. Dời phân loại nativeText trước cache/return; CSS overlay mặc định none, chỉ nonempty + không native bắt pointer. Giữ lớp OCR scan có chữ tương tác, không phá renderer/engine/region/scan/store/UI624.
-- File: `js/dashboard/ocr-controller.mjs`, `css/dashboard/ocr-demo.css`, manifest và tài liệu. ZIP mới đúng tên trong `Keepit-OCR-Zip`, giữ mọi ZIP cũ.
-- Kiểm tra: HTTP app thật + shim, DOCX/PPTX2 trang/slide và PDF native2 trang tổng hợp. Chuột thật kéo Word trước rỗng/sau “Keepit file-label chec”, PPT trước rỗng/sau “Keepit file”; toolbar native hiện. 48 nhóm hit-test ở1512/900/390/320 × sáng/tối ×2 trang, nativeText/pointer-none/hit-chữ/unlocked đều đúng; đó là phép đo hit-test, không giả là48 lượt drag. Nhận dạng Tesseract thật trên PDF scan tổng hợp để kiểm lớp OCR có chữ vẫn bắt pointer/chọn được; trạng thái cụ thể ở QA report. Syntax/diff và tools10/10, vendor hash220 kiểm lại. Chưa unpacked/ảnh extension625/crop4×/pixel/permission/profile/device/tệp người dùng; không dùng QA HTTP thay nghiệm thu.

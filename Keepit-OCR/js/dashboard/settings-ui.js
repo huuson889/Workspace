@@ -679,6 +679,8 @@
     const dynamic = ["settingsDriveAccountName", "settingsDriveAccountHelp", "settingsDriveStatus", "settingsDriveAvailability"];
     dynamic.forEach(id => $(id).removeAttribute("data-i18n"));
     function render() {
+      $("settingsDriveAvatar").textContent = connected ? "B" : "G";
+      $("settingsDriveDot").className = "settings-drive-dot" + (busy ? " busy" : statusKey === "settingsDriveDemoDone" ? " ok" : "");
       $("settingsDriveAccountName").textContent = connected ? "ban.demo@example.com" : t("settingsDriveDisconnected");
       $("settingsDriveAccountHelp").textContent = t(connected ? "settingsDriveDemoConnected" : "settingsDriveAccountHelp");
       const time = completedAt ? new Intl.DateTimeFormat(lang(), { hour:"2-digit", minute:"2-digit" }).format(completedAt) : "";
@@ -692,7 +694,9 @@
       $("settingsDriveSync").setAttribute("aria-busy", String(busy));
       panel.querySelector(".settings-drive-card").dataset.simulating = String(busy);
       $("settingsDriveProgress").hidden = !busy;
-      $("settingsDriveProgress").value = busy ? 15 + phase * 22 : 0;
+      const progress = busy ? 15 + phase * 22 : 0;
+      $("settingsDriveProgress").setAttribute("aria-valuenow", String(progress));
+      $("settingsDriveProgressFill").style.width = progress + "%";
       $("settingsDriveDemoTitle").textContent = t(modalMode === "connect" ? "settingsDriveDemoConnect" : "settingsDriveDemoDisconnectTitle");
     }
     function stop() {
