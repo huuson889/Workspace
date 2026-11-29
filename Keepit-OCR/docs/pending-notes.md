@@ -124,6 +124,7 @@ Tách từ `PROJECT.md` mục 2 để mục 2 ngắn (quy định: tối đa ~20
 
 
 ## Google Drive — UI653/tương tác mô phỏng654, engine chưa triển khai
+- 657 chỉ mô phỏng flow đã chốt: Sign in→account sample→Bật đồng bộ/Để sau; Enable tự mở Backup và mô phỏng remote-check/sample-restore trước. Không có Google identity/consent thật. Khi làm thật: một lần chọn account, xin Drive scope rõ ràng/tách quyền, ưu tiên phục hồi bản cloud trên cài mới, không ghi đè bằng local rỗng. Không tái dùng previewSession làm auth, license hoặc bằng chứng backup.
 
 - Một nút Đồng bộ trong tab Sao lưu; không thêm tab. Export/import local giữ nguyên. 654 bật tương tác theo lựa chọn mô phỏng của người dùng: account mẫu/progress/options/disconnect, RAM-only, luôn ghi rõ mô phỏng; không được coi là bản sao lưu.
 - Phương án đã bàn: kết nối OAuth của Keepit, ổn định extension ID cho cài ZIP; quyền tối thiểu. Không dùng connector Arena làm backend extension, không token/API key vào gói sync.

@@ -1,15 +1,15 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **Bản test 3.5.656:** dựng lại khối Drive từ cấu trúc/CSS demo v2 đã duyệt, không kế thừa nút action chung; Ngắt kết nối cùng hàng tài khoản, avatar G/B, dấu trạng thái và progress DIV 4px như demo. Màu tím/theme lấy đúng demo; giữ cảnh báo mô phỏng.
-- Luồng tương tác654 và modal655 không đổi; chỉ render avatar/dot/progress. State RAM, không OAuth/Drive/network/userdata/storage/autoschedule. Xuất/Nhập thật và các phần ngoài Sao lưu giữ nguyên.
-- QA656: 1921 kiểm tra A/B computed styles + hình học thẻ so demo, 600 kiểm tra intro/options/scope, 460 kiểm tra hồi quy modal/luồng/localbuttons. HTTP actualDashboard/API/protocol/topframe shim, 5 rộng1512/994/650/390/283×760, sáng/tối, vi/en/ko. Tham chiếu chuẩn hóa chiều rộng/nội dung/ngôn ngữ và tải cùng Inter để không so font fallback với font thật.
-- Đã xem live UI994 sáng sau hoàn tất; chưa có ảnh unpacked/CSP/PNGcrop4×/pixel/device/OS-picker/Drive thật. Không tuyên bố nghiệm thu extension hoặc pixel-identical với ảnh người dùng.
-- Vẫn chỉ mô phỏng: cần xuất cục bộ trước gỡ extension. Reload xóa state; không tạo bản sao trên Drive.
+- **Bản test 3.5.657:** người dùng chọn mô phỏng cho luồng Sign in→tài khoản mẫu→Bật đồng bộ/Để sau. Sign in từ Account/menu/header/deep-link Dashboard dùng chung chooser; Sync từ Backup/menu dùng lại phiên mẫu, không chọn hai lần. Chỉ Bật đồng bộ mới mở Backup và tự chạy tiến trình; tệp gốc mặc định tắt.
+- Phiên mẫu chỉ RAM, có nhãn rõ và một template Account đọc-only riêng; không lưu/xóa hồ sơ cũ, không credential/OAuth/Drive. Đăng xuất xóa phiên và trạng thái Drive; Ngắt kết nối chỉ ngắt Drive. Tải lại bỏ phiên mẫu, giữ hồ sơ cục bộ trước đó nếu có. Điều hướng Settings vẫn dùng native tab và lưu tab cuối như cũ.
+- Lần mô phỏng đầu có pha kiểm tra bản sao cũ/khôi phục dữ liệu mẫu trước kiểm tra/gộp/cập nhật giả. Không đọc/khôi phục/upload dữ liệu thật. UI Drive656, modal chọn mẫu655, Xuất/Nhập thật giữ nguyên; controller hủy timer khi đổi tab/đóng Settings/pagehide.
+- QA657:567 HTTP checks ma trận5size sáng/tối×vi/en/ko (chooser/consent/Later/focus/noOverflow/session/storage/reload/3langfullflow/menu/exportimport/errors);115 kiểm tra thêm18mobilecases/nativeBackupdetail/header/cancel/preserved-local-profile. Đã trustedpointer994dark Signin/Escape/reopen/sample/Enable và xem consent/progress. Chưaunpacked/CSP/PNGcrop4×/pixel/device/OAuthDrive.
+- Vẫn chỉ mô phỏng; không dùng để bảo vệ dữ liệu, cần xuất cục bộ trước gỡ extension. Real sync/security/merge chưa triển khai.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
 ### OCR — chặn nghiệm thu
-- Cần người dùng thử bản 3.5.656: sidebar/popup, cuộn OCR và scan/khung trên PDF gây lỗi trong extension thật; HTTP đã đo nhưng chưa có nghiệm thu bằng ảnh/video extension.
+- Cần người dùng thử bản 3.5.657: sidebar/popup, cuộn OCR và scan/khung trên PDF gây lỗi trong extension thật; HTTP đã đo nhưng chưa có nghiệm thu bằng ảnh/video extension.
 - Cần môi trường unpacked thật để kiểm CSP/worker/model/permission; Chrome công cụ hiện chặn chrome://extensions.
 - Cần PNG extension634 1512/390 sáng/tối, crop 4× và so pixel/trạng thái với demo; mới có DOM/số đo HTTP. Kiểm lại hai lỗi HTTP Documents/OCR trong môi trường extension thật.
 - Kiểm profile/thiết bị/tệp thực, PDF xoay/mật khẩu/lớn/hỏng, clipboard, note anchors cũ/mới, dịch/TTS/AI và fidelity Office phức tạp và picker/OS drag extension634; người dùng đã xác nhận632 kéo thả bình thường, không còn coi632 là lỗi chặn. Mẫu ảnh Việt/Hàn tổng hợp đã chạy; Hàn còn lỗi đọc giống demo trên cùng byte PNG.
@@ -193,6 +193,12 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 ## 5. Nhật ký
 
 Nhật ký cũ: `docs/changelog/ocr-clean-base-history.md`.
+
+**2026-11-26 | v3.5.657 | Arena sửa:**
+
+- Tóm tắt: theo lựa chọn mô phỏng qua ask_user, nối native Dashboard Sign in (Account/menu/header/openAccount/Google nút cũ) với chooser mẫu ban.demo@example.com→consent Bật đồng bộ/Để sau. Chọn mẫu chỉ tạo phiên RAM, không tự kết nối; Later/đóng giữ phiên nhưng Driveoff. Enable dùng native Backup tab, mở detail đúng portrait, chạy ngay một luồng; lần đầu hiển thị kiểm tra backup cũ/khôi phục sample trước phases cũ. Sync/menuSync tái dùng phiên, không picker lặp; tệp gốc mặc địnhoff. Disconnect giữ phiên, Signout reset phiên+Drive/timer. Template Account mẫu đọc-only có notice, giữ nguyên guest/signed-in template cũ; không ghi/xóa hồ sơ local trước đó, reload bỏ sample và phục hồi localprofile nếu có. UI nav preference tabcuối vẫn hoạt động bình thường; không OAuth/Drive/realdata.
+- File: `pages/dashboard.html`, `css/dashboard/settings.css` (chỉ thêm consent/session styles, Drive656 block nguyên byte), `js/dashboard/settings-ui.js`, `js/dashboard/dashboard.js` (bridge/native entry/session render/navigation), `js/core/languages.js`10keys×3, `manifest.json`, `PROJECT.md`, `docs/modules/dashboard.md`, `docs/pending-notes.md`.
+- Kiểm tra:567 HTTP checks actualDashboardSettings/API/protocol/topframeshim;5width1512/994/650/390/283×760 sáng/tối×vi/en/ko chooser/consent translated/focus/fit/noOverflow/cancel/Later/reuse/samplelabels/storageequal/signout,3lang Enable/firstremotecheck/samplerestore/options/filesphase/disconnect/staletimer/menu/nativeexport/import/reload/noOAuthrequests/errors[].115 thêm18mobilecases650/390/283×2theme×3lang consent→nativeBackupdetail/title/progress/completion,headerclosedSettings/cancelpendingconsent/preservedseedlocalprofile→sample→signout→reload. Trustedpointer994dark SignIn/Escape/reopen/sample/Enable và browserviewconsent/progress. Node syntax/gitdiffcheck;6521nhãn cũkhôngđổi+30nhãnmới;Backup panel/Drive656CSS/oldauthmarkup+sharedauth/localaccountmodule/defaults/settings/backup/overview/documents/bar/icons/logo byte-exact. QA reload shim ban đầu reset RAM storage, đã sửa backing sessionStorage chỉ trong harness và chạy lại; không đưa shim vào app. Chưaunpacked/CSP/PNGcrop4×/pixel/device/nativeDrive; không claim backup thật hay UI acceptance từ HTTP.
 
 **2026-11-26 | v3.5.656 | Arena sửa:**
 
@@ -378,9 +384,3 @@ Nhật ký cũ: `docs/changelog/ocr-clean-base-history.md`.
 - Tóm tắt: sửa hiểu sai nút ở626 theo người dùng: DOCX/PPTX phải có nút Thu gọn tại vị trí Nhận dạng chữ, không ẩn CTA. Chọn label qua ocrText/cataloque cũ Thu gọn/Collapse/접기, click chỉ collapseNotice với Office, không gọi openOcr. Ảnh/PDF thiếu chữ giữ Nhận dạng chữ và both-open. Không đổi popup warning/timer/noAsk/bulb/labels/layout/selection/engine/store.
 - File: `js/dashboard/ocr-controller.mjs`, manifest và tài liệu; ZIP mới đúng thư mục, giữ mọi ZIP cũ.
 - Kiểm tra: HTTP app thật + shim,44 nhóm không cờ lỗi:36 DOCX/PPTX ×vi/en/ko ×1512/673/390 ×sáng/tối, CTA hiện/đúng chữ/nằm trong popup, bấm thu→bóng đèn/không settings/không result, mở lại;6 CTA ảnh/PDF scan ×3 ngôn ngữ vẫn mở cả2;noAsk lưu/thu và reset không rò. Chuột thật bấm nút Thu gọn trong Office popup. Node syntax/diff sạch, tools10/10, vendor220 hash; console.error/pageerror rỗng. Chưa unpacked/ảnh extension627/crop4×/pixel/CSP/permission/device/tệp người dùng; không chạy OCR engine hoặc drag selection lại vì không đổi các luồng đó.
-
-**2026-11-26 | v3.5.626 | Arena sửa:**
-
-- Tóm tắt: theo ảnh40, bỏ thanh vàng cố định vBanner ở Word/PPT/ảnh (DOM, CSS và applyTools), chuyển đúng officeHint/imageHint vào popup notice native. Đổi tên popup/bulb thành Gợi ý với en/vi/ko, thêm fileHint bên cạnh body OCR; chỉ hiện OCR body/action khi thật sự thiếu chữ. Giữ lifecycle/timer/noAsk/semantic glass/mở lại bằng đèn. Các nút collapse/expand/noAsk refresh trạng thái hiện tại thay ép needsOcr=true; gate selectedFile/document ID không rò hint khi đóng/đổi tệp. Không đổi glyphs/engine/store/navigation/OCR hit-test625.
-- File: `pages/documents.html`, `css/dashboard/documents.css`, `js/dashboard/documents.js`, `ocr-controller.mjs`, `js/core/languages.js`, manifest và tài liệu; ZIP riêng đúng thư mục, giữ ZIP cũ.
-- Kiểm tra: HTTP app thật + shim:71 nhóm notice trên DOCX/PPTX2 trang/slide, PNG, native PDF và scan PDF;1512×900/673×696/390×844 ×sáng-tối. Không còn DOM/thanh vàng/khoảng trống; đúng nội dung Office/ảnh/OCR, popup absolute không đẩy trang, bật/tắt body/CTA đúng, bounds/palette/close/bulb/noAsk/force-open và reset library; i18n3 ngôn ngữ; timeout10giây thực (đợi11s) và OCRboth-open/covered. Chuột thật kéo Word “Keepit file-label chec” và PPT “Keepit file” sau đổi; overlay native vẫn pointer-none. Syntax3 file, diff, vendor220 hash và tools10/10 kiểm lại; console.error/pageerror rỗng. Chưa unpacked/ảnh extension626/pixel/crop4×/CSP/permission/device/tệp người dùng; ảnh40 là625, không coi là nghiệm thu626; không chạy nhận dạng lại.

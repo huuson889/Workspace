@@ -398,10 +398,16 @@
   .settings-drive-demo-dialog #settingsDriveDemoChoose strong { font-size:16px; font-weight:700; }
   .settings-drive-demo-dialog #settingsDriveDemoChoose small { display:block; margin-top:4px; font-size:13.333px; color:var(--lhn-ui-muted); font-weight:400; }
   .settings-drive-demo-dialog .settings-drive-demo-note { margin:11px 0; font-size:11px; line-height:1.6; color:var(--lhn-ui-muted); }
+  #dashboardSettingsDialog .settings-account-preview > p { font-size:12px; line-height:1.6; color:var(--lhn-ui-muted); margin:0 0 14px; }
+  .settings-drive-demo-dialog #settingsDriveDemoConsent > p { font-size:13px; line-height:1.6; color:var(--lhn-ui-muted); }
+  .settings-drive-demo-dialog .settings-drive-demo-consent-account { display:flex; align-items:center; gap:12px; margin:17px 0; padding:15px; border:1px solid #8884; border-radius:12px; }
+  .settings-drive-demo-dialog .settings-drive-demo-consent-account > span:last-child { min-width:0; overflow-wrap:anywhere; }
+  .settings-drive-demo-dialog .settings-drive-demo-consent-account strong { font-size:16px; color:var(--lhn-ui-ink); }
+  .settings-drive-demo-dialog .settings-drive-demo-consent-account small { display:block; margin-top:4px; font-size:13px; }
   .settings-drive-demo-dialog #settingsDriveDemoDisconnect p { font-size:13px; line-height:1.6; }
   .settings-drive-demo-dialog .settings-drive-demo-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:18px; }
   .settings-drive-demo-dialog .settings-drive-demo-actions button { flex:1; padding:10px; white-space:normal; border:1px solid #8884; border-radius:9px; color:inherit; background:transparent; font-size:12px; }
-  .settings-drive-demo-dialog #settingsDriveDemoConfirm { background:var(--lhn-ui-brand); color:white; border-color:transparent; }
+  .settings-drive-demo-dialog :is(#settingsDriveDemoConfirm,#settingsDriveDemoEnable) { background:var(--lhn-ui-brand); color:white; border-color:transparent; }
   @media (orientation:portrait) { .settings-drive-demo-dialog { padding:0; align-items:end; } .settings-drive-demo-dialog form { width:100%; max-height:86dvh; border-radius:20px 20px 0 0; box-shadow:0 20px 70px #0003; padding:24px 20px calc(24px + env(safe-area-inset-bottom)); } }
 
   /* chi tiết đồng bộ trong các trang */

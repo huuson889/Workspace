@@ -16,6 +16,7 @@ const DEFAULT_BILINGUAL_READER_SETTINGS = globalThis.LHN_DEFAULTS.reader;
 let bilingualReaderSettings = { ...DEFAULT_BILINGUAL_READER_SETTINGS };
 let bilingualPreviewRequestId = 0, bilingualPreviewPendingLanguage = null;
 const bilingualPreviewTranslations = new Map();
+let drivePreviewSession = false; // RAM-only sample identity; never saved as an account.
 let demoProfile = null, profileAuthMode = "login", profileAuthAutoRegister = false;
 let overviewSessionsReady = false, overviewSessionsLoading = false;
 let editingDisabledWebsite = null;
@@ -70,6 +71,7 @@ function setDisabledTooltip(control, anchor = control, reason = "") {
 }
 function profileUsername(profile = demoProfile) { return String(profile?.username || "huson").replace(/^@+/, "").split("@")[0]; }
 function profileDisplayName(profile = demoProfile) {
+  if (drivePreviewSession && profile === demoProfile) return t("settingsDriveDemoSessionName");
   const displayName = String(profile?.displayName || "").trim();
   if (displayName) return displayName;
   const username = String(profile?.username || "").trim().replace(/^@+/, "");
@@ -164,7 +166,19 @@ SETTINGS_UI.initLanguagePicker();
 SETTINGS_UI.initSettingsSearch();
 const SETTINGS_KIT = globalThis.LHN_SETTINGS_KIT.create({ t, escapeHtml });
 SETTINGS_KIT.initSelects();
-globalThis.LHN_SETTINGS_PREVIEWS?.init({ undo:SETTINGS_KIT.undo });
+globalThis.LHN_SETTINGS_PREVIEWS?.init({ undo:SETTINGS_KIT.undo, drive:{
+  signIn() {
+    drivePreviewSession = true;
+    demoProfile = { username:"ban.demo", email:"ban.demo@example.com", displayName:t("settingsDriveDemoSessionName") };
+    renderProfileMenu();
+    if ($("dashboardSettingsDialog").open) refreshDashboardSettings();
+  },
+  openBackup() {
+    if (!$("dashboardSettingsDialog").open) openDashboardSettings("backup");
+    // Use native tab navigation after the open observer: portrait must enter the Backup detail, too.
+    return new Promise(resolve => requestAnimationFrame(() => { document.querySelector('[data-settings-tab="backup"]').click(); resolve(); }));
+  }
+} });
 const AUTH_POPUP = LHN_AUTH_POPUP.attach($("profileAuthDialog"), { dark:() => document.documentElement.classList.contains("dark"), coarse:() => document.documentElement.classList.contains("kp-coarse") });
 // Keepit bar preferences (browser.storage.local lhnBottomBar, same object the bar's ☰ writes): other keys are kept as they are
 const BAR_SETTINGS_KEY = "lhnBottomBar";
@@ -303,14 +317,14 @@ function refreshDashboardSettings() {
   upgradeTab.hidden = !demoProfile;
   upgradeTab.style.display = demoProfile ? "" : "none";
   if (!demoProfile && document.querySelector('[data-settings-panel="upgrade"].is-active')) showDashboardSettingsPanel("account");
-  const accountState = $("settingsAccountState"), accountMode = demoProfile ? "signed-in" : "guest";
+  const accountState = $("settingsAccountState"), accountMode = drivePreviewSession ? "preview" : demoProfile ? "signed-in" : "guest";
   if (accountState.dataset.mode !== accountMode) {
-    const template = $(demoProfile ? "settingsAccountSignedInTemplate" : "settingsAccountGuestTemplate");
+    const template = $(drivePreviewSession ? "settingsAccountPreviewTemplate" : demoProfile ? "settingsAccountSignedInTemplate" : "settingsAccountGuestTemplate");
     accountState.replaceChildren(template.content.cloneNode(true));
     accountState.dataset.mode = accountMode;
   }
   accountState.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
-  if (demoProfile) {
+  if (demoProfile && !drivePreviewSession) {
     accountState.querySelector("#settingsAccountDisplayName").value = demoProfile.displayName || "";
     accountState.querySelector("#settingsAccountUsername").value = profileUsername();
     const picturePreview = accountState.querySelector("#settingsAccountPicturePreview");
@@ -552,7 +566,7 @@ function renderProfileMenu() {
   }
   if (profileMenuPlan) profileMenuPlan.hidden = false;
   $("profileMenu").querySelector(".dashboard-avatar-identity").classList.toggle("is-guest", !demoProfile);
-  if (popoverStatus) { popoverStatus.textContent = t("profileSignInToSync"); popoverStatus.hidden = Boolean(demoProfile); }
+  if (popoverStatus) { popoverStatus.textContent = t(drivePreviewSession ? "settingsDriveDemoSessionShort" : "profileSignInToSync"); popoverStatus.hidden = Boolean(demoProfile) && !drivePreviewSession; }
   for (const item of [syncMenuItem, helpMenuItem]) if (item) item.hidden = !demoProfile;
   if (logoutMenuItem) logoutMenuItem.hidden = !demoProfile;
   if (guestLoginItem) guestLoginItem.hidden = Boolean(demoProfile);
@@ -637,6 +651,7 @@ function setProfileAuthMode(mode) {
 }
 // Login popup opens above Settings (Settings stays open); touch: no auto focus (the keyboard would cover the sheet)
 function openProfileAuth(mode = "login") {
+  if (mode === "login" && globalThis.LHN_SETTINGS_PREVIEWS?.signInDemo?.()) return;
   profileAuthAutoRegister = false;
   setProfileAuthMode(mode); AUTH_POPUP.sync();
   if (!$("profileAuthDialog").open) $("profileAuthDialog").showModal();
@@ -644,6 +659,7 @@ function openProfileAuth(mode = "login") {
 }
 async function finishProfileAuth(profile) {
   const registered = profileAuthMode === "register";
+  drivePreviewSession = false;
   demoProfile = profile;
   await LHN_ACCOUNT.saveProfile(browser, demoProfile);
   AUTH_POPUP.close(); renderProfileMenu();
@@ -653,7 +669,9 @@ async function finishProfileAuth(profile) {
   SETTINGS_KIT.undo.note(t(registered ? "kpRegistered" : "kpSignedIn", { name:profileDisplayName(profile) }));
 }
 async function signOutDemoProfile(reason = "") {
-  await LHN_ACCOUNT.removeProfile(browser);
+  if (!drivePreviewSession) await LHN_ACCOUNT.removeProfile(browser);
+  drivePreviewSession = false;
+  globalThis.LHN_SETTINGS_PREVIEWS?.signOutDemo?.();
   demoProfile = null;
   SETTINGS_KIT.plan.set("free"); // nhãn gói ở sidebar về Miễn phí ngay, không phải chờ mở Cài đặt
   closeMenus();
@@ -1390,7 +1408,7 @@ async function load() {
     try { await LHN_SETTINGS.save(dashboardSettings); }
     catch (error) { console.warn("Could not initialize pronunciation dictionary defaults", error); }
   }
-  demoProfile = settingsData[DEMO_PROFILE_KEY] && typeof settingsData[DEMO_PROFILE_KEY] === "object" ? settingsData[DEMO_PROFILE_KEY] : null;
+  if (!drivePreviewSession) demoProfile = settingsData[DEMO_PROFILE_KEY] && typeof settingsData[DEMO_PROFILE_KEY] === "object" ? settingsData[DEMO_PROFILE_KEY] : null;
   syncDashboardTheme();
   currentLang = LANGUAGES.languageFor(dashboardSettings); favorites = Array.isArray(settingsData[CONFIG.STORAGE_KEYS.FAVORITES]) ? settingsData[CONFIG.STORAGE_KEYS.FAVORITES] : [];
   favoriteNoteIds = new Set(Array.isArray(settingsData[CONFIG.STORAGE_KEYS.NOTE_FAVORITES]) ? settingsData[CONFIG.STORAGE_KEYS.NOTE_FAVORITES] : []);
@@ -3043,7 +3061,7 @@ updateStudyFullscreenButton();
 $("closeStudyDone").addEventListener("click", () => $("studyDialog").close());
 $("studyDialog").addEventListener("close", () => { stopStudySpeech(); if (annotationsChangedDuringStudy) { annotationsChangedDuringStudy = false; load(); } });
 $("profileAuthDialog").addEventListener("click", event => { if (event.target === $("profileAuthDialog")) AUTH_POPUP.close(); });
-$("profileGoogleLogin").addEventListener("click", () => finishProfileAuth(LHN_AUTH_POPUP.check("google").profile));
+$("profileGoogleLogin").addEventListener("click", () => { AUTH_POPUP.close(); globalThis.LHN_SETTINGS_PREVIEWS?.signInDemo?.(); });
 // Login ↔ Register: the "Retype password" field opens / closes smoothly
 // rời ô Email (đã có nội dung) mà sai định dạng → báo ngay dưới ô
 $("profileUsername").addEventListener("blur", () => {
@@ -3841,6 +3859,7 @@ $("profileMenu").addEventListener("click", async event => {
   else if (action === "login") { closeMenus(); openProfileAuth("login"); }
   else if (action === "logout") await signOutDemoProfile();
 });
+$("profileMenuSyncItem").addEventListener("click", event => { event.preventDefault(); closeMenus(); globalThis.LHN_SETTINGS_PREVIEWS?.syncDemo?.(); });
 $("profileMenuAccountHost").addEventListener("click", e => { if (e.target.closest("#profileMenuSignIn")) { closeMenus(); openProfileAuth("login"); } });
 $("profileOpenSettings").addEventListener("click", openDashboardSettings);
 $("settingsAccountState").addEventListener("click", async event => {

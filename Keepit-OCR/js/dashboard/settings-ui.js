@@ -668,16 +668,16 @@
     void refresh();
     return { sync:draw };
   }
-  // Explicitly opt-in UI simulation: memory only, never reads user data or calls Drive.
-  function drive() {
+  // Explicit UI simulation. Identity, consent and progress live only in this page's memory.
+  function drive(hooks = {}) {
     const $ = id => document.getElementById(id), panel = document.querySelector('[data-settings-panel="backup"]'), settings = $("dashboardSettingsDialog"), modal = $("settingsDriveDemoDialog");
     if (!panel || !modal || !$("settingsDriveSync")) return null;
     const lang = () => ["vi", "en", "ko"].includes(document.documentElement.lang) ? document.documentElement.lang : "en";
     const t = (key, vars = {}) => globalThis.LHN_LANGUAGES.t(key, vars, lang());
-    let connected = false, busy = false, automatic = false, files = false, timer = 0, generation = 0, phase = 0, modalMode = "connect", completedAt = null;
-    let statusKey = "settingsDriveLocalStatus", detailKey = "settingsDriveUnavailable", returnFocus = null;
-    const dynamic = ["settingsDriveAccountName", "settingsDriveAccountHelp", "settingsDriveStatus", "settingsDriveAvailability"];
-    dynamic.forEach(id => $(id).removeAttribute("data-i18n"));
+    const activePanel = () => document.querySelector(".settings-panel-page.is-active");
+    let signedIn = false, connected = false, busy = false, automatic = false, files = false, timer = 0, generation = 0, phase = 0, modalMode = "connect", completedAt = null;
+    let statusKey = "settingsDriveLocalStatus", detailKey = "settingsDriveUnavailable", returnFocus = null, hostOpen = false, hostPanel = null;
+    ["settingsDriveAccountName", "settingsDriveAccountHelp", "settingsDriveStatus", "settingsDriveAvailability"].forEach(id => $(id).removeAttribute("data-i18n"));
     function render() {
       $("settingsDriveAvatar").textContent = connected ? "B" : "G";
       $("settingsDriveDot").className = "settings-drive-dot" + (busy ? " busy" : statusKey === "settingsDriveDemoDone" ? " ok" : "");
@@ -694,10 +694,11 @@
       $("settingsDriveSync").setAttribute("aria-busy", String(busy));
       panel.querySelector(".settings-drive-card").dataset.simulating = String(busy);
       $("settingsDriveProgress").hidden = !busy;
-      const progress = busy ? 15 + phase * 22 : 0;
+      const progress = busy ? Math.min(95, 15 + phase * 16) : 0;
       $("settingsDriveProgress").setAttribute("aria-valuenow", String(progress));
       $("settingsDriveProgressFill").style.width = progress + "%";
-      $("settingsDriveDemoTitle").textContent = t(modalMode === "connect" ? "settingsDriveDemoConnect" : "settingsDriveDemoDisconnectTitle");
+      const title = { signin:"settingsDriveDemoSignIn", connect:"settingsDriveDemoConnect", consent:"settingsDriveDemoConsentTitle", disconnect:"settingsDriveDemoDisconnectTitle" };
+      $("settingsDriveDemoTitle").textContent = t(title[modalMode]);
     }
     function stop() {
       clearTimeout(timer); timer = 0; generation++;
@@ -706,16 +707,21 @@
     }
     function closeModal() { if (modal.open) modal.close(); }
     function openModal(mode) {
-      modalMode = mode; returnFocus = document.activeElement;
-      $("settingsDriveDemoConnect").hidden = mode !== "connect";
+      if (!modal.open) { returnFocus = document.activeElement; hostOpen = settings.open; hostPanel = activePanel(); }
+      modalMode = mode;
+      $("settingsDriveDemoConnect").hidden = mode !== "connect" && mode !== "signin";
+      $("settingsDriveDemoConsent").hidden = mode !== "consent";
       $("settingsDriveDemoDisconnect").hidden = mode !== "disconnect";
-      render(); modal.showModal();
-      (mode === "connect" ? $("settingsDriveDemoChoose") : $("settingsDriveDemoCancel")).focus();
+      render();
+      if (!modal.open) modal.showModal();
+      $(mode === "consent" ? "settingsDriveDemoLater" : mode === "disconnect" ? "settingsDriveDemoCancel" : "settingsDriveDemoChoose").focus();
     }
     function run() {
       if (busy) return;
-      if (!connected) { openModal("connect"); return; }
-      const token = ++generation, phases = ["settingsDriveDemoChecking", "settingsDriveDemoMerging", "settingsDriveDemoUploading"];
+      if (!connected) { openModal(signedIn ? "consent" : "connect"); return; }
+      const token = ++generation, phases = [];
+      if (!completedAt) phases.push("settingsDriveDemoCheckingRemote", "settingsDriveDemoRestoring");
+      phases.push("settingsDriveDemoChecking", "settingsDriveDemoMerging", "settingsDriveDemoUploading");
       if (files) phases.push("settingsDriveDemoFiles");
       phase = 0; busy = true; detailKey = "settingsDriveDemoNoData";
       const advance = () => {
@@ -728,28 +734,52 @@
       };
       advance();
     }
-    $("settingsDriveSync").addEventListener("click", run);
-    $("settingsDriveDisconnect").addEventListener("click", () => openModal("disconnect"));
-    $("settingsDriveDemoChoose").addEventListener("click", () => { connected = true; closeModal(); run(); });
-    $("settingsDriveDemoConfirm").addEventListener("click", () => {
+    function resetConnection() {
       stop(); connected = automatic = files = false; completedAt = null;
       statusKey = "settingsDriveLocalStatus"; detailKey = "settingsDriveUnavailable"; closeModal(); render();
+    }
+    function signIn() {
+      if (!busy) {
+        if (signedIn && connected) hooks.openBackup?.();
+        else openModal(signedIn ? "consent" : "signin");
+      }
+    }
+    $("settingsDriveSync").addEventListener("click", run);
+    $("settingsDriveDisconnect").addEventListener("click", () => openModal("disconnect"));
+    $("settingsDriveDemoChoose").addEventListener("click", () => {
+      if (!modal.open || !["connect", "signin"].includes(modalMode)) return;
+      signedIn = true; hooks.signIn?.(); openModal("consent");
     });
-    ["settingsDriveDemoClose", "settingsDriveDemoCancel"].forEach(id => $(id).addEventListener("click", closeModal));
+    $("settingsDriveDemoEnable").addEventListener("click", async () => {
+      if (!modal.open || modalMode !== "consent") return;
+      const token = ++generation;
+      connected = true; automatic = files = false; closeModal(); await hooks.openBackup?.();
+      if (token === generation) run();
+    });
+    $("settingsDriveDemoConfirm").addEventListener("click", resetConnection);
+    ["settingsDriveDemoClose", "settingsDriveDemoCancel", "settingsDriveDemoLater"].forEach(id => $(id).addEventListener("click", closeModal));
     modal.addEventListener("click", event => { if (event.target === modal) closeModal(); });
-    modal.addEventListener("close", () => { if (settings.open && returnFocus?.isConnected && !returnFocus.disabled) returnFocus.focus({ preventScroll:true }); });
+    modal.addEventListener("close", () => {
+      if (modal.open) return;
+      const target = returnFocus?.isConnected && !returnFocus.disabled && returnFocus.getClientRects().length ? returnFocus : settings.open ? $("settingsWindowClose") : $("dashboardHeaderProfileToggle");
+      target?.focus({ preventScroll:true });
+    });
     $("settingsDriveAuto").addEventListener("change", () => {
       automatic = $("settingsDriveAuto").checked; detailKey = automatic ? "settingsDriveDemoAutoOn" : "settingsDriveDemoAutoOff"; render();
     });
     $("settingsDriveFiles").addEventListener("change", () => {
       files = $("settingsDriveFiles").checked; statusKey = "settingsDriveDemoChanged"; detailKey = "settingsDriveDemoNoData"; render();
     });
-    new MutationObserver(() => { if (!settings.open || panel.hidden) { stop(); closeModal(); } }).observe(settings, { attributes:true, attributeFilter:["open"], subtree:false });
-    new MutationObserver(() => { if (panel.hidden) { stop(); closeModal(); } }).observe(panel, { attributes:true, attributeFilter:["hidden"] });
+    function hostChanged() {
+      if (!settings.open || panel.hidden) stop();
+      if (modal.open && hostOpen && (!settings.open || activePanel() !== hostPanel)) closeModal();
+    }
+    new MutationObserver(hostChanged).observe(settings, { attributes:true, attributeFilter:["open"] });
+    document.querySelectorAll(".settings-panel-page").forEach(page => new MutationObserver(hostChanged).observe(page, { attributes:true, attributeFilter:["hidden"] }));
     addEventListener("pagehide", () => { stop(); closeModal(); });
-    render(); return { sync:render };
+    render(); return { sync:render, signIn, async runFromMenu() { if (busy) return; const token = ++generation; closeModal(); await hooks.openBackup?.(); if (token === generation) run(); }, signOut() { signedIn = false; resetConnection(); } };
   }
 
   let ai = null, wc = null, drivePreview = null;
-  globalThis.LHN_SETTINGS_PREVIEWS = Object.freeze({ init(kit) { dictionary(); ai = askAI(); wc = wordClass(kit); drivePreview = drive(); }, sync() { dictRender?.(); ai?.sync(); wc?.sync(); drivePreview?.sync(); } });
+  globalThis.LHN_SETTINGS_PREVIEWS = Object.freeze({ init(kit) { dictionary(); ai = askAI(); wc = wordClass(kit); drivePreview = drive(kit.drive); }, sync() { dictRender?.(); ai?.sync(); wc?.sync(); drivePreview?.sync(); }, signInDemo() { drivePreview?.signIn(); return Boolean(drivePreview); }, signOutDemo() { drivePreview?.signOut(); }, syncDemo() { drivePreview?.runFromMenu(); } });
 })();
