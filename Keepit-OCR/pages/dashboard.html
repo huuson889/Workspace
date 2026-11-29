@@ -811,10 +811,10 @@
     </div>
   </div>
 </dialog>
-<dialog id="settingsDriveDemoDialog" class="profile-auth-dialog settings-drive-demo-dialog" aria-labelledby="settingsDriveDemoTitle" aria-describedby="settingsDriveDemoWarning">
-  <form method="dialog"><span class="profile-auth-grip" aria-hidden="true"></span><div class="settings-drive-demo-head"><h2 id="settingsDriveDemoTitle"></h2><button type="button" id="settingsDriveDemoClose" data-i18n-aria-label="settingsDriveDemoClose" aria-label="Close preview">×</button></div>
-    <p id="settingsDriveDemoWarning" data-i18n="settingsDriveUnavailable">Simulation only. No Google sign-in, upload or real synchronization.</p>
-    <div id="settingsDriveDemoConnect"><button type="button" id="settingsDriveDemoChoose"><img src="../assets/icons/google-drive.png" alt="" width="32" height="32"/><span><strong data-i18n="settingsDriveDemoChoose">Use sample account</strong><small>ban.demo@example.com</small><small data-i18n="settingsDriveDemoAccount">Sample account · not a Google login</small></span></button></div>
+<dialog id="settingsDriveDemoDialog" class="settings-drive-demo-dialog" aria-labelledby="settingsDriveDemoTitle" aria-describedby="settingsDriveDemoWarning">
+  <form method="dialog"><div class="settings-drive-demo-head"><h2 id="settingsDriveDemoTitle"></h2><button type="button" id="settingsDriveDemoClose" data-i18n-aria-label="settingsDriveDemoClose" aria-label="Close preview">×</button></div>
+    <p id="settingsDriveDemoWarning" data-i18n="settingsDriveDemoWarning">This is a simulation, not a real Google sign-in window.</p>
+    <div id="settingsDriveDemoConnect"><button type="button" id="settingsDriveDemoChoose"><span class="settings-drive-demo-avatar" aria-hidden="true">B</span><span><strong data-i18n="settingsDriveDemoChoose">Sample account</strong><small>ban.demo@example.com</small></span></button><p class="settings-drive-demo-note" data-i18n="settingsDriveDemoNote">In the real app, you will grant access through Google. Do not enter your password into Keepit.</p></div>
     <div id="settingsDriveDemoDisconnect" hidden><p data-i18n="settingsDriveDemoDisconnectHelp">Stops the preview only. No local data or Drive data is deleted.</p><div class="settings-drive-demo-actions"><button type="button" id="settingsDriveDemoCancel" data-i18n="settingsDriveDemoCancel">Cancel</button><button type="button" id="settingsDriveDemoConfirm" data-i18n="settingsDriveDemoDisconnect">Disconnect</button></div></div>
   </form>
 </dialog>
