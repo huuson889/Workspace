@@ -364,7 +364,7 @@
   #dashboardSettingsDialog .settings-drive-preview .settings-drive-sync svg { width:16px;height:16px }
   #dashboardSettingsDialog .settings-drive-preview .settings-drive-card[data-simulating="true"] .settings-drive-sync svg { animation:settings-drive-turn 1.2s linear infinite }
   #dashboardSettingsDialog .settings-drive-preview .settings-drive-progress-track { height:4px;background:var(--kp-line);border-radius:10px;overflow:hidden;margin-top:14px }
-  #dashboardSettingsDialog .settings-drive-preview .settings-drive-progress-fill { width:0;height:100%;background:var(--lhn-ui-brand);transition:width .35s }
+  #dashboardSettingsDialog .settings-drive-preview .settings-drive-progress-fill { width:0;height:100%;background:#7863df;transition:width .35s }
   #dashboardSettingsDialog .settings-drive-preview .settings-drive-options .settings-preference-row { display:flex;justify-content:space-between;align-items:center;gap:20px;margin:0;padding:15px 0;border-bottom:1px solid var(--kp-line) }
   #dashboardSettingsDialog .settings-drive-preview .settings-drive-options .settings-preference-row small { display:block;margin-top:4px }
   #dashboardSettingsDialog .settings-drive-preview .settings-drive-scope { font-size:12px;color:var(--lhn-ui-muted);line-height:1.6;margin:12px 0 22px }
@@ -391,23 +391,28 @@
   .settings-drive-demo-dialog .settings-drive-demo-head { display:flex; align-items:start; justify-content:space-between; gap:12px; }
   .settings-drive-demo-dialog h2 { margin:0 0 9px; font-size:18px; font-weight:700; line-height:normal; }
   .settings-drive-demo-dialog #settingsDriveDemoClose { flex:none; padding:0; border:0; background:transparent; color:inherit; font-size:22px; line-height:1; }
-  .settings-drive-demo-dialog #settingsDriveDemoWarning { margin:13px 0; font-size:11px; line-height:1.6; color:var(--lhn-ui-muted); }
-  .settings-drive-demo-dialog #settingsDriveDemoChoose { display:flex; gap:12px; align-items:center; width:100%; text-align:left; margin:17px 0; padding:15px; white-space:normal; border:1px solid #8884; border-radius:12px; background:transparent; color:inherit; }
   .settings-drive-demo-dialog .settings-drive-demo-avatar { display:grid; place-items:center; width:32px; height:32px; flex:none; border-radius:50%; background:#7863df20; color:var(--lhn-ui-brand); font-size:13px; font-weight:700; }
-  .settings-drive-demo-dialog #settingsDriveDemoChoose > span:last-child { min-width:0; overflow-wrap:anywhere; }
-  .settings-drive-demo-dialog #settingsDriveDemoChoose strong { font-size:16px; font-weight:700; }
-  .settings-drive-demo-dialog #settingsDriveDemoChoose small { display:block; margin-top:4px; font-size:13.333px; color:var(--lhn-ui-muted); font-weight:400; }
-  .settings-drive-demo-dialog .settings-drive-demo-note { margin:11px 0; font-size:11px; line-height:1.6; color:var(--lhn-ui-muted); }
-  #dashboardSettingsDialog .settings-account-preview > p { font-size:12px; line-height:1.6; color:var(--lhn-ui-muted); margin:0 0 14px; }
-  .settings-drive-demo-dialog #settingsDriveDemoConsent > p { font-size:13px; line-height:1.6; color:var(--lhn-ui-muted); }
-  .settings-drive-demo-dialog .settings-drive-demo-consent-account { display:flex; align-items:center; gap:12px; margin:17px 0; padding:15px; border:1px solid #8884; border-radius:12px; }
-  .settings-drive-demo-dialog .settings-drive-demo-consent-account > span:last-child { min-width:0; overflow-wrap:anywhere; }
-  .settings-drive-demo-dialog .settings-drive-demo-consent-account strong { font-size:16px; color:var(--lhn-ui-ink); }
-  .settings-drive-demo-dialog .settings-drive-demo-consent-account small { display:block; margin-top:4px; font-size:13px; }
-  .settings-drive-demo-dialog #settingsDriveDemoDisconnect p { font-size:13px; line-height:1.6; }
+  .settings-drive-demo-dialog .settings-flow-explainer { font-size:13px; line-height:1.65; color:var(--lhn-ui-muted); margin:14px 0; }
+  .settings-drive-demo-dialog .settings-flow-consent { display:flex; align-items:center; gap:12px; margin:16px 0; }
+  .settings-flow-consent .settings-drive-logo { width:42px; height:42px; flex:none; display:grid; place-items:center; border-radius:12px; border:1px solid #8883; }
+  .settings-flow-consent strong { font-size:13px; }.settings-flow-consent small { display:block; font-size:12px; color:var(--lhn-ui-muted); margin-top:4px; }
+  .settings-drive-demo-dialog .settings-flow-google { display:flex; align-items:center; gap:8px; color:var(--lhn-ui-muted); font-size:11px; letter-spacing:.02em; margin:3px 0 18px; }
+  .settings-flow-google svg { width:17px; height:17px; stroke:none; }
+  .settings-drive-demo-dialog .settings-flow-account { display:flex; gap:12px; align-items:center; width:100%; text-align:left; margin:10px 0; min-height:68px; padding:15px; white-space:normal; border:1px solid #8884; border-radius:12px; background:transparent; color:inherit; }
+  .settings-flow-account>span:last-child { min-width:0; overflow-wrap:anywhere; }.settings-flow-account strong { font-size:16px; font-weight:700; }.settings-flow-account small { display:block; margin-top:4px; font-size:13.333px; color:var(--lhn-ui-muted); }
+  .settings-flow-identity { display:inline-flex; gap:8px; align-items:center; border:1px solid #8884; border-radius:30px; padding:6px 11px; font-size:12px; max-width:100%; overflow-wrap:anywhere; }.settings-flow-identity .settings-drive-demo-avatar { width:22px; height:22px; font-size:10px; }
+  .settings-drive-demo-dialog #settingsFlowChangeGoogle { display:block; border:0; background:transparent; color:var(--lhn-ui-brand); padding:10px 0; font-size:12px; }
+  .settings-flow-permissions { margin:20px 0 4px; padding:16px; border:1px solid #8884; border-radius:12px; }.settings-flow-permissions h3 { font-size:13px; margin:0 0 8px; }.settings-flow-permissions ul { margin:10px 0 0; padding-left:18px; font-size:13px; line-height:1.7; }
+  .settings-flow-version { padding:13px; border:1px solid #8883; border-radius:10px; margin:10px 0; }.settings-flow-version strong { font-size:12px; }.settings-flow-version p { font-size:14px; margin:8px 0 0; }
+  #dashboardSettingsDialog .settings-flow-conflict { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:14px 0; padding:10px; border:1px solid #bc8b3d55; border-radius:9px; font-size:12px; }
+  #dashboardSettingsDialog .settings-flow-account-status { margin-top:20px; padding-top:20px; border-top:1px solid var(--kp-line); font-size:13px; }
+  .settings-flow-account-status p { color:var(--lhn-ui-muted); font-size:13px; line-height:1.6; }
+  .settings-flow-review { position:fixed; top:8px; left:50%; transform:translateX(-50%); z-index:2147483647; display:flex; align-items:center; justify-content:center; gap:12px; width:max-content; max-width:calc(100vw - 16px); padding:8px 12px; border:1px solid #8884; border-radius:12px; background:#f4f4f9; color:#31313a; box-shadow:0 2px 12px #0001; font:11px/1.4 var(--lhn-app-font-family,system-ui,sans-serif); }
+  html.dark .settings-flow-review { background:#232329; color:#dddde5; }.settings-flow-review[hidden] { display:none!important; }.settings-flow-review>div { display:flex; gap:6px; min-width:0; }.settings-flow-review select,.settings-flow-review button { box-sizing:border-box; min-width:0; max-width:240px; height:30px; padding:5px 7px; border:1px solid #8884; border-radius:7px; background:transparent; color:inherit; font:inherit; cursor:pointer; }
+  @media (orientation:portrait) { .settings-flow-review { flex-direction:column; gap:5px; padding:6px 10px; }.settings-flow-review select { max-width:calc(100vw - 110px); } }
   .settings-drive-demo-dialog .settings-drive-demo-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:18px; }
   .settings-drive-demo-dialog .settings-drive-demo-actions button { flex:1; padding:10px; white-space:normal; border:1px solid #8884; border-radius:9px; color:inherit; background:transparent; font-size:12px; }
-  .settings-drive-demo-dialog :is(#settingsDriveDemoConfirm,#settingsDriveDemoEnable) { background:var(--lhn-ui-brand); color:white; border-color:transparent; }
+  .settings-drive-demo-dialog .settings-drive-demo-actions .preferred { background:#7863df; color:white; border-color:transparent; }
   @media (orientation:portrait) { .settings-drive-demo-dialog { padding:0; align-items:end; } .settings-drive-demo-dialog form { width:100%; max-height:86dvh; border-radius:20px 20px 0 0; box-shadow:0 20px 70px #0003; padding:24px 20px calc(24px + env(safe-area-inset-bottom)); } }
 
   /* chi tiết đồng bộ trong các trang */

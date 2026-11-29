@@ -668,118 +668,145 @@
     void refresh();
     return { sync:draw };
   }
-  // Explicit UI simulation. Identity, consent and progress live only in this page's memory.
+  // Review-only identity/authorization state. No OAuth, network, backup data or storage.
   function drive(hooks = {}) {
-    const $ = id => document.getElementById(id), panel = document.querySelector('[data-settings-panel="backup"]'), settings = $("dashboardSettingsDialog"), modal = $("settingsDriveDemoDialog");
-    if (!panel || !modal || !$("settingsDriveSync")) return null;
+    const $ = id => document.getElementById(id), panel = document.querySelector('[data-settings-panel="backup"]'), settings = $("dashboardSettingsDialog"), modal = $("settingsDriveDemoDialog"), auth = $("profileAuthDialog"), review = $("settingsFlowReview");
+    if (!panel || !modal || !review) return null;
     const lang = () => ["vi", "en", "ko"].includes(document.documentElement.lang) ? document.documentElement.lang : "en";
     const t = (key, vars = {}) => globalThis.LHN_LANGUAGES.t(key, vars, lang());
-    const activePanel = () => document.querySelector(".settings-panel-page.is-active");
-    let signedIn = false, connected = false, busy = false, automatic = false, files = false, timer = 0, generation = 0, phase = 0, modalMode = "connect", completedAt = null;
-    let statusKey = "settingsDriveLocalStatus", detailKey = "settingsDriveUnavailable", returnFocus = null, hostOpen = false, hostPanel = null;
+    const esc = value => String(value || "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const activePanel = () => document.querySelector('.settings-panel-page.is-active');
+    const accounts = new Map([["ban@example.com", "keepit123"]]), links = new Map();
+    let identity = null, method = "", driveEmail = "", connected = false, busy = false, automatic = false, files = false, timer = 0, generation = 0, phase = 0, mode = "", selected = "", purpose = "", completedAt = null, conflict = false, seed = true;
+    let statusKey = "settingsDriveLocalStatus", detailKey = "settingsFlowLocalHelp", returnFocus = null, hostOpen = false, hostPanel = null;
+    const scenario = () => $("settingsFlowScenario").value;
+    const email = () => String(identity?.email || "").trim().toLowerCase();
+    const button = (id, key, primary = false) => `<button type="button" id="${id}"${primary?' class="preferred"':''}>${t(key)}</button>`;
+    const actions = body => `<div class="settings-drive-demo-actions">${body}</div>`;
+    const p = key => `<p class="settings-flow-explainer">${t(key)}</p>`;
+    const chip = value => `<div class="settings-flow-identity"><span class="settings-drive-demo-avatar">B</span><span>${esc(value)}</span></div>`;
+    const googleHeader = () => `<div class="settings-flow-google">${$("profileGoogleLogin").querySelector("svg").outerHTML}<span>${t('settingsFlowGoogleStep')}</span></div>`;
     ["settingsDriveAccountName", "settingsDriveAccountHelp", "settingsDriveStatus", "settingsDriveAvailability"].forEach(id => $(id).removeAttribute("data-i18n"));
+    function placeReview() {
+      const host = modal.open ? modal : auth.open ? auth : settings.open ? settings : document.body;
+      if (review.parentElement !== host) host.append(review);
+      review.hidden = !(modal.open || auth.open || settings.open && ['account','backup'].includes(activePanel()?.dataset.settingsPanel));
+    }
     function render() {
-      $("settingsDriveAvatar").textContent = connected ? "B" : "G";
+      const invalid = identity && links.has(email()) && !links.get(email()).valid;
+      $("settingsDriveAvatar").textContent = connected || invalid ? "B" : "G";
       $("settingsDriveDot").className = "settings-drive-dot" + (busy ? " busy" : statusKey === "settingsDriveDemoDone" ? " ok" : "");
-      $("settingsDriveAccountName").textContent = connected ? "ban.demo@example.com" : t("settingsDriveDisconnected");
-      $("settingsDriveAccountHelp").textContent = t(connected ? "settingsDriveDemoConnected" : "settingsDriveAccountHelp");
-      const time = completedAt ? new Intl.DateTimeFormat(lang(), { hour:"2-digit", minute:"2-digit" }).format(completedAt) : "";
-      $("settingsDriveStatus").textContent = t(statusKey, { time });
-      $("settingsDriveAvailability").textContent = t(detailKey);
-      $("settingsDriveDisconnect").hidden = !connected;
-      $("settingsDriveDisconnect").disabled = busy;
+      $("settingsDriveAccountName").textContent = connected ? driveEmail : invalid ? links.get(email()).driveEmail : t("settingsDriveDisconnected");
+      $("settingsDriveAccountHelp").textContent = t(connected ? "settingsFlowDriveAccount" : invalid ? "settingsFlowReconnectHelp" : "settingsDriveAccountHelp");
+      const time = completedAt ? new Intl.DateTimeFormat(lang(), {hour:'2-digit',minute:'2-digit'}).format(completedAt) : '';
+      $("settingsDriveStatus").textContent = t(statusKey, {time}); $("settingsDriveAvailability").textContent = t(detailKey);
+      $("settingsDriveDisconnect").hidden = !connected && !invalid; $("settingsDriveDisconnect").disabled = busy;
       $("settingsDriveAuto").disabled = $("settingsDriveFiles").disabled = !connected || busy;
       $("settingsDriveAuto").checked = automatic; $("settingsDriveFiles").checked = files;
-      $("settingsDriveSync").disabled = busy;
-      $("settingsDriveSync").setAttribute("aria-busy", String(busy));
-      panel.querySelector(".settings-drive-card").dataset.simulating = String(busy);
-      $("settingsDriveProgress").hidden = !busy;
-      const progress = busy ? Math.min(95, 15 + phase * 16) : 0;
-      $("settingsDriveProgress").setAttribute("aria-valuenow", String(progress));
-      $("settingsDriveProgressFill").style.width = progress + "%";
-      const title = { signin:"settingsDriveDemoSignIn", connect:"settingsDriveDemoConnect", consent:"settingsDriveDemoConsentTitle", disconnect:"settingsDriveDemoDisconnectTitle" };
-      $("settingsDriveDemoTitle").textContent = t(title[modalMode]);
-    }
-    function stop() {
-      clearTimeout(timer); timer = 0; generation++;
-      if (!busy) return;
-      busy = false; statusKey = "settingsDriveDemoStopped"; detailKey = "settingsDriveDemoNoData"; render();
-    }
-    function closeModal() { if (modal.open) modal.close(); }
-    function openModal(mode) {
-      if (!modal.open) { returnFocus = document.activeElement; hostOpen = settings.open; hostPanel = activePanel(); }
-      modalMode = mode;
-      $("settingsDriveDemoConnect").hidden = mode !== "connect" && mode !== "signin";
-      $("settingsDriveDemoConsent").hidden = mode !== "consent";
-      $("settingsDriveDemoDisconnect").hidden = mode !== "disconnect";
-      render();
-      if (!modal.open) modal.showModal();
-      $(mode === "consent" ? "settingsDriveDemoLater" : mode === "disconnect" ? "settingsDriveDemoCancel" : "settingsDriveDemoChoose").focus();
-    }
-    function run() {
-      if (busy) return;
-      if (!connected) { openModal(signedIn ? "consent" : "connect"); return; }
-      const token = ++generation, phases = [];
-      if (!completedAt) phases.push("settingsDriveDemoCheckingRemote", "settingsDriveDemoRestoring");
-      phases.push("settingsDriveDemoChecking", "settingsDriveDemoMerging", "settingsDriveDemoUploading");
-      if (files) phases.push("settingsDriveDemoFiles");
-      phase = 0; busy = true; detailKey = "settingsDriveDemoNoData";
-      const advance = () => {
-        if (token !== generation) return;
-        if (!settings.open || panel.hidden) { stop(); return; }
-        if (phase === phases.length) {
-          busy = false; timer = 0; completedAt = new Date(); statusKey = "settingsDriveDemoDone"; render(); return;
-        }
-        statusKey = phases[phase]; render(); phase++; timer = setTimeout(advance, 700);
-      };
-      advance();
-    }
-    function resetConnection() {
-      stop(); connected = automatic = files = false; completedAt = null;
-      statusKey = "settingsDriveLocalStatus"; detailKey = "settingsDriveUnavailable"; closeModal(); render();
-    }
-    function signIn() {
-      if (!busy) {
-        if (signedIn && connected) hooks.openBackup?.();
-        else openModal(signedIn ? "consent" : "signin");
+      $("settingsDriveSync").disabled = busy; $("settingsDriveSync").setAttribute('aria-busy',String(busy));
+      $("settingsDriveSync").querySelector('span').textContent = t(busy ? 'settingsFlowSyncing' : 'settingsDriveSync');
+      panel.querySelector('.settings-drive-card').dataset.simulating = String(busy);
+      $("settingsDriveProgress").hidden = !busy; const progress = busy ? Math.min(95,15+phase*16) : 0;
+      $("settingsDriveProgress").setAttribute('aria-valuenow',String(progress)); $("settingsDriveProgressFill").style.width = progress+'%';
+      if ($("settingsAccountDriveSummary")) {
+        $("settingsAccountDriveSummary").textContent = t(connected ? 'settingsFlowConnected' : invalid ? 'settingsFlowReconnect' : 'settingsDriveDisconnected');
+        $("settingsAccountDriveDetail").textContent = t(connected ? 'settingsFlowAcrossDevices' : invalid ? 'settingsFlowReconnectHelp' : 'settingsFlowConsentHelp');
+        $("settingsAccountPreviewSync").disabled = busy;
       }
+      $("settingsFlowConflict").hidden = !conflict;
+      $("settingsFlowLabel").textContent = t('settingsFlowReview');
+      review.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+      if (mode && modal.open) paintModal(false);
+      placeReview();
     }
-    $("settingsDriveSync").addEventListener("click", run);
-    $("settingsDriveDisconnect").addEventListener("click", () => openModal("disconnect"));
-    $("settingsDriveDemoChoose").addEventListener("click", () => {
-      if (!modal.open || !["connect", "signin"].includes(modalMode)) return;
-      signedIn = true; hooks.signIn?.(); openModal("consent");
-    });
-    $("settingsDriveDemoEnable").addEventListener("click", async () => {
-      if (!modal.open || modalMode !== "consent") return;
-      const token = ++generation;
-      connected = true; automatic = files = false; closeModal(); await hooks.openBackup?.();
-      if (token === generation) run();
-    });
-    $("settingsDriveDemoConfirm").addEventListener("click", resetConnection);
-    ["settingsDriveDemoClose", "settingsDriveDemoCancel", "settingsDriveDemoLater"].forEach(id => $(id).addEventListener("click", closeModal));
-    modal.addEventListener("click", event => { if (event.target === modal) closeModal(); });
-    modal.addEventListener("close", () => {
-      if (modal.open) return;
-      const target = returnFocus?.isConnected && !returnFocus.disabled && returnFocus.getClientRects().length ? returnFocus : settings.open ? $("settingsWindowClose") : $("dashboardHeaderProfileToggle");
-      target?.focus({ preventScroll:true });
-    });
-    $("settingsDriveAuto").addEventListener("change", () => {
-      automatic = $("settingsDriveAuto").checked; detailKey = automatic ? "settingsDriveDemoAutoOn" : "settingsDriveDemoAutoOff"; render();
-    });
-    $("settingsDriveFiles").addEventListener("change", () => {
-      files = $("settingsDriveFiles").checked; statusKey = "settingsDriveDemoChanged"; detailKey = "settingsDriveDemoNoData"; render();
-    });
-    function hostChanged() {
-      if (!settings.open || panel.hidden) stop();
-      if (modal.open && hostOpen && (!settings.open || activePanel() !== hostPanel)) closeModal();
+    function stop() { clearTimeout(timer); timer = 0; generation++; if (busy) {busy=false;statusKey='settingsDriveDemoStopped';detailKey='settingsFlowLocalHelp';} }
+    function closeModal() { if (modal.open) modal.close(); mode=''; placeReview(); }
+    function dismiss() { const back=!identity&&['chooser','googleSignin'].includes(mode);closeModal();if(back)hooks.openAuth?.(); }
+    function openModal(next) {
+      if (!modal.open) { returnFocus=document.activeElement; hostOpen=settings.open;hostPanel=activePanel(); }
+      mode=next;paintModal(); if(!modal.open)modal.showModal();placeReview();
+      $("settingsDriveDemoBody").querySelector('button')?.focus();
     }
-    new MutationObserver(hostChanged).observe(settings, { attributes:true, attributeFilter:["open"] });
-    document.querySelectorAll(".settings-panel-page").forEach(page => new MutationObserver(hostChanged).observe(page, { attributes:true, attributeFilter:["hidden"] }));
-    addEventListener("pagehide", () => { stop(); closeModal(); });
-    render(); return { sync:render, signIn, async runFromMenu() { if (busy) return; const token = ++generation; closeModal(); await hooks.openBackup?.(); if (token === generation) run(); }, signOut() { signedIn = false; resetConnection(); } };
+    function paintModal(focus = true) {
+      const body=$("settingsDriveDemoBody"), focused=document.activeElement?.id;
+      const invalid=identity&&links.has(email())&&!links.get(email()).valid;
+      const title={consent:invalid?'settingsFlowReconnect':'settingsDriveDemoConsentTitle',chooser:'settingsFlowChooseGoogle',googleSignin:'settingsFlowGoogleSignin',permission:'settingsFlowPermission',disconnect:'settingsDriveDemoDisconnectTitle',conflict:'settingsFlowConflictTitle'};
+      $("settingsDriveDemoTitle").textContent=t(title[mode]);
+      if(mode==='consent') {
+        body.innerHTML=`<div class="settings-flow-consent">${panel.querySelector('.settings-drive-logo').outerHTML}<span><strong>${t('settingsDriveTitle')}</strong><small>${t(invalid?'settingsFlowReconnectHelp':'settingsFlowAcrossDevices')}</small></span></div>`+p(invalid?'settingsFlowReconnectHelp':'settingsFlowConsentHelp')+p('settingsFlowFilesHelp')+actions(button('settingsDriveDemoLater','settingsDriveDemoLater')+button('settingsDriveDemoEnable',invalid?'settingsFlowReconnect':'settingsDriveDemoEnable',true));
+        $("settingsDriveDemoLater").onclick=closeModal;
+        $("settingsDriveDemoEnable").onclick=()=>{const link=links.get(email());if(link?.driveEmail){selected=link.driveEmail;openModal('permission');}else if(method==='google'){selected=email();openModal('permission');}else chooseGoogle('drive');};
+      } else if(mode==='chooser') {
+        body.innerHTML=googleHeader()+p(purpose==='signin'?'settingsFlowChooseSignin':'settingsFlowChooseDrive')+['ban@example.com','congviec@example.com'].map((address,i)=>`<button type="button" class="settings-flow-account" data-flow-google="${address}"><span class="settings-drive-demo-avatar">${i?'C':'B'}</span><span><strong>${t(i?'settingsFlowWork':'settingsDriveDemoSessionName')}</strong><small>${address}</small></span></button>`).join('')+actions(button('settingsFlowGoogleCancel','settingsDriveDemoCancel'));
+        body.querySelectorAll('[data-flow-google]').forEach(b=>b.onclick=()=>{selected=b.dataset.flowGoogle;openModal(purpose==='signin'?'googleSignin':'permission');});$("settingsFlowGoogleCancel").onclick=dismiss;
+      } else if(mode==='googleSignin') {
+        body.innerHTML=googleHeader()+chip(selected)+p('settingsFlowGoogleProfileHelp')+p('settingsFlowGoogleNoDrive')+actions(button('settingsFlowGoogleCancel','settingsDriveDemoCancel')+button('settingsFlowGoogleContinue','settingsFlowContinue',true));
+        $("settingsFlowGoogleCancel").onclick=dismiss;$("settingsFlowGoogleContinue").onclick=()=>{const address=selected;closeModal();void hooks.finishAuth?.({username:address.split('@')[0],email:address,displayName:t('settingsDriveDemoSessionName')},'google');};
+      } else if(mode==='permission') {
+        body.innerHTML=googleHeader()+chip(selected)+button('settingsFlowChangeGoogle','settingsFlowChangeGoogle')+`<div class="settings-flow-permissions"><h3>${t('settingsFlowAllowKeepit')}</h3><ul><li>${t('settingsFlowReadDrive')}</li><li>${t('settingsFlowWriteDrive')}</li></ul></div>`+p('settingsFlowGrantHelp')+actions(button('settingsFlowDeny','settingsDriveDemoCancel')+button('settingsFlowAllow','settingsFlowAllow',true));
+        $("settingsFlowChangeGoogle").onclick=()=>chooseGoogle('drive');$("settingsFlowDeny").onclick=()=>{closeModal();statusKey='settingsDriveDisconnected';detailKey='settingsFlowDenied';render();};
+        $("settingsFlowAllow").onclick=async()=>{driveEmail=selected;connected=true;automatic=true;files=false;completedAt=null;links.set(email(),{driveEmail,valid:true,automatic,files});closeModal();const token=++generation;await hooks.openBackup?.();if(token===generation)run();};
+      } else if(mode==='disconnect') {
+        body.innerHTML=p('settingsDriveDemoDisconnectHelp')+actions(button('settingsDriveDemoCancel','settingsDriveDemoCancel')+button('settingsDriveDemoConfirm','settingsDriveDemoDisconnect',true));
+        $("settingsDriveDemoCancel").onclick=closeModal;$("settingsDriveDemoConfirm").onclick=()=>{links.delete(email());resetConnection();};
+      } else if(mode==='conflict') {
+        body.innerHTML=p('settingsFlowConflictHelp')+`<div class="settings-flow-version"><strong>${t('settingsFlowOnDevice')}</strong><p>${t('settingsFlowLocalVersion')}</p></div><div class="settings-flow-version"><strong>${t('settingsFlowOnDrive')}</strong><p>${t('settingsFlowDriveVersion')}</p></div>`+actions(['Local','Drive','Both'].map(key=>button('settingsFlowKeep'+key,'settingsFlowKeep'+key,key==='Both')).join(''));
+        ['Local','Drive','Both'].forEach(key=>$("settingsFlowKeep"+key).onclick=()=>{conflict=false;closeModal();finish();});
+      }
+      if(!focus&&focused)$(focused)?.focus({preventScroll:true});
+    }
+    function chooseGoogle(next='signin') { purpose=next;hooks.closeAuth?.();openModal('chooser'); }
+    function current() { if(!identity&&hooks.profile?.()?.email){identity=hooks.profile();method='email';}return identity; }
+    function remember() {const link=links.get(email());if(link){link.automatic=automatic;link.files=files;}}
+    function finish() {busy=false;timer=0;completedAt=new Date();statusKey='settingsDriveDemoDone';detailKey=files?'settingsFlowDoneFiles':'settingsFlowDone';render();}
+    function run() {
+      if(busy)return;if(!current()){hooks.openAuth?.();return;}if(!connected){openModal('consent');return;}if(conflict){openModal('conflict');return;}
+      const token=++generation,phases=completedAt?[]:['settingsDriveDemoCheckingRemote','settingsDriveDemoRestoring'];
+      phases.push('settingsDriveDemoChecking','settingsDriveDemoMerging','settingsDriveDemoUploading');if(files)phases.push('settingsDriveDemoFiles');
+      phase=0;busy=true;detailKey='settingsFlowProgressHelp';
+      const advance=()=>{if(token!==generation)return;if(!settings.open||panel.hidden){stop();render();return;}if(phase===phases.length){if(scenario()==='conflict'&&!completedAt){busy=false;timer=0;conflict=true;statusKey='settingsFlowConflictStatus';detailKey='settingsFlowConflictHelp';render();}else finish();return;}
+        if(phase===1&&scenario()==='offline'){busy=false;timer=0;statusKey='settingsFlowOffline';detailKey='settingsFlowOfflineHelp';render();return;}
+        statusKey=phases[phase];render();phase++;timer=setTimeout(advance,700);
+      };advance();
+    }
+    function resetConnection() {stop();connected=automatic=files=false;driveEmail='';completedAt=null;conflict=false;statusKey='settingsDriveLocalStatus';detailKey='settingsFlowLocalHelp';closeModal();render();}
+    async function authenticated(profile,provider='email') {
+      stop();identity=profile;method=provider;connected=false;driveEmail='';completedAt=null;conflict=false;
+      if(seed){seed=false;if(['linked','new','expired'].includes(scenario()))links.set(email(),{driveEmail:email(),valid:scenario()!=='expired',automatic:true,files:false});}
+      const link=links.get(email());
+      if(link?.valid){connected=true;driveEmail=link.driveEmail;automatic=link.automatic;files=link.files;const token=++generation;await hooks.openBackup?.();if(token!==generation)return;if(automatic)run();else{statusKey='settingsFlowReady';detailKey='settingsFlowManual';render();}}
+      else{if(link){statusKey='settingsFlowReconnect';detailKey='settingsFlowReconnectHelp';}render();openModal('consent');}
+    }
+    function signOut() {remember();stop();identity=null;method='';resetConnection();}
+    $("settingsDriveSync").addEventListener('click',run);$("settingsDriveDisconnect").addEventListener('click',()=>openModal('disconnect'));
+    $("settingsFlowResolve").addEventListener('click',()=>openModal('conflict'));
+    $("settingsDriveDemoClose").addEventListener('click',dismiss);modal.addEventListener('click',e=>{if(e.target===modal)dismiss();});
+    modal.addEventListener('cancel',e=>{e.preventDefault();dismiss();});
+    modal.addEventListener('close',()=>{if(modal.open)return;placeReview();if(auth.open)return;const target=returnFocus?.isConnected&&!returnFocus.disabled&&returnFocus.getClientRects().length?returnFocus:settings.open?$("settingsWindowClose"):$("dashboardHeaderProfileToggle");target?.focus({preventScroll:true});});
+    $("settingsDriveAuto").addEventListener('change',()=>{automatic=$("settingsDriveAuto").checked;remember();render();});
+    $("settingsDriveFiles").addEventListener('change',()=>{files=$("settingsDriveFiles").checked;remember();statusKey='settingsDriveDemoChanged';detailKey='settingsFlowLocalHelp';render();});
+    function resetScenario(){signOut();links.clear();accounts.clear();accounts.set('ban@example.com','keepit123');seed=true;hooks.clearSession?.();render();}
+    $("settingsFlowScenario").addEventListener('change',resetScenario);$("settingsFlowReset").addEventListener('click',resetScenario);
+    function hostChanged(){if(!settings.open||panel.hidden){const wasBusy=busy;stop();if(wasBusy)render();}if(modal.open&&hostOpen&&(!settings.open||activePanel()!==hostPanel))closeModal();placeReview();}
+    new MutationObserver(hostChanged).observe(settings,{attributes:true,attributeFilter:['open']});new MutationObserver(placeReview).observe(auth,{attributes:true,attributeFilter:['open']});
+    document.querySelectorAll('.settings-panel-page').forEach(page=>new MutationObserver(hostChanged).observe(page,{attributes:true,attributeFilter:['hidden']}));
+    addEventListener('pagehide',()=>{stop();closeModal();});
+    render();return {sync:render,authenticated,google:()=>chooseGoogle('signin'),signOut,
+      async runFromMenu(){if(busy)return;const token=++generation;closeModal();await hooks.openBackup?.();if(token===generation)run();},
+      accountExists:value=>accounts.has(String(value).trim().toLowerCase())||globalThis.LHN_AUTH_POPUP.accountExists(value),
+      checkAccount(authMode,user,password,retype){const address=String(user).trim().toLowerCase();if(authMode==='login'&&accounts.has(address))return accounts.get(address)===password?{profile:{username:address.split('@')[0],email:address,displayName:t('settingsDriveDemoSessionName')}}:{error:'profileBadCredentials'};return globalThis.LHN_AUTH_POPUP.check(authMode,user,password,retype);},
+      rememberAccount:(address,password)=>accounts.set(String(address).trim().toLowerCase(),password)
+    };
   }
 
   let ai = null, wc = null, drivePreview = null;
-  globalThis.LHN_SETTINGS_PREVIEWS = Object.freeze({ init(kit) { dictionary(); ai = askAI(); wc = wordClass(kit); drivePreview = drive(kit.drive); }, sync() { dictRender?.(); ai?.sync(); wc?.sync(); drivePreview?.sync(); }, signInDemo() { drivePreview?.signIn(); return Boolean(drivePreview); }, signOutDemo() { drivePreview?.signOut(); }, syncDemo() { drivePreview?.runFromMenu(); } });
+  globalThis.LHN_SETTINGS_PREVIEWS = Object.freeze({
+    init(kit) { dictionary(); ai = askAI(); wc = wordClass(kit); drivePreview = drive(kit.drive); },
+    sync() { dictRender?.(); ai?.sync(); wc?.sync(); drivePreview?.sync(); },
+    authenticated:(profile,provider)=>drivePreview?.authenticated(profile,provider),
+    googleDemo:()=>drivePreview?.google(), signOutDemo:()=>drivePreview?.signOut(), syncDemo:()=>drivePreview?.runFromMenu(),
+    accountExists:value=>drivePreview?.accountExists(value) || globalThis.LHN_AUTH_POPUP.accountExists(value),
+    checkAccount:(...args)=>drivePreview?.checkAccount(...args) || globalThis.LHN_AUTH_POPUP.check(...args),
+    rememberAccount:(...args)=>drivePreview?.rememberAccount(...args)
+  });
 })();
