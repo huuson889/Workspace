@@ -1,34 +1,32 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **Bản test 3.5.660:** khôi phục nguyên section/template/render Tài khoản từ3.5.656, không dùng preview Account657–659. Đủ ảnh hồ sơ, tên hiển thị, username, email, tài khoản liên kết, đăng xuất và vùng xóa tài khoản; bỏ khối Drive/Đồng bộ chèn sai vào tab này.
-- Luồng đăng nhập/đăng ký gốc và Google/Drive tùy chọn659 giữ nguyên; Drive ở Sao lưu. Chỉ mô phỏng RAM, không OAuth/backend/upload/backup thật. Tài khoản thử `ban@example.com` / `keepit123`; không dùng mật khẩu thật, xuất cục bộ trước khi gỡ extension.
-- Form Tài khoản dùng controller có sẵn; phiên review chỉnh hồ sơ trong RAM, không ghi đè localprofile cũ. Hồ sơ cục bộ không thuộc review vẫn dùng saveProfile như trước. Bỏ tên review ép cứng để đổi tên hiển thị có hiệu lực.
-- QA660: đối chiếu trực tiếp native markup/style/geometry với656 và kiểm các nút qua HTTP+API fixture; số liệu trong bản ghi660. Chưa nghiệm thu unpacked/CSP/ảnh extension/crop4×/OS/hardware; không dùng HTTP thay xác nhận pixel trên extension thật.
-- DOCX658 người dùng đã xác nhận; giữ nguyên byte renderer/parser/CSS/store/Documents/Reader/OCR và những tính năng không liên quan. Kiểm font/layout phức tạp/notes/công cụ trên extension thật vẫn mở.
+- **Nguồn nháp 3.5.661, chưa phát hành; bản GitHub đã phát hành vẫn3.5.660.** Settings dùng nền tĩnh RAM, bitmap1/4 viewport/tối đa640×480; làm mờ xấp xỉ24px+saturate1.6 một lần, không backdrop sống ở nền chính/ô tìm khi cuộn. Chụp không khả dụng/quá350ms thì nền popup gần đục; resize/theme/ẩn trang bỏ ảnh, lần mở kế tiếp mới chụp lại.
+- Account giữ nguyên UI656 phục hồi660: ảnh/tên/username/email/provider/đăng xuất/vùng xóa. Không thay HTML, vị trí/nút hoặc native form; async open chỉ trì hoãn prepare/show và các entry phụ thuộc tới sau capture, hủy không chạy tiếp Drive/auth.
+- Auth/Drive659 vẫn mô phỏng RAM, không OAuth/upload/backup thật; form/eyes/terms giữ nguyên. `ban@example.com` / `keepit123` chỉ là tài khoản thử, không dùng mật khẩu thật. Luồng Drive tùy chọn và bảo vệ savedlocalprofile giữ nguyên.
+- QA nháp661: controller/canvas/lifecycle bằng API fixture, A/B cuộn trên Dashboard HTTP và đối chiếu Account/Drive; xem bản ghi661 và báo cáo ngoài source. Chưa kiểm captureVisibleTab/ảnh/CSP trên extension thật; Chrome công cụ không mở được chrome://extensions. Không coi fixture là ảnh chụp thật hoặc FPS phần cứng.
+- DOCX658 đã được người dùng xác nhận; các file Documents/Reader/OCR/parser/store và nhãn giữ nguyên. Chưa tạo ZIP661 hoặc đổi main/ZIP660. Deploy key đã được người dùng cấp lại và SSH push dry-run thành công; chỉ lưu nguồn nháp tại `draft/settings-static-glass-3.5.661`, không coi là nghiệm thu/phát hành.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
 ### OCR — chặn nghiệm thu
-- Cần người dùng thử bản 3.5.660: sidebar/popup, cuộn OCR và scan/khung trên PDF gây lỗi trong extension thật; HTTP đã đo nhưng chưa có nghiệm thu bằng ảnh/video extension.
-- Cần môi trường unpacked thật để kiểm CSP/worker/model/permission; Chrome công cụ hiện chặn chrome://extensions.
+- Cần người dùng thử bản 3.5.660: sidebar/popup, cuộn OCR và scan/khung trên PDF gây lỗi trong extension thật; HTTP đã đo nhưng chưa có nghiệm thu bằng ảnh/video extension. Cần unpacked thật kiểm CSP/worker/model/permission; Chrome công cụ chặn chrome://extensions.
 - Cần PNG extension634 1512/390 sáng/tối, crop 4× và so pixel/trạng thái với demo; mới có DOM/số đo HTTP. Kiểm lại hai lỗi HTTP Documents/OCR trong môi trường extension thật.
 - Kiểm profile/thiết bị/tệp thực, PDF xoay/mật khẩu/lớn/hỏng, clipboard, note anchors cũ/mới, dịch/TTS/AI và fidelity Office phức tạp và picker/OS drag extension634; người dùng đã xác nhận632 kéo thả bình thường, không còn coi632 là lỗi chặn. Mẫu ảnh Việt/Hàn tổng hợp đã chạy; Hàn còn lỗi đọc giống demo trên cùng byte PNG.
 - Bản test được đóng gói theo xác nhận của người dùng; chỉ nâng trạng thái nghiệm thu sau khi kiểm đủ unpacked/ảnh, không dùng phép đo HTTP thay ảnh/pixel.
 ### Cần người dùng xác nhận
 - 651: thử cuộn Tổng quan lặp lại trên thiết bị thật;652vệtxanhPDFđượcngườidùngkhen/xácnhận,songchưaQAOSclipboard/unpacked.
-- ScrollTàiliệu641: thửHome→Documents,resize/cuộnđáy,mở/đóngfile trên extensionthật;HTTPđãcoframeđúnglibrary,chưaunpacked/ảnhpixel.
-- 644thayquyếtđịnhđáy640:Keepitoverlaymọitabkhôngđẩyfooter,cầnuserxácnhậnextensionthật;chưahardware/crop4×.
+- ScrollTàiliệu641: thửHome→Documents,resize/cuộnđáy,mở/đóngfile trên extensionthật;HTTPđãcoframeđúnglibrary,chưaunpacked/ảnhpixel. 644thayquyếtđịnhđáy640:Keepitoverlaymọitabkhôngđẩyfooter,cầnuserxácnhậnextensionthật;chưahardware/crop4×.
 - Nền638: kiểm tab Tài liệu đồng bộ vùng trên khi đổi tab/theme trên extension thật; HTTP đã đối chiếu màu, chưa ảnhcrop4×.
 - Chú thích636: kiểm hover/chạm/kéo, sáng-tối và vị trí trên extension thật; HTTP mới là kiểm UI có fixture, chưa ảnh/crop4×.
 - DOCX658 đã được người dùng xác nhận; tiếp tục kiểm font/layout phức tạp, chọn chữ + notes cũ/mới, dịch/TTS/AI trên extension thật; HTTP đã qua nhưng chưa có ảnh/crop4×/CSP/OS drop.
 - Home/dashboard: giữ hay tắt popup giới thiệu thanh; Documents 3.5.503: thử lại mở/nhập/bôi đen để đóng lỗi 3.5.483–502; kéo-thả: xác nhận lại 3.5.491+.
 ### Tiếp theo
+- Settings661 nháp: kiểm chụp thật Chrome/Firefox top-level, iframe fallback, ảnh1512/390 sáng/tối/crop4×/màu và độ trễ mở/cuộn thiết bị thật; deploy key đã cấp lại, chỉ lưu nhánh nháp riêng trước khi nghiệm thu. Chưa phát hành snapshot/ZIP.
 - Account660/Drive659: thử UI Tài khoản phục hồi656 và luồng đã duyệt trên extension thật; vẫn chỉ RAM mô phỏng. Triển khai thật cần OAuth/ID ổn định, version/merge/tombstone/conflict, tệp gốc tùy chọn, auto60s/5phút và kiểm cài lại/2thiếtbị/Drive thật; xem `docs/pending-notes.md`.
 - Speaking vào danh sách Thùng rác sau Dictation; Documents Batch 3 bỏ VIEWPORT/đo cao, thêm OPEN_RESULT và chuyển entry sang dashboard.
 ### Các việc mở cũ khác
 - Kiểm Documents 3.5.597–611, UI 3.5.593, popup 3.5.586 và Dictation thực; giữ toàn bộ điều kiện cũ tại `docs/pending-notes.md`.
 - Highlight ẩn/điều hướng ↑↓ chưa triển khai; LICENSE/PRIVACY chưa đủ điều kiện phát hành công khai.
-
 ## 3. Ràng buộc & quyết định
 - **Áp dụng demo:** chỉ giữ bố cục/luồng đã duyệt. Reader, chọn chữ, Ghi chú, từ điển và Hỏi AI phải dùng module UI/controller/dữ liệu hiện có của app, theo cài đặt chung; không bê các công cụ mô phỏng thành bộ riêng.
 - Giữ nguyên UI, layout, văn bản hiện có. Chỉ thêm mới khi được yêu cầu.
@@ -43,7 +41,7 @@
 
 ## 4. Cấu trúc và kiến trúc dự án
 
-Account660 dùng lại nguyên section/render656; review profile edits chỉ RAM, không đổi storageAPI. Sign-in/Drive659: form gốc + shared `auth-popup.js` → RAM bridge trong `settings-ui.js:drive()`; `dashboard.js` giữ native entry/form/profile presentation; link Drive độc lập identity, generation token hủy việc cũ. Không nối OAuth/backend/storage. Xem `docs/modules/dashboard.md`.
+Settings661 nháp: `settings-ui.js:staticGlass` mở bất đồng bộ qua `SETTINGS_UI.openSettings`; browser.tabs chụp duy nhất own top-level Dashboard đã kiểm current/active/window/URL, token/lifecycle hủy race. Bitmap RAM/Blob URL, blur CPU một lần trên ảnh nhỏ, CSS pseudo không backdrop sống; fallback gần đục, không thêm quyền/router/storage/network. Các entry Backup/auth/Documents chờ kết quả mở. Account660 dùng lại nguyên section/render656; review profile edits chỉ RAM, không đổi storageAPI. Sign-in/Drive659: form gốc + shared `auth-popup.js` → RAM bridge trong `settings-ui.js:drive()`; `dashboard.js` giữ native entry/form/profile presentation; link Drive độc lập identity, generation token hủy việc cũ. Không nối OAuth/backend/storage. Xem `docs/modules/dashboard.md`.
 
 DOCX: `documents-renderers.office()` → parser local `vendor/office/docx-preview-keepit.mjs` + `documents-docx.mjs:createDocxLayout`; secure detached DOM/CSS → measurement/layout → app `.para/.en`. Xem `docs/documents.md` cho lifecycle/guard/limits.
 
@@ -157,7 +155,7 @@ Overlay Web + YouTube title bar ──> shared/site-icons.js (LHN_SITE_ICONS) �
 Dictation YouTube/Web + Dashboard Dictation + Highlights & Notes sources ──> shared/thumbnails.js (LHN_THUMBNAILS) ──> shared URL/fallback/load logic
 Dashboard sidebar: mặc định mở 220px; nút pin chuyển 220px/56px trong flex layout để vùng nội dung trượt theo; nút pin hiện khi hover lúc menu thu gọn, avatar popover và hai nút theme giữ luồng hiện có
 Dashboard shared header648: avatar32px chung renderer/sidebar; một `#profileMenu` cũ, `toggleDashboardProfileMenu` chọn anchorheader/sidebar. Headerportalbody/fixed/clampviewport, resize/cuộn/đổitabđóng;Settings plan.set đồngbộnhãnSVGgóitrongmenu,649dùngchungCSSbadgeSettingsởbênphảiidentity/thaycloud. Khôngthêmaccountstore/menu/authhandlerkhác.
-Dashboard Settings ── ô tìm (`initSettingsSearch`) ──> shared/search (`LHN_INDEX_SEARCH`, debounce 200 ms)
+Dashboard Settings ── `SETTINGS_UI.openSettings` → own-tab capture/blur RAM một lần hoặc nền nhẹ → prepare/showModal; close/resize/theme/pagehide revoke Blob URL. Ô tìm (`initSettingsSearch`) ──> shared/search (`LHN_INDEX_SEARCH`, debounce 200 ms)
                       └──> chỉ bật/tắt class tạm (`is-searching`, `has-search-match`, `settings-search-hidden`)
                            trên hàng/nhóm/tab và bọc kết quả trong `mark.lhn-search-match` (cùng kiểu tô sáng Dashboard/sidebar);
                            không đổi `hidden` hay state; Esc, đổi tab, đóng hộp thoại thì gỡ mark và xóa class
@@ -195,6 +193,12 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 ## 5. Nhật ký
 
 Nhật ký cũ: `docs/changelog/ocr-clean-base-history.md`.
+
+**2026-11-26 | v3.5.661 | Arena sửa:**
+
+- Tóm tắt: BẢN NHÁP CHƯA PHÁT HÀNH. Người dùng chấp nhận nền Settings tĩnh để ưu tiên cuộn. Chụp own top-level Dashboard trước showModal, không chụp iframe/host; kiểm active tab/window/URL trước/sau và hủy khi activation/navigation/focus/Escape/resize/theme/pagehide. Bitmap1/4/tối đa640×480; Gaussian xấp xỉ ba box-pass CPU+saturate/dim một lần, chỉ Blob URL RAM, revoke khi đóng/invalidated. Timeout350ms/lỗi/không hỗ trợ/popup handoff chưa focus dùng nền gần đục, không quay về blur sống. Nền chính và search không backdrop sống; search band đục tránh chữ chạy xuyên qua. Không đổi Account656/layout/nút; native auth/Drive/Documents entry chờ mở xong và dừng nếu hủy.
+- File: `js/dashboard/settings-ui.js`, `js/dashboard/dashboard.js`, `css/dashboard/settings.css`, manifest661, PROJECT và `docs/modules/dashboard.md`; chuyển nguyên bản ghi630 sang archive, giữ30mục. Không sửa HTML/nhãn/DOCX/Reader/OCR/storage/backend/quyền.
+- Kiểm tra: QA chi tiết tại `/home/user/qa-static-glass-661/REPORT.md` (ngoài ZIP): controller/canvas API fixture, blur tham chiếu độc lập, Account A/B204check/12mẫu1512/390×sáng/tối×vi/en/ko, auth/Drive47check1512sángvi fallback +47check390tốiko capture-fixture, deferred entry15check, A/B scroll12trial và kiểm mode/geometry. Có timeout trong fixture tải nặng: dự phòng nhẹ đúng thiết kế, không tuyên bố mọi lần đều có ảnh. HTTP/synthetic capture/focus/protocol-iframe bypass KHÔNG kiểm được captureVisibleTab/permission/CSP/ảnh extension thật/crop4×/GPU/phần cứng/Firefox. Chromium source có nhánh cho own-extension capture, chưa phải kiểm runtime. Deploy key đã cấp lại và push dry-run SSH thành công; commit/push chỉ nhánh `draft/settings-static-glass-3.5.661`, không main/ZIP vì snapshot chưa nghiệm thu unpacked; bản đã phát hành vẫn660. Không phát hành lại live-detached661 đã bị loại.
 
 **2026-11-26 | v3.5.660 | Arena sửa:**
 
@@ -380,9 +384,3 @@ Nhật ký cũ: `docs/changelog/ocr-clean-base-history.md`.
 - Tóm tắt: khung kéo thả Dashboard phủ toàn bộ bên phải dưới header, chừa sidebar; viewer phủ cả rail/stage/pager, chừa vBar. Portal một dropAll gốc ra body Dashboard same-origin để thoát clipping iframe/lớp công cụ nổi cha (fullscreen giữ tại document gốc), đo vùng visible thay100vh của iframe; viền12px bo24px, icon/nhãn căn giữa, label dropOpen en/vi/ko riêng. Đóng khi drop/leave/dragend/Escape/blur/ẩn trang/đổi route; không đổi importer, Office630/PDF/OCR/controller/store. Deferred iframe resize tránh feedback observer.
 - File: `documents.js`, `dashboard.js`, `documents.css`, CSS dùng chung mới `documents-drop.css`, hai HTML entry, `languages.js`, manifest, PROJECT/OPT/docs.
 - Kiểm tra:66 kiểm tra HTTP dashboard+viewer mã thật với shim API/protocol và synthetic DragEvents:1512/900/390 × sáng/tối, nested enter/leave, text-only bỏ qua, resize đang kéo, cuộn, sidebar pin, hit-test đáy/thanh nổi, Escape/route change và drop DOCX mở viewer. 32 nhóm Office/PDF hồi quy qua HTTP không lỗi; node syntax3file, vendor220hash, tools10tests và diff-check qua. Final console.error/pageerror rỗng. QA `/home/user/qa-keepit-631`; không phải drag từ OS/Downloads, chưa unpacked631/extension screenshot/crop4×/pixel/fullscreen acceptance. Các kiểm định Office630 giữ nguyên phạm vi đã ghi, không tuyên bố nghiệm thu extension thật.
-
-**2026-11-26 | v3.5.630 | Arena sửa:**
-
-- Tóm tắt: theo lựa chọn người dùng, tích hợp đọc DOCX/PPTX trực tiếp, không convert PDF/server. PPTX mới đọc OOXML slide/layout/master/theme, custom path/group/preset/raster/notes và lớp chữ DOM chọn được; metadata toàn bộ slide, dựng hình lazy, cache bounded và cancel/dispose. Giữ attachBlocks/controller Dịch/Reader/Notes, file IDs/store/UI/pager/OCR và text thumbnails628. DOCX giữ local docx-preview, thêm chờ ảnh/phông và ZIP/XML/External guard. Không thay HTML sanitizer hoặc nới CSP. Đóng gói Pangolin OFL; cập nhật gợi ý Office en/vi/ko. Không nhúng mẫu/tệp người dùng vào app.
-- File: `documents-pptx.mjs` mới, `documents-renderers.js`, `documents.css`, `languages.js`, font/OFL, manifest và tài liệu. Giữ các bản ZIP trước.
-- Kiểm tra:32 nhóm HTTP app+extension API/protocol shim, PPTX gốc92slide dựng đủ; độc lập2slide có ảnh/ellipse, DOCX2trang/bảng, PDF1trang gốc, malformed/DTD/External/traversal/literal markup/soft break; native viewer, original/read/paging và1512/900/390 sáng/tối. Chuột thật chọn PPTX “Worksho” và DOCX “English text: Keep your ideas…”, launcher hiện. Không gọi mạng dịch/TTS/AI hoặc xác nhận notes persistence/anchor cũ. JS syntax, vendor220hash và tools10tests; console/pageerror rỗng trong QA. Chưa unpacked630/extension screenshots/crop4×/pixel/CSP/permission/touch/profile; không chứng nhận92slide fidelity. QA ngoài source: `/home/user/qa-keepit-630`.
