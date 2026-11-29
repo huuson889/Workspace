@@ -1,11 +1,10 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **Bản test 3.5.661: người dùng yêu cầu đóng ZIP để tải/thử, đưa nguồn + gói lên main từ bản3.5.660. Chưa nghiệm thu extension thật.** Settings dùng nền tĩnh RAM, bitmap1/4 viewport/tối đa640×480; làm mờ xấp xỉ24px+saturate1.6 một lần, không backdrop sống ở nền chính/ô tìm khi cuộn. Chụp không khả dụng/quá350ms thì nền popup gần đục; resize/theme/ẩn trang bỏ ảnh, lần mở kế tiếp mới chụp lại.
-- Account giữ nguyên UI656 phục hồi660: ảnh/tên/username/email/provider/đăng xuất/vùng xóa. Không thay HTML, vị trí/nút hoặc native form; async open chỉ trì hoãn prepare/show và các entry phụ thuộc tới sau capture, hủy không chạy tiếp Drive/auth.
-- Auth/Drive659 vẫn mô phỏng RAM, không OAuth/upload/backup thật; form/eyes/terms giữ nguyên. `ban@example.com` / `keepit123` chỉ là tài khoản thử, không dùng mật khẩu thật. Luồng Drive tùy chọn và bảo vệ savedlocalprofile giữ nguyên.
-- QA661: controller/canvas/lifecycle bằng API fixture, A/B cuộn trên Dashboard HTTP và đối chiếu Account/Drive; xem bản ghi661 và báo cáo ngoài source. Chưa kiểm captureVisibleTab/ảnh/CSP trên extension thật; Chrome công cụ không mở được chrome://extensions. Không coi fixture là ảnh chụp thật hoặc FPS phần cứng.
-- DOCX658 đã được người dùng xác nhận; các file Documents/Reader/OCR/parser/store và nhãn giữ nguyên. ZIP test661 nằm tại `Keepit-OCR-Zip/Keepit - Optimize Test-v3.5.661.zip`; giữ nhánh nháp `draft/settings-static-glass-3.5.661` làm mốc. Dọn QA vào archive đã kiểm đủ tệp, giữ báo cáo tại `/home/user/Important/qa-3.5.661/`; thư viện workspace chỉ evict sau push/đối chiếu remote, ZIP tải về vẫn đầy đủ offline. Không đổi ZIP cũ.
+- **Bản test3.5.662: lấy nguyên runtime từ ZIP3.5.660 đã xác minh, không vá tiếp661.** Người dùng bác bỏ nền đục661/ảnh36 và yêu cầu sửa từ660. Khôi phục nguyên kính blur24/saturate1.6, ô tìm, palette/alpha, bố cục và hành vi660; bỏ toàn bộ capture/bitmap/timeout/fallbackđục/mở bất đồng bộ của661.
+- Account đúng UI656 phục hồi660; form đăng nhập/đăng ký/eyes/terms và luồng Drive tùy chọn659 giữ nguyên660. Chỉ mô phỏng RAM, không OAuth/backend/upload/backup thật; `ban@example.com` / `keepit123` là tài khoản thử, không dùng mật khẩu thật.
+- DOCX658 đã được người dùng xác nhận. Toàn bộ runtime/assets/HTML/nhãn/Document/Reader/OCR/store lấy nguyên byte660; chỉ manifest662 và tài liệu khác660. Không khẳng định đã tối ưu cuộn: nền tĩnh chưa được áp dụng lại, độ trễ nền kính660 có thể còn.
+- Kiểm tra662: ZIP660 khớp425 Git blob;421 file ngoài manifest/tài liệu nguyên byte660; syntax2JS/diff/221asset,10tooltests và101HTTP checks PASS (1512/390 sáng/tối, glass, đóng/mở, tab, form). `chrome://extensions` bị browser isolated context chặn; chưa nghiệm thu ảnh/crop4×/CSP/GPU/OS trên extension thật. ZIP662 mới riêng trong `Keepit-OCR-Zip/`; giữ mọi ZIP cũ và nhánh nháp661 làm lịch sử, không dùng lại. QA báo cáo tại `/home/user/Important/qa-3.5.662/`; dữ liệu/uploads/archive/khóa không thay đổi.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
 ### OCR — chặn nghiệm thu
@@ -21,7 +20,7 @@
 - DOCX658 đã được người dùng xác nhận; tiếp tục kiểm font/layout phức tạp, chọn chữ + notes cũ/mới, dịch/TTS/AI trên extension thật; HTTP đã qua nhưng chưa có ảnh/crop4×/CSP/OS drop.
 - Home/dashboard: giữ hay tắt popup giới thiệu thanh; Documents 3.5.503: thử lại mở/nhập/bôi đen để đóng lỗi 3.5.483–502; kéo-thả: xác nhận lại 3.5.491+.
 ### Tiếp theo
-- Settings661 bản test ZIP: cần người dùng kiểm chụp thật Chrome/Firefox top-level, iframe fallback, ảnh1512/390 sáng/tối/crop4×/màu và độ trễ mở/cuộn thiết bị thật. Đóng gói theo yêu cầu không đồng nghĩa nghiệm thu snapshot.
+- Settings662: người dùng kiểm kính660 đã phục hồi trên extension thật. Tối ưu cuộn/nền tĩnh chưa triển khai lại; phải giữ hình thức kính660, không fallbackđục, chỉ kết luận sau ảnh/đo trên extension thật.
 - Account660/Drive659: thử UI Tài khoản phục hồi656 và luồng đã duyệt trên extension thật; vẫn chỉ RAM mô phỏng. Triển khai thật cần OAuth/ID ổn định, version/merge/tombstone/conflict, tệp gốc tùy chọn, auto60s/5phút và kiểm cài lại/2thiếtbị/Drive thật; xem `docs/pending-notes.md`.
 - Speaking vào danh sách Thùng rác sau Dictation; Documents Batch 3 bỏ VIEWPORT/đo cao, thêm OPEN_RESULT và chuyển entry sang dashboard.
 ### Các việc mở cũ khác
@@ -41,7 +40,7 @@
 
 ## 4. Cấu trúc và kiến trúc dự án
 
-Settings661 bản test: `settings-ui.js:staticGlass` mở bất đồng bộ qua `SETTINGS_UI.openSettings`; browser.tabs chụp duy nhất own top-level Dashboard đã kiểm current/active/window/URL, token/lifecycle hủy race. Bitmap RAM/Blob URL, blur CPU một lần trên ảnh nhỏ, CSS pseudo không backdrop sống; fallback gần đục, không thêm quyền/router/storage/network. Các entry Backup/auth/Documents chờ kết quả mở. Account660 dùng lại nguyên section/render656; review profile edits chỉ RAM, không đổi storageAPI. Sign-in/Drive659: form gốc + shared `auth-popup.js` → RAM bridge trong `settings-ui.js:drive()`; `dashboard.js` giữ native entry/form/profile presentation; link Drive độc lập identity, generation token hủy việc cũ. Không nối OAuth/backend/storage. Xem `docs/modules/dashboard.md`.
+Account660 dùng lại nguyên section/render656; review profile edits chỉ RAM, không đổi storageAPI. Sign-in/Drive659: form gốc + shared `auth-popup.js` → RAM bridge trong `settings-ui.js:drive()`; `dashboard.js` giữ native entry/form/profile presentation; link Drive độc lập identity, generation token hủy việc cũ. Không nối OAuth/backend/storage. Xem `docs/modules/dashboard.md`.
 
 DOCX: `documents-renderers.office()` → parser local `vendor/office/docx-preview-keepit.mjs` + `documents-docx.mjs:createDocxLayout`; secure detached DOM/CSS → measurement/layout → app `.para/.en`. Xem `docs/documents.md` cho lifecycle/guard/limits.
 
@@ -155,7 +154,7 @@ Overlay Web + YouTube title bar ──> shared/site-icons.js (LHN_SITE_ICONS) �
 Dictation YouTube/Web + Dashboard Dictation + Highlights & Notes sources ──> shared/thumbnails.js (LHN_THUMBNAILS) ──> shared URL/fallback/load logic
 Dashboard sidebar: mặc định mở 220px; nút pin chuyển 220px/56px trong flex layout để vùng nội dung trượt theo; nút pin hiện khi hover lúc menu thu gọn, avatar popover và hai nút theme giữ luồng hiện có
 Dashboard shared header648: avatar32px chung renderer/sidebar; một `#profileMenu` cũ, `toggleDashboardProfileMenu` chọn anchorheader/sidebar. Headerportalbody/fixed/clampviewport, resize/cuộn/đổitabđóng;Settings plan.set đồngbộnhãnSVGgóitrongmenu,649dùngchungCSSbadgeSettingsởbênphảiidentity/thaycloud. Khôngthêmaccountstore/menu/authhandlerkhác.
-Dashboard Settings ── `SETTINGS_UI.openSettings` → own-tab capture/blur RAM một lần hoặc nền nhẹ → prepare/showModal; close/resize/theme/pagehide revoke Blob URL. Ô tìm (`initSettingsSearch`) ──> shared/search (`LHN_INDEX_SEARCH`, debounce 200 ms)
+Dashboard Settings ── ô tìm (`initSettingsSearch`) ──> shared/search (`LHN_INDEX_SEARCH`, debounce 200 ms)
                       └──> chỉ bật/tắt class tạm (`is-searching`, `has-search-match`, `settings-search-hidden`)
                            trên hàng/nhóm/tab và bọc kết quả trong `mark.lhn-search-match` (cùng kiểu tô sáng Dashboard/sidebar);
                            không đổi `hidden` hay state; Esc, đổi tab, đóng hộp thoại thì gỡ mark và xóa class
@@ -193,6 +192,12 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 ## 5. Nhật ký
 
 Nhật ký cũ: `docs/changelog/ocr-clean-base-history.md`.
+
+**2026-11-26 | v3.5.662 | Arena sửa:**
+
+- Tóm tắt: theo yêu cầu rõ ràng “fix lại từ v660” sau ảnh36, lấy ZIP660 đã phát hành SHA256b20ed7eb68f816504572c13db04a8bfca4fb1ba44b2de66239cd46328afd4008 làm gốc, kiểm toàn bộ425 Git blob. Khôi phục nguyên runtime660, không vá chồng661: kính blur24/saturate1.6, search band/alpha, Settings đồng bộ và entry auth/Backup/Documents. Bỏ staticGlass/captureVisibleTab/bitmap/Blob URL/350ms/opaque fallback và async guards của661. Account656/auth+Drive659/DOCX658 giữ nguyên660. Đây là khôi phục giao diện đã duyệt, KHÔNG coi là sửa xong lag hoặc tối ưu nền tĩnh.
+- File: lấy lại nguyên `css/dashboard/settings.css`, `js/dashboard/settings-ui.js`, `js/dashboard/dashboard.js` từ660; mọi runtime/assets khác cũng đối chiếu660. Manifest662 và PROJECT/module guide cập nhật; giữ nguyên lịch sử661, chuyển nguyên bản ghi631 sang archive để giữ30mục. ZIP662 mới riêng, không đổi ZIP cũ; QA ở `/home/user/Important/qa-3.5.662/`.
+- Kiểm tra:425 file gói660 đối chiếu Git blob;421 file runtime/assets/HTML/i18n ngoài manifest/tài liệu bằng660 từng byte, manifest chỉ tăngversion. Syntax2JS/diff/221asset và10tooltests PASS;101HTTP checks PASS, errors[]:1512/390 sáng/tối, native blur24/saturate1.6+alpha.78, khung trong viewport,8lần mở/đóng đồng bộ, chuyển tab/Google+email+password/form. Quan sát kính qua browser HTTP1280; đây không phải so ảnh extension660/662. `chrome://extensions/` bị isolated context chặn, không chạy unpacked. Gói/hash/CRC và remote kiểm riêng trong báo cáo662. Không dùng kết quả hiệu năng65–66% của661 để chứng nhận662; chưa ảnh/crop4×/unpacked/CSP/permission/OS/GPU/device hoặc nghiệm thu cảm giác cuộn. Đóng gói/push và kiểm byte remote riêng sau QA.
 
 **2026-11-26 | v3.5.661 | Arena sửa:**
 
@@ -378,9 +383,3 @@ Nhật ký cũ: `docs/changelog/ocr-clean-base-history.md`.
 - Tóm tắt: theo yêu cầu dứt khoát của người dùng, giải nén trực tiếp ZIP630 đã commit, xác minh SHA256902475970664273dc1227dab2d39dd3afb43707adf04d0fc690f5b43f84f41c6/419file; không lấy631 làm nguồn.631 người dùng xác nhận UI đúng nhưng mọi tệp không mở được.632 chỉ sửa UI bằng bản sao trình bày pointer-none/inert ở Dashboard, giữ nguyên phần tử gốc/event path630, không thêm handler drag/drop và không chuyển FileList giữa document.
 - File: chỉ runtime UI `dashboard.js`, `documents-host.css`, `documents.css`; manifest632 và tài liệu. Toàn bộ `documents.js`/store/renderers/PPTX/HTML/i18n/vendor giữ nguyên byte630; bỏ CSS/portal631. Audit hash từng file và diff UI so với630 trước đóng gói. Giữ ZIP cũ trên main.
 - Kiểm tra: tệp Quarterly Performance người dùng gửi có PK/ZIP DOCX thật,262475byte SHA1ed57730…; renderer630 đọc1trang có “Executive summary”. QA52 kiểm tra HTTP+API/protocol shim qua; browser.upload vào input gốc mở đúng DOCX/ảnh, original DOM identity/presentation-only,1512/900/390 sáng/tối, sidebar/scroll và drop từ context của iframe mở tệp thật ở library/viewer. Phân biệt lỗi fixture File khác realm: JSZip630 từ chối ArrayBuffer của realm khác; không thay parser để né lỗi. Log có2 ResizeObserver notification theo luồng resize630, không gọi error-free; JS syntax/tools10test/vendor220hash qua. Chưa chứng nhận OS Downloads drag/unpacked/extension screenshots/crop4×/CSP/fullscreen/live AI/notes; không tuyên bố lỗi thực đã nghiệm thu. Xem `/home/user/qa-keepit-632`.
-
-**2026-11-26 | v3.5.631 | Arena sửa:**
-
-- Tóm tắt: khung kéo thả Dashboard phủ toàn bộ bên phải dưới header, chừa sidebar; viewer phủ cả rail/stage/pager, chừa vBar. Portal một dropAll gốc ra body Dashboard same-origin để thoát clipping iframe/lớp công cụ nổi cha (fullscreen giữ tại document gốc), đo vùng visible thay100vh của iframe; viền12px bo24px, icon/nhãn căn giữa, label dropOpen en/vi/ko riêng. Đóng khi drop/leave/dragend/Escape/blur/ẩn trang/đổi route; không đổi importer, Office630/PDF/OCR/controller/store. Deferred iframe resize tránh feedback observer.
-- File: `documents.js`, `dashboard.js`, `documents.css`, CSS dùng chung mới `documents-drop.css`, hai HTML entry, `languages.js`, manifest, PROJECT/OPT/docs.
-- Kiểm tra:66 kiểm tra HTTP dashboard+viewer mã thật với shim API/protocol và synthetic DragEvents:1512/900/390 × sáng/tối, nested enter/leave, text-only bỏ qua, resize đang kéo, cuộn, sidebar pin, hit-test đáy/thanh nổi, Escape/route change và drop DOCX mở viewer. 32 nhóm Office/PDF hồi quy qua HTTP không lỗi; node syntax3file, vendor220hash, tools10tests và diff-check qua. Final console.error/pageerror rỗng. QA `/home/user/qa-keepit-631`; không phải drag từ OS/Downloads, chưa unpacked631/extension screenshot/crop4×/pixel/fullscreen acceptance. Các kiểm định Office630 giữ nguyên phạm vi đã ghi, không tuyên bố nghiệm thu extension thật.

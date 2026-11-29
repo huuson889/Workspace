@@ -217,12 +217,11 @@
 
   /* kính mờ như menu ☰ của thanh Keepit (js/shared/theme-tokens.js: kính .78, blur 24px saturate 1.6,
      ô .55 / .08, viền .12) trên mọi thiết bị; icon mục luôn tím (2 cột: không nền icon, mục đang mở tô cả hàng); nút ngôn ngữ dài, thấp, chữ nhỏ () */
-  #dashboardSettingsDialog { --kp-glass: rgba(255, 255, 255, .78); --kp-tile: rgba(255, 255, 255, .55); --kp-line: rgba(0, 0, 0, .12); --kp-field: rgba(255, 255, 255, .6); --kp-field-line: rgba(0, 0, 0, .14); --kp-pop: rgba(255, 255, 255, .94); --kp-blur: none; }
+  #dashboardSettingsDialog { --kp-glass: rgba(255, 255, 255, .78); --kp-tile: rgba(255, 255, 255, .55); --kp-line: rgba(0, 0, 0, .12); --kp-field: rgba(255, 255, 255, .6); --kp-field-line: rgba(0, 0, 0, .14); --kp-pop: rgba(255, 255, 255, .94); --kp-blur: blur(24px) saturate(1.6); }
   html.dark #dashboardSettingsDialog { --kp-glass: rgba(24, 24, 28, .78); --kp-tile: rgba(255, 255, 255, .08); --kp-line: rgba(255, 255, 255, .12); --kp-field: rgba(255, 255, 255, .08); --kp-field-line: rgba(255, 255, 255, .14); --kp-pop: rgba(38, 38, 43, .96); }
-  /* Static glass: RAM-only preblurred viewport bitmap; no live backdrop dependency while scrolling.
-     Missing/invalidated captures use the existing near-opaque popup material, never live blur. */
+  /* kính nằm ở lớp ::before phía sau (không đặt backdrop-filter lên chính hộp thoại: như vậy ô tìm dính bên trong mới làm mờ được đúng nền kính) */
   #dashboardSettingsDialog.dashboard-settings-dialog, html.dark #dashboardSettingsDialog.dashboard-settings-dialog { --kp-set-bg: transparent; --kp-set-tile: var(--kp-tile); --kp-set-line: var(--kp-line); background: transparent; border-color: var(--kp-line); isolation: isolate; }
-  #dashboardSettingsDialog.dashboard-settings-dialog::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background-color: var(--kp-pop); background-image: linear-gradient(var(--kp-glass), var(--kp-glass)), var(--kp-settings-snapshot, none); background-size: auto, var(--kp-settings-snapshot-size, auto); background-position: 0 0, var(--kp-settings-snapshot-position, 0 0); background-repeat: no-repeat; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; }
+  #dashboardSettingsDialog.dashboard-settings-dialog::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--kp-glass); -webkit-backdrop-filter: var(--kp-blur); backdrop-filter: var(--kp-blur); pointer-events: none; }
   #dashboardSettingsDialog::backdrop { background: rgba(0, 0, 0, .4); backdrop-filter: none; }
   /* máy tính (ngang): nền sau nhạt như menu ☰ trên màn rộng → thấy rõ kính */
   @media (orientation: landscape) { #dashboardSettingsDialog::backdrop { background: rgba(0, 0, 0, .16); } }
@@ -503,9 +502,9 @@
     #dashboardSettingsDialog .settings-window-content > .settings-search .settings-search-icon { left: calc(var(--kp-px) + 13px); }
   }
   @media (orientation: landscape) and (max-height: 499.98px) { #dashboardSettingsDialog .settings-window-content { --kp-px: 20px; } }
-  #dashboardSettingsDialog { --kp-band: rgb(248, 248, 251); }
-  html.dark #dashboardSettingsDialog { --kp-band: rgb(30, 30, 35); }
-  #dashboardSettingsDialog .settings-window-content.kp-scrolled > .settings-search { background: var(--kp-band); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask-image: linear-gradient(#000 calc(100% - 12px), transparent); mask-image: linear-gradient(#000 calc(100% - 12px), transparent); }
+  #dashboardSettingsDialog { --kp-band: rgba(248, 248, 251, .86); }
+  html.dark #dashboardSettingsDialog { --kp-band: rgba(30, 30, 35, .86); }
+  #dashboardSettingsDialog .settings-window-content.kp-scrolled > .settings-search { background: var(--kp-band); box-shadow: none; -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); -webkit-mask-image: linear-gradient(#000 calc(100% - 12px), transparent); mask-image: linear-gradient(#000 calc(100% - 12px), transparent); }
 
   /* thẻ quy tắc phát âm: tên ngôn ngữ = cờ + tên bản ngữ + tên tiếng Anh (mờ), như ô chọn */
   #dashboardSettingsDialog .pronunciation-language-heading .kp-lang-title { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }

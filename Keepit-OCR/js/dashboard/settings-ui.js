@@ -1,148 +1,5 @@
 (() => {
-  // Snapshot only our own, top-level Dashboard. No storage, network or background capture route.
-  function staticGlass(dialog) {
-    let pending = null, present = null, abort = null, generation = 0, snapshot = "";
-    const tabs = globalThis.browser?.tabs, windows = globalThis.browser?.windows;
-    const reset = () => {
-      if (snapshot) URL.revokeObjectURL(snapshot);
-      snapshot = "";
-      dialog.style.removeProperty("--kp-settings-snapshot");
-      dialog.style.removeProperty("--kp-settings-snapshot-size");
-      dialog.style.removeProperty("--kp-settings-snapshot-position");
-    };
-    const position = () => {
-      if (!snapshot || !dialog.open) return;
-      // offset* excludes the opening scale animation; the bitmap stays behind foreground scrollers.
-      dialog.style.setProperty("--kp-settings-snapshot-position", `${-dialog.offsetLeft - dialog.clientLeft}px ${-dialog.offsetTop - dialog.clientTop}px`);
-    };
-    const cancel = () => { generation++; abort?.(); reset(); };
-    dialog.addEventListener("close", () => { if (!dialog.open) cancel(); });
-    addEventListener("pagehide", cancel);
-    addEventListener("resize", cancel); // stale viewport/theme -> light fallback, never recapture an open dialog
-    globalThis.visualViewport?.addEventListener("resize", cancel);
-    document.addEventListener("visibilitychange", () => { if (document.hidden) cancel(); });
-    document.addEventListener("keydown", event => { if (pending && event.key === "Escape") cancel(); }, true);
-    new MutationObserver(records => {
-      if (records.some(record => !!record.oldValue?.split(/\s+/).includes("dark") !== document.documentElement.classList.contains("dark"))) cancel();
-    }).observe(document.documentElement, { attributes:true, attributeFilter:["class"], attributeOldValue:true });
-    new ResizeObserver(position).observe(dialog);
-    dialog.addEventListener("transitionend", position);
-    // Three separable box passes approximate Gaussian blur on a tiny bitmap; no live GPU filter.
-    function blurPixels(pixels, width, height, sigma) {
-      const low = Math.floor(Math.sqrt(4 * sigma * sigma + 1)) | 1;
-      const lower = low > Math.sqrt(4 * sigma * sigma + 1) ? low - 2 : low;
-      const count = Math.round((12 * sigma * sigma - 3 * lower * lower - 12 * lower - 9) / (-4 * lower - 4));
-      const temp = new Uint8ClampedArray(pixels.length);
-      function pass(source, target, radius, horizontal) {
-        const length = horizontal ? width : height, lines = horizontal ? height : width;
-        const step = horizontal ? 4 : width * 4, divisor = 2 * radius + 1;
-        for (let line = 0; line < lines; line++) {
-          const base = horizontal ? line * width * 4 : line * 4;
-          let red = source[base] * (radius + 1), green = source[base + 1] * (radius + 1);
-          let blue = source[base + 2] * (radius + 1), alpha = source[base + 3] * (radius + 1);
-          for (let i = 1; i <= radius; i++) {
-            const at = base + Math.min(length - 1, i) * step;
-            red += source[at]; green += source[at + 1]; blue += source[at + 2]; alpha += source[at + 3];
-          }
-          for (let i = 0; i < length; i++) {
-            const at = base + i * step, before = base + Math.max(0, i - radius) * step;
-            const after = base + Math.min(length - 1, i + radius + 1) * step;
-            target[at] = red / divisor; target[at + 1] = green / divisor;
-            target[at + 2] = blue / divisor; target[at + 3] = alpha / divisor;
-            red += source[after] - source[before]; green += source[after + 1] - source[before + 1];
-            blue += source[after + 2] - source[before + 2]; alpha += source[after + 3] - source[before + 3];
-          }
-        }
-      }
-      for (let i = 0; i < 3; i++) {
-        const radius = Math.max(0, ((i < count ? lower : lower + 2) - 1) / 2);
-        pass(pixels, temp, radius, true); pass(temp, pixels, radius, false);
-      }
-    }
-    function open(show) {
-      if (dialog.open) { show(); return Promise.resolve(true); }
-      present = show;
-      if (pending) return pending;
-      reset();
-      // Embedded settings never capture a host page. Unsupported/unfocused popup handoffs open with light fallback.
-      if (window.top !== window || document.documentElement.classList.contains("kp-embed") ||
-          !/^(chrome|moz)-extension:$/.test(location.protocol) || !tabs?.getCurrent || !tabs?.captureVisibleTab ||
-          !tabs?.onActivated || !tabs?.onUpdated || !tabs?.onRemoved || !windows?.onFocusChanged || document.hidden || !document.hasFocus()) {
-        present = null; show(); return Promise.resolve(true);
-      }
-      const token = ++generation, width = innerWidth, height = innerHeight;
-      const valid = () => token === generation && !document.hidden && document.hasFocus() && !dialog.open &&
-        innerWidth === width && innerHeight === height && !document.querySelector("dialog:modal");
-      let expired = false, image = null, timer = 0, ownTab = null;
-      const invalidate = cancel;
-      const activated = info => { if (!ownTab || info.windowId === ownTab.windowId) invalidate(); };
-      const updated = (id, change) => { if (!ownTab || id === ownTab.id && (change.url || change.status === "loading")) invalidate(); };
-      const removed = id => { if (!ownTab || id === ownTab.id) invalidate(); };
-      const focused = id => { if (!ownTab || id !== ownTab.windowId) invalidate(); };
-      tabs.onActivated.addListener(activated); tabs.onUpdated.addListener(updated); tabs.onRemoved.addListener(removed);
-      windows.onFocusChanged.addListener(focused);
-      const cleanup = () => {
-        expired = true; abort = null; clearTimeout(timer);
-        if (image) { image.src = ""; image = null; }
-        tabs.onActivated.removeListener(activated); tabs.onUpdated.removeListener(updated); tabs.onRemoved.removeListener(removed);
-        windows.onFocusChanged.removeListener(focused);
-      };
-      const capture = async () => {
-        ownTab = await tabs.getCurrent();
-        const ownPage = browser.runtime.getURL("pages/dashboard.html");
-        const matches = tab => tab?.id === ownTab?.id && tab?.windowId === ownTab?.windowId && tab?.active &&
-          !tab.pendingUrl && tab.url === location.href && tab.url.split(/[?#]/)[0] === ownPage;
-        if (expired || !valid() || !matches(ownTab)) return null;
-        if (!matches((await tabs.query({ active:true, windowId:ownTab.windowId }))[0]) || expired || !valid()) return null;
-        const data = await tabs.captureVisibleTab(ownTab.windowId, { format:"png" });
-        // Activation/navigation/focus guards discard a capture if the active tab changed even briefly.
-        if (expired || !valid() || !matches((await tabs.query({ active:true, windowId:ownTab.windowId }))[0])) return null;
-        if (typeof data !== "string" || !data.startsWith("data:image/png;base64,")) return null;
-        image = new Image(); image.src = data; await image.decode();
-        if (expired || !valid()) return null;
-        const source = image;
-        if (!source.naturalWidth || Math.abs(source.naturalWidth / source.naturalHeight - width / height) > .03) return null;
-        const scale = Math.min(.25, 640 / width, 480 / height), w = Math.ceil(width * scale), h = Math.ceil(height * scale), pad = Math.ceil(72 * scale);
-        const edge = document.createElement("canvas"), output = document.createElement("canvas");
-        edge.width = w + 2 * pad; edge.height = h + 2 * pad; output.width = w; output.height = h;
-        try {
-          const ctx = edge.getContext("2d", { willReadFrequently:true }), out = output.getContext("2d");
-          if (!ctx || !out) return null;
-          // Extend edge pixels before the one-time blur, including maximized/window-edge glass.
-          const sx = [0, 0, source.naturalWidth - 1], sy = [0, 0, source.naturalHeight - 1];
-          const sw = [1, source.naturalWidth, 1], sh = [1, source.naturalHeight, 1];
-          const dx = [0, pad, pad + w], dy = [0, pad, pad + h], dw = [pad, w, pad], dh = [pad, h, pad];
-          for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) ctx.drawImage(source, sx[x], sy[y], sw[x], sh[y], dx[x], dy[y], dw[x], dh[y]);
-          const bitmap = ctx.getImageData(0, 0, edge.width, edge.height), pixels = bitmap.data;
-          blurPixels(pixels, edge.width, edge.height, 24 * scale);
-          const dim = matchMedia("(orientation: landscape)").matches && height >= 500 ? .84 : .6;
-          for (let i = 0; i < pixels.length; i += 4) {
-            const gray = .213 * pixels[i] + .715 * pixels[i + 1] + .072 * pixels[i + 2];
-            for (let channel = 0; channel < 3; channel++) pixels[i + channel] = Math.max(0, Math.min(255, gray + 1.6 * (pixels[i + channel] - gray))) * dim;
-          }
-          out.putImageData(bitmap, -pad, -pad);
-          return await new Promise(resolve => output.toBlob(resolve, "image/png"));
-        } finally { edge.width = edge.height = output.width = output.height = 0; }
-      };
-      pending = (async () => {
-        try {
-          const blob = await Promise.race([capture().catch(() => null), new Promise(resolve => { abort = () => resolve(null); }), new Promise(resolve => { timer = setTimeout(() => { expired = true; resolve(null); }, 350); })]);
-          if (!valid()) return false;
-          if (blob && !expired) {
-            snapshot = URL.createObjectURL(blob);
-            dialog.style.setProperty("--kp-settings-snapshot", `url("${snapshot}")`);
-            dialog.style.setProperty("--kp-settings-snapshot-size", `${width}px ${height}px`);
-          }
-          present?.(); position(); return true;
-        } catch { reset(); return false; }
-        finally { cleanup(); pending = present = null; }
-      })();
-      return pending;
-    }
-    return open;
-  }
   function create({ $, document, languages, t, getCurrentLanguage, onLanguageChange, escapeHtml }) {
-    const openSettings = staticGlass($("dashboardSettingsDialog"));
     const languageLabel = language => `${language.flag} ${language.name} - ${language.native}`;
     // nút đang đóng: hiện cờ + tên bản ngữ + tên tiếng Anh (mờ, chỉ khi đủ chỗ — không bao giờ cắt "…"); bấm = ô tìm như cũ
     function paintLanguage(language) {
@@ -306,7 +163,7 @@
       dialog.querySelectorAll("[data-settings-tab]").forEach(button => button.addEventListener("click", reset));
       dialog.addEventListener("close", reset);
     }
-    return Object.freeze({ openSettings, initLanguagePicker, syncLanguagePicker, closeLanguagePicker, renderLanguageOptions, renderWebsiteList, syncReaderControls, initSettingsSearch });
+    return Object.freeze({ initLanguagePicker, syncLanguagePicker, closeLanguagePicker, renderLanguageOptions, renderWebsiteList, syncReaderControls, initSettingsSearch });
   }
   globalThis.LHN_DASHBOARD_SETTINGS_UI = Object.freeze({ create });
 })();
@@ -883,7 +740,7 @@
       } else if(mode==='permission') {
         body.innerHTML=googleHeader()+chip(selected)+button('settingsFlowChangeGoogle','settingsFlowChangeGoogle')+`<div class="settings-flow-permissions"><h3>${t('settingsFlowAllowKeepit')}</h3><ul><li>${t('settingsFlowReadDrive')}</li><li>${t('settingsFlowWriteDrive')}</li></ul></div>`+p('settingsFlowGrantHelp')+actions(button('settingsFlowDeny','settingsDriveDemoCancel')+button('settingsFlowAllow','settingsFlowAllow',true));
         $("settingsFlowChangeGoogle").onclick=()=>chooseGoogle('drive');$("settingsFlowDeny").onclick=()=>{closeModal();statusKey='settingsDriveDisconnected';detailKey='settingsFlowDenied';render();};
-        $("settingsFlowAllow").onclick=async()=>{driveEmail=selected;connected=true;automatic=true;files=false;completedAt=null;links.set(email(),{driveEmail,valid:true,automatic,files});closeModal();const token=++generation;const opened=await hooks.openBackup?.();if(opened!==false&&token===generation)run();};
+        $("settingsFlowAllow").onclick=async()=>{driveEmail=selected;connected=true;automatic=true;files=false;completedAt=null;links.set(email(),{driveEmail,valid:true,automatic,files});closeModal();const token=++generation;await hooks.openBackup?.();if(token===generation)run();};
       } else if(mode==='disconnect') {
         body.innerHTML=p('settingsDriveDemoDisconnectHelp')+actions(button('settingsDriveDemoCancel','settingsDriveDemoCancel')+button('settingsDriveDemoConfirm','settingsDriveDemoDisconnect',true));
         $("settingsDriveDemoCancel").onclick=closeModal;$("settingsDriveDemoConfirm").onclick=()=>{links.delete(email());resetConnection();};
@@ -912,7 +769,7 @@
       stop();identity=profile;method=provider;connected=false;driveEmail='';completedAt=null;conflict=false;
       if(seed){seed=false;if(['linked','new','expired'].includes(scenario()))links.set(email(),{driveEmail:email(),valid:scenario()!=='expired',automatic:true,files:false});}
       const link=links.get(email());
-      if(link?.valid){connected=true;driveEmail=link.driveEmail;automatic=link.automatic;files=link.files;const token=++generation;const opened=await hooks.openBackup?.();if(opened===false||token!==generation)return;if(automatic)run();else{statusKey='settingsFlowReady';detailKey='settingsFlowManual';render();}}
+      if(link?.valid){connected=true;driveEmail=link.driveEmail;automatic=link.automatic;files=link.files;const token=++generation;await hooks.openBackup?.();if(token!==generation)return;if(automatic)run();else{statusKey='settingsFlowReady';detailKey='settingsFlowManual';render();}}
       else{if(link){statusKey='settingsFlowReconnect';detailKey='settingsFlowReconnectHelp';}render();openModal('consent');}
     }
     function signOut() {remember();stop();identity=null;method='';resetConnection();}
@@ -930,7 +787,7 @@
     document.querySelectorAll('.settings-panel-page').forEach(page=>new MutationObserver(hostChanged).observe(page,{attributes:true,attributeFilter:['hidden']}));
     addEventListener('pagehide',()=>{stop();closeModal();});
     render();return {sync:render,authenticated,google:()=>chooseGoogle('signin'),signOut,
-      async runFromMenu(){if(busy)return;const token=++generation;closeModal();const opened=await hooks.openBackup?.();if(opened!==false&&token===generation)run();},
+      async runFromMenu(){if(busy)return;const token=++generation;closeModal();await hooks.openBackup?.();if(token===generation)run();},
       accountExists:value=>accounts.has(String(value).trim().toLowerCase())||globalThis.LHN_AUTH_POPUP.accountExists(value),
       checkAccount(authMode,user,password,retype){const address=String(user).trim().toLowerCase();if(authMode==='login'&&accounts.has(address))return accounts.get(address)===password?{profile:{username:address.split('@')[0],email:address,displayName:t('settingsDriveDemoSessionName')}}:{error:'profileBadCredentials'};return globalThis.LHN_AUTH_POPUP.check(authMode,user,password,retype);},
       rememberAccount:(address,password)=>accounts.set(String(address).trim().toLowerCase(),password)
