@@ -708,11 +708,6 @@
       panel.querySelector('.settings-drive-card').dataset.simulating = String(busy);
       $("settingsDriveProgress").hidden = !busy; const progress = busy ? Math.min(95,15+phase*16) : 0;
       $("settingsDriveProgress").setAttribute('aria-valuenow',String(progress)); $("settingsDriveProgressFill").style.width = progress+'%';
-      if ($("settingsAccountDriveSummary")) {
-        $("settingsAccountDriveSummary").textContent = t(connected ? 'settingsFlowConnected' : invalid ? 'settingsFlowReconnect' : 'settingsDriveDisconnected');
-        $("settingsAccountDriveDetail").textContent = t(connected ? 'settingsFlowAcrossDevices' : invalid ? 'settingsFlowReconnectHelp' : 'settingsFlowConsentHelp');
-        $("settingsAccountPreviewSync").disabled = busy;
-      }
       $("settingsFlowConflict").hidden = !conflict;
       $("settingsFlowLabel").textContent = t('settingsFlowReview');
       review.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));

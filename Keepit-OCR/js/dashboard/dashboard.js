@@ -72,7 +72,6 @@ function setDisabledTooltip(control, anchor = control, reason = "") {
 }
 function profileUsername(profile = demoProfile) { return String(profile?.username || "huson").replace(/^@+/, "").split("@")[0]; }
 function profileDisplayName(profile = demoProfile) {
-  if (drivePreviewSession && profile === demoProfile) return t("settingsDriveDemoSessionName");
   const displayName = String(profile?.displayName || "").trim();
   if (displayName) return displayName;
   const username = String(profile?.username || "").trim().replace(/^@+/, "");
@@ -316,18 +315,14 @@ function refreshDashboardSettings() {
   upgradeTab.hidden = !demoProfile;
   upgradeTab.style.display = demoProfile ? "" : "none";
   if (!demoProfile && document.querySelector('[data-settings-panel="upgrade"].is-active')) showDashboardSettingsPanel("account");
-  const accountState = $("settingsAccountState"), accountMode = drivePreviewSession ? "preview" : demoProfile ? "signed-in" : "guest";
+  const accountState = $("settingsAccountState"), accountMode = demoProfile ? "signed-in" : "guest";
   if (accountState.dataset.mode !== accountMode) {
-    const template = $(drivePreviewSession ? "settingsAccountPreviewTemplate" : demoProfile ? "settingsAccountSignedInTemplate" : "settingsAccountGuestTemplate");
+    const template = $(demoProfile ? "settingsAccountSignedInTemplate" : "settingsAccountGuestTemplate");
     accountState.replaceChildren(template.content.cloneNode(true));
     accountState.dataset.mode = accountMode;
   }
   accountState.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
-  if (drivePreviewSession) {
-    accountState.querySelector("#settingsAccountPreviewEmail").textContent = String(demoProfile.email || "");
-    accountState.querySelector("#settingsAccountPreviewMethod").textContent = t(demoProfile.previewProvider === "google" ? "settingsFlowSignedGoogle" : "settingsFlowSignedEmail");
-  }
-  if (demoProfile && !drivePreviewSession) {
+  if (demoProfile) {
     accountState.querySelector("#settingsAccountDisplayName").value = demoProfile.displayName || "";
     accountState.querySelector("#settingsAccountUsername").value = profileUsername();
     const picturePreview = accountState.querySelector("#settingsAccountPicturePreview");
@@ -3866,7 +3861,6 @@ $("profileMenuAccountHost").addEventListener("click", e => { if (e.target.closes
 $("profileOpenSettings").addEventListener("click", openDashboardSettings);
 $("settingsAccountState").addEventListener("click", async event => {
   if (event.target.closest("#settingsAccountSignIn")) { openProfileAuth("login"); return; }
-  if (event.target.closest("#settingsAccountPreviewSync")) { void LHN_SETTINGS_PREVIEWS.syncDemo(); return; }
   if (event.target.closest("#settingsAccountSignOut")) { await signOutDemoProfile(); return; }
   if (event.target.closest("#settingsProfilePictureOpen")) { openAvatarDialog(); return; }
   if (event.target.closest("#settingsAccountChangeEmail")) {
@@ -3875,21 +3869,21 @@ $("settingsAccountState").addEventListener("click", async event => {
     const email = field.value.trim();
     if (!demoProfile || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
     demoProfile = { ...demoProfile, email };
-    await LHN_ACCOUNT.saveProfile(browser, demoProfile);
+    if (!drivePreviewSession) await LHN_ACCOUNT.saveProfile(browser, demoProfile);
     delete field.dataset.editing; refreshDashboardSettings(); renderProfileMenu(); toast(t("settingsSaved")); return;
   }
   if (event.target.closest("#settingsAccountSaveName")) {
     const displayName = $("settingsAccountState").querySelector("#settingsAccountDisplayName").value.trim();
     if (!demoProfile || !displayName) return;
     demoProfile = { ...demoProfile, displayName };
-    await LHN_ACCOUNT.saveProfile(browser, demoProfile);
+    if (!drivePreviewSession) await LHN_ACCOUNT.saveProfile(browser, demoProfile);
     renderProfileMenu(); refreshDashboardSettings(); toast(t("settingsSaved")); return;
   }
   if (event.target.closest("#settingsAccountSaveUsername")) {
     const username = $("settingsAccountState").querySelector("#settingsAccountUsername").value.trim().replace(/^@+/, "");
     if (!demoProfile || !username) return;
     demoProfile = { ...demoProfile, username };
-    await LHN_ACCOUNT.saveProfile(browser, demoProfile);
+    if (!drivePreviewSession) await LHN_ACCOUNT.saveProfile(browser, demoProfile);
     renderProfileMenu(); refreshDashboardSettings(); toast(t("settingsSaved")); return;
   }
   if (event.target.closest("#settingsAccountDelete")) {
@@ -3901,14 +3895,16 @@ $("settingsAccountState").addEventListener("click", async event => {
 $("settingsAccountState").addEventListener("change", async event => {
   const input = event.target.closest("#settingsProfilePictureFile"), file = input?.files?.[0];
   if (!file || !file.type.startsWith("image/") || !demoProfile) return;
+  const profile = demoProfile;
   try {
     const bitmap = await createImageBitmap(file);
+    if (demoProfile !== profile) { bitmap.close(); return; }
     const scale = Math.min(1, 256 / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(bitmap.width * scale)); canvas.height = Math.max(1, Math.round(bitmap.height * scale));
     canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height); bitmap.close();
     demoProfile = { ...demoProfile, avatarDataUrl: canvas.toDataURL("image/jpeg", .84), avatarUpdatedAt: Date.now() };
-    await LHN_ACCOUNT.saveProfile(browser, demoProfile);
+    if (!drivePreviewSession) await LHN_ACCOUNT.saveProfile(browser, demoProfile);
     renderProfileMenu(); refreshDashboardSettings(); toast(t("settingsSaved"));
   } catch (error) { console.warn("Could not save profile picture", error); }
   input.value = "";
@@ -3943,15 +3939,17 @@ window.addEventListener("resize", () => { if ($("dashboardAvatarDialog")?.open) 
 $("dashboardAvatarChange")?.addEventListener("click", () => { $("dashboardAvatarDialog").close(); $("settingsProfilePictureFile").click(); });
 $("dashboardAvatarRemove")?.addEventListener("click", async () => {
   if (!demoProfile?.avatarDataUrl) return;
+  const preview = drivePreviewSession;
   const before = { avatarDataUrl:demoProfile.avatarDataUrl, avatarUpdatedAt:demoProfile.avatarUpdatedAt };
   const next = { ...demoProfile }; delete next.avatarDataUrl; delete next.avatarUpdatedAt;
   demoProfile = next;
-  await LHN_ACCOUNT.saveProfile(browser, demoProfile);
+  if (!drivePreviewSession) await LHN_ACCOUNT.saveProfile(browser, demoProfile);
   $("dashboardAvatarDialog").close();
   renderProfileMenu(); refreshDashboardSettings();
   SETTINGS_KIT.undo.show(async () => {
+    if (!demoProfile || drivePreviewSession !== preview) return;
     demoProfile = { ...demoProfile, ...before };
-    await LHN_ACCOUNT.saveProfile(browser, demoProfile);
+    if (!drivePreviewSession) await LHN_ACCOUNT.saveProfile(browser, demoProfile);
     renderProfileMenu(); refreshDashboardSettings();
   }, "accountProfilePictureRemoved");
 });

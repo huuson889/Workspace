@@ -1,15 +1,15 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **Bản test 3.5.659:** tích hợp luồng đăng nhập + Drive tùy chọn đã duyệt ở demo v4; khôi phục form email/đăng ký gốc, không bỏ qua bằng bộ chọn tài khoản mẫu. Google có bước chia sẻ hồ sơ riêng, sau đó mới xin quyền Drive.
-- Chỉ mô phỏng RAM: tài khoản thử `ban@example.com` / `keepit123`, đăng ký thử và liên kết Drive mất khi tải lại trang. Không OAuth, tài khoản máy chủ, upload hoặc backup thật. Không dùng mật khẩu thật; cần xuất cục bộ trước khi gỡ extension.
-- Link hợp lệ được nhớ qua đăng xuất trong cùng trang; tự sync khi đăng nhập lại trừ khi tắt Auto; quyền bị thu hồi cần kết nối lại. Để sau/từ chối/ngắt Drive không đăng xuất Keepit; kiểm/khôi phục dữ liệu cũ trước merge/upload mô phỏng, tệp gốc mặc định tắt.
-- QA659: ma trận native Dashboard qua HTTP+API fixture,1512/390 sáng-tối vi/en/ko; form/terms/permission/link/reconnect/offline/conflict/cancel, progress tím và bảo toàn localprofile. Chi tiết/số lượng tại bản ghi659 bên dưới. Không thay nghiệm thu unpacked/CSP/ảnh/crop4×/OS/hardware.
-- DOCX658 được người dùng xác nhận đã sửa; renderer/parser/CSS/store/Documents/Reader/OCR giữ nguyên byte658. Kiểm font/layout phức tạp/notes/công cụ trên extension thật vẫn mở.
+- **Bản test 3.5.660:** khôi phục nguyên section/template/render Tài khoản từ3.5.656, không dùng preview Account657–659. Đủ ảnh hồ sơ, tên hiển thị, username, email, tài khoản liên kết, đăng xuất và vùng xóa tài khoản; bỏ khối Drive/Đồng bộ chèn sai vào tab này.
+- Luồng đăng nhập/đăng ký gốc và Google/Drive tùy chọn659 giữ nguyên; Drive ở Sao lưu. Chỉ mô phỏng RAM, không OAuth/backend/upload/backup thật. Tài khoản thử `ban@example.com` / `keepit123`; không dùng mật khẩu thật, xuất cục bộ trước khi gỡ extension.
+- Form Tài khoản dùng controller có sẵn; phiên review chỉnh hồ sơ trong RAM, không ghi đè localprofile cũ. Hồ sơ cục bộ không thuộc review vẫn dùng saveProfile như trước. Bỏ tên review ép cứng để đổi tên hiển thị có hiệu lực.
+- QA660: đối chiếu trực tiếp native markup/style/geometry với656 và kiểm các nút qua HTTP+API fixture; số liệu trong bản ghi660. Chưa nghiệm thu unpacked/CSP/ảnh extension/crop4×/OS/hardware; không dùng HTTP thay xác nhận pixel trên extension thật.
+- DOCX658 người dùng đã xác nhận; giữ nguyên byte renderer/parser/CSS/store/Documents/Reader/OCR và những tính năng không liên quan. Kiểm font/layout phức tạp/notes/công cụ trên extension thật vẫn mở.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
 ### OCR — chặn nghiệm thu
-- Cần người dùng thử bản 3.5.659: sidebar/popup, cuộn OCR và scan/khung trên PDF gây lỗi trong extension thật; HTTP đã đo nhưng chưa có nghiệm thu bằng ảnh/video extension.
+- Cần người dùng thử bản 3.5.660: sidebar/popup, cuộn OCR và scan/khung trên PDF gây lỗi trong extension thật; HTTP đã đo nhưng chưa có nghiệm thu bằng ảnh/video extension.
 - Cần môi trường unpacked thật để kiểm CSP/worker/model/permission; Chrome công cụ hiện chặn chrome://extensions.
 - Cần PNG extension634 1512/390 sáng/tối, crop 4× và so pixel/trạng thái với demo; mới có DOM/số đo HTTP. Kiểm lại hai lỗi HTTP Documents/OCR trong môi trường extension thật.
 - Kiểm profile/thiết bị/tệp thực, PDF xoay/mật khẩu/lớn/hỏng, clipboard, note anchors cũ/mới, dịch/TTS/AI và fidelity Office phức tạp và picker/OS drag extension634; người dùng đã xác nhận632 kéo thả bình thường, không còn coi632 là lỗi chặn. Mẫu ảnh Việt/Hàn tổng hợp đã chạy; Hàn còn lỗi đọc giống demo trên cùng byte PNG.
@@ -23,7 +23,7 @@
 - DOCX658 đã được người dùng xác nhận; tiếp tục kiểm font/layout phức tạp, chọn chữ + notes cũ/mới, dịch/TTS/AI trên extension thật; HTTP đã qua nhưng chưa có ảnh/crop4×/CSP/OS drop.
 - Home/dashboard: giữ hay tắt popup giới thiệu thanh; Documents 3.5.503: thử lại mở/nhập/bôi đen để đóng lỗi 3.5.483–502; kéo-thả: xác nhận lại 3.5.491+.
 ### Tiếp theo
-- Drive659: thử luồng đã duyệt trên extension thật; vẫn chỉ RAM mô phỏng. Triển khai thật cần OAuth/ID ổn định, version/merge/tombstone/conflict, tệp gốc tùy chọn, auto60s/5phút và kiểm cài lại/2thiếtbị/Drive thật; xem `docs/pending-notes.md`.
+- Account660/Drive659: thử UI Tài khoản phục hồi656 và luồng đã duyệt trên extension thật; vẫn chỉ RAM mô phỏng. Triển khai thật cần OAuth/ID ổn định, version/merge/tombstone/conflict, tệp gốc tùy chọn, auto60s/5phút và kiểm cài lại/2thiếtbị/Drive thật; xem `docs/pending-notes.md`.
 - Speaking vào danh sách Thùng rác sau Dictation; Documents Batch 3 bỏ VIEWPORT/đo cao, thêm OPEN_RESULT và chuyển entry sang dashboard.
 ### Các việc mở cũ khác
 - Kiểm Documents 3.5.597–611, UI 3.5.593, popup 3.5.586 và Dictation thực; giữ toàn bộ điều kiện cũ tại `docs/pending-notes.md`.
@@ -43,7 +43,7 @@
 
 ## 4. Cấu trúc và kiến trúc dự án
 
-Sign-in/Drive659: form gốc + shared `auth-popup.js` → RAM bridge trong `settings-ui.js:drive()`; `dashboard.js` giữ native entry/form/profile presentation; link Drive độc lập identity, generation token hủy việc cũ. Không nối OAuth/backend/storage. Xem `docs/modules/dashboard.md`.
+Account660 dùng lại nguyên section/render656; review profile edits chỉ RAM, không đổi storageAPI. Sign-in/Drive659: form gốc + shared `auth-popup.js` → RAM bridge trong `settings-ui.js:drive()`; `dashboard.js` giữ native entry/form/profile presentation; link Drive độc lập identity, generation token hủy việc cũ. Không nối OAuth/backend/storage. Xem `docs/modules/dashboard.md`.
 
 DOCX: `documents-renderers.office()` → parser local `vendor/office/docx-preview-keepit.mjs` + `documents-docx.mjs:createDocxLayout`; secure detached DOM/CSS → measurement/layout → app `.para/.en`. Xem `docs/documents.md` cho lifecycle/guard/limits.
 
@@ -195,6 +195,12 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 ## 5. Nhật ký
 
 Nhật ký cũ: `docs/changelog/ocr-clean-base-history.md`.
+
+**2026-11-26 | v3.5.660 | Arena sửa:**
+
+- Tóm tắt: người dùng xác nhận tab Tài khoản657 bị thay sai; khôi phục nguyên section/template và nhánh render từ656, không dựng UI mới. Bỏ preview Account/email-provider/Drive summary/Sync chèn vào657–659, CSS/controller liên quan; đầy đủ ảnh hồ sơ/tên/username/email/Google linked/đăng xuất/vùngxóa. Bỏ ép displayName review cố định để native đổi tên có hiệu lực. Giữ luồng auth+optionalDrive659 và DOCX658; profile review edit chỉRAM, bảo vệ savedlocalprofile; avatar async/undo không chạy sang phiên khác.
+- File: `pages/dashboard.html`, `js/dashboard/dashboard.js`, `js/dashboard/settings-ui.js`, `css/dashboard/settings.css`, `manifest.json`, `PROJECT.md`, `docs/modules/dashboard.md`; chuyển nguyên bản ghi629 sang archive giữ30mục.
+- Kiểm tra: 204check A/B với mã656 thật:1512/390×sáng/tối×vi/en/ko,guest/signedin markup exact,computedstyle+geometry mọi node Account khớp,đủhàng/nút,đổitên/username/email,avatar dialog,deleteaccordion/confirmcancel,logout/savedprofile bảo toàn;47check native auth/optionalDrive659 hồi quy390vi+sauđóavatar import/remove/undo/logoutguard,savedprofile không đổi,errors[]. Toànsection HTML+nhánhrender Account nguyênbyte656,17file Documents/DOCX nguyênbyte659/658,509ID unique/khôngthêmnhãn,221asset hash đúng;node syntax2JS/git diff --check,10workspace tests PASS. Đã nhìn browserHTTP1280 Account phục hồi; chưa ảnhextension/crop4×. ZIP/source/hash kiểm riêng sau đóng gói. Không khẳng định pixel/unpacked/CSP/ảnhextension/crop4×/OS/device acceptance; chưa có backend Google/Drive hoặc backup thật.
 
 **2026-11-26 | v3.5.659 | Arena sửa:**
 
@@ -380,9 +386,3 @@ Nhật ký cũ: `docs/changelog/ocr-clean-base-history.md`.
 - Tóm tắt: theo lựa chọn người dùng, tích hợp đọc DOCX/PPTX trực tiếp, không convert PDF/server. PPTX mới đọc OOXML slide/layout/master/theme, custom path/group/preset/raster/notes và lớp chữ DOM chọn được; metadata toàn bộ slide, dựng hình lazy, cache bounded và cancel/dispose. Giữ attachBlocks/controller Dịch/Reader/Notes, file IDs/store/UI/pager/OCR và text thumbnails628. DOCX giữ local docx-preview, thêm chờ ảnh/phông và ZIP/XML/External guard. Không thay HTML sanitizer hoặc nới CSP. Đóng gói Pangolin OFL; cập nhật gợi ý Office en/vi/ko. Không nhúng mẫu/tệp người dùng vào app.
 - File: `documents-pptx.mjs` mới, `documents-renderers.js`, `documents.css`, `languages.js`, font/OFL, manifest và tài liệu. Giữ các bản ZIP trước.
 - Kiểm tra:32 nhóm HTTP app+extension API/protocol shim, PPTX gốc92slide dựng đủ; độc lập2slide có ảnh/ellipse, DOCX2trang/bảng, PDF1trang gốc, malformed/DTD/External/traversal/literal markup/soft break; native viewer, original/read/paging và1512/900/390 sáng/tối. Chuột thật chọn PPTX “Worksho” và DOCX “English text: Keep your ideas…”, launcher hiện. Không gọi mạng dịch/TTS/AI hoặc xác nhận notes persistence/anchor cũ. JS syntax, vendor220hash và tools10tests; console/pageerror rỗng trong QA. Chưa unpacked630/extension screenshots/crop4×/pixel/CSP/permission/touch/profile; không chứng nhận92slide fidelity. QA ngoài source: `/home/user/qa-keepit-630`.
-
-**2026-11-26 | v3.5.629 | Arena sửa:**
-
-- Tóm tắt: theo ảnh43/PDF trích upload thật, sửa selection launcher lấy last raw Range rect có thể là transparent filler/parent padded paragraph: cùng câu Pam...filter., text endpoint neo759.70 nhưng parent endpoint neo1317.94 (lệch558.23px). Bổ sung owned-context selectionRects do documents.selectedPdfTextRects cung cấp: cắt range vào text nodes .pdfTextLayer .en, bỏ filler/aria-hidden/empty, lấy glyph rect sau transform. Content positionTranslateIcon ưu tiên hook/null fallback, giữ native placement/clamp/flip/styles/actions và timers. Không sửa selection/endpoint guard/filler geometry, pager/layout/scroll/navigation/OCR/glyphs/thumbnail628/store. Người dùng xác nhận thumbnail628 ổn.
-- File: `js/dashboard/documents.js`, `documents-context.js`, `js/content/content.js`, manifest và tài liệu; ZIP629 riêng không đổi ZIP cũ.
-- Kiểm tra: HTTP thật+API shim, dùng chính PDF1 trang trích của người dùng. Before/after controlled parent vs text endpoint trên cùng câu:before759.703 vs1317.938;after cả2 759.703 so text end759.711. Chuột thật chọn đúng 2 dòng PDF sau sửa; Word “Keepit file-label chec” và PPT “Keepit file” vẫn chọn, native overlaypointer-none.95 nhóm:72 width1512/900/390 ×sáng/tối ×fit/50/150 ×text/parent/partial/reverse; nested mark3textnodes;18 style0–8 ×2boundaries; scroll follows; bottom padded selection không đổi scroll;2 Office adapter null. Narrow radial safety clamp được tách khỏi lỗi anchor (vẫn giữ nút trên màn hình); không coi clamp hợp lệ là lỗi. Syntax3file/diff, vendor220hash, tools10/10; console.error/pageerror rỗng. Không phải95manual drags. Chưa unpacked629/extension screenshot/crop4×/pixel/CSP/permission/touch/profile/full78page PDF. Không test network translate/AI/notes-saving hoặc OCR engine lại; chỉ floating launcher anchor.
