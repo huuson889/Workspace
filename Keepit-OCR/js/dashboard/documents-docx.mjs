@@ -80,7 +80,13 @@ async function layoutTextboxes(root) {
         const parts=lines[i].flatMap(t=>t.parts),normal=Math.max(measure('Hg',base).height,...parts.map(a=>measure('Hg',a.style).height));
         const value=wv(p.spacing,'line'),rule=wv(p.spacing,'lineRule');let height=normal;
         if(value!=null)height=rule==='exact'?num(value)/20:rule==='atLeast'?Math.max(normal,num(value)/20):normal*num(value)/240;
-        row.style.lineHeight=height+'px';row.style.minHeight=height+'px';
+        // Preserve the approved v1 approximation only when an automatic line
+        // cannot fit its fixed DrawingML box. Unbounded Word spacing (e.g. 5x)
+        // otherwise shifts the glyph baseline far outside the shape. Keep normal,
+        // exact and atLeast spacing unchanged; do not key layout to a file or text.
+        const oversizedAuto=value!=null&&(!rule||rule==='auto')&&num(value)/240>1.2&&height>Math.max(normal,Number(box.getAttribute('height')));
+        if(oversizedAuto){row.style.lineHeight='1.2';row.style.minHeight='0';warnings.push('Giãn dòng lớn vượt khung textbox được xấp xỉ như v1; chưa đạt pixel Word');}
+        else{row.style.lineHeight=height+'px';row.style.minHeight=height+'px';}
         for(const part of parts){const outer=document.createElement('span'),inner=document.createElement('span'),m=measure(part.text,part.style);Object.assign(outer.style,part.style,{display:'inline-block',width:advanceOf(part)+'px',whiteSpace:'pre',verticalAlign:'baseline'});Object.assign(inner.style,part.style,{letterSpacing:((parseFloat(part.style.letterSpacing)||0)/part.scale)+'px',display:'inline-block',whiteSpace:'pre',transformOrigin:'left center',transform:'scaleX('+part.scale+')'});outer.dataset.kpWidthScale=part.scale;inner.textContent=part.text;outer.append(inner);row.append(outer);}
         if(!parts.length)row.append(document.createTextNode('\u200b'));if(i)p.el.append(document.createTextNode('\n'));p.el.append(row);count++;
       }

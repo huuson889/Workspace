@@ -1,15 +1,14 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **Bản test 3.5.657:** người dùng chọn mô phỏng cho luồng Sign in→tài khoản mẫu→Bật đồng bộ/Để sau. Sign in từ Account/menu/header/deep-link Dashboard dùng chung chooser; Sync từ Backup/menu dùng lại phiên mẫu, không chọn hai lần. Chỉ Bật đồng bộ mới mở Backup và tự chạy tiến trình; tệp gốc mặc định tắt.
-- Phiên mẫu chỉ RAM, có nhãn rõ và một template Account đọc-only riêng; không lưu/xóa hồ sơ cũ, không credential/OAuth/Drive. Đăng xuất xóa phiên và trạng thái Drive; Ngắt kết nối chỉ ngắt Drive. Tải lại bỏ phiên mẫu, giữ hồ sơ cục bộ trước đó nếu có. Điều hướng Settings vẫn dùng native tab và lưu tab cuối như cũ.
-- Lần mô phỏng đầu có pha kiểm tra bản sao cũ/khôi phục dữ liệu mẫu trước kiểm tra/gộp/cập nhật giả. Không đọc/khôi phục/upload dữ liệu thật. UI Drive656, modal chọn mẫu655, Xuất/Nhập thật giữ nguyên; controller hủy timer khi đổi tab/đóng Settings/pagehide.
-- QA657:567 HTTP checks ma trận5size sáng/tối×vi/en/ko (chooser/consent/Later/focus/noOverflow/session/storage/reload/3langfullflow/menu/exportimport/errors);115 kiểm tra thêm18mobilecases/nativeBackupdetail/header/cancel/preserved-local-profile. Đã trustedpointer994dark Signin/Escape/reopen/sample/Enable và xem consent/progress. Chưaunpacked/CSP/PNGcrop4×/pixel/device/OAuthDrive.
-- Vẫn chỉ mô phỏng; không dùng để bảo vệ dữ liệu, cần xuất cục bộ trước gỡ extension. Real sync/security/merge chưa triển khai.
+- **Bản test 3.5.658:** sửa textbox DOCX auto-spacing quá lớn đẩy “HR REPORT” xuống đè Executive Summary. Cùng adapter chung cho mọi file; không tên/hash special-case, không rasterize/clip chữ. Chỉ auto>1.2 vượt chiều cao khung được dùng xấp xỉ1.2 của v1; exact/atLeast/auto-vừa giữ nguyên.
+- Giữ parser, renderer integration, CSS, store, native tools/Reader/OCR và Drive657 nguyên byte. Sign in/Drive vẫn là mô phỏng RAM, không OAuth/backup thật; phải xuất cục bộ trước khi gỡ extension.
+- QA658:84 so trước/sau trên5DOCX tham chiếu+fixture giãn dòng,14 native-controller HTTP checks gồm import/selection/page2→1/Gốc-Đọc/1280-390 sáng-tối.4mẫu còn lại geometry trang1/text/page-count không đổi; HR về bìa. Baseline native HR khớp chiều dọc worker v1 trên cùng môi trường; không khẳng định pixel/font giống mọi máy.
+- Chưa unpacked/CSP/ảnh extension/crop4×/thiết bị/OS picker; chưa kiểm notes cũ/mới hoặc gọi dịch/TTS/AI thật.635 là mốc tích hợp cần tra, không khẳng định đã chứng minh635 là phiên bản đầu tiên lỗi bằng ảnh.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
 ### OCR — chặn nghiệm thu
-- Cần người dùng thử bản 3.5.657: sidebar/popup, cuộn OCR và scan/khung trên PDF gây lỗi trong extension thật; HTTP đã đo nhưng chưa có nghiệm thu bằng ảnh/video extension.
+- Cần người dùng thử bản 3.5.658: sidebar/popup, cuộn OCR và scan/khung trên PDF gây lỗi trong extension thật; HTTP đã đo nhưng chưa có nghiệm thu bằng ảnh/video extension.
 - Cần môi trường unpacked thật để kiểm CSP/worker/model/permission; Chrome công cụ hiện chặn chrome://extensions.
 - Cần PNG extension634 1512/390 sáng/tối, crop 4× và so pixel/trạng thái với demo; mới có DOM/số đo HTTP. Kiểm lại hai lỗi HTTP Documents/OCR trong môi trường extension thật.
 - Kiểm profile/thiết bị/tệp thực, PDF xoay/mật khẩu/lớn/hỏng, clipboard, note anchors cũ/mới, dịch/TTS/AI và fidelity Office phức tạp và picker/OS drag extension634; người dùng đã xác nhận632 kéo thả bình thường, không còn coi632 là lỗi chặn. Mẫu ảnh Việt/Hàn tổng hợp đã chạy; Hàn còn lỗi đọc giống demo trên cùng byte PNG.
@@ -20,7 +19,7 @@
 - 644thayquyếtđịnhđáy640:Keepitoverlaymọitabkhôngđẩyfooter,cầnuserxácnhậnextensionthật;chưahardware/crop4×.
 - Nền638: kiểm tab Tài liệu đồng bộ vùng trên khi đổi tab/theme trên extension thật; HTTP đã đối chiếu màu, chưa ảnhcrop4×.
 - Chú thích636: kiểm hover/chạm/kéo, sáng-tối và vị trí trên extension thật; HTTP mới là kiểm UI có fixture, chưa ảnh/crop4×.
-- DOCX635: kiểm font/layout, chọn chữ + notes cũ/mới, dịch/TTS/AI trên extension thật; HTTP đã qua nhưng chưa có ảnh/crop4×/CSP/OS drop.
+- DOCX658: người dùng thử lại HR trên extension thật; tiếp tục kiểm font/layout, chọn chữ + notes cũ/mới, dịch/TTS/AI trên extension thật; HTTP đã qua nhưng chưa có ảnh/crop4×/CSP/OS drop.
 - Home/dashboard: giữ hay tắt popup giới thiệu thanh; Documents 3.5.503: thử lại mở/nhập/bôi đen để đóng lỗi 3.5.483–502; kéo-thả: xác nhận lại 3.5.491+.
 ### Tiếp theo
 - Drive654 mới mô phỏng tương tác trong Sao lưu; tiếp theo cần chốt OAuth/ID ổn định, version/merge/tombstone/conflict, tệp gốc tùy chọn, auto60s/5phút và kiểm cài lại/2thiếtbị/Drive thật; xem `docs/pending-notes.md`.
@@ -193,6 +192,12 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 ## 5. Nhật ký
 
 Nhật ký cũ: `docs/changelog/ocr-clean-base-history.md`.
+
+**2026-11-26 | v3.5.658 | Arena sửa:**
+
+- Tóm tắt: tái hiện HR cùng byte mẫu; auto1200/240=5 bị v4 dựng thành line-height795px, đẩy HR/REPORT khỏi bìa xanh xuống nội dung. Chỉ xấp xỉ1.2 như v1 khi auto>1.2 và linebox vượt cả khung/chữ thường; giữ exact/atLeast/auto còn vừa. Không dispatch theo file/hash hoặc bê worker v1 vào app; giữ selectable HTML/width/tracking/wrap. Không sửa Drive/Reader/tools/store/CSS/parser.
+- File: `js/dashboard/documents-docx.mjs`, `manifest.json`, `PROJECT.md`, `docs/documents.md`; chuyển nguyên bản ghi627 sang archive để giữ30mục.
+- Kiểm tra:84check HTTP actualrenderer trước/sau5DOCX (HR4/Annual5/Book3/Small6/Weekly3) + fixture6kiểu giãn dòng; chữ/count/remount/Range-selection,4mẫu khác geometry trang1 nguyên vẹn. Worker v1 thật đối chiếu enhanced:true; native Documents yHR-30.82/REPORT97.96 giống worker trên cùng môi trường (font bounding box không phải mép mực).14check nativecontroller+API/protocolshim import/tênđổi/trùng/chọnchữ/page2→1/Gốc→Đọc→Gốc/1280-390 sáng-tối; errors[]. Harness ban đầu Blob khác realm, phép đo Range chứa inlinebox và stable-worker flagfalse gây kết quả sai; đã sửa harness, không sửa app né test. Node syntax/git diff --check sạch;221asset hash đúng,10/10 workspace tests. ZIP kiểm manifest/entry/hash riêng sau đóng gói. Chưaunpacked/CSP/ảnh/crop4×/device/OSpicker/notes/translateTTS-AI thật/pixel acceptance.635 chỉ là mốc tích hợp, chưa tái hiện visually bản635 riêng.
 
 **2026-11-26 | v3.5.657 | Arena sửa:**
 
@@ -378,9 +383,3 @@ Nhật ký cũ: `docs/changelog/ocr-clean-base-history.md`.
 - Tóm tắt: theo ảnh41/42, sửa thumbnail rail/library/Continue mờ vì backing120×160 hoặc100px rồi phóng lớn. Renderer PDF/Office nhận bounds, mặc định960×1320; Office giữ text-preview logical geometry nhưng scale context trước khi vẽ text, không upscale raster120px. Ảnh downsample từ nguồn tối đa960×1320 không upscale nguồn nhỏ. Rail yêu cầu width×DPR2–3 (min240), bỏ fallback100px, kiểm backing/cycle/engine, giữ IntersectionObserver khi reentry và cập nhật visible khi rail resize/pending resize. Library cache-version2 lazy1-at-a-time với pending/failed sets, visible-only/skip viewer, mở source cũ tạo lại preview; import ghi marker; patch chỉ thumbnail/version. PDF mật khẩu không hỏi nền và không cache giải mã. Giữ layout/CSS/glyphs/selection/OCR627/store schema/import navigation.
 - File: `js/dashboard/documents-renderers.js`, `js/dashboard/documents.js`, manifest và tài liệu; ZIP mới riêng, không đổi ZIP cũ.
 - Kiểm tra: HTTP app thật + API shim,32 nhóm thumbnail:5 renderers tăng resolution thực,5 cache cũ tự nâng giữ bytes/progress,16 rail DOCX/PPTX/native PDF/scan ×1512/390 ×sáng/tối,2 wide-rail/scroll-last,4 cards. Raster đo PDF/Word120×160→960×1280, PPT120×68→960×544; ảnh240×180→800×600 đúng nguồn. Card332/226 CSS px dùng960px; rail333 dùng666/667+px.3 edge:import ảnh80×100 không upscale/version2, PDF khóa seed thật không hỏi password/cache/marker, cache version2 tái dùng.44 regression notice627 chạy lại sạch. Đã xem raster DOCX960px thật qua viewer; PNG QA là raster thumbnail, không phải ảnh chụp extension. Syntax2JS/diff, vendor220 hash, tools10/10; console.error/pageerror rỗng. Lượt đầu640px chưa đủ2× standalone card332px nên tăng960; test ban đầu tính cả offscreen rail nên tách visible và thêm scroll-last/reentry. Chưa unpacked/extension screenshot/crop4×/pixel/CSP/permission/device/user files/PDF lớn-xoay; không chạy OCR engine hoặc drag lại.
-
-**2026-11-26 | v3.5.627 | Arena sửa:**
-
-- Tóm tắt: sửa hiểu sai nút ở626 theo người dùng: DOCX/PPTX phải có nút Thu gọn tại vị trí Nhận dạng chữ, không ẩn CTA. Chọn label qua ocrText/cataloque cũ Thu gọn/Collapse/접기, click chỉ collapseNotice với Office, không gọi openOcr. Ảnh/PDF thiếu chữ giữ Nhận dạng chữ và both-open. Không đổi popup warning/timer/noAsk/bulb/labels/layout/selection/engine/store.
-- File: `js/dashboard/ocr-controller.mjs`, manifest và tài liệu; ZIP mới đúng thư mục, giữ mọi ZIP cũ.
-- Kiểm tra: HTTP app thật + shim,44 nhóm không cờ lỗi:36 DOCX/PPTX ×vi/en/ko ×1512/673/390 ×sáng/tối, CTA hiện/đúng chữ/nằm trong popup, bấm thu→bóng đèn/không settings/không result, mở lại;6 CTA ảnh/PDF scan ×3 ngôn ngữ vẫn mở cả2;noAsk lưu/thu và reset không rò. Chuột thật bấm nút Thu gọn trong Office popup. Node syntax/diff sạch, tools10/10, vendor220 hash; console.error/pageerror rỗng. Chưa unpacked/ảnh extension627/crop4×/pixel/CSP/permission/device/tệp người dùng; không chạy OCR engine hoặc drag selection lại vì không đổi các luồng đó.
