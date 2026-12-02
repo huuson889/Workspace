@@ -14,6 +14,8 @@ Auth notification676 dùng runtime `LHN_MESSAGING.onMessage`, giữ `googleAuthB
 
 737 popup Settings (thay736 bịbácbỏ): hoànnguyên735 rồi tách fixedcontrols ngoài scrollviewport nhưsheet. `placeSettingsSearch` tạo `.settings-window-column` (search+mainwidth100%) và `.settings-sidebar-scroll` (language/nav; profileởngoài), gap16px dưới cảinput/profile; clip+fade12chỉscroller khi cuộn. Khôngpseudo-blur/stickycard. Rờipopup thì tháowrapper, giữnode/value/listeners vàDOMsheetgốc; modechange riêng đảm bảo tabletrotate.312HTTPclip/hit/gap/width/resize+309feedback+51gesturePASS/328static118syntax; chưaunpacked/native4×/FPS. KhôngcoiCSSPASSlàchứngminhhiệuứngnative.
 
+738 tài khoản: tab `backup` ẩn với khách bằng hidden+display giống `upgrade`, route/direct/last-tab và logout fallback về `account`; node không bị xoá. Dashboard sở hữu click/Enter/Space thẻ Settings thay handler trong responsive; guest mở `openProfileAuth` giữ Settings/panel phía dưới, signed-in click nav Account cũ. Identity đầu menu hồ sơ guest (kể cả nhãn gói/tên) đóng menu rồi mở cùng modal, render bật role/tabindex/aria-label theo profile, signed-in giữ no-op. Không sửa shared Home/Auth/Drive/data/permissions.737 đã được người dùng xác nhận đúng vùng ghim; giữ layout/gap.372fullHTTP checks trạng thái giả lập/6size×sángtối; chưa native/provider thật.
+
 ## 2. File chính và điểm vào
 
 | File | Điểm vào/symbol | Vai trò |

@@ -182,8 +182,6 @@
     back.addEventListener("click", () => { if (PUSH.matches && settingsDialog.classList.contains("rn-set-panel")) setSettingsPanel(false, true); else settingsDialog.close(); });
     settingsDialog.querySelector(".settings-window-title")?.appendChild(settingsTitle);
     nav?.addEventListener("click", event => { if (event.target.closest("[data-settings-tab]")) setSettingsPanel(true); });
-    // chạm thẻ hồ sơ = mở Tài khoản
-    settingsDialog.querySelector(".settings-window-profile")?.addEventListener("click", () => click(settingsDialog.querySelector('[data-settings-tab="account"]')));
     settingsInput?.addEventListener("input", syncSettingsSearch);
     // Cử chỉ | Phím tắt
     // máy tính: cũng có Cử chỉ | Phím tắt như máy tính bảng, nhưng mở mục là vào Phím tắt trước; cảm ứng: Cử chỉ trước

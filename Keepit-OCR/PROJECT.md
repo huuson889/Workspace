@@ -1,11 +1,10 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.737**: sửa lại vùng ghim popup Cài đặt theo sheet, sau khi người dùng bác bỏ736 vì chữlọt dưới search/trồi trên thẻtài khoản. Đã hoàn nguyên CSS/controller về735 trước khi triển khai lại; không vá chồng pseudo-blur/sticky736.
-- Popup dùng sibling cốđịnh và vùngcuộn cắt riêng: search ngoài `.settings-window-content`, profile ngoài `.settings-sidebar-scroll`; cảhai có khoảngtrống16px dưới controls. Nội dung không thể vẽ/nhận hit trong vùngghim/khoảngđệm, mép đầu scroller fade12px khi cuộn. Không backdrop giả trênsearch/profile, không stickyoverlay.
-- `responsive-nav` bọc/tháo2wrapper theo popupmedia hiệncó, giữ chính node/giátrị/listeners khi đổi dọc/ngang; sheetdọc/tabletdọc/ngangthấp/embed trả DOMgốc. Nội dung vẫn fullwidth sau khi đổi flexaxis. Feedback735/nháp733/bar734 vàdata/backend/permissions/vendor không đổi.
-- QA737:312HTTPchecks vùngghim/gap/nonoverlap/hittest/width/scroll/resize6size sángtối +309feedback +51sheetgestures đạt;328static/118syntax. Đã xemHTTP cuộn2cột sáng/tối. **Không** coi computedCSS là bằngchứnghiệuứngnative; unpacked1512/390+4×/Androidcompositor/deviceFPS/Gmailpaste còn chưa kiểm.
-- Nguồn/ZIP kiểmCRC/fullbytes/465files/221vendorhash; không đẩy rawQA/Uploads.736 là implementation bị bác bỏ dù bộ kiểmCSS cũ báoPASS; không tái dùng cấu trúc đó.
+- **3.5.738**: tab Đồng bộ (`backup`) có sẵn trong DOM nhưng ẩn với khách giống Nâng cấp; đăng nhập thì hiện. Route trực tiếp/last-tab và đăng xuất khi đang ở Đồng bộ/Nâng cấp đều về Tài khoản. Đây là điều kiện giao diện, không thay quyền phía backend.
+- Khi chưa đăng nhập, toàn bộ khung tài khoản đầu menu hồ sơ và đầu sidebar Cài đặt mở popup đăng nhập hiện có (`openProfileAuth`); menu đóng trước mở, Cài đặt giữ bên dưới. Enter/Space được hỗ trợ. Đã đăng nhập giữ hành vi cũ: thẻ Cài đặt mở Tài khoản, identity menu không đổi action.
+- Người dùng đã xác nhận **737 đúng yêu cầu** về vùng ghim/khoảng trống. Giữ nguyên cấu trúc/gap16/fade12, sheet, feedback/nháp/Gmail, vendor/models, auth/provider/Drive data/permissions. Không thêm nhãn mới hoặc Uploads QA.
+- Kiểm tra738:372 checks trên full Dashboard HTTP,6size×sáng/tối, giả lập trạng thái tài khoản/API;312 kiểm vùng ghim hồi quy;327 static/118 syntax;309 feedback và51 sheet gestures hồi quy. Đã click thật trên HTTP vào nhãn gói thẻ Cài đặt ở popup1512 sáng và sheet390 tối, thấy popup đăng nhập cũ. Chưa nghiệm thu extension unpacked/ảnh4×/Android hay đăng nhập Google/Drive thật; HTTP không thay native acceptance.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
 ### Account / quyền / quota
@@ -15,7 +14,7 @@
 - Kiểm native Google cancel/retry/expiry/revoke/workerrestart/sleep/>50phút, 2thiết bị/sửa cùng lúc/conflict/Trash/Restore/Undo/originalsOFF và tokenrotation cùngID; không reinstall/reset/xóaDrive/push. Xuấtlog từ Giới thiệu khi lỗi, không clear.
 - Giữ714 chỉ defaults phần gói cho phép khi login thật, passive refresh không bậtOFF; user xác nhận690/694/698/699/710/713/715/718/720/722 trong phạm vi đã ghi, không suy ra toàn bộnative.
 ### Giao diện / OCR / Documents
-- Cài đặt737: cần nghiệm thu unpacked1512/390 sáng/tối+4× vàAndroid wheel/fling/zoom125–150%; xácnhận chữkhônglọt search/card/gap16 khi cuộn2cột. HTTP không thay ảnhnative/compositor/deviceFPS; không dùng lại pseudo-blur/sticky736 đãbịbácbỏ.
+- Cài đặt737: người dùng đã xác nhận đúng vùng ghim/khoảng đệm; còn thiếu bộ ảnh đo unpacked1512/390 sáng/tối+4× và Android wheel/fling/zoom125–150%/deviceFPS của agent.738 cần nghiệm thu hai khung mở login/ẩn Đồng bộ trên extension thật; HTTP không thay provider/native proof. Không tái dùng pseudo-blur/sticky736.
 - Phản hồi735: kiểm nativeClipboard HTML→Gmail giữ mục5/dòngđỏđậm ở cuối; URLGmail chỉplain như cũ, không autoattach. Unpacked1512/390 sáng/tối+4× còn mở;309HTTPchecks không thay Gmail/provider/nativeproof.
 - Popup/Cài đặt734: nghiệm thu unpacked Chrome/Firefox và Android chạm/wheel/trackpad, fling ở biên popup, Reader/Notes/translation/dictionary + dialog app; cuộn trang/Reader/Documents thật vẫn nhận đúng. Cần1512/390 sáng/tối vàảnhnative4×; HTTP không thay nativecompositor/CSP/IME/scrollchain proof hoặc đoFPS. Embed chỉ kiểm hợp đồng class `kp-embed` + query `sheet=1`, không suy ra route browser thật.
 - Phản hồi733: nghiệm thu extension unpacked Chrome/Firefox từ Cài đặt→Giới thiệu,1512/390 sáng/tối+ảnh4×; clipboard permission thật/Gmail cá nhân/đính kèm log thủ công, mobiletouch/IME và nháp qua browserrestart. HTTP đã kiểm X/Esc/backdrop/headerswipe/reload/migration732/rapidreopen/storagefailure, không thay native/CSP/permissionproof.
@@ -36,6 +35,8 @@
 - Tuyệt đối không đặt ZIP, test, log, file tạm trong `Keep-it`; test chỉ chạy ngoài repo.
 
 ## 4. Cấu trúc và kiến trúc dự án
+
+Account738: `dashboard.js` sở hữu click/keyboard thẻ `.settings-window-profile` thay handler luôn mở Account của `responsive-nav.js`; guest gọi `openProfileAuth`, signed-in click nav Account hiện có (giữ sheet navigation). Delegation menu nhận toàn bộ `.dashboard-avatar-identity` ở guest, `closeMenus` rồi mở modal cũ; render cập nhật role/tabindex/aria-label chỉ guest, không đổi shared Home menu. `showDashboardSettingsPanel` và `refreshDashboardSettings` áp cùng guard cho `backup`/`upgrade`, xử lý direct/remembered/logout. Không thay Auth/Drive services, dữ liệu, search hay quyền. CSS chỉ thêm pointer cho identity có role button; HTML thẻ Settings thêm keyboard semantics.
 
 Settings737 (thay thế736): restored735 CSS/responsive controller trước triểnkhai. `placeSettingsSearch` cùngmodequery landscape/minheight500 bọc `.settings-window-column` chứa search+main và `.settings-sidebar-scroll` chứa language/nav, profile giữngoài. Fixedsiblings/gap16+scrollclip/fade12 thay cho sticky/pseudobackdrop; khôngcopytext/cloneform/state. Mainwidth100% vì rule gốc width0 dànhflexrow không cònphùhợpflexcolumn. Khi rờipopup tháowrappers, chuyển search theoPUSH cũ, giữidentity/value/listeners, thêmSETTINGS_POPUPchange xửlýtablet rotate khôngđổiPUSH. Contenttracker cũ giữ; sidebartracker nằmtrên scrollviewportmới; CSSchỉpopup cówrapper, khôngsửasheet/reducedmotion/sharedgestureAPI. Maskápdụngscrollerkhicuộn, không ápsearch/profile/header/gap.
 
@@ -297,6 +298,12 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 `watchDashboardDocumentDropUi` trong dashboard.js chỉ observe trạng thái gốc, clone nội dung sang bản sao trình bày inert/pointer-events:none và đo header/sidebar/viewport. Không adopt/move/drop target gốc và không nhận drag/drop/FileList. documents.js cùng toàn bộ renderer/store/HTML/i18n giữ nguyên byte630. CSS chỉ ẩn paint gốc khi có mirror, giữ node/event path; trong fullscreen hiển thị gốc. Không đưa pipeline xử lý tệp631 vào bản632. Baseline/audit chi tiết ngoài app: `/home/user/qa-keepit-632/baseline630.json`.
 
 ## 5. Nhật ký
+
+**2026-11-26 | v3.5.738 | Arena sửa:**
+
+- Tóm tắt: người dùng chấp nhận737, yêu cầu tab Đồng bộ ẩn với khách giống Nâng cấp và bấm hai khung tài khoản (ảnh138/139) mở popup đăng nhập nếu chưa đăng nhập. Giữ DOM, hide/show theo profile; guest route về Account và rời tab khi logout. Toàn thẻ bao gồm tên/nhãn gói mở modal login hiện có, không khởi chạy Google tự động; menu đóng, Settings còn mở. Đã đăng nhập giữ hành vi trước. Enter/Space hỗ trợ với semantics theo trạng thái.
+- File: `js/dashboard/dashboard.js`, `js/dashboard/responsive-nav.js`, `pages/dashboard.html`, `css/dashboard/settings.css`, manifest/PROJECT/docs dashboard. Chuyển owner click thẻ từ responsive sang Dashboard để đọc auth state thật; không listener trùng, không sửa data/permissions/backend/vendor/nháp737.
+- Kiểm tra:372 full Dashboard HTTP checks trên6size×sáng/tối, state/API giả lập: ẩn/hiện hai tab, direct route/logout fallback, click tên/nhãn gói/cả thẻ, menu sidebar/header, Enter/Space, Settings giữ panel bên dưới, signed-in giữ action/node, không gửi login/upload.312 layout/gap/hit/width/resize +309 feedback +51 sheet gestures hồi quy,327static/118syntax đạt. Xem/click HTTP trực tiếp thấy popup login cũ từ badge Settings ở popup1512 sáng và sheet390 tối. Chưa nghiệm thu unpacked1512/390+4×/native compositor/Google provider/Drive thật. CRC/fullbytes/vendor/source ZIP kiểm khi đóng gói.
 
 **2026-11-26 | v3.5.737 | Arena sửa:**
 

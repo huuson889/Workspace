@@ -121,7 +121,7 @@ function syncDashboardTheme() {
 }
 function showDashboardSettingsPanel(name) {
   const requestedPanel = DASHBOARD_SETTINGS_TAB_NAMES.has(name) ? name : "account";
-  const panelName = !demoProfile && requestedPanel === "upgrade" ? "account" : requestedPanel;
+  const panelName = !demoProfile && ["upgrade", "backup"].includes(requestedPanel) ? "account" : requestedPanel;
   lastDashboardSettingsTab = panelName;
   browser.storage.local.set({ [LAST_DASHBOARD_SETTINGS_TAB_KEY]:panelName }).catch(() => {});
   document.querySelectorAll("[data-settings-panel]").forEach(panel => { const active = panel.dataset.settingsPanel === panelName; panel.hidden = !active; panel.classList.toggle("is-active", active); });
@@ -313,10 +313,13 @@ function refreshDashboardSettings() {
   const displayName = demoProfile ? profileDisplayName(demoProfile) : t("profileGuest"), email = demoProfile ? String(demoProfile.email || "").trim() : t("profileLocal");
   $("settingsProfileName").textContent = displayName;
   $("settingsProfileEmail").textContent = email;
-  const upgradeTab = document.querySelector('[data-settings-tab="upgrade"]');
-  upgradeTab.hidden = !demoProfile;
-  upgradeTab.style.display = demoProfile ? "" : "none";
-  if (!demoProfile && document.querySelector('[data-settings-panel="upgrade"].is-active')) showDashboardSettingsPanel("account");
+  for (const name of ["upgrade", "backup"]) {
+    const tab = document.querySelector(`[data-settings-tab="${name}"]`);
+    tab.hidden = !demoProfile;
+    tab.style.display = demoProfile ? "" : "none";
+    if (!demoProfile && document.querySelector(`[data-settings-panel="${name}"].is-active`)) showDashboardSettingsPanel("account");
+  }
+  document.querySelector(".settings-window-profile").setAttribute("aria-label", t(demoProfile ? "account" : "profileLogin"));
   const accountState = $("settingsAccountState"), accountMode = demoProfile ? "signed-in" : "guest";
   if (accountState.dataset.mode !== accountMode) {
     const template = $(demoProfile ? "settingsAccountSignedInTemplate" : "settingsAccountGuestTemplate");
@@ -598,6 +601,10 @@ function renderProfileMenu() {
   if (menuToggleName) menuToggleName.textContent = activeName;
   if (menuToggleEmail) { menuToggleEmail.textContent = activeEmail; menuToggleEmail.hidden = !activeEmail; }
   LHN_PROFILE_MENU.render(document, demoProfile, t);
+  const identityCard = $("profileMenu").querySelector(".dashboard-avatar-identity");
+  for (const [name, value] of Object.entries({ role:"button", tabindex:"0", "aria-haspopup":"dialog", "aria-label":t("profileLogin") })) {
+    if (demoProfile) identityCard.removeAttribute(name); else identityCard.setAttribute(name, value);
+  }
   const guestAvatar = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>';
   if (menuAvatar) {
     menuAvatar.classList.toggle("profile-avatar-guest", !demoProfile);
@@ -3924,6 +3931,9 @@ $("exportAllDemoBtn").addEventListener("click", closeHeaderProfileMenu);
 window.addEventListener("resize", closeHeaderProfileMenu);
 window.addEventListener("blur", closeHeaderProfileMenu);
 $("profileMenu").addEventListener("click", async event => {
+  if (!demoProfile && event.target.closest(".dashboard-avatar-identity")) {
+    closeMenus(); openProfileAuth("login"); return;
+  }
   const action = event.target.closest("[data-profile-menu-action]")?.dataset.profileMenuAction;
   if (!action) return;
   event.preventDefault();
@@ -3936,6 +3946,18 @@ $("profileMenu").addEventListener("click", async event => {
   else if (action === "login") { closeMenus(); openProfileAuth("login"); }
   else if (action === "logout") await signOutDemoProfile();
 });
+const settingsProfileCard = document.querySelector(".settings-window-profile");
+settingsProfileCard.addEventListener("click", () => {
+  if (!demoProfile) openProfileAuth("login");
+  else document.querySelector('[data-settings-tab="account"]').click();
+});
+for (const card of [settingsProfileCard, $("profileMenu").querySelector(".dashboard-avatar-identity")]) {
+  card.addEventListener("keydown", event => {
+    if (event.target === card && card.getAttribute("role") === "button" && ["Enter", " "].includes(event.key)) {
+      event.preventDefault(); card.click();
+    }
+  });
+}
 $("profileMenuAccountHost").addEventListener("click", e => { if (e.target.closest("#profileMenuSignIn")) { closeMenus(); openProfileAuth("login"); } });
 $("profileOpenSettings").addEventListener("click", openDashboardSettings);
 $("settingsAccountState").addEventListener("click", async event => {

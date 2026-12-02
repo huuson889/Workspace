@@ -798,6 +798,7 @@
   /* (4) thẻ hồ sơ: avatar khách nét liền; con trỏ bàn tay + nền khi rê (bấm = mở Tài khoản, như điện thoại) */
   #dashboardSettingsDialog .settings-profile-avatar.profile-avatar-guest { border-style: solid; }
   #dashboardSettingsDialog .settings-window-profile { cursor: pointer; transition: background-color .15s; }
+  #profileMenu .dashboard-avatar-identity[role="button"] { cursor: pointer; }
   html:not(.kp-coarse) #dashboardSettingsDialog .settings-window-profile:hover { background-image: linear-gradient(rgba(79, 70, 229, .06), rgba(79, 70, 229, .06)); }
   html.dark:not(.kp-coarse) #dashboardSettingsDialog .settings-window-profile:hover { background-image: linear-gradient(rgba(165, 169, 255, .08), rgba(165, 169, 255, .08)); }
 
