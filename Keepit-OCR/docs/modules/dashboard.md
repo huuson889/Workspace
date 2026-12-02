@@ -12,6 +12,8 @@ Auth notification676 dùng runtime `LHN_MESSAGING.onMessage`, giữ `googleAuthB
 
 735 Feedback email: `buildEmail`/`buildRichBody` đánh số tiếp evidence theo số detail không rỗng, thêm `feedback_logReminder` dịch en/vi/ko cuối body. RichHTML dùng đỏđậm; URLGmail/plainpreview/manual/plainclipboard chứa nguyên văn, không HTML trong URL/không autoattach. Formactions DOMorder `copy`→`sendEmail`, justifyend scoped `#feedbackOverlay`; Previewactions không đổi.309HTTPPASS/328static118syntax, chưa nativeGmailpaste.
 
+736 popup Settings: landscape/minheight500, html:not(.kp-embed) mới bật blurbacking `search::after` khicontent.kp-scrolled (blur24/saturate1.6 +fade12); parent/inputkhôngfilter/mask, vịtrícũ. Profile sticky top12px/z25, filterkhi sidebar.kp-scrolled; language/menu vẫnscroll. `responsive-nav` dùngpassivelistener riêngtừngcột, không thayroute/state. Modalcover tắt cả2filter; sheetdọc/tabletdọc/ngangthấp/embedstyles giữ.608HTTPPASS/328static118syntax, chưaunpacked/native4×/FPS.
+
 ## 2. File chính và điểm vào
 
 | File | Điểm vào/symbol | Vai trò |

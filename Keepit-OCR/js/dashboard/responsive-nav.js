@@ -199,9 +199,11 @@
     new MutationObserver(() => { if (isCoarse() !== wasCoarse) { wasCoarse = isCoarse(); defaultKeysMode(); } }).observe(document.documentElement, { attributes:true, attributeFilter:["class"] });
     nav?.addEventListener("click", event => { if (event.target.closest('[data-settings-tab="shortcuts"]')) defaultKeysMode(); });
     placeSettingsSearch();
-    // 2 cột: ô tìm dính đầu cột nội dung; chỉ khi nội dung cuộn xuống dưới nó mới hiện nền (không lồng blur trong kính → không rung, trong sheet cũng đúng)
-    const settingsContent = settingsDialog.querySelector(".settings-window-content");
-    settingsContent?.addEventListener("scroll", () => settingsContent.classList.toggle("kp-scrolled", settingsContent.scrollTop > 2), { passive:true });
+    // Track each column independently. Popup search backing / pinned profile blur
+    // only while content passes behind them; sheet appearance stays in its CSS.
+    for (const column of settingsDialog.querySelectorAll(".settings-window-content, .settings-window-sidebar")) {
+      column.addEventListener("scroll", () => column.classList.toggle("kp-scrolled", column.scrollTop > 2), { passive:true });
+    }
     PUSH.addEventListener?.("change", () => { placeSettingsSearch(); if (!PUSH.matches) settingsDialog.classList.remove("rn-set-panel", "rn-set-searching"); else syncSettingsSearch(); });
     new MutationObserver(() => {
       // mở: focus vào chính hộp thoại (không phải nút ‹ / ✕ / phóng to → không hiện viền focus đen); Tab vẫn đi tiếp như thường

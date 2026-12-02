@@ -227,7 +227,9 @@
   #dashboardSettingsDialog > .settings-dialog-glass { position: absolute; inset: 0; z-index: 0; border-radius: inherit; background: var(--kp-glass); -webkit-backdrop-filter: var(--kp-blur); backdrop-filter: var(--kp-blur); pointer-events: none; contain: strict; transform: translateZ(0); will-change: transform; }
   #dashboardSettingsDialog > .settings-window { z-index: 1; contain: layout paint; isolation: isolate; transform: translateZ(0); }
   #dashboardSettingsDialog :is(.settings-window-sidebar, .settings-window-content) { transform: translateZ(0); }
-  body:has(dialog:modal:not(#dashboardSettingsDialog)) #dashboardSettingsDialog > .settings-dialog-glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body:has(dialog:modal:not(#dashboardSettingsDialog)) #dashboardSettingsDialog > .settings-dialog-glass,
+  html body:has(dialog:modal:not(#dashboardSettingsDialog)) #dashboardSettingsDialog .settings-window-sidebar.kp-scrolled .settings-window-profile,
+  html body:has(dialog:modal:not(#dashboardSettingsDialog)) #dashboardSettingsDialog .settings-window-content.kp-scrolled > .settings-search::after { -webkit-backdrop-filter: none; backdrop-filter: none; }
   #dashboardSettingsDialog .settings-sheet-drag-zone { display: none; }
   @media (orientation: portrait), (orientation: landscape) and (max-height: 499.98px) {
     #dashboardSettingsDialog .settings-sheet-drag-zone { display: block; position: absolute; inset: 0 0 auto; height: 14px; touch-action: pan-x pinch-zoom; }
@@ -336,8 +338,8 @@
   }
   #dashboardSettingsDialog { --kp-hover: rgba(0, 0, 0, .05); --kp-band: rgba(250, 250, 252, .97); }
   html.dark #dashboardSettingsDialog { --kp-hover: rgba(255, 255, 255, .06); --kp-band: rgba(30, 30, 35, .97); }
-  /* ô tìm dính đầu cột nội dung (2 cột, cả trong sheet): trong suốt; nội dung cuộn xuống dưới thì có dải nền mờ đục + kẻ mảnh.
-     Không dùng backdrop-filter lồng trong kính (gây rung khi rê chuột / trong khung sheet không làm mờ được) */
+  /* Shared sheet fallback: transparent search until scrolled, then a soft band.
+     The floating popup's separate blurred backing is defined with its fade below. */
   #dashboardSettingsDialog .settings-window-content > .settings-search { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; transition: background-color .15s ease, box-shadow .15s ease; }
   #dashboardSettingsDialog .settings-window-content.kp-scrolled > .settings-search { background: var(--kp-band); box-shadow: 0 1px 0 var(--kp-line); }
 
@@ -519,6 +521,12 @@
   #dashboardSettingsDialog { --kp-band: rgba(248, 248, 251, .86); }
   html.dark #dashboardSettingsDialog { --kp-band: rgba(30, 30, 35, .86); }
   #dashboardSettingsDialog .settings-window-content.kp-scrolled > .settings-search { background: var(--kp-band); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask-image: linear-gradient(#000 calc(100% - 12px), transparent); mask-image: linear-gradient(#000 calc(100% - 12px), transparent); }
+  /* Popup only: blur the content behind a separate search backing, fading its
+     lower edge like the sheet; keep the input itself sharp and in place. */
+  @media (orientation: landscape) and (min-height: 500px) {
+    html:not(.kp-embed) #dashboardSettingsDialog .settings-window-content.kp-scrolled > .settings-search { background: transparent; -webkit-mask-image: none; mask-image: none; }
+    html:not(.kp-embed) #dashboardSettingsDialog .settings-window-content.kp-scrolled > .settings-search::after { content: ""; position: absolute; inset: -3px 0 0; z-index: -1; pointer-events: none; background: var(--kp-band); -webkit-backdrop-filter: var(--kp-blur); backdrop-filter: var(--kp-blur); -webkit-mask-image: linear-gradient(#000 calc(100% - 12px), transparent); mask-image: linear-gradient(#000 calc(100% - 12px), transparent); }
+  }
 
   /* thẻ quy tắc phát âm: tên ngôn ngữ = cờ + tên bản ngữ + tên tiếng Anh (mờ), như ô chọn */
   #dashboardSettingsDialog .pronunciation-language-heading .kp-lang-title { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
@@ -947,6 +955,12 @@
   :is(#dashboardSettingsDialog .settings-window-profile, #profileMenu .dashboard-avatar-identity) > .kp-plan-badge:is([data-plan="keyB"],[data-plan="ultra"]), html.dark :is(#dashboardSettingsDialog .settings-window-profile, #profileMenu .dashboard-avatar-identity) > .kp-plan-badge:is([data-plan="keyB"],[data-plan="ultra"]) { background: linear-gradient(135deg, #8b5cf6, #5b21b6); box-shadow: 0 2px 8px rgba(109, 40, 217, .35); }
   /* thẻ hồ sơ theo gói: mọi thẻ có nền C (chuyển sắc nhạt màu gói + viền mảnh); Pro / Ultra thêm vòng quanh avatar (kiểu D) */
   #dashboardSettingsDialog .settings-window-profile { position: relative; isolation: isolate; }
+  /* In the floating popup the account card stays put while its sidebar scrolls.
+     Portrait / short-landscape sheets and the embedded sheet keep their layout. */
+  @media (orientation: landscape) and (min-height: 500px) {
+    html:not(.kp-embed) #dashboardSettingsDialog .settings-window-profile { position: sticky; top: 12px; z-index: 25; }
+    html:not(.kp-embed) #dashboardSettingsDialog .settings-window-sidebar.kp-scrolled .settings-window-profile { -webkit-backdrop-filter: var(--kp-blur); backdrop-filter: var(--kp-blur); }
+  }
   #dashboardSettingsDialog .settings-window-profile::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: linear-gradient(120deg, var(--kp-plan-tint), transparent 85%); box-shadow: inset 0 0 0 1px var(--kp-plan-line); transition: background .25s ease, box-shadow .25s ease; }
   #dashboardSettingsDialog .settings-window-profile:is([data-plan="keyB"],[data-plan="ultra"])::before { background: linear-gradient(120deg, rgba(124, 58, 237, .2), rgba(91, 33, 182, .06) 70%, transparent); }
   html.dark #dashboardSettingsDialog .settings-window-profile:is([data-plan="keyB"],[data-plan="ultra"])::before { background: linear-gradient(120deg, rgba(139, 92, 246, .3), rgba(91, 33, 182, .1) 70%, transparent); }
