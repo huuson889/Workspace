@@ -1,10 +1,9 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.744**: khoảng trắng trên/dưới phần đầu thông báo bằng khung identity của avatar: cùng `--kp-menu-heading-pad:10px`. Bánh răng743 là19px khác title14px, nay dùng1em theo font14px của heading (nhánh “chưa bằng→bằng”, không nhân0.8). Vùng bấm32–34px giữ nguyên, absolute-center trong heading để không đội khoảng trắng quanh chữ.
-- Chỉ CSS+manifest/tài liệu; không thay runtime743. Giữ vị trí/resize/focus/scroll-list743, material/settings route742, badge/ring741 và layout737. Avatar identity giữ nguyên computed padding/geometry/colors; chỉ tham chiếu biến dùng chung.
-- Giữ demoRAM/filter/readall/login/guards/notificationsSettings cũ; không backend/permissions/provider/data/vendor/storage changes. User xác nhận743 responsive đúng trên extension qua ảnh4/5, không suy744native acceptance.
-- QA744:2560/2560HTTP PASS/0FAIL/errors[] đối chiếu byte743ZIP và actual Home/Dashboard HTTP/APIshim:8size×2theme×guest/signed, đo gap từ textblock đến biên header (không chỉ CSSpadding),SVGfont/taptarget/avatarbaseline, resize/scroll/settings/errors.118syntax PASS; đã nhìn Dashboard1243HTTP sáng/tối qua browser; chưa unpacked1512/390+native4×/Android/provider. QA tạm.cachekhôngpush, dọn khi giao.
+- **3.5.745**: theo user “ok rồi… chỉ đưa icon về17px, không cần test”, chỉ đổi SVG bánh răng thông báo14→17px. Giữ title14px, gap10px hai đầu744, vùng bấm32–34px và toàn bộ responsive743/material742/avatar/login/layout.
+- Chỉ CSS+manifest/tài liệu; không thay JS/backend/permissions/provider/data/vendor/storage. User đã xác nhận744 đúng trước yêu cầu đổi icon.
+- Không chạy test theo yêu cầu. Không tái sử dụng số PASS744 làm kết quả745; native/unpacked/ảnh4×/Android/provider745 chưa kiểm. Chỉ kiểm tính toàn vẹn đóng gói và source/remote khi giao.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
 ### Account / quyền / quota
@@ -310,6 +309,12 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 `watchDashboardDocumentDropUi` trong dashboard.js chỉ observe trạng thái gốc, clone nội dung sang bản sao trình bày inert/pointer-events:none và đo header/sidebar/viewport. Không adopt/move/drop target gốc và không nhận drag/drop/FileList. documents.js cùng toàn bộ renderer/store/HTML/i18n giữ nguyên byte630. CSS chỉ ẩn paint gốc khi có mirror, giữ node/event path; trong fullscreen hiển thị gốc. Không đưa pipeline xử lý tệp631 vào bản632. Baseline/audit chi tiết ngoài app: `/home/user/qa-keepit-632/baseline630.json`.
 
 ## 5. Nhật ký
+
+**2026-11-26 | v3.5.745 | Arena sửa:**
+
+- Tóm tắt: user xác nhận744 và yêu cầu chỉ tăng icon bánh răng lên17px, không cần test. Đổi SVGwidth/height từ1em(14px) thành17px; không đổi headingfont14, spacing10, tap32/34 hay vị trí/scroll/actions.
+- File: css/shared/profile-menu.css, manifest/PROJECT/docs dashboard; JS và các phần khác nguyên trạng.
+- Kiểm tra: Không chạy test theo yêu cầu; không tuyên bố native/HTTP745 PASS. Chỉ xác minh ZIP/source/remote khi đóng gói.
 
 **2026-11-26 | v3.5.744 | Arena sửa:**
 

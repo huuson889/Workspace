@@ -28,6 +28,8 @@ Auth notification676 dùng runtime `LHN_MESSAGING.onMessage`, giữ `googleAuthB
 
 744 header whitespace: root `--kp-menu-heading-pad:10px` dùng cho cả avataridentity và noticeheading. Gear1em theo headingfont14px (74319px), button32/34 absolutecenter/right6 để không đội gap trên/dưới text; reserve46px bên phải heading. Không đổiJS743/resize/focus/material/settings; A/B2560/2560HTTP PASS/0FAIL/errors[],118syntax; gapthật10/10px =avatar ở64variants, gear19→14, avatarbaseline/taptargetunchanged. Chưa native4×.
 
+745: user xác nhận744, chỉ đổi SVG bánh răng thông báo lên17×17px; title14/gap10/tap32–34/responsive/actions giữ nguyên. Không chạy test theo yêu cầu.
+
 ## 2. File chính và điểm vào
 
 | File | Điểm vào/symbol | Vai trò |
