@@ -14,10 +14,17 @@
   const entries = new Map();   // element → options
   const EDIT = "input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=range]):not([type=color]):not([type=file]),textarea,select,[contenteditable]:not([contenteditable=false])";
   const SLOP = 6, KEYS = new Set([" ", "PageUp", "PageDown", "Home", "End", "ArrowUp", "ArrowDown"]);
-  let on = false, g = null, eatUntil = 0, fling = 0, poll = 0;
+  let on = false, g = null, eatUntil = 0, fling = 0, poll = 0, listenerMode = "";
+  let nativeTargets = [];
 
   const isOpen = (el, o) => { try { return el.isConnected && !!o.isOpen(); } catch { return false; } };
-  const openList = () => { const a = []; entries.forEach((o, el) => { if (isOpen(el, o)) a.push([el, o]); }); return a; };
+  const openList = () => {
+    const a = []; entries.forEach((o, el) => { if (isOpen(el, o)) a.push([el, o]); });
+    // A native-scrolling modal owns input above inert sheets (e.g. Feedback over Settings).
+    // Without this opt-in case, existing sheets keep the original global gesture behaviour.
+    const nativeModals = a.filter(([el, o]) => o.nativeScroll && el.matches("dialog:modal"));
+    return nativeModals.length ? nativeModals : a;
+  };
   const entryIn = (path, list) => list.find(([el]) => path.includes(el)) || null;
   // elements from the touch target up to (and including) the sheet element — crosses open shadow roots
   const chain = (path, stop) => { const a = []; for (const n of path) { if (n instanceof Element) a.push(n); if (n === stop) break; } return a; };
@@ -159,21 +166,40 @@
   }
   const onClick = e => { if (Date.now() < eatUntil) { e.stopPropagation(); e.preventDefault(); } };
 
+  function bindNativeHeaders(active) {
+    const f = active ? 'addEventListener' : 'removeEventListener';
+    for (const target of nativeTargets) {
+      target[f]('touchstart', onStart, {capture:true,passive:true});
+      target[f]('touchmove', onMove, {capture:true,passive:false});
+      target[f]('touchend', onEnd, {capture:true,passive:true});
+      target[f]('touchcancel', onEnd, {capture:true,passive:true});
+    }
+  }
+  function bindGlobal(active) {
+    const f = active ? addEventListener : removeEventListener;
+    f('touchstart', onStart, {capture:true,passive:true});
+    f('touchmove', onMove, {capture:true,passive:false});
+    f('touchend', onEnd, {capture:true,passive:true});
+    f('touchcancel', onEnd, {capture:true,passive:true});
+    f('wheel', onWheel, {capture:true,passive:false});
+  }
   function sync() {
-    const want = openList().length > 0;
-    if (want === on) return; on = want;
-    const f = want ? addEventListener : removeEventListener;
-    f("touchstart", onStart, { capture:true, passive:true });
-    f("touchmove", onMove, { capture:true, passive:false });
-    f("touchend", onEnd, { capture:true, passive:true });
-    f("touchcancel", onEnd, { capture:true, passive:true });
-    f("wheel", onWheel, { capture:true, passive:false });
-    f("keydown", onKey, false);
-    f("click", onClick, true);
-    clearInterval(poll); poll = want ? setInterval(sync, 600) : 0;   // sheets removed without a class change
+    const list = openList(), want = list.length > 0;
+    const mode = !want ? '' : list.every(([,o])=>o.nativeScroll) ? 'native' : 'global';
+    const targets = mode === 'native' ? list.flatMap(([el])=>[el.querySelector('.section-head'),el.querySelector('.sheet-drag-zone')]).filter(Boolean) : [];
+    if (mode === listenerMode && targets.length === nativeTargets.length && targets.every((el,i)=>el===nativeTargets[i])) return;
+    if (listenerMode === 'native') bindNativeHeaders(false);
+    if (listenerMode === 'global') bindGlobal(false);
+    removeEventListener('keydown', onKey, false); removeEventListener('click', onClick, true);
+    nativeTargets = targets; listenerMode = mode; on = want;
+    if (mode === 'native') bindNativeHeaders(true);
+    if (mode === 'global') bindGlobal(true);
+    if (want) { addEventListener('keydown', onKey, false); addEventListener('click', onClick, true); }
+    clearInterval(poll); poll = mode === 'global' ? setInterval(sync, 600) : 0;
     if (!want) { g = null; stopFling(); }
   }
   // el = the moving sheet/popover; o = { isOpen(), close(), watch?: Element|Element[], drag?: false, scroller?(),
+  //   nativeScroll?: true (opt-in native modal content scrolling; header/grip retain drag),
   //   grow?: { isFull(), cap(), setH(px|null), release(expand: pulled up > 40px), mid?() (px of the middle step: v3.5.175 2-step sheet), collapse?() (back to the middle step) }, onDrag?(on) }
   function attach(el, o) {
     if (!el || !o) return;

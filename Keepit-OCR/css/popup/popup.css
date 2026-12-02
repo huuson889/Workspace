@@ -127,5 +127,3 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .popup-main::-webkit-scrollbar
 html::-webkit-scrollbar, body::-webkit-scrollbar, .popup-main::-webkit-scrollbar { width:var(--lhn-scrollbar-width,3px)!important; height:var(--lhn-scrollbar-width,3px)!important; }
 html::-webkit-scrollbar-thumb, body::-webkit-scrollbar-thumb, .popup-main::-webkit-scrollbar-thumb { border-radius:999px; background:#cbd5e1; }
 @-moz-document url-prefix() { html, body, .popup-main { scrollbar-width:thin!important; scrollbar-color:#cbd5e1 transparent!important; } }
-
-.popup-feedback{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:5px 0 5px 8px}.popup-feedback:hover{text-decoration:underline}.popup-feedback:focus-visible{outline:2px solid #8b7bff;outline-offset:2px;border-radius:4px}

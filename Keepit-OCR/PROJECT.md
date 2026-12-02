@@ -1,11 +1,11 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.732**: tích hợp luồng phản hồi demo v16. Cài đặt → Giới thiệu → Gửi phản hồi và nút trong popup mở `pages/feedback.html` ở tab extension riêng (không modal trong popup).
-- Form báo lỗi/đề xuất/khác; bug chọn tính năng hoặc nhập Khác; ≥1 chi tiết, tổng ≤1500 ký tự; bắt buộc link ảnh + video HTTP(S) không chứa credential. Gmail compose điền sẵn người nhận/tiêu đề/nội dung, không tự gửi, không backend/API mới.
-- Dùng i18n en/vi/ko và theme chung; phiên bản lấy manifest; rich clipboard → plain → chọn chép thủ công. Nháp lưu riêng local, không sync/ghi vào settings; không tự đính kèm log/tệp.
-- QA732: 94 browser HTTP-source checks +317 static/syntax checks PASS; 1512/390 sáng/tối không tràn ngang, errors[]. HTTP dùng extension API shim, **không phải** nghiệm thu native unpacked/ảnh4×. Không thay Auth/Drive/quota/Admin731 hoặc deploy backend.
-- Nền731/SQL005/Admin và các nghiệm thu native/hosted còn mở giữ tại mục2 và `docs/pending-notes.md`; không suy ra đã hoàn tất từ kiểm tra phản hồi.
+- **3.5.733**: sửa sai732 theo yêu cầu người dùng: Phản hồi là hộp thoại trong Cài đặt → Giới thiệu; Xem nội dung email là hộp thoại chồng phía trên như demo v16. Không tab phản hồi riêng, không nút tự thêm trong popup biểu tượng extension.
+- Port nguyên markup/SVG/model/validation/Gmail/clipboard v16; CSS scoped cho hai dialog, dọc/điện thoại ngang thấp thành bottom sheet, kéo header đóng. Giữ form và tất cả loại nháp khi đóng/mở, Esc/backdrop/swipe; rich→plain→manual, không tự gửi.
+- Nháp ghi ngay `browser.storage.local` trên input/change, khi đóng/pagehide; giữ key732 để không mất nháp đã nhập. Khôi phục đủ trường, loại phản hồi, custom feature, links và vị trí nhập/cuộn; không sync, không đưa vào settings/account/log, không xoá khi mở Gmail. Storage lỗi có cảnh báo.
+- QA733:226 kiểm tra browser HTTP production DOM/CSS + controller và328 static (118JS/MJSsyntax) PASS. Đối chiếu geometry/radius/padding/font/SVG v16 ở1512/390×sáng/tối; native modal trong HTTP, errors[]. **Không** phải nghiệm thu extension unpacked/CSP/clipboardpermission thật/ảnh4×.
+- Auth/Drive/quota/Admin731/SQL005 không đổi; các kiểm hosted/native chưa xong giữ mục2 và `docs/pending-notes.md`.732 mở tab đã bị người dùng bác bỏ; không tái sử dụng luồng đó.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
 ### Account / quyền / quota
@@ -15,11 +15,12 @@
 - Kiểm native Google cancel/retry/expiry/revoke/workerrestart/sleep/>50phút, 2thiết bị/sửa cùng lúc/conflict/Trash/Restore/Undo/originalsOFF và tokenrotation cùngID; không reinstall/reset/xóaDrive/push. Xuấtlog từ Giới thiệu khi lỗi, không clear.
 - Giữ714 chỉ defaults phần gói cho phép khi login thật, passive refresh không bậtOFF; user xác nhận690/694/698/699/710/713/715/718/720/722 trong phạm vi đã ghi, không suy ra toàn bộnative.
 ### Giao diện / OCR / Documents
-- Phản hồi732: kiểm unpacked Chrome/Firefox thật từ popup và Giới thiệu,1512/390 sáng/tối+ảnh4×, clipboard permission/manual fallback, nháp reload, Gmail tài khoản người dùng và đính kèm log thủ công. Trình duyệt kiểm tra hiện tại không cho mở chrome://extensions; HTTP shim không chứng minh native/CSP/clipboard thật.
+- Phản hồi733: nghiệm thu extension unpacked Chrome/Firefox từ Cài đặt→Giới thiệu,1512/390 sáng/tối+ảnh4×; clipboard permission thật/Gmail cá nhân/đính kèm log thủ công, mobiletouch/IME và nháp qua browserrestart. HTTP đã kiểm X/Esc/backdrop/headerswipe/reload/migration732/rapidreopen/storagefailure, không thay native/CSP/permissionproof.
 - Nghiệm thu chính extensionunpacked1512/390 sáng-tối+ảnh4×/errors[] cho Home menu717/716, logout723, portrait detail711, filepopup724/708 và OCR660/676/678/685/686; chưa có bằng chứngnative đủ. PDF/Office/OSpicker/CSP/worker/TTS/dictionary thực còn mở.
 - Checklist đầy đủ điều kiện/lỗi cũ và tác vụ Speaking/Highlight/Reader/legal ở `docs/pending-notes.md`, gồm bản handoff trước730; chưa đánh dấu hoàn tất hay bỏ yêu cầu cũ.
 
 ## 3. Ràng buộc & quyết định
+- **Phản hồi v16:** phải là hộp thoại trong app, không mở trang phản hồi ở tab riêng. Lỡ đóng/mở lại hoặc tải lại vẫn giữ nội dung đã nhập; không tự xoá nháp khi mở Gmail.
 - **Áp dụng demo:** chỉ giữ bố cục/luồng đã duyệt. Reader, chọn chữ, Ghi chú, từ điển và Hỏi AI phải dùng module UI/controller/dữ liệu hiện có của app, theo cài đặt chung; không bê các công cụ mô phỏng thành bộ riêng.
 - Giữ nguyên UI, layout, văn bản hiện có. Chỉ thêm mới khi được yêu cầu.
 - Khi phát hiện tên file/đường dẫn sai hoặc không nhất quán, báo người dùng và nêu rõ phạm vi trước khi sửa; nếu chỉ yêu cầu đổi tên, giữ nguyên logic bên trong.
@@ -33,7 +34,7 @@
 
 ## 4. Cấu trúc và kiến trúc dự án
 
-Feedback732: `pages/popup.html#sendFeedback` + Dashboard About `#openFeedback` → `browser.tabs.create(runtime.getURL('pages/feedback.html'))`. Tab-only page loads existing defaults/config/settings/languages then `js/pages/feedback.js`, CSS `css/pages/feedback.css`; không web-accessible-resource/injection/background route/permission mới. Shared catalogue keys `feedback_*`; live language/theme qua LHN_SETTINGS, version manifest. `keepitFeedbackDraftV1` local riêng, không đưa vào settings/sync/account. Gmail fixed HTTPS origin/recipient, user data URLSearchParams, chưa gửi tới khi người dùng bấm Send trong Gmail; rich text escaped, preview textContent. Giữ nguyên exportErrorLog hiện có, chỉ hướng dẫn đính kèm tại Gmail; không đọc log tự động.
+Feedback733: About `#openFeedback` → `js/dashboard/feedback.js` mở native `#feedbackOverlay.showModal()`; Preview `#previewOverlay.showModal()` chồng phía trên, không đóng form. Markup nằm trong `pages/dashboard.html`, stylesheet `css/dashboard/feedback.css` scoped; core mail/validate/copy giữ nguyên v16, version manifest + catalogue `feedback_*` qua LHN_LANGUAGES. Không popup-toolbarbutton/tab page/backgroundroute/WAR/permission mới. `keepitFeedbackDraftV1` giữ flat fields tương thích732 và `_progress` (scroll/field/selection); input/change ghi ngay storage.local, close/pagehide flush, restore trước open; DOM không reset; không account/sync/log export. LHN_SHEET thêm opt-in nativeScroll của demo: chỉ header/grip touchlisteners, native scrolling nội dung; native modal đang mở ưu tiên nhận input thay Settings sheet inert phía sau. Default sheet gestures không đổi. Language qua settings subscription; dark theo html.dark chung. Form/preview khóa bodyoverflow có snapshot/restore; close trả focus About; lớp kính Settings/feedback tắt blur khi bị dialog trên che.
 
 PlanSecurity731: Account.status sau parse server → await KeepitDriveAuto.applyPlan(rights,isCurrent) không đợi Autoqueue → restrict actual keepitDriveIncludeFiles/config/state/alarms/gen → identityrecheck → cache/UIbadge/Drivepolicy. Cấu hình khácaccount/snapshotunknown không mutate. Entitlementchange phát KEEPIT_PLAN_CHANGED nội bộ (accountIdonly), Dashboard/Home re-readcache theo senderguard; backgroundSyncdiscovery cũng cậpnhật badge/control không đợi5phút, không serverRealtime. Prooriginals-onlypause tựscheduledata; FreeOFF không foregroundrestore. UIcheckedmasked+localintentclear, renderlockedbanđầu, rollbackkhôngrestoreONngoàigói. Admin005 actor/requestRLS → sameaccountlock → closealllivemanual/newselection/audit, protectpaid/trial/gift; serviceonline admissionrateindex. UpdatedEdge fixedprovider/verifiedidentity/servermeasurement/statevalidation/timeouts, Authratemapping3langs. Không callback/DriveEdge mới.
 
@@ -285,6 +286,12 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 `watchDashboardDocumentDropUi` trong dashboard.js chỉ observe trạng thái gốc, clone nội dung sang bản sao trình bày inert/pointer-events:none và đo header/sidebar/viewport. Không adopt/move/drop target gốc và không nhận drag/drop/FileList. documents.js cùng toàn bộ renderer/store/HTML/i18n giữ nguyên byte630. CSS chỉ ẩn paint gốc khi có mirror, giữ node/event path; trong fullscreen hiển thị gốc. Không đưa pipeline xử lý tệp631 vào bản632. Baseline/audit chi tiết ngoài app: `/home/user/qa-keepit-632/baseline630.json`.
 
 ## 5. Nhật ký
+
+**2026-11-26 | v3.5.733 | Arena sửa:**
+
+- Tóm tắt: người dùng bác bỏ tabriêng732; phục hồi popup toolbar/dashboard controller trước lần sửa sai, tích hợp đúng hai native dialog của demo v16 trong Giới thiệu. Giữ markup/SVG/subject/body/validation/clipboard, scopedCSS đồng geometry/material; dọc/shortlandscape sheet và native scrolling, kéoheaderđóng. Không mở tab feedback. Nháp local giữ mọi loại khi X/Esc/backdrop/swipe/reload; input/change ghi ngay, close/pagehide flush; giữ key732, thêm scroll/caret và cảnh báo storagefailure, không reset sau Gmail.
+- File: `pages/dashboard.html`; thêm `js/dashboard/feedback.js`, `css/dashboard/feedback.css`; xoá đúng ba artifact sai732 `pages/feedback.html`, `js/pages/feedback.js`, `css/pages/feedback.css`; trả `pages/popup.html`, `js/popup/popup.js`, `css/popup/popup.css`, `js/dashboard/dashboard.js`, docs popup về byte731. Shared sheet-kit chỉ thêm opt-in nativeScroll + modalownership trên inertbackground; existing gesturefunctions byte-identical. languages3keywarning/manifest/PROJECT/docs dashboard; không Auth/Drive/quota/Admin/backend/vendor/permission/datareset.
+- Kiểm tra:226PASS browser HTTP fullproductionDashboardDOM/CSS + feedbackcontroller/APIs shim,328PASSstatic gồm118syntax. Đủ14fields/type/custom/links qua X/Esc/backdrop/reload, immediateclosewrite, scroll/caret, previewstack/focus, headerswipe, migration732, rapidreopen/storagefailure/recovery,3locale×3kind exactsubjects/GmailURLinjection,1500limit,rich/plain/manualfallback. So9selectors geometry/relativepositions/font/padding/radius+SVG với v16 ở1512/390×sáng/tối; demo QA được cấp cùng font stylesheet của app để không so fallbackfont với Inter. SharedSettingssheetđằngsau không interceptwheel của modal, browsererrors[]. Thao tác pointer/keyboard thật qua browser xác nhận nhập→Esc→mở lại→reload→mở lại giữ chữ. HTTP fixtures chỉ bỏ controllers không liên quan và giả lập extension APIs, không phải unpackedacceptance/ảnh4×/nativeclipboard/Gmailthật; chưa gửi email. ZIPCRC/manifest/fullbytes/vendorhash kiểm khi đónggói; QA không đẩy Uploads.
 
 **2026-11-26 | v3.5.732 | Arena sửa:**
 

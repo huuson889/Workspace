@@ -221,8 +221,4 @@ function setupShortcutField(id, key) {
   $(id).addEventListener("blur", () => { if (capturing === id) $(id).value = settings[key] ?? DEFAULTS[key]; capturing = false; });
 }
 setupShortcutField("shortcut", "shortcut"); setupShortcutField("sidebarShortcut", "sidebarShortcut"); setupShortcutField("translateSelectedShortcut", "translateSelectedShortcut"); setupShortcutField("toggleWebsiteShortcut", "toggleWebsiteShortcut");
-$("sendFeedback").addEventListener("click", () => {
-  browser.tabs.create({ url: browser.runtime.getURL("pages/feedback.html") });
-});
-
 load();

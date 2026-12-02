@@ -13,6 +13,7 @@ Auth notification676 dùng runtime `LHN_MESSAGING.onMessage`, giữ `googleAuthB
 | File | Điểm vào/symbol | Vai trò |
 |---|---|---|
 | [`pages/dashboard.html`](../../pages/dashboard.html), [`dashboard.js`](../../js/dashboard/dashboard.js) | `load`, `setDashboardView` | Shell, dữ liệu, bốn route, settings/study/CRUD. |
+| [`feedback.js`](../../js/dashboard/feedback.js), [`feedback.css`](../../css/dashboard/feedback.css) | About `#openFeedback`; `#feedbackOverlay`, `#previewOverlay` | Hai native dialog theo demo v16, không tab mới; Gmail compose/clipboard, nháp local. |
 | [`reveal-effects.js`](../../js/dashboard/reveal-effects.js) | `KeepitDashboardReveal` | Reveal/counter, hủy cycle, reduced motion dùng chung. |
 | [`highlights-notes.js`](../../js/dashboard/highlights-notes.js), [`annotation-utils.js`](../../js/dashboard/annotation-utils.js) | `applyData`, `handleCardAction` | H&N cùng document, event bus và chuẩn hóa annotations. |
 | [`overview-data.js`](../../js/dashboard/overview-data.js), [`study-view.js`](../../js/dashboard/study-view.js) | `LHN_DASHBOARD_OVERVIEW_DATA`, `LHN_STUDY_VIEW` | Tổng hợp cục bộ, Flashcards. |
@@ -25,6 +26,8 @@ Auth notification676 dùng runtime `LHN_MESSAGING.onMessage`, giữ `googleAuthB
 | [`backup.js`](../../js/dashboard/backup.js), [`account.js`](../../js/dashboard/account.js) | `LHN_BACKUP`, `LHN_ACCOUNT` | Backup annotations web và hồ sơ cục bộ. |
 
 ## 3. Luồng chính
+
+Phản hồi733: Cài đặt→Giới thiệu→Gửi phản hồi mở modal trong cùng Dashboard; preview là modal chồng trên. Markup/SVG/validation/mail/clipboard từ v16; CSS chỉ scope hai dialog, dùng html.dark và i18n chung. Nháp `keepitFeedbackDraftV1` local độc lập, đọc trước mở, input/change ghi ngay, close/pagehide flush; giữ các loại/custom/links và scroll/caret, không xoá sau Gmail. Giữ key/flatfields732 để migrate. X/Esc/backdrop/header-swipe đóng mà không reset. Shared sheet opt-in nativeScroll giữ cuộn gốc, chỉ header/grip kéo; modal trên nhận input thay sheet Settings inert phía sau. Không Background route/tab feedback/permission/backend mới; log export giữ nguyên để người dùng tự đính kèm trong Gmail.
 
 - Logout723: `signOutDemoProfile()` gọi `closeMenus()` ngay sau guard delete, trước cancel defaults và trước await SIGN_OUT. Auth có thể notify guest trước khi remote logout trả lời; menu phải đã hidden/2avatar aria-expanded=false trong lúc chờ. Giữ close sau success/error notes và luồng Settings/Home hiện có; không tự mở lại menu/Login, chỉ avatar click mới mở. Không đổi auth/session/token/backend/CSS/markup.
 
@@ -81,6 +84,8 @@ Auth notification676 dùng runtime `LHN_MESSAGING.onMessage`, giữ `googleAuthB
 - `OPEN_DASHBOARD_DOCUMENTS` chuyển view hiện tại sang Tài liệu; route mới `?view=documents` là fallback. PDF local bị chặn quyền hiển thị hướng dẫn ngắn; CTA mở trang Tiện ích Chrome tới Keepit nhưng giữ modal mở, polling quyền đến khi được cấp mới đóng. Nút chọn PDF là lựa chọn phụ; lỗi mở PDF thông thường vẫn giữ picker chính.
 
 ## 5. Kiểm tra và xác minh
+
+- Phản hồi733:226 browser HTTP production DOM/CSS+controller/APIshim và328static/118syntax PASS. Đối chiếu9selectors v16 ở1512/390 sáng/tối (cùng font); kiểm close/reopen/reload/migration732/storageerror/headerswipe/previewstack vàmail/clipboardfallback; errors[]. Không coi là unpacked/CSP/nativepermission/ảnh4×/Gmailthật; chưa gửi email.
 
 - 673:675 Dashboard HTTP/mock assertions PASS1512×900/390×844/844×390, app-button light/dark, en/vi/ko; errors[]. Kiểm form hidden trước auth dispatch, disabled3entries/busy label qua i18n redraw, cancel/error/retry/reopen, không focus/ACK/duplicate, account/data/glass/legal regressions.456 Background mocks PASS. Đã nhìn trạng thái pending qua browser HTTP; chưa ảnh extension/OS/Google thực.
 
