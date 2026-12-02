@@ -341,6 +341,7 @@ function refreshDashboardSettings() {
   }
   const settingsAvatar = $("settingsProfileAvatar");
   settingsAvatar.classList.toggle("profile-avatar-guest", !demoProfile);
+  settingsAvatar.closest(".kp-account-plan").classList.toggle("is-guest", !demoProfile);
   settingsAvatar.innerHTML = demoProfile
     ? profilePictureMarkup(demoProfile, escapeHtml(String(displayName).slice(0, 1).toLocaleUpperCase()))
     : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>';

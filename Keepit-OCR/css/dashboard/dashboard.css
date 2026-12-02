@@ -1013,10 +1013,8 @@ body.dashboard-sidebar-pinned #dashboardSidebar.dashboard-reference-sidebar { wi
 #dashboardSidebar .reference-footer-button .reference-nav-icon svg { color:#7262df; }
 #dashboardSidebar .reference-footer-button > .nav-label { margin-left:0; font-size:14px; font-weight:500; }
 #dashboardSidebar .dashboard-reference-avatar-button { margin:0; }
-#dashboardSidebar .reference-avatar-letter { display:flex; width:28px; height:28px; flex:0 0 28px; align-items:center; justify-content:center; border:1px solid rgba(143,134,242,.3); border-radius:50%; background:rgba(143,134,242,.2); color:#7262df; font-size:12px; font-weight:600; }
+#dashboardSidebar .reference-avatar-letter { display:flex; width:28px; height:28px; flex:0 0 28px; align-items:center; justify-content:center; font-size:12px; }
 #dashboardSidebar .dashboard-reference-user-copy { min-width:0; flex-direction:column; text-align:left; }
-#dashboardSidebar .reference-footer-button > .dashboard-profile-free-badge { flex:0 0 auto; margin-left:auto; min-height:21px; padding:4px 8px; border:1px solid #d7dce4; border-radius:999px; background:#f1f5f9; color:#64748b; font:600 10px/1 var(--lhn-app-font-family); white-space:nowrap; box-shadow:none!important; }
-#dashboardSidebar .dashboard-profile-free-badge svg { display:block; width:12px; height:12px; flex:none; }
 #dashboardSidebar.sidebar-pinned:hover .nav-label.dashboard-profile-free-badge,
 #dashboardSidebar.sidebar-pinned .nav-label.dashboard-profile-free-badge { display:inline-flex; align-items:center; justify-content:center; gap:5px; }
 #dashboardSidebar.sidebar-pinned:hover .dashboard-reference-user-copy { display:flex; }
@@ -1032,7 +1030,6 @@ html.dark #dashboardSidebar .dashboard-reference-header,html.dark #dashboardSide
 html.dark #dashboardSidebar .dashboard-reference-brand-copy strong { color:#fff; }
 html.dark #dashboardSidebar .dashboard-reference-brand-copy span,html.dark #dashboardSidebar .dashboard-reference-user-copy span { color:#95959c; }
 html.dark #dashboardSidebar .dashboard-reference-user-copy strong { color:#e2e2e5; }
-html.dark #dashboardSidebar .dashboard-profile-free-badge { border-color:#2b2b30; background:#1a1a1d; color:#9c9ca3; }
 html.dark #dashboardSidebar .dashboard-reference-pin { color:#95959c; }
 html.dark #dashboardSidebar .dashboard-reference-pin:hover,html.dark #dashboardSidebar .reference-footer-button:hover { background:#1a1a1d; color:#eaeaea; }
 html.dark #dashboardSidebar .reference-nav-item { color:#95959c; }
@@ -1201,80 +1198,12 @@ html.dark #dashboardScroller > #dashboardSharedTopbarPortal > #dashboardSharedTo
   background:rgba(13,13,15,.72)!important;
   -webkit-backdrop-filter:blur(12px) saturate(1.4); backdrop-filter:blur(12px) saturate(1.4);
 }
-/* v3.5.444 — avatar + nhãn gói ở chân sidebar: màu / viền / kiểu = đúng khung Cài đặt, chỉ giữ kích thước 28px */
-/* đã đăng nhập: nền tím #7262df, chữ trắng, bóng trong như .profile-avatar */
+/* Sidebar avatar dimensions only; shared profile-menu.css owns account colors and rings. */
 #dashboardSidebar .reference-avatar-letter.profile-avatar {
   width:28px; height:28px; flex:0 0 28px; font-size:12px; font-weight:650;
-  border:0; border-radius:50%; overflow:hidden;
-  background:#7262df; color:#fff; box-shadow:inset 0 2px 5px #0002;
-}
-/* khách: viền liền 2px, nền trong suốt, icon xám trung tính như trong Cài đặt */
-#dashboardSidebar .reference-avatar-letter.profile-avatar.profile-avatar-guest {
-  border:2px solid #cbd5e1; background:transparent; color:#71717a; box-shadow:none;
-}
-html.dark #dashboardSidebar .reference-avatar-letter.profile-avatar { color:#fff; border-color:#fff; }
-html.dark #dashboardSidebar .reference-avatar-letter.profile-avatar.profile-avatar-guest {
-  border-color:#55555c; background:transparent; color:#a1a1aa;
 }
 #dashboardSidebar .reference-avatar-letter.profile-avatar svg { width:13px; height:13px; }
 #dashboardSidebar .reference-avatar-letter.profile-avatar img { width:100%; height:100%; border-radius:50%; object-fit:cover; }
-/* nhãn gói "Miễn phí": đúng bảng màu .kp-plan-badge[data-plan="free"] của Cài đặt */
-#dashboardSidebar .reference-footer-button > .kp-plan-badge {
-  display:inline-flex; align-items:center; gap:4px; height:21px;
-  padding:0 8px; border:1px solid #b9b3ff; border-radius:999px; text-shadow:none; box-shadow:none;
-  font:600 10px/1 var(--lhn-app-font-family);
-}
-/* màu chữ/nền tách riêng theo data-plan, để luật nền tối không đè kiểu Pro/Ultra */
-#dashboardSidebar .reference-footer-button > .kp-plan-badge[data-plan="free"] {
-  background:#f2efff; color:#6b5ce0; border-color:#b9b3ff;
-}
-html.dark #dashboardSidebar .reference-footer-button > .kp-plan-badge[data-plan="free"] {
-  background:rgba(165,169,255,.12); color:#b9b3ff; border-color:rgba(165,169,255,.6);
-}
-/* chưa đăng nhập = xám (giống Cài đặt khi thẻ hồ sơ là khách) */
-#dashboardSidebar .reference-footer-button:has(.profile-avatar-guest) > .kp-plan-badge[data-plan="free"] {
-  border-color:#aab4c3; background:#f1f5f9; color:#475569;
-}
-html.dark #dashboardSidebar .reference-footer-button:has(.profile-avatar-guest) > .kp-plan-badge[data-plan="free"] {
-  border-color:rgba(255,255,255,.28); background:rgba(255,255,255,.06); color:#d0d0d4;
-}
-
-/* v3.5.446 — nhãn gói ở chân sidebar đổi kiểu theo gói y như thẻ hồ sơ trong Cài đặt (Free / Pro / Ultra) */
-/* màu chữ/nền tách riêng theo data-plan, để luật nền tối không đè kiểu Pro/Ultra */
-#dashboardSidebar .reference-footer-button > .kp-plan-badge[data-plan="free"] {
-  background:#f2efff; color:#6b5ce0; border-color:#b9b3ff;
-}
-html.dark #dashboardSidebar .reference-footer-button > .kp-plan-badge[data-plan="free"] {
-  background:rgba(165,169,255,.12); color:#b9b3ff; border-color:rgba(165,169,255,.6);
-}
-/* Pro (trial / keyA / pro) = vàng; Ultra (keyB / ultra) = tím, chữ trắng. !important vì luật cũ .dashboard-profile-free-badge đặt box-shadow:none!important */
-#dashboardSidebar .reference-footer-button > .kp-plan-badge:is([data-plan="trial"],[data-plan="keyA"],[data-plan="pro"]) {
-  border-color:transparent; background:linear-gradient(135deg,#f59e0b,#b45309);
-  color:#fff; text-shadow:0 1px 1px rgba(0,0,0,.12);
-  box-shadow:0 2px 8px rgba(180,83,9,.3)!important;
-}
-#dashboardSidebar .reference-footer-button > .kp-plan-badge:is([data-plan="keyB"],[data-plan="ultra"]) {
-  border-color:transparent; background:linear-gradient(135deg,#8b5cf6,#5b21b6);
-  color:#fff; text-shadow:0 1px 1px rgba(0,0,0,.12);
-  box-shadow:0 2px 8px rgba(109,40,217,.35)!important;
-}
-/* vòng quanh avatar theo gói như Cài đặt (Pro/Ultra) — dùng màu tuyệt đối, không qua biến */
-#dashboardSidebar .dashboard-reference-profile-wrap:is([data-plan="trial"],[data-plan="keyA"],[data-plan="pro"]) .profile-avatar:not(.profile-avatar-guest) {
-  outline-width:2px; outline-style:solid; outline-color:#d97706; outline-offset:2px;
-}
-html.dark #dashboardSidebar .dashboard-reference-profile-wrap:is([data-plan="trial"],[data-plan="keyA"],[data-plan="pro"]) .profile-avatar:not(.profile-avatar-guest) {
-  outline-color:#fbbf24;
-}
-#dashboardSidebar .dashboard-reference-profile-wrap:is([data-plan="keyB"],[data-plan="ultra"]) .profile-avatar:not(.profile-avatar-guest) {
-  outline-width:2px; outline-style:solid; outline-color:#7c3aed; outline-offset:2px;
-  box-shadow:0 0 14px 4px rgba(124,58,237,.32);
-}
-html.dark #dashboardSidebar .dashboard-reference-profile-wrap:is([data-plan="keyB"],[data-plan="ultra"]) .profile-avatar:not(.profile-avatar-guest) {
-  outline-color:#a78bfa;
-  box-shadow:0 0 14px 4px rgba(139,92,246,.38);
-}
-
-
 /* v3.5.448 — hàng Ảnh hồ sơ chỉ còn ảnh; bấm ảnh mở popup xem / đổi / xoá */
 #dashboardSettingsDialog .settings-picture-trigger {
   display:inline-flex; align-items:center; justify-content:center; padding:0; border:0; background:none;

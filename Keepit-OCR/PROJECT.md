@@ -1,10 +1,10 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.740**: Trang chủ và thanh trên dùng chung của toàn Dashboard có thứ tự trái→phải: thông báo → sáng/tối (icon, không chữ) → badge gói → avatar. Gỡ nút theme khỏi sidebar; cùng cài đặt `sidebarTheme` cũ, không tạo theme riêng.
-- `LHN_PROFILE_MENU.trigger/attachHeader` dùng chung markup/controller/style cả document Dashboard và closed Shadow DOM Home. Badge lấy cùng snapshot/plan formatter với menu/Settings, không suy quyền từ UI hoặc thêm request quyền. Desktop/narrow Notes giữ export actions, dòng phụ khi thiếu chỗ để không đè controls.
-- Popup **thông báo demo** có3mục mẫu, Tất cả/Chưa đọc/Đọc tất cả, read-item, count và empty state; label minh họa rõ, RAM-only, không sửa notification prefs/account/data/Drive/backend. Native popover top-layer, X/Escape/outside/scroll/resize/đổi menu đóng; có keyboard/focus/aria. Chuỗi mới dùng catalogue en/vi/ko.
-- Giữ shared login739, tab guards738, fixed controls/gap737 đã được người dùng duyệt, nháp/Gmail/vendor/permissions. QA740:810 header/popup +460 account regression HTTP PASS,327static và118syntax (vòng cuối syntax trên nguồn chốt),45 chuỗi locale mới đủ; chưa có bằng chứng unpacked1512/390+4×/Android/provider thật. HTTP không thay native acceptance.
+- **3.5.741**: bỏ nhãn “Thông báo demo” và đoạn mô tả dưới tiêu đề theo ảnh142; giữ danh sách/thao tác/thông tin mẫu trong từng item. Phần đầu popup dùng `.kp-notice-heading` thay thẻ `header`, không còn bị CSS header/dark header toàn Dashboard tô nền riêng. Nền chung, chữ và accent sáng/tối dùng shared tokens.
+- Badge và vòng avatar nay thực sự dùng chung phần trình bày từ Cài đặt: `.kp-account-plan` + `.kp-account-avatar`, cùng dữ liệu gói của `updatePlan`/PLAN.set cũ. Chuyển badge/ring CSS đã duyệt từ Settings sang `css/shared/profile-menu.css`, gỡ bản sao ở sidebar/header. Settings/header/menu/sidebar (Home closed Shadow DOM và Dashboard) dùng cùng palette/ring/glow/typography; chỉ kích thước avatar theo host được giữ.
+- Giữ toolbar740 thứ tự bell/theme/plan/avatar, shared login739, tab guards738, fixed controls/gap737; không đổi provider/backend/permissions/Drive/data/vendor/nháp/Gmail. Popup vẫn là dữ liệu minh họa RAM-only, không phải notification feed thật.
+- QA741: 1370/1370 HTTP full + 460/460 account/login regression đạt, errors[]; kiểm HTTP full Dashboard/Home6size×sáng/tối, đối chiếu computed badge/ring với Cài đặt ở1512/390 và trạng thái guest/free/trial/pro/ultra/keyA/keyB/unknown; thêm kiểm không còn header band/description.327static/118syntax. Chưa có nghiệm thu unpacked/ảnhnative4×/Android/GPU/provider thật; HTTP không thay native acceptance.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
 ### Account / quyền / quota
@@ -35,6 +35,8 @@
 - Tuyệt đối không đặt ZIP, test, log, file tạm trong `Keep-it`; test chỉ chạy ngoài repo.
 
 ## 4. Cấu trúc và kiến trúc dự án
+
+Profile741: approved Settings badge/ring visual rules chuyển sang `css/shared/profile-menu.css` một owner. `.kp-account-plan` đánh dấu thẻ Settings/menu/header/sidebar, `.kp-account-avatar` chỉ avatar; `render` cập nhật is-guest, `updatePlan` truyền cùng data-plan vào mọi container (không thêm request/quyền); Settings refresh đồng bộ guest trên thẻ. Badge IDs giữ nguyên, icon/label formatter chung giữ nguyên; không di chuyển form/search/scroll DOM. Sidebar gỡ bản sao màu/badge/ring, Settings giữ layout/card tint, header giữ kích thước. Popup heading dùng div class riêng tránh generic `header`/`html.dark header!important` của Dashboard, không vá global header; hai node demo/disclaimer bị gỡ, item vẫn có sample label. Accent tối dùng token shared `account-accent-d`.
 
 Header740: `profile-menu.js:trigger` trả `.kp-header-actions` chung (bell/theme/plan/avatar + native popover). `attachHeader` sở hữu demo state RAM, UI/filter/focus/close listeners/disposer; Home `attachHome` gọi attachHeader và cleanup trước renderer thay nodes. Home toggle merge shared settings mới nhất, Dashboard gọi `toggleDashboardTheme` cũ; `syncHeaderTheme` cập nhật label/icon/aria từ theme thật. `updatePlan(root,id,t)` format badge menu+header chung; Dashboard PLAN.set gọi helper, Home dùng đúng USAGE_STATUS snapshot cũ (không request thêm). CSS ở `css/shared/profile-menu.css`, màu lấy `LHN_THEME.css`/tokens; stylesheet xuyên closed Shadow DOM như menu cũ. overview.css giữ right group không co vào badge; trong breakpoint hẹp có sẵn, Notes actions xếp dòng phụ (không ẩn/export mất). Gỡ HTML/sidebar clicktheme/tooltip-label riêng, giữ load/settings callbacks. Không Background/services/storage keys/permissions mới; demo không có push/API.
 
@@ -302,6 +304,12 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 `watchDashboardDocumentDropUi` trong dashboard.js chỉ observe trạng thái gốc, clone nội dung sang bản sao trình bày inert/pointer-events:none và đo header/sidebar/viewport. Không adopt/move/drop target gốc và không nhận drag/drop/FileList. documents.js cùng toàn bộ renderer/store/HTML/i18n giữ nguyên byte630. CSS chỉ ẩn paint gốc khi có mirror, giữ node/event path; trong fullscreen hiển thị gốc. Không đưa pipeline xử lý tệp631 vào bản632. Baseline/audit chi tiết ngoài app: `/home/user/qa-keepit-632/baseline630.json`.
 
 ## 5. Nhật ký
+
+**2026-11-26 | v3.5.741 | Arena sửa:**
+
+- Tóm tắt: theo ảnh142/143 và yêu cầu1–4, gỡ phần demo/mô tả dưới tiêu đề; sửa dải đen đầu popup dark do thẻ header bị global CSS đè. Đổi thành heading class scoped, đồng bộ màu/đường phân cách/accent. Badge và vòng avatar thanh trên trước đây chỉ chung formatter/dữ liệu chứ chưa chung material; chuyển đúng style Settings thành thành phần dùng chung, gồm màu guest/free/paid và ring/glow Pro/Ultra. Giữ kích thước avatar theo host, không đổi ảnh/nhãn/action/login.
+- File: CSS shared profile-menu + dashboard/settings (gỡ visual copies), shared profile-menu/theme-tokens, Dashboard refresh guest, pages/dashboard classes, manifest/PROJECT/docs dashboard. Không đổi account entitlements, request/background, backend, permissions, vendor, nháp hay storage người dùng. Không có QA raw/Uploads trong repo.
+- Kiểm tra: 1370/1370 HTTP full + 460/460 account/login regression PASS, errors[]; riêng 224/224 material comparisons cũng PASS ở lần chạy độc lập. Dashboard/Home6size×sáng/tối; badge và avatar computed material so với Settings ở1512/390 cho guest/free/trial/pro/ultra/keyA/keyB/unknown; giữ popup filter/readall/Escape/menu/outside/theme/route. Test so CSS không lấy outline-width mặc định khi outline-style none làm bằng chứng vòng (không được vẽ); short-landscape sheet CSS zoom có pixel rounding riêng, không sửa zoom/gesture để ép bằng số.327static/118syntax đạt. Chưa nghiệm thu unpacked/native4×/Android/GPU/provider thật. ZIP CRC/fullbytes/vendor/remote kiểm khi đóng gói.
 
 **2026-11-26 | v3.5.740 | Arena sửa:**
 

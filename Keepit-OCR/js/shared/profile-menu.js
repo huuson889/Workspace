@@ -13,7 +13,7 @@
     return {id,key,svg,html:svg+`<span data-i18n="${key}">${escape(t(key))}</span>`};
   }
   const markup = () => `<div id="profileMenu" class="dashboard-avatar-popover" hidden>
-        <div class="dashboard-avatar-identity">
+        <div class="dashboard-avatar-identity kp-account-plan is-guest">
           <div class="dashboard-avatar-identity-copy"><strong id="profilePopoverName">Bạn</strong><span id="profilePopoverStatus" data-i18n="profileSignInToSync">Đăng nhập để đồng bộ</span><span id="profilePopoverEmail" hidden></span></div>
           <span id="profileMenuPlan" class="kp-plan-badge" data-plan="free"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3zm0 2.18l6 2.25v4.57c0 4.54-3.2 8.91-6 10.08-2.8-1.17-6-5.54-6-10.08V6.43l6-2.25z" fill="currentColor"/></svg><span data-i18n="usagePlanFree">Miễn phí</span></span>
         </div>
@@ -32,14 +32,13 @@
   const bell = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>';
   const sun = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>';
   const moon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
-  const trigger = () => `<div class="kp-header-actions"><style>${LHN_THEME.css(".kp-header-actions")}</style>
+  const trigger = () => `<div class="kp-header-actions kp-account-plan is-guest"><style>${LHN_THEME.css(".kp-header-actions")}</style>
     <button id="headerNotificationsToggle" class="kp-header-icon" type="button" aria-haspopup="dialog" aria-controls="headerNotifications" aria-expanded="false">${bell}<span class="kp-header-unread" aria-hidden="true"></span></button>
     <button id="headerThemeToggle" class="kp-header-icon" type="button" aria-pressed="false"></button>
     <span id="headerProfilePlan" class="kp-plan-badge kp-header-plan" data-plan="free"></span>
-    <button id="dashboardHeaderProfileToggle" class="dashboard-header-profile-toggle" type="button" aria-haspopup="true" aria-controls="profileMenu" aria-expanded="false"><span id="dashboardHeaderProfileAvatar" class="profile-avatar profile-avatar-guest">${guest}</span></button>
+    <button id="dashboardHeaderProfileToggle" class="dashboard-header-profile-toggle" type="button" aria-haspopup="true" aria-controls="profileMenu" aria-expanded="false"><span id="dashboardHeaderProfileAvatar" class="profile-avatar profile-avatar-guest kp-account-avatar">${guest}</span></button>
     <section id="headerNotifications" class="kp-notifications" popover="auto" role="dialog" aria-labelledby="headerNotificationsTitle">
-      <header><div><strong id="headerNotificationsTitle"></strong><small data-notice-text="headerNoticeDemo"></small></div><button type="button" class="kp-header-icon" data-notice-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></header>
-      <p class="kp-notice-disclaimer" data-notice-text="headerNoticeDisclaimer"></p>
+      <div class="kp-notice-heading"><strong id="headerNotificationsTitle"></strong><button type="button" class="kp-header-icon" data-notice-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
       <div class="kp-notice-tools"><div role="group"><button type="button" data-notice-filter="all"></button><button type="button" data-notice-filter="unread"></button></div><button type="button" data-notice-readall></button></div>
       <div class="kp-notice-list"></div>
     </section></div>`;
@@ -52,7 +51,7 @@
     const email = root.querySelector("#profilePopoverEmail"); email.textContent = profile?.email || ""; email.hidden = !profile?.email;
     root.querySelector("#profilePopoverStatus").hidden = !!profile;
     const identity = menu.querySelector(".dashboard-avatar-identity");
-    identity.classList.toggle("is-guest", !profile);
+    for (const card of root.querySelectorAll(".kp-account-plan")) card.classList.toggle("is-guest", !profile);
     for (const [key, value] of Object.entries({ role:"button", tabindex:"0", "aria-haspopup":"dialog", "aria-label":t("profileLogin"), "data-profile-menu-action":"login" })) {
       if (profile) identity.removeAttribute(key); else identity.setAttribute(key, value);
     }
@@ -71,6 +70,7 @@
   }
   function updatePlan(root, id, t) {
     const badge = plan(id,t);
+    for (const card of root.querySelectorAll(".kp-account-plan")) card.dataset.plan = badge.id;
     for (const el of root.querySelectorAll('#profileMenuPlan, #headerProfilePlan')) {
       el.dataset.plan = badge.id; el.innerHTML = badge.html; el.setAttribute('aria-label', t(badge.key));
     }
