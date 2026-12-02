@@ -18,6 +18,8 @@ Auth notification676 dùng runtime `LHN_MESSAGING.onMessage`, giữ `googleAuthB
 
 739 sửa sót Trang chủ của738: identity card guest action/role/tabindex/aria-label/Enter/Space thuộc `LHN_PROFILE_MENU.render` dùng chung, không Dashboard-only; WeakSet bind keyboard một lần/node, signed-in xoá login action. CSS pointer chuyển sang shared stylesheet để Home closed Shadow DOM cũng nhận. Cả hai host đi nhánh `login` cũ; Home gửi OPEN_DASHBOARD_ACCOUNT (reuse/create Dashboard qua background), Dashboard closeMenus/openProfileAuth. Không thêm auth UI/router Home, không sửa Settings card/tab guards/layout. QA460HTTPPASS kiểm cả Home thực và Dashboard,327static/118syntax; chưa native tabs/provider.
 
+740 header: `LHN_PROFILE_MENU.trigger` xuất chung bell/theme/plan/avatar+notification popover cho Home/ Dashboard; Home attachHome dispose attachHeader trước mỗi render, Dashboard attachHeader gọi theme callback cũ. Sidebar không còn nút theme; shared `sidebarTheme`, icon/aria sync theo state. `updatePlan` dùng cùngformatter/snapshot menu+header (PLAN.set/USAGE_STATUS cũ). Notificationdemo3mục RAM-only/disclaimer/filter/readall/readitem/count/empty, native popover, X/Esc/outside/scroll/resize/focus và cleanup; không notificationpref/backend/push mới. SharedCSS/tokens + i18n en/vi/ko. Notes hẹp giữexportactions xuống dòng, không đè header controls; cùng một node qua route.810header/popup+460accountHTTPPASS,118syntax/45locale labels đủ; chưa nativeacceptance.
+
 ## 2. File chính và điểm vào
 
 | File | Điểm vào/symbol | Vai trò |

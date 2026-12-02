@@ -1,10 +1,10 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.739**: sửa thiếu sót738 chỉ gắn hành động khung hồ sơ ở Dashboard, bỏ sót Trang chủ dù dùng chung markup. Hoàn nguyên phần xử lý identity riêng ở Dashboard rồi đưa action/semantics/keyboard/cursor vào `js/shared/profile-menu.js` và CSS shared.
-- Shared `render` đặt `data-profile-menu-action=login` + role/tabindex/aria-label cho khung khách; menu Trang chủ/Dashboard đi đúng nhánh login có sẵn. Trang chủ dùng `OPEN_DASHBOARD_ACCOUNT` như nút Đăng nhập cũ (background tái dùng Dashboard nếu có, tạo khi chưa có); không thêm modal/auth/router riêng vào Home. Signed-in bỏ action, giữ no-op của khung menu. Thẻ Cài đặt738 vẫn mở login/Account theo trạng thái.
-- Giữ nguyên ẩn Đồng bộ/Nâng cấp với khách, fallback direct/logout, vùng ghim737 đã được người dùng chấp nhận, data/Drive/auth/provider/permissions/vendor/models/feedback/nháp/Gmail. Không thêm nhãn mới/Uploads QA.
-- QA739:460PASS/0FAIL full Dashboard HTTP6size×sáng/tối + Trang chủ thật trong closed Shadow DOM1512/390×sáng/tối với API giả lập; kiểm toàn thẻ/tên/dòng phụ/nhãn gói/Enter/Space/đăng xuất render và không trùng handler.327 static/118syntax. Chưa xác minh route tabs thực của extension, native4×/Google/Drive thật; HTTP không thay native acceptance.
+- **3.5.740**: Trang chủ và thanh trên dùng chung của toàn Dashboard có thứ tự trái→phải: thông báo → sáng/tối (icon, không chữ) → badge gói → avatar. Gỡ nút theme khỏi sidebar; cùng cài đặt `sidebarTheme` cũ, không tạo theme riêng.
+- `LHN_PROFILE_MENU.trigger/attachHeader` dùng chung markup/controller/style cả document Dashboard và closed Shadow DOM Home. Badge lấy cùng snapshot/plan formatter với menu/Settings, không suy quyền từ UI hoặc thêm request quyền. Desktop/narrow Notes giữ export actions, dòng phụ khi thiếu chỗ để không đè controls.
+- Popup **thông báo demo** có3mục mẫu, Tất cả/Chưa đọc/Đọc tất cả, read-item, count và empty state; label minh họa rõ, RAM-only, không sửa notification prefs/account/data/Drive/backend. Native popover top-layer, X/Escape/outside/scroll/resize/đổi menu đóng; có keyboard/focus/aria. Chuỗi mới dùng catalogue en/vi/ko.
+- Giữ shared login739, tab guards738, fixed controls/gap737 đã được người dùng duyệt, nháp/Gmail/vendor/permissions. QA740:810 header/popup +460 account regression HTTP PASS,327static và118syntax (vòng cuối syntax trên nguồn chốt),45 chuỗi locale mới đủ; chưa có bằng chứng unpacked1512/390+4×/Android/provider thật. HTTP không thay native acceptance.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
 ### Account / quyền / quota
@@ -14,7 +14,7 @@
 - Kiểm native Google cancel/retry/expiry/revoke/workerrestart/sleep/>50phút, 2thiết bị/sửa cùng lúc/conflict/Trash/Restore/Undo/originalsOFF và tokenrotation cùngID; không reinstall/reset/xóaDrive/push. Xuấtlog từ Giới thiệu khi lỗi, không clear.
 - Giữ714 chỉ defaults phần gói cho phép khi login thật, passive refresh không bậtOFF; user xác nhận690/694/698/699/710/713/715/718/720/722 trong phạm vi đã ghi, không suy ra toàn bộnative.
 ### Giao diện / OCR / Documents
-- Cài đặt737: người dùng đã xác nhận đúng vùng ghim/khoảng đệm; còn thiếu bộ ảnh đo unpacked1512/390 sáng/tối+4× và Android wheel/fling/zoom125–150%/deviceFPS của agent.739 cần nghiệm thu menu Home/Dashboard/shared login routing và ẩn Đồng bộ trên extension thật; HTTP không thay provider/native proof. Không tái dùng pseudo-blur/sticky736.
+- Cài đặt737: người dùng đã xác nhận đúng vùng ghim/khoảng đệm; còn thiếu bộ ảnh đo unpacked1512/390 sáng/tối+4× và Android wheel/fling/zoom125–150%/deviceFPS của agent.740 cần nghiệm thu header controls/notification demo/sáng-tối và menu Home/Dashboard/login routing/ẩn Đồng bộ trên extension thật; HTTP không thay provider/native proof. Không tái dùng pseudo-blur/sticky736.
 - Phản hồi735: kiểm nativeClipboard HTML→Gmail giữ mục5/dòngđỏđậm ở cuối; URLGmail chỉplain như cũ, không autoattach. Unpacked1512/390 sáng/tối+4× còn mở;309HTTPchecks không thay Gmail/provider/nativeproof.
 - Popup/Cài đặt734: nghiệm thu unpacked Chrome/Firefox và Android chạm/wheel/trackpad, fling ở biên popup, Reader/Notes/translation/dictionary + dialog app; cuộn trang/Reader/Documents thật vẫn nhận đúng. Cần1512/390 sáng/tối vàảnhnative4×; HTTP không thay nativecompositor/CSP/IME/scrollchain proof hoặc đoFPS. Embed chỉ kiểm hợp đồng class `kp-embed` + query `sheet=1`, không suy ra route browser thật.
 - Phản hồi733: nghiệm thu extension unpacked Chrome/Firefox từ Cài đặt→Giới thiệu,1512/390 sáng/tối+ảnh4×; clipboard permission thật/Gmail cá nhân/đính kèm log thủ công, mobiletouch/IME và nháp qua browserrestart. HTTP đã kiểm X/Esc/backdrop/headerswipe/reload/migration732/rapidreopen/storagefailure, không thay native/CSP/permissionproof.
@@ -35,6 +35,8 @@
 - Tuyệt đối không đặt ZIP, test, log, file tạm trong `Keep-it`; test chỉ chạy ngoài repo.
 
 ## 4. Cấu trúc và kiến trúc dự án
+
+Header740: `profile-menu.js:trigger` trả `.kp-header-actions` chung (bell/theme/plan/avatar + native popover). `attachHeader` sở hữu demo state RAM, UI/filter/focus/close listeners/disposer; Home `attachHome` gọi attachHeader và cleanup trước renderer thay nodes. Home toggle merge shared settings mới nhất, Dashboard gọi `toggleDashboardTheme` cũ; `syncHeaderTheme` cập nhật label/icon/aria từ theme thật. `updatePlan(root,id,t)` format badge menu+header chung; Dashboard PLAN.set gọi helper, Home dùng đúng USAGE_STATUS snapshot cũ (không request thêm). CSS ở `css/shared/profile-menu.css`, màu lấy `LHN_THEME.css`/tokens; stylesheet xuyên closed Shadow DOM như menu cũ. overview.css giữ right group không co vào badge; trong breakpoint hẹp có sẵn, Notes actions xếp dòng phụ (không ẩn/export mất). Gỡ HTML/sidebar clicktheme/tooltip-label riêng, giữ load/settings callbacks. Không Background/services/storage keys/permissions mới; demo không có push/API.
 
 Account739: shared profile-menu `render` sở hữu trạng thái `.dashboard-avatar-identity`: guest có `data-profile-menu-action=login`/button semantics, signed-in remove; WeakSet bind keyboard một lần mỗi node, repeated render không nhân handler. Cả attachHome và Dashboard dùng nhánh login delegation cũ; Home gửi `OPEN_DASHBOARD_ACCOUNT` qua background có sẵn, Dashboard closeMenus/openProfileAuth. Cursor chuyển settings.css sang css/shared/profile-menu.css cho closed Shadow DOM. Hoàn nguyên guard/semantics/keyboard identity Dashboard-only738; giữ handler thẻ Settings738 (Account khi signed-in, login khi guest), guard hai tab, không thay Auth/Background/Home renderer/data services.
 
@@ -300,6 +302,12 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 `watchDashboardDocumentDropUi` trong dashboard.js chỉ observe trạng thái gốc, clone nội dung sang bản sao trình bày inert/pointer-events:none và đo header/sidebar/viewport. Không adopt/move/drop target gốc và không nhận drag/drop/FileList. documents.js cùng toàn bộ renderer/store/HTML/i18n giữ nguyên byte630. CSS chỉ ẩn paint gốc khi có mirror, giữ node/event path; trong fullscreen hiển thị gốc. Không đưa pipeline xử lý tệp631 vào bản632. Baseline/audit chi tiết ngoài app: `/home/user/qa-keepit-632/baseline630.json`.
 
 ## 5. Nhật ký
+
+**2026-11-26 | v3.5.740 | Arena sửa:**
+
+- Tóm tắt: theo ảnh141 và xác nhận phạm vi Trang chủ+toàn Dashboard, đặt từ avatar sang trái: badgegói, icon sáng/tối chuyển từ sidebar (bỏ chữ), icon thông báo. Popup thông báo demo được yêu cầu:3mục minh họa trung tính, nhãn demo/disclaimer rõ, Tất cả/Chưa đọc/Đọc tất cả/đọc từng mục/count/empty, dữ liệu RAM không phải sự kiện tài khoản thật. Cùng component document/Shadow DOM; icon/theme/badge format dùng nguồn chung; label en/vi/ko.
+- File: `js/shared/profile-menu.js`, `css/shared/profile-menu.css`, `js/dashboard/dashboard.js`, `js/dashboard/settings-ui.js`, `pages/dashboard.html`, `css/dashboard/overview.css`, catalogue/manifest/PROJECT/docs dashboard. Native popover/focus/aria + lifecycle disposer; thu hẹp Notes actions xuống dòng khi thiếu chỗ thay đè control. Không backend/push/service/notificationpref/storage key/permissions/vendor mới, không động dữ liệu/nháp/login737–739.
+- Kiểm tra: kiểm browser HTTP production Dashboard/Home (API shim),5size×sáng/tối: order/geometry/nonoverlap,5route Dashboard cùng node, plan free/trial/pro/ultra/unknown khớp menu, toggle theme lưu/khôi phục qua shared settings, popup top-layer/viewport/no horizontal overflow, X/Esc/outside/menu, filter/read/count/empty không sửa settings. 810 header/popup +460 account regression HTTP PASS;327static đã đạt,118syntax kiểm lại trên nguồn chốt và45locale labels đủ. Đã xem/click HTTP Dashboarddesktop sáng, Home390 tối, Notes390 tối (export dòng phụ). Một lần chạy lại nguyên static suite bị timeout; đã tách kiểm syntax118 đạt, không ghi timeout thành PASS mới. Chưa unpacked1512/390+4×/Android compositor hoặc Google/Drive thật. HTTP không thay nativeacceptance.
 
 **2026-11-26 | v3.5.739 | Arena sửa:**
 

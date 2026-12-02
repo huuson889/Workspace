@@ -111,13 +111,7 @@ function syncDashboardTheme() {
   const state = $("profileAppearanceState");
   if (state) state.textContent = t(dark ? "darkMode" : "lightMode");
   syncDashboardDocumentsTheme();
-  const sidebarThemeLabel = $("dashboardSidebarThemeText"), sidebarThemeButton = $("dashboardSidebarThemeToggle");
-  if (sidebarThemeLabel) sidebarThemeLabel.textContent = t(dark ? "dashboardThemeDark" : "dashboardThemeLight");
-  if (sidebarThemeButton) {
-    sidebarThemeButton.setAttribute("aria-pressed", String(dark));
-    sidebarThemeButton.setAttribute("aria-label", t(dark ? "dashboardThemeDark" : "dashboardThemeLight"));
-    sidebarThemeButton.title = t("dashboardThemeToggleLabel");
-  }
+  LHN_PROFILE_MENU.syncHeaderTheme(document, dark, t);
 }
 function showDashboardSettingsPanel(name) {
   const requestedPanel = DASHBOARD_SETTINGS_TAB_NAMES.has(name) ? name : "account";
@@ -601,6 +595,7 @@ function renderProfileMenu() {
   if (menuToggleName) menuToggleName.textContent = activeName;
   if (menuToggleEmail) { menuToggleEmail.textContent = activeEmail; menuToggleEmail.hidden = !activeEmail; }
   LHN_PROFILE_MENU.render(document, demoProfile, t);
+  LHN_PROFILE_MENU.syncHeaderTheme(document, document.documentElement.classList.contains("dark"), t);
   const guestAvatar = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>';
   if (menuAvatar) {
     menuAvatar.classList.toggle("profile-avatar-guest", !demoProfile);
@@ -3240,7 +3235,6 @@ let dashboardSidebarTooltipTimer = 0, dashboardSidebarTooltipTarget = null;
 function dashboardSidebarTooltipItem(target) { return target?.closest?.(".reference-nav-item, .reference-footer-button") || null; }
 function dashboardSidebarTooltipLabel(item) {
   if (item?.classList.contains("reference-nav-item")) return item.querySelector(".nav-label")?.textContent.trim() || item.getAttribute("aria-label") || item.title || "";
-  if (item?.id === "dashboardSidebarThemeToggle") return item.querySelector("#dashboardSidebarThemeText")?.textContent.trim() || item.getAttribute("aria-label") || "";
   return item?.getAttribute("aria-label") || item?.title || item?.querySelector(".nav-label")?.textContent.trim() || "";
 }
 function hideDashboardSidebarTooltip() {
@@ -4480,7 +4474,7 @@ async function toggleDashboardTheme() {
   try { await LHN_SETTINGS.save(dashboardSettings); }
   catch (error) { dashboardSettings = previous; syncDashboardTheme(); console.warn("Could not save dashboard theme", error); }
 }
-$("dashboardSidebarThemeToggle").addEventListener("click", toggleDashboardTheme);
+LHN_PROFILE_MENU.attachHeader(document, { t, isDark:() => document.documentElement.classList.contains("dark"), toggleTheme:toggleDashboardTheme, beforeOpen:closeMenus });
 // v3.5.557: mục "Cài đặt" ở sidebar (dưới nút đổi giao diện) mở đúng bảng cài đặt như mục cũ trong menu hồ sơ
 $("dashboardSidebarSettings")?.addEventListener("click", e => { e.preventDefault(); openDashboardSettings(lastDashboardSettingsTab); });
 browser.storage.onChanged.addListener((changes, area) => {
