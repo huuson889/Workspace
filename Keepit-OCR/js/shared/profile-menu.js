@@ -30,13 +30,26 @@
   <line x1="21" x2="9" y1="12" y2="12" /></svg><span data-i18n="profileLogout">Đăng xuất</span></a><button id="profileMenuGuestLogin" class="dashboard-avatar-item dashboard-avatar-guest-login" type="button" data-profile-menu-action="login"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5M15 12H3"/></svg><span data-i18n="profileLogin">Đăng nhập</span></button></div>
       </div>`;
   const trigger = () => `<button id="dashboardHeaderProfileToggle" class="dashboard-header-profile-toggle" type="button" aria-haspopup="true" aria-controls="profileMenu" aria-expanded="false"><span id="dashboardHeaderProfileAvatar" class="profile-avatar profile-avatar-guest">${guest}</span></button>`;
+  const identityBindings = new WeakSet();
   function render(root, profile, t) {
     const menu = root.querySelector("#profileMenu"); if (!menu) return;
     for (const el of menu.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
     root.querySelector("#profilePopoverName").textContent = profile ? name(profile) : t("profileGuest");
     const email = root.querySelector("#profilePopoverEmail"); email.textContent = profile?.email || ""; email.hidden = !profile?.email;
     root.querySelector("#profilePopoverStatus").hidden = !!profile;
-    menu.querySelector(".dashboard-avatar-identity").classList.toggle("is-guest", !profile);
+    const identity = menu.querySelector(".dashboard-avatar-identity");
+    identity.classList.toggle("is-guest", !profile);
+    for (const [key, value] of Object.entries({ role:"button", tabindex:"0", "aria-haspopup":"dialog", "aria-label":t("profileLogin"), "data-profile-menu-action":"login" })) {
+      if (profile) identity.removeAttribute(key); else identity.setAttribute(key, value);
+    }
+    if (!identityBindings.has(identity)) {
+      identityBindings.add(identity);
+      identity.addEventListener("keydown", event => {
+        if (event.target === identity && identity.dataset.profileMenuAction === "login" && ["Enter", " "].includes(event.key)) {
+          event.preventDefault(); identity.click();
+        }
+      });
+    }
     for (const id of ["profileMenuSyncItem","profileMenuHelpItem","profileMenuLogoutAction"]) root.querySelector("#"+id).hidden = !profile;
     root.querySelector("#profileMenuGuestLogin").hidden = !!profile;
     for (const el of root.querySelectorAll("#dashboardHeaderProfileAvatar, #profileMenuToggleAvatar")) { el.innerHTML = avatar(profile); el.classList.toggle("profile-avatar-guest", !profile); }

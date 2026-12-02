@@ -3,6 +3,7 @@
 #profileMenu.dashboard-avatar-popover.is-header-menu { position:fixed;top:var(--profile-menu-top,64px);left:var(--profile-menu-left,12px);bottom:auto;width:min(276px,calc(100vw - 24px));max-height:var(--profile-menu-max-height,calc(100dvh - 80px));box-sizing:border-box;overflow:auto;overscroll-behavior:contain;transform-origin:top right; }
 #profileMenu.dashboard-avatar-popover[hidden] { display:none!important; }
 #profileMenu .dashboard-avatar-identity { display:flex; align-items:center; gap:16px; margin-bottom:6px; padding:10px; border-bottom:1px solid #e2e8f0; }
+#profileMenu .dashboard-avatar-identity[role="button"] { cursor:pointer; }
 #profileMenu .dashboard-avatar-identity-copy { min-width:0; flex:1 1 auto; }
 #profileMenu .dashboard-avatar-identity strong { display:block; color:#1e293b; font-size:14px; font-weight:600; }
 #profileMenu .dashboard-avatar-identity-copy > span { display:block; overflow:hidden; color:#64748b; font-size:13px; text-overflow:ellipsis; white-space:nowrap; }

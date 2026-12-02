@@ -601,10 +601,6 @@ function renderProfileMenu() {
   if (menuToggleName) menuToggleName.textContent = activeName;
   if (menuToggleEmail) { menuToggleEmail.textContent = activeEmail; menuToggleEmail.hidden = !activeEmail; }
   LHN_PROFILE_MENU.render(document, demoProfile, t);
-  const identityCard = $("profileMenu").querySelector(".dashboard-avatar-identity");
-  for (const [name, value] of Object.entries({ role:"button", tabindex:"0", "aria-haspopup":"dialog", "aria-label":t("profileLogin") })) {
-    if (demoProfile) identityCard.removeAttribute(name); else identityCard.setAttribute(name, value);
-  }
   const guestAvatar = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>';
   if (menuAvatar) {
     menuAvatar.classList.toggle("profile-avatar-guest", !demoProfile);
@@ -3931,9 +3927,6 @@ $("exportAllDemoBtn").addEventListener("click", closeHeaderProfileMenu);
 window.addEventListener("resize", closeHeaderProfileMenu);
 window.addEventListener("blur", closeHeaderProfileMenu);
 $("profileMenu").addEventListener("click", async event => {
-  if (!demoProfile && event.target.closest(".dashboard-avatar-identity")) {
-    closeMenus(); openProfileAuth("login"); return;
-  }
   const action = event.target.closest("[data-profile-menu-action]")?.dataset.profileMenuAction;
   if (!action) return;
   event.preventDefault();
@@ -3951,13 +3944,11 @@ settingsProfileCard.addEventListener("click", () => {
   if (!demoProfile) openProfileAuth("login");
   else document.querySelector('[data-settings-tab="account"]').click();
 });
-for (const card of [settingsProfileCard, $("profileMenu").querySelector(".dashboard-avatar-identity")]) {
-  card.addEventListener("keydown", event => {
-    if (event.target === card && card.getAttribute("role") === "button" && ["Enter", " "].includes(event.key)) {
-      event.preventDefault(); card.click();
-    }
-  });
-}
+settingsProfileCard.addEventListener("keydown", event => {
+  if (event.target === settingsProfileCard && ["Enter", " "].includes(event.key)) {
+    event.preventDefault(); settingsProfileCard.click();
+  }
+});
 $("profileMenuAccountHost").addEventListener("click", e => { if (e.target.closest("#profileMenuSignIn")) { closeMenus(); openProfileAuth("login"); } });
 $("profileOpenSettings").addEventListener("click", openDashboardSettings);
 $("settingsAccountState").addEventListener("click", async event => {

@@ -16,6 +16,8 @@ Auth notification676 dùng runtime `LHN_MESSAGING.onMessage`, giữ `googleAuthB
 
 738 tài khoản: tab `backup` ẩn với khách bằng hidden+display giống `upgrade`, route/direct/last-tab và logout fallback về `account`; node không bị xoá. Dashboard sở hữu click/Enter/Space thẻ Settings thay handler trong responsive; guest mở `openProfileAuth` giữ Settings/panel phía dưới, signed-in click nav Account cũ. Identity đầu menu hồ sơ guest (kể cả nhãn gói/tên) đóng menu rồi mở cùng modal, render bật role/tabindex/aria-label theo profile, signed-in giữ no-op. Không sửa shared Home/Auth/Drive/data/permissions.737 đã được người dùng xác nhận đúng vùng ghim; giữ layout/gap.372fullHTTP checks trạng thái giả lập/6size×sángtối; chưa native/provider thật.
 
+739 sửa sót Trang chủ của738: identity card guest action/role/tabindex/aria-label/Enter/Space thuộc `LHN_PROFILE_MENU.render` dùng chung, không Dashboard-only; WeakSet bind keyboard một lần/node, signed-in xoá login action. CSS pointer chuyển sang shared stylesheet để Home closed Shadow DOM cũng nhận. Cả hai host đi nhánh `login` cũ; Home gửi OPEN_DASHBOARD_ACCOUNT (reuse/create Dashboard qua background), Dashboard closeMenus/openProfileAuth. Không thêm auth UI/router Home, không sửa Settings card/tab guards/layout. QA460HTTPPASS kiểm cả Home thực và Dashboard,327static/118syntax; chưa native tabs/provider.
+
 ## 2. File chính và điểm vào
 
 | File | Điểm vào/symbol | Vai trò |
