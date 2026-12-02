@@ -10,6 +10,8 @@ Auth notification676 dùng runtime `LHN_MESSAGING.onMessage`, giữ `googleAuthB
 
 734 Settings rendering/scroll: `pages/dashboard.html` có `.settings-dialog-glass` sibling độc lập (containstrict/composited) và griphitarea; `.settings-window`/columns cô lập paint, giữ glass24/saturate1.6/màu/radius/layout. Search thường+scrolled không nestedblur (kể cả overrideCSS phía sau); nền/mask giữ. Modal khác đang mở tắt blur Settings, embed ẩn glass. `responsive-nav.js` dùng `nativeScroll:true, dragHandles:()=>[topbar,grip]`; `sheet-kit` chỉ bind handles của native modal có focus/topfallback, không nhận header của dialog inert phía dưới. Default sheetgesturefunctions không đổi. QA734456HTTPPASS/328static118syntax, geometry1512/390 sángtối; không measuredFPS/nativeacceptance.
 
+735 Feedback email: `buildEmail`/`buildRichBody` đánh số tiếp evidence theo số detail không rỗng, thêm `feedback_logReminder` dịch en/vi/ko cuối body. RichHTML dùng đỏđậm; URLGmail/plainpreview/manual/plainclipboard chứa nguyên văn, không HTML trong URL/không autoattach. Formactions DOMorder `copy`→`sendEmail`, justifyend scoped `#feedbackOverlay`; Previewactions không đổi.309HTTPPASS/328static118syntax, chưa nativeGmailpaste.
+
 ## 2. File chính và điểm vào
 
 | File | Điểm vào/symbol | Vai trò |

@@ -1,11 +1,11 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.734**: cuộn/chạm trong popup website và dialog app không đổi scroller/ẩn-hiện/peek của thanh Keepit; kiểm composed path trước mọi thay đổi trạng thái. Cuộn trang bình thường và ngoại lệ vuốt-dịch đoạn Documents `#pageStack` giữ nguyên.
-- Cài đặt tách kính nền thành sibling `.settings-dialog-glass` (giữ màu/blur24/saturate1.6/radius), cô lập lớp nội dung cuộn. Bỏ blur lồng ở search kể cả quy tắc `.kp-scrolled` phía sau; dải nền/mask hiện có giữ nguyên. Modal trên che thì ngừng blur Settings; embed không lặp kính của sheet ngoài.
-- Settings dùng `LHN_SHEET.nativeScroll` + `dragHandles`: nội dung native, kéo header/grip đóng; shared helper chỉ gắn handles của native modal trên cùng. Không thay thuật toán cử chỉ sheet mặc định. Chặn scroll-chain ở textarea popup ghi chú và edit-note scrollers còn thiếu.
-- Giữ nguyên Phản hồi733/v16 trong Giới thiệu, preview chồng, Gmail/clipboard và nháp local qua đóng/mở/reload. Không tab phản hồi riêng, không reset data, Auth/Drive/quota/Admin/backend/vendor/permissions không đổi.
-- QA734: **456PASS browser HTTP** (55 bar/popup +124 geometry/settings ở1512/390 sáng/tối +51 native-scroll/handles/nested-modal/embed +226 feedback/draft regression); **328PASS static,118 syntax**. Browser HTTP errors[]; xem trực quan HTTP sáng/tối desktop/phone, phóng4×phone. **Chưa** nghiệm thu unpacked/APK/device FPS/ảnhnative4×; giới hạn HTTP/API shim ghi rõ, không cam kết measured smoothness.
+- **3.5.735**: theo ảnh131/132, email đánh số tiếp cho mục Ảnh/video minh hoạ (bug điền đủ →5) và thêm dòng cuối nhắc đính kèm log, đường dẫn Cài đặt > Giới thiệu > Xuất log. Đủ en/vi/ko, không thêm trường/linklog hay tự đính kèm.
+- GmailURL/plaintext/preview/manualcopy đều có số và dòng nhắc; richHTML clipboard giữ dòng cuối đỏ đậm. GmailURL không hỗ trợ HTML; muốn đỏđậm trong Gmail dùng Sao chép có định dạng rồi dán như hướng dẫn sẵn có.
+- Hai nút cuối form căn phải; DOM/taborder là Sao chép có định dạng → Gửi qua Gmail (tím bên phải). Giữ SVG/style/size/mobilewrap, không thay nút trong popup xem trước.
+- Nháp733/localprogress và popupscroll/Settingsglass734 giữ nguyên. Không đổi luồng modal/Gmail/clipboardfallback/validation/permissions/backend/vendor/Auth/Drive/quota/Admin/resetdata.
+- QA735: **309PASS browser HTTP** với DOM/CSS/controller thật + extensionAPI/clipboardshim,3ngônngữ×3loại: numbering/reminder/plain-rich consistency,redboldHTML,rich→plain→manual,nháp/preview/reload; layout1512/390 sáng/tối giữsize/material+rightalign/order,errors[]. **328PASS static,118syntax**; các function ngoài2emailbuilders byte-identical734. Đã xemHTTP desktop/phone vàrichHTML; chưa nativeextension/Gmailpaste/clipboardpermission/device/ảnh4×.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
 ### Account / quyền / quota
@@ -15,6 +15,7 @@
 - Kiểm native Google cancel/retry/expiry/revoke/workerrestart/sleep/>50phút, 2thiết bị/sửa cùng lúc/conflict/Trash/Restore/Undo/originalsOFF và tokenrotation cùngID; không reinstall/reset/xóaDrive/push. Xuấtlog từ Giới thiệu khi lỗi, không clear.
 - Giữ714 chỉ defaults phần gói cho phép khi login thật, passive refresh không bậtOFF; user xác nhận690/694/698/699/710/713/715/718/720/722 trong phạm vi đã ghi, không suy ra toàn bộnative.
 ### Giao diện / OCR / Documents
+- Phản hồi735: kiểm nativeClipboard HTML→Gmail giữ mục5/dòngđỏđậm ở cuối; URLGmail chỉplain như cũ, không autoattach. Unpacked1512/390 sáng/tối+4× còn mở;309HTTPchecks không thay Gmail/provider/nativeproof.
 - Popup/Cài đặt734: nghiệm thu unpacked Chrome/Firefox và Android chạm/wheel/trackpad, fling ở biên popup, Reader/Notes/translation/dictionary + dialog app; cuộn trang/Reader/Documents thật vẫn nhận đúng. Cần1512/390 sáng/tối vàảnhnative4×; HTTP không thay nativecompositor/CSP/IME/scrollchain proof hoặc đoFPS. Embed chỉ kiểm hợp đồng class `kp-embed` + query `sheet=1`, không suy ra route browser thật.
 - Phản hồi733: nghiệm thu extension unpacked Chrome/Firefox từ Cài đặt→Giới thiệu,1512/390 sáng/tối+ảnh4×; clipboard permission thật/Gmail cá nhân/đính kèm log thủ công, mobiletouch/IME và nháp qua browserrestart. HTTP đã kiểm X/Esc/backdrop/headerswipe/reload/migration732/rapidreopen/storagefailure, không thay native/CSP/permissionproof.
 - Nghiệm thu chính extensionunpacked1512/390 sáng-tối+ảnh4×/errors[] cho Home menu717/716, logout723, portrait detail711, filepopup724/708 và OCR660/676/678/685/686; chưa có bằng chứngnative đủ. PDF/Office/OSpicker/CSP/worker/TTS/dictionary thực còn mở.
@@ -34,6 +35,8 @@
 - Tuyệt đối không đặt ZIP, test, log, file tạm trong `Keep-it`; test chỉ chạy ngoài repo.
 
 ## 4. Cấu trúc và kiến trúc dự án
+
+Feedback735: chỉ `buildEmail`/`buildRichBody` thêm ordinal từ số mục đã có và `feedback_logReminder` (catalogue en/vi/ko). RichHTML inlinestyle đỏđậm cho dòngcuối, plainbody đồngnhất cho GmailURL/preview/plain/manual fallback; không encodeHTML vào GmailURL, không autoattach/loglink. `pages/dashboard.html` đổi DOMorder `#copy` trước `#sendEmail`, `feedback.css` chỉ `#feedbackOverlay .actions` justifyend; Previewactions không đổi. Các controller/storage/gesture khác giữ byte734.
 
 PopupScroll734: `keepit-bar.js:isPopupEvent` xét composed path/semantic dialogs, menus, listboxes, tooltips, popover và ownUI trước `onScroll` đổi scroller/lastTop/bar; touchstart cũng lọc trước touching/peek, ngoại lệ nội dung Documents `#pageStack` không bị ownUI chặn. Không stopPropagation/preventDefault. `content.css` textarea + `notes.css` editdialog/quote overscrollcontain; các list/Reader sbody đã có. Settings HTML thêm sibling glass và grip hitarea (không đổi visualgrip/layout); `settings.css` tách paint/compositing, search không blur lồng, coveredmodal ngừng backdrop, embed ẩn glass. `responsive-nav.js` attach nativeScroll với dragHandles header/grip; `sheet-kit.js` chọn native modal có focus (fallback lastDOM modal), chỉ nhận handles của modal đó, kể cả unregisteredmodal trên cùng làm inert lớp dưới. Existing default gesturefunctions giữ byte. FeedbackCSS bỏ selector Settings::before đã chuyển sang glass dùng chung.
 
@@ -289,6 +292,13 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 `watchDashboardDocumentDropUi` trong dashboard.js chỉ observe trạng thái gốc, clone nội dung sang bản sao trình bày inert/pointer-events:none và đo header/sidebar/viewport. Không adopt/move/drop target gốc và không nhận drag/drop/FileList. documents.js cùng toàn bộ renderer/store/HTML/i18n giữ nguyên byte630. CSS chỉ ẩn paint gốc khi có mirror, giữ node/event path; trong fullscreen hiển thị gốc. Không đưa pipeline xử lý tệp631 vào bản632. Baseline/audit chi tiết ngoài app: `/home/user/qa-keepit-632/baseline630.json`.
 
 ## 5. Nhật ký
+
+**2026-11-26 | v3.5.735 | Arena sửa:**
+
+- Yêu cầu ảnh131/132: email đánh số tiếp mụcẢnh/video (5 nếuđủ4bugdetails), thêm dòngcuối “* QUAN TRỌNG: Đính kèm tệp log khi gửi (Cài đặt > Giới thiệu > Xuất log)”. Đủen/vi/ko; richclipboard đỏđậm, GmailURL/plainpreview/plainmanual có cùngnộidung (URLkhôngHTML). Không loglink/autoattachment/backend.
+- Hai nútform cănphải; Sao chép bêntrái, Gmailtím bênphải, đổiDOMorder đểtaborderkhớp. Không sửaPreviewactions/SVG/style/layoutkhác/nháp734.
+- File: `js/dashboard/feedback.js`, `js/core/languages.js`, `pages/dashboard.html`, `css/dashboard/feedback.css`, manifest/PROJECT/docsdashboard. Không rawQA/Uploads.
+- QA:309PASSHTTP browser API/clipboardshim,328PASSstatic/118syntax;3locale×3kind kiểm ordinal/lastreminder/richredbold/plainrichconsistent/Gmailrecipient+URLinjection. Hồi quy nhápclose/reload/migration/storagefailure, modalstack,validation1500,rich/plain/manual,headerswipe; so1512/390 sángtối vớiv16 trừx/y2nút uservừađổi, đo phải/order/SVG/size;errors[]. Đã xemHTTP2size vàrenderHTMLđúngảnh; chưaGmailpaste/permission/native4×. ZIPCRC/fullbytes/vendorhash kiểm khiđónggói; không gửiemail.
 
 **2026-11-26 | v3.5.734 | Arena sửa:**
 

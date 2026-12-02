@@ -46,6 +46,7 @@ html.dark :is(#feedbackOverlay,#previewOverlay) .btn.primary{color:#1b142a}
 :is(#feedbackOverlay,#previewOverlay) .field-line{display:flex;justify-content:space-between;gap:8px;align-items:center}
 :is(#feedbackOverlay,#previewOverlay) .count{font-size:11px;font-weight:400;color:var(--muted)}
 :is(#feedbackOverlay,#previewOverlay) .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+#feedbackOverlay .actions{justify-content:flex-end}
 :is(#feedbackOverlay,#previewOverlay) .privacy{font-size:11px;line-height:1.65;color:var(--muted);margin:12px 0 0}
 :is(#feedbackOverlay,#previewOverlay) .inline-status{margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--tint);color:var(--accent);font-size:12px;line-height:1.6}
 :is(#feedbackOverlay,#previewOverlay) .error{color:var(--danger);font-size:12px;margin:10px 0}
