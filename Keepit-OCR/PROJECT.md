@@ -1,10 +1,10 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.743**: popup thông báo responsive theo dáng màn: ngang neo mép phải nút chuông, dọc căn giữa vùng nội dung (Dashboard trừ sidebar; Home toàn viewport). Giữ276px hoặc co theo vùng trống, lề12px và cách dưới header8px; giữ material/gear742, badge/ring741 và layout737.
-- Header/bộ lọc không cuộn; `.kp-notice-list` tự cuộn trong khoảng cao còn lại. Resize/đổi orientation/visualViewport/đổi bề ngang content tự tính vị trí, giữ cùng node/popover/filter/read/focus; không đóng popup chỉ vì resize. Home menu resize wrapper không truyền event thành focus=true để tránh giành focus khỏi notification.
-- Giữ filter/readall/RAM-only demo, settings route Home→existing/new Dashboard notifications742, avatar/login/tab guards cũ; không backend/permissions/provider/data/vendor mới. User đã xác nhận Admin đổi gói sau SQL005; chưa suy Edge mới đã deploy.
-- QA743:3992/3992HTTP PASS/0FAIL/errors[]; HTTP actual Home+Dashboard/closed-root/APIshim với8size×2theme, resize xuyên5size mỗi lượt, margins/anchor/center/scroll/focus/settings/filter và errors;118syntax PASS. Đã nhìn Dashboard402HTTP sáng/tối qua browser. Chưa unpacked1512/390+native4×/Android/realprovider. QA tạm ở .cache, không đưa raw QA/uploads vào GitHub; không tích lũy workspace.
+- **3.5.744**: khoảng trắng trên/dưới phần đầu thông báo bằng khung identity của avatar: cùng `--kp-menu-heading-pad:10px`. Bánh răng743 là19px khác title14px, nay dùng1em theo font14px của heading (nhánh “chưa bằng→bằng”, không nhân0.8). Vùng bấm32–34px giữ nguyên, absolute-center trong heading để không đội khoảng trắng quanh chữ.
+- Chỉ CSS+manifest/tài liệu; không thay runtime743. Giữ vị trí/resize/focus/scroll-list743, material/settings route742, badge/ring741 và layout737. Avatar identity giữ nguyên computed padding/geometry/colors; chỉ tham chiếu biến dùng chung.
+- Giữ demoRAM/filter/readall/login/guards/notificationsSettings cũ; không backend/permissions/provider/data/vendor/storage changes. User xác nhận743 responsive đúng trên extension qua ảnh4/5, không suy744native acceptance.
+- QA744:2560/2560HTTP PASS/0FAIL/errors[] đối chiếu byte743ZIP và actual Home/Dashboard HTTP/APIshim:8size×2theme×guest/signed, đo gap từ textblock đến biên header (không chỉ CSSpadding),SVGfont/taptarget/avatarbaseline, resize/scroll/settings/errors.118syntax PASS; đã nhìn Dashboard1243HTTP sáng/tối qua browser; chưa unpacked1512/390+native4×/Android/provider. QA tạm.cachekhôngpush, dọn khi giao.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
 ### Account / quyền / quota
@@ -35,6 +35,8 @@
 - Tuyệt đối không đặt ZIP, test, log, file tạm trong `Keep-it`; test chỉ chạy ngoài repo.
 
 ## 4. Cấu trúc và kiến trúc dự án
+
+Notifications744: root shared menu có `--kp-menu-heading-pad:10px`; avatar identity và notice heading cùng dùng biến. Notice heading fontsize14, stronginherit, settingsSVGwidth/height1em. Gear button absolute vertical-center/right6, paddingright46 trên heading dự phòng hitbox, không dùng kích thước34px của button làm cao contentflow; giữ CSS responsive32/34 và JSplace tính chiều cao thật743.
 
 Notifications743: `attachHeader` đo `#dashboardScroller` (Dashboard)/root.host (Home) + visualViewport; orientation dùng matchMedia, không breakpointthiếtbị. Geometry tính276/maxavailable,centerportrait/clampbelllandscape, headerbottom+8 và maxheightviewport−12. ResizeObserver(content+header), window/visualViewport resize/scroll coalesce rAF; cleanup disconnect/cancel/remove, không rerender/đổi state. CSS panel flexcolumn/overflowhidden, heading+tools flexnone, list minheight0/overflowauto. Home avatar resize wrapper giữ hành vi đóng menu nhưng không focus khi nhận event.
 
@@ -308,6 +310,12 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 `watchDashboardDocumentDropUi` trong dashboard.js chỉ observe trạng thái gốc, clone nội dung sang bản sao trình bày inert/pointer-events:none và đo header/sidebar/viewport. Không adopt/move/drop target gốc và không nhận drag/drop/FileList. documents.js cùng toàn bộ renderer/store/HTML/i18n giữ nguyên byte630. CSS chỉ ẩn paint gốc khi có mirror, giữ node/event path; trong fullscreen hiển thị gốc. Không đưa pipeline xử lý tệp631 vào bản632. Baseline/audit chi tiết ngoài app: `/home/user/qa-keepit-632/baseline630.json`.
 
 ## 5. Nhật ký
+
+**2026-11-26 | v3.5.744 | Arena sửa:**
+
+- Tóm tắt: theo ảnh4/5, padding đầu thông báo7432px/8px cộng button34 khiến khoảng trắng quanh chữ chưa bằng identity avatar10px. Dùng chung `--kp-menu-heading-pad:10px`, gear tách khỏi normalflow để giữ gap thật quanh text10px hai đầu. Gear cũSVG19px/title14px chưabằng→đổi1em/14px theo yêu cầu; không áp0.8 vì không thuộc nhánh đãbằng. Giữ tap32–34px, không giảm vùng bấm/icon toolbar khác; không đổi avatar visual.
+- File: css/shared/profile-menu.css, manifest/PROJECT/docs dashboard. Toàn bộJS743, backend, permissions, dữliệu, vendor, auth, layout, popupmaterial/settingsroute/resize/scroll unchanged.
+- Kiểm tra:2560/2560HTTP A/B PASS/0FAIL/errors[] actualsource744↔ZIP743 cho Home/Dashboard8size×2theme×guest/signed, textgap/iconfont/button/avatarbaseline/3resizecycles/filter/read/settings/Escape/errors;118syntax PASS. Fixture A/B sửa flexshrink của iframe và đo baseline khi menu đang mở trước khi chuyển frame (tránh hidden0×0); không sửa app để ép test. Chưa unpacked1512/390+native4×/Android/provider, ZIP/remote kiểm khi đónggói; QA.cachekhôngcommit/dọncuối.
 
 **2026-11-26 | v3.5.743 | Arena sửa:**
 

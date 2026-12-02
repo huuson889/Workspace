@@ -26,6 +26,8 @@ Auth notification676 dùng runtime `LHN_MESSAGING.onMessage`, giữ `googleAuthB
 
 743 notification positioning: shared attachHeader đo content viewport, portraitcenter/landscapebellright,276px clamp/lề12/headergap8; visualViewport/window/ResizeObserver qua rAF và cleanup. Flexpanel cốđịnh heading+tools; list overflowauto/minheight0. Resize không close/reset/read/filter/focus; Home avatar resize callback wrapper bỏ focus từ event. Không đụng742settings route/material hay737layout. QA3992/3992HTTP PASS/0FAIL/errors[]/118syntax, đã nhìn Dashboard402HTTP sáng/tối; chưa native4×.
 
+744 header whitespace: root `--kp-menu-heading-pad:10px` dùng cho cả avataridentity và noticeheading. Gear1em theo headingfont14px (74319px), button32/34 absolutecenter/right6 để không đội gap trên/dưới text; reserve46px bên phải heading. Không đổiJS743/resize/focus/material/settings; A/B2560/2560HTTP PASS/0FAIL/errors[],118syntax; gapthật10/10px =avatar ở64variants, gear19→14, avatarbaseline/taptargetunchanged. Chưa native4×.
+
 ## 2. File chính và điểm vào
 
 | File | Điểm vào/symbol | Vai trò |
