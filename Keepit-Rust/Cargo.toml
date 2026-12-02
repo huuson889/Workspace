@@ -1,0 +1,24 @@
+[workspace]
+resolver = "2"
+members = ["crates/keepit-core", "crates/keepit-wasm"]
+# The Tauri app is a separate workspace member only when its system
+# dependencies are present; build it from app/src-tauri (see README.md).
+exclude = ["app/src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+sha2 = "0.10"
+url = "2"
+ryu-js = "1"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "debuginfo"

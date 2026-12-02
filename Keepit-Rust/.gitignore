@@ -1,0 +1,5 @@
+target/
+wasm-pkg/
+app/dist/
+app/src-tauri/gen/
+node_modules/

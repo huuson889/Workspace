@@ -1,0 +1,14 @@
+[package]
+name = "keepit-wasm"
+description = "WebAssembly bindings of keepit-core for the Keepit browser extension."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+keepit-core = { path = "../keepit-core" }
+wasm-bindgen = "0.2"
+js-sys = "0.3"
