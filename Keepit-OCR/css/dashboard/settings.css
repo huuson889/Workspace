@@ -222,9 +222,17 @@
      ô .55 / .08, viền .12) trên mọi thiết bị; icon mục luôn tím (2 cột: không nền icon, mục đang mở tô cả hàng); nút ngôn ngữ dài, thấp, chữ nhỏ () */
   #dashboardSettingsDialog { --kp-glass: rgba(255, 255, 255, .78); --kp-tile: rgba(255, 255, 255, .55); --kp-line: rgba(0, 0, 0, .12); --kp-field: rgba(255, 255, 255, .6); --kp-field-line: rgba(0, 0, 0, .14); --kp-pop: rgba(255, 255, 255, .94); --kp-blur: blur(24px) saturate(1.6); }
   html.dark #dashboardSettingsDialog { --kp-glass: rgba(24, 24, 28, .78); --kp-tile: rgba(255, 255, 255, .08); --kp-line: rgba(255, 255, 255, .12); --kp-field: rgba(255, 255, 255, .08); --kp-field-line: rgba(255, 255, 255, .14); --kp-pop: rgba(38, 38, 43, .96); }
-  /* kính nằm ở lớp ::before phía sau (không đặt backdrop-filter lên chính hộp thoại: như vậy ô tìm dính bên trong mới làm mờ được đúng nền kính) */
+  /* Kính tách khỏi nội dung cuộn như demo v16: không blur lồng trên ô tìm. */
   #dashboardSettingsDialog.dashboard-settings-dialog, html.dark #dashboardSettingsDialog.dashboard-settings-dialog { --kp-set-bg: transparent; --kp-set-tile: var(--kp-tile); --kp-set-line: var(--kp-line); background: transparent; border-color: var(--kp-line); isolation: isolate; }
-  #dashboardSettingsDialog.dashboard-settings-dialog::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--kp-glass); -webkit-backdrop-filter: var(--kp-blur); backdrop-filter: var(--kp-blur); pointer-events: none; }
+  #dashboardSettingsDialog > .settings-dialog-glass { position: absolute; inset: 0; z-index: 0; border-radius: inherit; background: var(--kp-glass); -webkit-backdrop-filter: var(--kp-blur); backdrop-filter: var(--kp-blur); pointer-events: none; contain: strict; transform: translateZ(0); will-change: transform; }
+  #dashboardSettingsDialog > .settings-window { z-index: 1; contain: layout paint; isolation: isolate; transform: translateZ(0); }
+  #dashboardSettingsDialog :is(.settings-window-sidebar, .settings-window-content) { transform: translateZ(0); }
+  body:has(dialog:modal:not(#dashboardSettingsDialog)) #dashboardSettingsDialog > .settings-dialog-glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  #dashboardSettingsDialog .settings-sheet-drag-zone { display: none; }
+  @media (orientation: portrait), (orientation: landscape) and (max-height: 499.98px) {
+    #dashboardSettingsDialog .settings-sheet-drag-zone { display: block; position: absolute; inset: 0 0 auto; height: 14px; touch-action: pan-x pinch-zoom; }
+    #dashboardSettingsDialog .settings-window-topbar { touch-action: pan-x pinch-zoom; }
+  }
   #dashboardSettingsDialog::backdrop { background: rgba(0, 0, 0, .4); backdrop-filter: none; }
   /* máy tính (ngang): nền sau nhạt như menu ☰ trên màn rộng → thấy rõ kính */
   @media (orientation: landscape) { #dashboardSettingsDialog::backdrop { background: rgba(0, 0, 0, .16); } }
@@ -247,8 +255,8 @@
   /* lớp bên trong trong suốt để thấy kính */
   #dashboardSettingsDialog :is(.settings-window, .settings-window-topbar, .settings-window-sidebar, .settings-window-content) { background: transparent !important; }
   #dashboardSettingsDialog :is(.settings-window-topbar, .settings-window-sidebar, .settings-window-profile, .settings-language-row, .settings-panel-heading, .settings-subsection) { border-color: var(--kp-line); }
-  /* ô tìm dính đầu cột nội dung: kính riêng (nội dung cuộn bên dưới bị làm mờ, không lộ chữ) */
-  #dashboardSettingsDialog .settings-window-content > .settings-search { background: transparent; -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+  /* Ô tìm dính đầu cột: dùng dải nền khi cuộn, không blur lồng trên kính nền. */
+  #dashboardSettingsDialog .settings-window-content > .settings-search { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
   #dashboardSettingsDialog .settings-window-content > .settings-search::before { display: none; }
   #dashboardSettingsDialog .settings-window > .settings-search { background: transparent; }
   /* ô nhập, nút, thẻ: nền mờ cùng bộ màu kính (lựa chọn đang chọn / đang trỏ giữ khung tím như cũ) */
@@ -510,7 +518,7 @@
   @media (orientation: landscape) and (max-height: 499.98px) { #dashboardSettingsDialog .settings-window-content { --kp-px: 20px; } }
   #dashboardSettingsDialog { --kp-band: rgba(248, 248, 251, .86); }
   html.dark #dashboardSettingsDialog { --kp-band: rgba(30, 30, 35, .86); }
-  #dashboardSettingsDialog .settings-window-content.kp-scrolled > .settings-search { background: var(--kp-band); box-shadow: none; -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); -webkit-mask-image: linear-gradient(#000 calc(100% - 12px), transparent); mask-image: linear-gradient(#000 calc(100% - 12px), transparent); }
+  #dashboardSettingsDialog .settings-window-content.kp-scrolled > .settings-search { background: var(--kp-band); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask-image: linear-gradient(#000 calc(100% - 12px), transparent); mask-image: linear-gradient(#000 calc(100% - 12px), transparent); }
 
   /* thẻ quy tắc phát âm: tên ngôn ngữ = cờ + tên bản ngữ + tên tiếng Anh (mờ), như ô chọn */
   #dashboardSettingsDialog .pronunciation-language-heading .kp-lang-title { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
@@ -1163,7 +1171,7 @@
   /* Trong sheet của thanh Keepit (html.kp-embed, xem responsive-nav.js): lấp đầy khung, sheet ngoài có tay nắm / bo góc */
   html.kp-embed, html.kp-embed body { overflow: hidden; overscroll-behavior: none; background: transparent !important; color-scheme: light; }
   html.kp-embed #dashboardSettingsDialog.dashboard-settings-dialog { position: fixed !important; inset: 0 !important; margin: 0 !important; width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; transform: none !important; transition: none !important; background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-  html.kp-embed #dashboardSettingsDialog.dashboard-settings-dialog::before { display: none; }
+  html.kp-embed #dashboardSettingsDialog > .settings-dialog-glass, html.kp-embed #dashboardSettingsDialog .settings-sheet-drag-zone { display: none; }
   /* chỉ thấy Cài đặt: phần còn lại của Bảng quản lý ẩn (Cài đặt trong suốt để lộ kính của sheet ngoài) */
   html.kp-embed body { visibility: hidden; }
   html.kp-embed #dashboardSettingsDialog { visibility: visible; }

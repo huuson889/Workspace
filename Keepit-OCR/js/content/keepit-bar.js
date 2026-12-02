@@ -389,6 +389,16 @@
     const n = el.closest?.('#lhn-touch-ui,[data-lhn-bilingual-ui],[id^="lhn-"],#keepit-host,[class*="lhn-"]');
     return !!n && n !== document.documentElement && n !== document.body;
   };
+  // Popup scrolling is UI interaction, never a new page-scroller or a bar gesture.
+  // Use the composed path for open shadow roots and their host for closed roots.
+  // Do not stop/cancel events: native scrolling, selection and popup handlers keep working.
+  function isPopupEvent(event) {
+    const path = event.composedPath?.() || [event.target];
+    return path.some(node => node instanceof Element && (
+      !!node.closest('dialog,[role="dialog"],[role="alertdialog"],[aria-modal="true"],[popover],[role="menu"],[role="listbox"],[role="tooltip"]') ||
+      (isOwnUi(node) && !(inDocsViewer() && node.closest("#pageStack")))
+    ));
+  }
   function checkOverlap() {
     if (!mounted) return;
     let h = 0;
@@ -1037,8 +1047,8 @@
   // vuốt-dịch đoạn: tắt ở chế độ Gốc của trình xem tệp; ở chế độ Đọc thì cho phép kể cả khi thanh Đọc đang mở
   const paraGestureAllowed = () => gestureBase() && !docsOriginalMode() && (!S.extYield || inDocsViewer());
   function onPageTouchStart(e) {
+    if (isPopupEvent(e)) { pg = null; tri = null; return; }
     touching = true;
-    if (e.composedPath().includes(host)) return;
     if (S.peek) setPeek(false);
     // v3.5.184: two fingers tapping together (landing ≤ 300ms apart, not moving) = translate / untranslate the whole page;
     // moving them = the browser's pinch zoom as usual (was v3.5.164: three fingers, clashed with phones' 3-finger screenshot)
@@ -1418,10 +1428,9 @@
   // scroll: the bar hides going down, shows going up — every device since v3.5.181 (was touch only) · back-to-top tracks the scroller · page bottom bars → yield
   const lastTop = new WeakMap();
   function onScroll(event) {
-    if (!mounted) return;
+    if (!mounted || isPopupEvent(event)) return;
     const target = event.target === document ? document.scrollingElement : event.target;
     if (!(target instanceof Element) || isOwnUi(target)) return;
-    if (DASHBOARD && target.closest("#dashboardSettingsDialog")) return;
     const main = (DOCUMENTS_HOST && target === document.getElementById("stage")) || target === document.scrollingElement || target === document.documentElement || target === document.body || target.clientHeight >= innerHeight * 0.5;
     if (!main) return;
     scroller = target;

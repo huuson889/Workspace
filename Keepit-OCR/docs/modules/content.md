@@ -4,6 +4,8 @@
 
 Content là controller duy nhất cho chọn chữ, popup dịch/Full Dictionary, popup/màu/thẻ Ghi chú, sidebar và restore. Web dùng trực tiếp; Tài liệu nạp cùng module và cung cấp identity/anchor qua optional owned context. Không có bộ chọn chữ/Notes song song trong Documents. AI website composer thuộc [Ask AI](ask-ai.md).
 
+734 popup isolation: `keepit-bar.js:isPopupEvent(event)` xét composed path + semantic dialog/menu/listbox/tooltip/popover + ownUI trước đổi scroller/lastTop/offset và trước touching/peek trong touchstart. Không cancel/stop event hoặc disable page scroll. Riêng Documents `#pageStack` là nội dung đọc, không chặn vì lớp lhn-* (giữ vuốt-dịchđoạn). `content.css` popuptextarea và `notes.css` editdialog/quote có overscrollcontain, listNotes/Reader sbody đã có. 55HTTPcontrollerchecks PASS; before tái hiện40fails. HTTP không chứng minh fling/chain Android thật, native pending trong PROJECT.
+
 ## 2. File chính và điểm vào
 
 | File | Điểm vào/symbol | Vai trò |

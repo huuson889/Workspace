@@ -148,5 +148,4 @@ html.dark :is(#feedbackOverlay,#previewOverlay){--kp-glass:rgba(24,24,28,.78);--
 @media (prefers-reduced-motion:reduce){
 :is(#feedbackOverlay,#previewOverlay) *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
 }
-html.feedback-modal-open #dashboardSettingsDialog::before{backdrop-filter:none;-webkit-backdrop-filter:none}
 :is(#feedbackOverlay,#previewOverlay).glass-covered>.dialog-glass{backdrop-filter:none;-webkit-backdrop-filter:none}

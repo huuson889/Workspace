@@ -23,7 +23,11 @@
     // A native-scrolling modal owns input above inert sheets (e.g. Feedback over Settings).
     // Without this opt-in case, existing sheets keep the original global gesture behaviour.
     const nativeModals = a.filter(([el, o]) => o.nativeScroll && el.matches("dialog:modal"));
-    return nativeModals.length ? nativeModals : a;
+    if (!nativeModals.length) return a;
+    // Only the top native dialog owns handles. Settings and Feedback can both
+    // be open; a covered dialog (or an unregistered modal above it) is inert.
+    const top = document.activeElement?.closest("dialog:modal") || [...document.querySelectorAll("dialog:modal")].at(-1);
+    return nativeModals.filter(([el]) => el === top);
   };
   const entryIn = (path, list) => list.find(([el]) => path.includes(el)) || null;
   // elements from the touch target up to (and including) the sheet element — crosses open shadow roots
@@ -186,7 +190,7 @@
   function sync() {
     const list = openList(), want = list.length > 0;
     const mode = !want ? '' : list.every(([,o])=>o.nativeScroll) ? 'native' : 'global';
-    const targets = mode === 'native' ? list.flatMap(([el])=>[el.querySelector('.section-head'),el.querySelector('.sheet-drag-zone')]).filter(Boolean) : [];
+    const targets = mode === 'native' ? list.flatMap(([el,o])=>o.dragHandles?.() || [el.querySelector('.section-head'),el.querySelector('.sheet-drag-zone')]).filter(Boolean) : [];
     if (mode === listenerMode && targets.length === nativeTargets.length && targets.every((el,i)=>el===nativeTargets[i])) return;
     if (listenerMode === 'native') bindNativeHeaders(false);
     if (listenerMode === 'global') bindGlobal(false);
@@ -199,7 +203,7 @@
     if (!want) { g = null; stopFling(); }
   }
   // el = the moving sheet/popover; o = { isOpen(), close(), watch?: Element|Element[], drag?: false, scroller?(),
-  //   nativeScroll?: true (opt-in native modal content scrolling; header/grip retain drag),
+  //   nativeScroll?: true (opt-in native modal content scrolling; header/grip retain drag), dragHandles?(): Element[],
   //   grow?: { isFull(), cap(), setH(px|null), release(expand: pulled up > 40px), mid?() (px of the middle step: v3.5.175 2-step sheet), collapse?() (back to the middle step) }, onDrag?(on) }
   function attach(el, o) {
     if (!el || !o) return;

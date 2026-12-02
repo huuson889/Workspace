@@ -1,11 +1,11 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.733**: sửa sai732 theo yêu cầu người dùng: Phản hồi là hộp thoại trong Cài đặt → Giới thiệu; Xem nội dung email là hộp thoại chồng phía trên như demo v16. Không tab phản hồi riêng, không nút tự thêm trong popup biểu tượng extension.
-- Port nguyên markup/SVG/model/validation/Gmail/clipboard v16; CSS scoped cho hai dialog, dọc/điện thoại ngang thấp thành bottom sheet, kéo header đóng. Giữ form và tất cả loại nháp khi đóng/mở, Esc/backdrop/swipe; rich→plain→manual, không tự gửi.
-- Nháp ghi ngay `browser.storage.local` trên input/change, khi đóng/pagehide; giữ key732 để không mất nháp đã nhập. Khôi phục đủ trường, loại phản hồi, custom feature, links và vị trí nhập/cuộn; không sync, không đưa vào settings/account/log, không xoá khi mở Gmail. Storage lỗi có cảnh báo.
-- QA733:226 kiểm tra browser HTTP production DOM/CSS + controller và328 static (118JS/MJSsyntax) PASS. Đối chiếu geometry/radius/padding/font/SVG v16 ở1512/390×sáng/tối; native modal trong HTTP, errors[]. **Không** phải nghiệm thu extension unpacked/CSP/clipboardpermission thật/ảnh4×.
-- Auth/Drive/quota/Admin731/SQL005 không đổi; các kiểm hosted/native chưa xong giữ mục2 và `docs/pending-notes.md`.732 mở tab đã bị người dùng bác bỏ; không tái sử dụng luồng đó.
+- **3.5.734**: cuộn/chạm trong popup website và dialog app không đổi scroller/ẩn-hiện/peek của thanh Keepit; kiểm composed path trước mọi thay đổi trạng thái. Cuộn trang bình thường và ngoại lệ vuốt-dịch đoạn Documents `#pageStack` giữ nguyên.
+- Cài đặt tách kính nền thành sibling `.settings-dialog-glass` (giữ màu/blur24/saturate1.6/radius), cô lập lớp nội dung cuộn. Bỏ blur lồng ở search kể cả quy tắc `.kp-scrolled` phía sau; dải nền/mask hiện có giữ nguyên. Modal trên che thì ngừng blur Settings; embed không lặp kính của sheet ngoài.
+- Settings dùng `LHN_SHEET.nativeScroll` + `dragHandles`: nội dung native, kéo header/grip đóng; shared helper chỉ gắn handles của native modal trên cùng. Không thay thuật toán cử chỉ sheet mặc định. Chặn scroll-chain ở textarea popup ghi chú và edit-note scrollers còn thiếu.
+- Giữ nguyên Phản hồi733/v16 trong Giới thiệu, preview chồng, Gmail/clipboard và nháp local qua đóng/mở/reload. Không tab phản hồi riêng, không reset data, Auth/Drive/quota/Admin/backend/vendor/permissions không đổi.
+- QA734: **456PASS browser HTTP** (55 bar/popup +124 geometry/settings ở1512/390 sáng/tối +51 native-scroll/handles/nested-modal/embed +226 feedback/draft regression); **328PASS static,118 syntax**. Browser HTTP errors[]; xem trực quan HTTP sáng/tối desktop/phone, phóng4×phone. **Chưa** nghiệm thu unpacked/APK/device FPS/ảnhnative4×; giới hạn HTTP/API shim ghi rõ, không cam kết measured smoothness.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
 ### Account / quyền / quota
@@ -15,6 +15,7 @@
 - Kiểm native Google cancel/retry/expiry/revoke/workerrestart/sleep/>50phút, 2thiết bị/sửa cùng lúc/conflict/Trash/Restore/Undo/originalsOFF và tokenrotation cùngID; không reinstall/reset/xóaDrive/push. Xuấtlog từ Giới thiệu khi lỗi, không clear.
 - Giữ714 chỉ defaults phần gói cho phép khi login thật, passive refresh không bậtOFF; user xác nhận690/694/698/699/710/713/715/718/720/722 trong phạm vi đã ghi, không suy ra toàn bộnative.
 ### Giao diện / OCR / Documents
+- Popup/Cài đặt734: nghiệm thu unpacked Chrome/Firefox và Android chạm/wheel/trackpad, fling ở biên popup, Reader/Notes/translation/dictionary + dialog app; cuộn trang/Reader/Documents thật vẫn nhận đúng. Cần1512/390 sáng/tối vàảnhnative4×; HTTP không thay nativecompositor/CSP/IME/scrollchain proof hoặc đoFPS. Embed chỉ kiểm hợp đồng class `kp-embed` + query `sheet=1`, không suy ra route browser thật.
 - Phản hồi733: nghiệm thu extension unpacked Chrome/Firefox từ Cài đặt→Giới thiệu,1512/390 sáng/tối+ảnh4×; clipboard permission thật/Gmail cá nhân/đính kèm log thủ công, mobiletouch/IME và nháp qua browserrestart. HTTP đã kiểm X/Esc/backdrop/headerswipe/reload/migration732/rapidreopen/storagefailure, không thay native/CSP/permissionproof.
 - Nghiệm thu chính extensionunpacked1512/390 sáng-tối+ảnh4×/errors[] cho Home menu717/716, logout723, portrait detail711, filepopup724/708 và OCR660/676/678/685/686; chưa có bằng chứngnative đủ. PDF/Office/OSpicker/CSP/worker/TTS/dictionary thực còn mở.
 - Checklist đầy đủ điều kiện/lỗi cũ và tác vụ Speaking/Highlight/Reader/legal ở `docs/pending-notes.md`, gồm bản handoff trước730; chưa đánh dấu hoàn tất hay bỏ yêu cầu cũ.
@@ -33,6 +34,8 @@
 - Tuyệt đối không đặt ZIP, test, log, file tạm trong `Keep-it`; test chỉ chạy ngoài repo.
 
 ## 4. Cấu trúc và kiến trúc dự án
+
+PopupScroll734: `keepit-bar.js:isPopupEvent` xét composed path/semantic dialogs, menus, listboxes, tooltips, popover và ownUI trước `onScroll` đổi scroller/lastTop/bar; touchstart cũng lọc trước touching/peek, ngoại lệ nội dung Documents `#pageStack` không bị ownUI chặn. Không stopPropagation/preventDefault. `content.css` textarea + `notes.css` editdialog/quote overscrollcontain; các list/Reader sbody đã có. Settings HTML thêm sibling glass và grip hitarea (không đổi visualgrip/layout); `settings.css` tách paint/compositing, search không blur lồng, coveredmodal ngừng backdrop, embed ẩn glass. `responsive-nav.js` attach nativeScroll với dragHandles header/grip; `sheet-kit.js` chọn native modal có focus (fallback lastDOM modal), chỉ nhận handles của modal đó, kể cả unregisteredmodal trên cùng làm inert lớp dưới. Existing default gesturefunctions giữ byte. FeedbackCSS bỏ selector Settings::before đã chuyển sang glass dùng chung.
 
 Feedback733: About `#openFeedback` → `js/dashboard/feedback.js` mở native `#feedbackOverlay.showModal()`; Preview `#previewOverlay.showModal()` chồng phía trên, không đóng form. Markup nằm trong `pages/dashboard.html`, stylesheet `css/dashboard/feedback.css` scoped; core mail/validate/copy giữ nguyên v16, version manifest + catalogue `feedback_*` qua LHN_LANGUAGES. Không popup-toolbarbutton/tab page/backgroundroute/WAR/permission mới. `keepitFeedbackDraftV1` giữ flat fields tương thích732 và `_progress` (scroll/field/selection); input/change ghi ngay storage.local, close/pagehide flush, restore trước open; DOM không reset; không account/sync/log export. LHN_SHEET thêm opt-in nativeScroll của demo: chỉ header/grip touchlisteners, native scrolling nội dung; native modal đang mở ưu tiên nhận input thay Settings sheet inert phía sau. Default sheet gestures không đổi. Language qua settings subscription; dark theo html.dark chung. Form/preview khóa bodyoverflow có snapshot/restore; close trả focus About; lớp kính Settings/feedback tắt blur khi bị dialog trên che.
 
@@ -286,6 +289,13 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 `watchDashboardDocumentDropUi` trong dashboard.js chỉ observe trạng thái gốc, clone nội dung sang bản sao trình bày inert/pointer-events:none và đo header/sidebar/viewport. Không adopt/move/drop target gốc và không nhận drag/drop/FileList. documents.js cùng toàn bộ renderer/store/HTML/i18n giữ nguyên byte630. CSS chỉ ẩn paint gốc khi có mirror, giữ node/event path; trong fullscreen hiển thị gốc. Không đưa pipeline xử lý tệp631 vào bản632. Baseline/audit chi tiết ngoài app: `/home/user/qa-keepit-632/baseline630.json`.
 
 ## 5. Nhật ký
+
+**2026-11-26 | v3.5.734 | Arena sửa:**
+
+- Tóm tắt: user chọn mọi popup website + app; tách scroll/touch popup khỏi thanh Keepit bằng composed-path guard dùng chung, trước scroller/lastTop/peek/touching. Không nuốt event/native scroll; giữ Documents paragraph exception. Bổ sung overscrollcontain cho textarea/Notes editquote còn thiếu.
+- Cài đặt: giữ material/color/radius/geometry; glass sibling containment/compositing, nội dung tách lớp, bỏ nestedblursearch thường/scrolled. Quy tắc scrolled ở đoạn CSS phía sau vẫn bật blur nên kiểm toàn cascade, không chỉ rule331. Native-scroll như feedbackdemo; header/grip kéođóng, modal trên cùng sở hữuhandles, embed không doubleglass. Không đổi Feedbackdraft/storage/email/API/Auth/Drive/paid/gift/vendor/permission.
+- File: `js/content/keepit-bar.js`, `css/content/{content,notes}.css`, `pages/dashboard.html`, `css/dashboard/{settings,feedback}.css`, `js/dashboard/responsive-nav.js`, `js/shared/sheet-kit.js`, manifest/PROJECT/docscontent+dashboard. Không QAraw/Uploads.
+- Kiểm tra:456PASS HTTP browser (55popup/bar;124geometrySettings1512/390 sángtối;51nativecontent/wheel, header+gripcancel/dismiss, coveredmodal, embedcontract;226feedbackregression);328PASSstatic gồm118syntax. Controllerbefore tái hiện40failure/55checks, after55/55; Documents readingexception được giữ. No browserJSerrors. XemHTTPdesktop/phone sángtối vàphone4×; chưa ảnhunpacked/native4×/Androidfling/FPS/compositor. Native regression remains mục2. ZIPCRC/fullbytes/manifest/vendorhash kiểm khi đónggói.
 
 **2026-11-26 | v3.5.733 | Arena sửa:**
 

@@ -8,6 +8,8 @@ Auth notification676 dùng runtime `LHN_MESSAGING.onMessage`, giữ `googleAuthB
 
 678: favorites/import/lesson-index/Trash đi qua `LHN_LOCAL_DATA` với base trước sửa; Trash truyền cùng snapshot đã map/filter, không đọc lại base sau đó. Startup ready lỗi chỉ warn để giữ readonly UI; write lỗi vẫn failclosed. Settings vẫn API gốc, DOM viewer676 không đổi. [Owner contract](storage-data.md).
 
+734 Settings rendering/scroll: `pages/dashboard.html` có `.settings-dialog-glass` sibling độc lập (containstrict/composited) và griphitarea; `.settings-window`/columns cô lập paint, giữ glass24/saturate1.6/màu/radius/layout. Search thường+scrolled không nestedblur (kể cả overrideCSS phía sau); nền/mask giữ. Modal khác đang mở tắt blur Settings, embed ẩn glass. `responsive-nav.js` dùng `nativeScroll:true, dragHandles:()=>[topbar,grip]`; `sheet-kit` chỉ bind handles của native modal có focus/topfallback, không nhận header của dialog inert phía dưới. Default sheetgesturefunctions không đổi. QA734456HTTPPASS/328static118syntax, geometry1512/390 sángtối; không measuredFPS/nativeacceptance.
+
 ## 2. File chính và điểm vào
 
 | File | Điểm vào/symbol | Vai trò |

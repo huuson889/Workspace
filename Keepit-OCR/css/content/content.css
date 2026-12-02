@@ -107,7 +107,7 @@
 #lhn-panel .lhn-btn.lhn-close-btn{ flex:none; width:26px; height:26px; padding:0; border:0; border-radius:999px; background:transparent; color:#94a3b8; font-size:19px; line-height:1; }
 #lhn-panel .lhn-btn.lhn-close-btn:hover{ background:#f1f5f9; color:#475569; }
 #lhn-panel .lhn-input-wrap{ position:relative; }
-#lhn-panel textarea{ height:54px; min-height:54px; max-height:min(180px,22vh); overflow-y:auto; resize:none; margin:0; padding:9px 11px; border:1px solid #e2e8f0; border-radius:12px; background:#f8fafc; color:#334155; font:12px/1.5 var(--lhn-app-font-family); transition:border-color .15s,box-shadow .15s,background .15s; }
+#lhn-panel textarea{ height:54px; min-height:54px; max-height:min(180px,22vh); overflow-y:auto; overscroll-behavior:contain; resize:none; margin:0; padding:9px 11px; border:1px solid #e2e8f0; border-radius:12px; background:#f8fafc; color:#334155; font:12px/1.5 var(--lhn-app-font-family); transition:border-color .15s,box-shadow .15s,background .15s; }
 #lhn-panel textarea::placeholder{ color:#94a3b8; }
 #lhn-panel textarea:focus{ border-color:#6366f1; outline:none; background:#fff; box-shadow:0 0 0 3px rgba(99,102,241,.14); }
 #lhn-panel .lhn-composer-actions{ justify-content:flex-end; gap:8px; margin-top:12px; }

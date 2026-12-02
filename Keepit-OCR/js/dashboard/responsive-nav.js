@@ -208,8 +208,9 @@
       if (settingsDialog.open) { if (settingsDialog.querySelector('[data-settings-tab="shortcuts"].is-active')) defaultKeysMode(); setSettingsPanel(wantSettingsPanel, false, true); wantSettingsPanel = false; settingsDialog.tabIndex = -1; requestAnimationFrame(() => { if (settingsDialog.open && !settingsDialog.contains(document.activeElement) || document.activeElement?.closest?.(".settings-window-actions, .rn-set-back")) settingsDialog.focus({ preventScroll:true }); }); }
       else { settingsDialog.classList.remove("rn-set-panel", "rn-set-searching"); if (settingsPanelState) { settingsPanelState = false; ignorePop = true; try { history.back(); } catch { ignorePop = false; } } }
     }).observe(settingsDialog, { attributes:true, attributeFilter:["open"] });
-    // dọc: vuốt xuống ở bất kỳ đâu trên sheet để đóng (danh sách đang cuộn thì cuộn lên trước) — cùng sheet-kit với các sheet khác
-    globalThis.LHN_SHEET?.attach(settingsDialog, { isOpen:() => settingsDialog.open && SHEET.matches && !SHEET_EMBED, close:() => settingsDialog.close(), watch:settingsDialog });
+    // Như demo v16: vùng nội dung cuộn native; chỉ header/grip nhận cử chỉ kéo đóng.
+    globalThis.LHN_SHEET?.attach(settingsDialog, { isOpen:() => settingsDialog.open && SHEET.matches && !SHEET_EMBED, close:() => settingsDialog.close(), watch:settingsDialog,
+      nativeScroll:true, dragHandles:() => [topbar, settingsDialog.querySelector(".settings-sheet-drag-zone")] });
   }
   // điện thoại dọc (cả trong sheet của thanh Keepit): ô tìm ghim dưới tiêu đề (ngoài các cột); 2 cột (mọi nơi): đầu cột nội dung như máy tính
   function placeSettingsSearch() {
