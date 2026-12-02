@@ -3219,6 +3219,7 @@ $("profileLegalClose").addEventListener("click", () => setProfileLegalPanel(fals
 // bản đầy đủ (chỉ tiếng Anh) mở ở TAB MỚI để không mất chữ đã gõ trong form đăng ký
 $("profileLegalFull").addEventListener("click", () => openLegalPage(profileLegalDoc));
 $("openLegalDocs").addEventListener("click", () => openLegalPage("terms"));
+$("openFeedback").addEventListener("click", () => { browser.tabs.create({ url: browser.runtime.getURL("pages/feedback.html") }); });
 // gắn MỘT lần (refreshDashboardSettings chạy lại nhiều lần, gắn trong đó sẽ chồng listener)
 $("settingsCheckUpdate").addEventListener("click", () => {
   toast(`${t("settingsUpToDate")} · v${browser.runtime.getManifest().version}`);
