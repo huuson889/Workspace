@@ -1,0 +1,2801 @@
+{
+  "artifact": "Keepit Admin web 0.2.11",
+  "pass": 698,
+  "fail": 0,
+  "errors": [],
+  "tests": [
+    {
+      "name": "fresh browser goes straight to login with no setup",
+      "pass": true
+    },
+    {
+      "name": "login has no connection editor or project selector",
+      "pass": true
+    },
+    {
+      "name": "fresh login does not write browser connection storage",
+      "pass": true
+    },
+    {
+      "name": "Google uses exact four-color icon",
+      "pass": true
+    },
+    {
+      "name": "Google sign-in is above email",
+      "pass": true
+    },
+    {
+      "name": "Google copy matches Keepit",
+      "pass": true
+    },
+    {
+      "name": "email is secondary collapsed initially",
+      "pass": true
+    },
+    {
+      "name": "login contains no test/demo labels",
+      "pass": true
+    },
+    {
+      "name": "official brand also renders on login",
+      "pass": true
+    },
+    {
+      "name": "1512 light login no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 light login has official visible logo",
+      "pass": true
+    },
+    {
+      "name": "1512 light login Google above email option",
+      "pass": true
+    },
+    {
+      "name": "1512 dark login no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 dark login has official visible logo",
+      "pass": true
+    },
+    {
+      "name": "1512 dark login Google above email option",
+      "pass": true
+    },
+    {
+      "name": "390 light login no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "390 light login has official visible logo",
+      "pass": true
+    },
+    {
+      "name": "390 light login Google above email option",
+      "pass": true
+    },
+    {
+      "name": "390 dark login no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "390 dark login has official visible logo",
+      "pass": true
+    },
+    {
+      "name": "390 dark login Google above email option",
+      "pass": true
+    },
+    {
+      "name": "password eye reveals only on explicit click",
+      "pass": true
+    },
+    {
+      "name": "password eye restores password masking",
+      "pass": true
+    },
+    {
+      "name": "wrong credentials do not show admin",
+      "pass": true
+    },
+    {
+      "name": "AAL1 session blocked at MFA",
+      "pass": true
+    },
+    {
+      "name": "MFA cursor starts in OTP and back action replaces logout",
+      "pass": true
+    },
+    {
+      "name": "MFA back ends incomplete session without exposing admin",
+      "pass": true
+    },
+    {
+      "name": "returning to MFA focuses code again",
+      "pass": true
+    },
+    {
+      "name": "wrong MFA cannot show admin",
+      "pass": true
+    },
+    {
+      "name": "real frontend reaches database-backed overview",
+      "pass": true
+    },
+    {
+      "name": "visible Admin version matches deployed011 bundle",
+      "pass": true
+    },
+    {
+      "name": "AAL2 session uses unchanged project storage key",
+      "pass": true
+    },
+    {
+      "name": "upgrade keeps existing AAL2 session without forced login",
+      "pass": true
+    },
+    {
+      "name": "stale saved connection neither selects project nor gets erased",
+      "pass": true
+    },
+    {
+      "name": "feedback shows the user-approved support mailbox",
+      "pass": true
+    },
+    {
+      "name": "Gmail shortcut opens separate isolated tab",
+      "pass": true
+    },
+    {
+      "name": "Gmail shortcut never logs out or deletes configuration",
+      "pass": true
+    },
+    {
+      "name": "official Keepit logo loaded",
+      "pass": true
+    },
+    {
+      "name": "sidebar scrollbar hidden",
+      "pass": true
+    },
+    {
+      "name": "sign-out uses original Keepit path, polyline and line",
+      "pass": true
+    },
+    {
+      "name": "sign-out uses Keepit red and original stroke weight",
+      "pass": true
+    },
+    {
+      "name": "rich backend filters present",
+      "pass": true
+    },
+    {
+      "name": "unknown integration filters disabled",
+      "pass": true
+    },
+    {
+      "name": "filter request keeps form and heading DOM, no full-page loading flash",
+      "pass": true
+    },
+    {
+      "name": "filter keeps advanced disclosure and focus",
+      "pass": true
+    },
+    {
+      "name": "filter preserves scroll except natural bottom clamp",
+      "pass": true
+    },
+    {
+      "name": "late older filter response cannot replace latest Free result",
+      "pass": true
+    },
+    {
+      "name": "server search narrows table",
+      "pass": true
+    },
+    {
+      "name": "account drawer restores avatar and effective source/sync metadata",
+      "pass": true
+    },
+    {
+      "name": "account grant form is inline in reference section order",
+      "pass": true
+    },
+    {
+      "name": "account sample activity and usage remain visible and honest",
+      "pass": true
+    },
+    {
+      "name": "1512 light account detail inline form drawer fits without horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 dark account detail inline form drawer fits without horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "390 light account detail inline form drawer fits without horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "390 dark account detail inline form drawer fits without horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "destructive change uses native modal",
+      "pass": true
+    },
+    {
+      "name": "grant persisted through RPC and user reload",
+      "pass": true
+    },
+    {
+      "name": "manual plan selector includes Free, Pro and Ultra",
+      "pass": true
+    },
+    {
+      "name": "destructive change uses native modal",
+      "pass": true
+    },
+    {
+      "name": "replacement Ultra leaves one revocable manual selection",
+      "pass": true
+    },
+    {
+      "name": "destructive change uses native modal",
+      "pass": true
+    },
+    {
+      "name": "replacement Pro leaves one revocable manual selection",
+      "pass": true
+    },
+    {
+      "name": "Free selection disables irrelevant duration",
+      "pass": true
+    },
+    {
+      "name": "destructive change uses native modal",
+      "pass": true
+    },
+    {
+      "name": "Free closes all manual selections and preserves revoked history",
+      "pass": true
+    },
+    {
+      "name": "destructive change uses native modal",
+      "pass": true
+    },
+    {
+      "name": "destructive change uses native modal",
+      "pass": true
+    },
+    {
+      "name": "manual revoke falls back Free",
+      "pass": true
+    },
+    {
+      "name": "header grant picker opens same full account drawer",
+      "pass": true
+    },
+    {
+      "name": "preview before mutation shows eligibility",
+      "pass": true
+    },
+    {
+      "name": "destructive change uses native modal",
+      "pass": true
+    },
+    {
+      "name": "campaign sent with live detail",
+      "pass": true
+    },
+    {
+      "name": "admin cannot claim on behalf of another account",
+      "pass": true
+    },
+    {
+      "name": "destructive change uses native modal",
+      "pass": true
+    },
+    {
+      "name": "revoke persisted and limited to pending",
+      "pass": true
+    },
+    {
+      "name": "campaign history loads from DB",
+      "pass": true
+    },
+    {
+      "name": "gift modal has five recipient scopes and two numbered sections",
+      "pass": true
+    },
+    {
+      "name": "1512 light gift drawer fits without horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 dark gift drawer fits without horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "390 light gift drawer fits without horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "390 dark gift drawer fits without horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "gift budgets stay visible but disabled",
+      "pass": true
+    },
+    {
+      "name": "chosen recipients load actual account checkboxes",
+      "pass": true
+    },
+    {
+      "name": "recipient groups preserve reference options",
+      "pass": true
+    },
+    {
+      "name": "email paste deduplicates and reports unknown",
+      "pass": true
+    },
+    {
+      "name": "back from preview preserves actual draft values",
+      "pass": true
+    },
+    {
+      "name": "filtered recipients are not silently all accounts",
+      "pass": true
+    },
+    {
+      "name": "all recipients scope counts the whole real directory",
+      "pass": true
+    },
+    {
+      "name": "catalog displays backend quotas",
+      "pass": true
+    },
+    {
+      "name": "baseline backend shows explicit upgrade notice and blocks save",
+      "pass": true
+    },
+    {
+      "name": "owner sees real plan editor with explicit quota fields",
+      "pass": true
+    },
+    {
+      "name": "1512 light plan quota drawer fits without horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 dark plan quota drawer fits without horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "390 light plan quota drawer fits without horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "390 dark plan quota drawer fits without horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "shared lesson limit mirrors across both reference fields",
+      "pass": true
+    },
+    {
+      "name": "unlimited lesson checkbox mirrors both disabled values",
+      "pass": true
+    },
+    {
+      "name": "original file sync cannot stay on without data sync",
+      "pass": true
+    },
+    {
+      "name": "destructive change uses native modal",
+      "pass": true
+    },
+    {
+      "name": "conflict keeps edits visible without silently overwriting catalog",
+      "pass": true
+    },
+    {
+      "name": "destructive change uses native modal",
+      "pass": true
+    },
+    {
+      "name": "plan save reloads actual catalog row",
+      "pass": true
+    },
+    {
+      "name": "destructive change uses native modal",
+      "pass": true
+    },
+    {
+      "name": "page entry has layout skeleton without losing sidebar",
+      "pass": true
+    },
+    {
+      "name": "audit keeps7 separate headers",
+      "pass": true
+    },
+    {
+      "name": "search keeps existing audit rows visible while loading",
+      "pass": true
+    },
+    {
+      "name": "audit search preserves form, heading, focus and input DOM",
+      "pass": true
+    },
+    {
+      "name": "delayed stale audit response cannot overwrite new results",
+      "pass": true
+    },
+    {
+      "name": "audit keeps scroll unless natural bottom clamp",
+      "pass": true
+    },
+    {
+      "name": "audit filtered server data",
+      "pass": true
+    },
+    {
+      "name": "destructive change uses native modal",
+      "pass": true
+    },
+    {
+      "name": "audit correction appended through API",
+      "pass": true
+    },
+    {
+      "name": "1568 light Keepit canvas tokens",
+      "pass": true
+    },
+    {
+      "name": "1568 light overview keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1568 light overview no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1568 light overview no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1568 light overview main fits",
+      "pass": true
+    },
+    {
+      "name": "1568 light users keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1568 light users no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1568 light users no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1568 light users main fits",
+      "pass": true
+    },
+    {
+      "name": "1568 light plans keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1568 plans retain all three pricing cards",
+      "pass": true
+    },
+    {
+      "name": "1568 light plans no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1568 light plans no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1568 light plans main fits",
+      "pass": true
+    },
+    {
+      "name": "1568 light offers keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1568 offers reference cards have equal width AND height",
+      "pass": true
+    },
+    {
+      "name": "1568 light offers no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1568 light offers no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1568 light offers main fits",
+      "pass": true
+    },
+    {
+      "name": "1568 light audit keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1568 light audit no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1568 light audit no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1568 light audit main fits",
+      "pass": true
+    },
+    {
+      "name": "1568 light audit labels stay on one line above controls",
+      "pass": true
+    },
+    {
+      "name": "1568 light audit actions fit filter card",
+      "pass": true
+    },
+    {
+      "name": "1568 audit has no horizontal table scroll",
+      "pass": true
+    },
+    {
+      "name": "1568 light usage keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1568 light usage no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1568 light usage no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1568 light usage main fits",
+      "pass": true
+    },
+    {
+      "name": "1568 light finance keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1568 light finance no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1568 light finance no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1568 light finance main fits",
+      "pass": true
+    },
+    {
+      "name": "1568 light security keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1568 light security no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1568 light security no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1568 light security main fits",
+      "pass": true
+    },
+    {
+      "name": "1568 light feedback keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1568 light Gmail button has 16px gap below divider",
+      "pass": true
+    },
+    {
+      "name": "1568 light Gmail button stays aligned to left content edge",
+      "pass": true
+    },
+    {
+      "name": "1568 light support email fits inside row",
+      "pass": true
+    },
+    {
+      "name": "1568 light feedback no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1568 light feedback no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1568 light feedback main fits",
+      "pass": true
+    },
+    {
+      "name": "1568 dark Keepit canvas tokens",
+      "pass": true
+    },
+    {
+      "name": "1568 dark overview keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1568 dark overview no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1568 dark overview no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1568 dark overview main fits",
+      "pass": true
+    },
+    {
+      "name": "1568 dark users keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1568 dark users no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1568 dark users no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1568 dark users main fits",
+      "pass": true
+    },
+    {
+      "name": "1568 dark plans keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1568 plans retain all three pricing cards",
+      "pass": true
+    },
+    {
+      "name": "1568 dark plans no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1568 dark plans no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1568 dark plans main fits",
+      "pass": true
+    },
+    {
+      "name": "1568 dark offers keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1568 offers reference cards have equal width AND height",
+      "pass": true
+    },
+    {
+      "name": "1568 dark offers no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1568 dark offers no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1568 dark offers main fits",
+      "pass": true
+    },
+    {
+      "name": "1568 dark audit keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1568 dark audit no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1568 dark audit no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1568 dark audit main fits",
+      "pass": true
+    },
+    {
+      "name": "1568 dark audit labels stay on one line above controls",
+      "pass": true
+    },
+    {
+      "name": "1568 dark audit actions fit filter card",
+      "pass": true
+    },
+    {
+      "name": "1568 audit has no horizontal table scroll",
+      "pass": true
+    },
+    {
+      "name": "1568 dark usage keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1568 dark usage no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1568 dark usage no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1568 dark usage main fits",
+      "pass": true
+    },
+    {
+      "name": "1568 dark finance keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1568 dark finance no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1568 dark finance no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1568 dark finance main fits",
+      "pass": true
+    },
+    {
+      "name": "1568 dark security keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1568 dark security no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1568 dark security no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1568 dark security main fits",
+      "pass": true
+    },
+    {
+      "name": "1568 dark feedback keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1568 dark Gmail button has 16px gap below divider",
+      "pass": true
+    },
+    {
+      "name": "1568 dark Gmail button stays aligned to left content edge",
+      "pass": true
+    },
+    {
+      "name": "1568 dark support email fits inside row",
+      "pass": true
+    },
+    {
+      "name": "1568 dark feedback no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1568 dark feedback no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1568 dark feedback main fits",
+      "pass": true
+    },
+    {
+      "name": "1512 light Keepit canvas tokens",
+      "pass": true
+    },
+    {
+      "name": "1512 light overview keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1512 light overview no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1512 light overview no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 light overview main fits",
+      "pass": true
+    },
+    {
+      "name": "1512 light users keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1512 light users no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1512 light users no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 light users main fits",
+      "pass": true
+    },
+    {
+      "name": "1512 light plans keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1512 plans retain all three pricing cards",
+      "pass": true
+    },
+    {
+      "name": "1512 light plans no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1512 light plans no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 light plans main fits",
+      "pass": true
+    },
+    {
+      "name": "1512 light offers keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1512 offers reference cards have equal width AND height",
+      "pass": true
+    },
+    {
+      "name": "1512 light offers no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1512 light offers no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 light offers main fits",
+      "pass": true
+    },
+    {
+      "name": "1512 light audit keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1512 light audit no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1512 light audit no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 light audit main fits",
+      "pass": true
+    },
+    {
+      "name": "1512 light audit labels stay on one line above controls",
+      "pass": true
+    },
+    {
+      "name": "1512 light audit actions fit filter card",
+      "pass": true
+    },
+    {
+      "name": "1512 audit has no horizontal table scroll",
+      "pass": true
+    },
+    {
+      "name": "1512 light usage keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1512 light usage no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1512 light usage no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 light usage main fits",
+      "pass": true
+    },
+    {
+      "name": "1512 light finance keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1512 light finance no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1512 light finance no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 light finance main fits",
+      "pass": true
+    },
+    {
+      "name": "1512 light security keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1512 light security no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1512 light security no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 light security main fits",
+      "pass": true
+    },
+    {
+      "name": "1512 light feedback keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1512 light Gmail button has 16px gap below divider",
+      "pass": true
+    },
+    {
+      "name": "1512 light Gmail button stays aligned to left content edge",
+      "pass": true
+    },
+    {
+      "name": "1512 light support email fits inside row",
+      "pass": true
+    },
+    {
+      "name": "1512 light feedback no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1512 light feedback no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 light feedback main fits",
+      "pass": true
+    },
+    {
+      "name": "1512 dark Keepit canvas tokens",
+      "pass": true
+    },
+    {
+      "name": "1512 dark overview keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1512 dark overview no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1512 dark overview no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 dark overview main fits",
+      "pass": true
+    },
+    {
+      "name": "1512 dark users keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1512 dark users no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1512 dark users no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 dark users main fits",
+      "pass": true
+    },
+    {
+      "name": "1512 dark plans keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1512 plans retain all three pricing cards",
+      "pass": true
+    },
+    {
+      "name": "1512 dark plans no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1512 dark plans no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 dark plans main fits",
+      "pass": true
+    },
+    {
+      "name": "1512 dark offers keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1512 offers reference cards have equal width AND height",
+      "pass": true
+    },
+    {
+      "name": "1512 dark offers no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1512 dark offers no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 dark offers main fits",
+      "pass": true
+    },
+    {
+      "name": "1512 dark audit keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1512 dark audit no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1512 dark audit no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 dark audit main fits",
+      "pass": true
+    },
+    {
+      "name": "1512 dark audit labels stay on one line above controls",
+      "pass": true
+    },
+    {
+      "name": "1512 dark audit actions fit filter card",
+      "pass": true
+    },
+    {
+      "name": "1512 audit has no horizontal table scroll",
+      "pass": true
+    },
+    {
+      "name": "1512 dark usage keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1512 dark usage no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1512 dark usage no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 dark usage main fits",
+      "pass": true
+    },
+    {
+      "name": "1512 dark finance keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1512 dark finance no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1512 dark finance no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 dark finance main fits",
+      "pass": true
+    },
+    {
+      "name": "1512 dark security keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1512 dark security no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1512 dark security no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 dark security main fits",
+      "pass": true
+    },
+    {
+      "name": "1512 dark feedback keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1512 dark Gmail button has 16px gap below divider",
+      "pass": true
+    },
+    {
+      "name": "1512 dark Gmail button stays aligned to left content edge",
+      "pass": true
+    },
+    {
+      "name": "1512 dark support email fits inside row",
+      "pass": true
+    },
+    {
+      "name": "1512 dark feedback no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1512 dark feedback no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 dark feedback main fits",
+      "pass": true
+    },
+    {
+      "name": "1280 light Keepit canvas tokens",
+      "pass": true
+    },
+    {
+      "name": "1280 light overview keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1280 light overview no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1280 light overview no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1280 light overview main fits",
+      "pass": true
+    },
+    {
+      "name": "1280 light users keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1280 light users no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1280 light users no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1280 light users main fits",
+      "pass": true
+    },
+    {
+      "name": "1280 light plans keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1280 plans retain all three pricing cards",
+      "pass": true
+    },
+    {
+      "name": "1280 light plans no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1280 light plans no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1280 light plans main fits",
+      "pass": true
+    },
+    {
+      "name": "1280 light offers keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1280 offers reference cards have equal width AND height",
+      "pass": true
+    },
+    {
+      "name": "1280 light offers no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1280 light offers no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1280 light offers main fits",
+      "pass": true
+    },
+    {
+      "name": "1280 light audit keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1280 light audit no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1280 light audit no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1280 light audit main fits",
+      "pass": true
+    },
+    {
+      "name": "1280 light audit labels stay on one line above controls",
+      "pass": true
+    },
+    {
+      "name": "1280 light audit actions fit filter card",
+      "pass": true
+    },
+    {
+      "name": "1280 audit has no horizontal table scroll",
+      "pass": true
+    },
+    {
+      "name": "1280 light usage keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1280 light usage no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1280 light usage no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1280 light usage main fits",
+      "pass": true
+    },
+    {
+      "name": "1280 light finance keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1280 light finance no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1280 light finance no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1280 light finance main fits",
+      "pass": true
+    },
+    {
+      "name": "1280 light security keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1280 light security no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1280 light security no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1280 light security main fits",
+      "pass": true
+    },
+    {
+      "name": "1280 light feedback keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1280 light Gmail button has 16px gap below divider",
+      "pass": true
+    },
+    {
+      "name": "1280 light Gmail button stays aligned to left content edge",
+      "pass": true
+    },
+    {
+      "name": "1280 light support email fits inside row",
+      "pass": true
+    },
+    {
+      "name": "1280 light feedback no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1280 light feedback no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1280 light feedback main fits",
+      "pass": true
+    },
+    {
+      "name": "1280 dark Keepit canvas tokens",
+      "pass": true
+    },
+    {
+      "name": "1280 dark overview keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1280 dark overview no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1280 dark overview no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1280 dark overview main fits",
+      "pass": true
+    },
+    {
+      "name": "1280 dark users keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1280 dark users no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1280 dark users no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1280 dark users main fits",
+      "pass": true
+    },
+    {
+      "name": "1280 dark plans keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1280 plans retain all three pricing cards",
+      "pass": true
+    },
+    {
+      "name": "1280 dark plans no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1280 dark plans no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1280 dark plans main fits",
+      "pass": true
+    },
+    {
+      "name": "1280 dark offers keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1280 offers reference cards have equal width AND height",
+      "pass": true
+    },
+    {
+      "name": "1280 dark offers no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1280 dark offers no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1280 dark offers main fits",
+      "pass": true
+    },
+    {
+      "name": "1280 dark audit keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1280 dark audit no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1280 dark audit no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1280 dark audit main fits",
+      "pass": true
+    },
+    {
+      "name": "1280 dark audit labels stay on one line above controls",
+      "pass": true
+    },
+    {
+      "name": "1280 dark audit actions fit filter card",
+      "pass": true
+    },
+    {
+      "name": "1280 audit has no horizontal table scroll",
+      "pass": true
+    },
+    {
+      "name": "1280 dark usage keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1280 dark usage no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1280 dark usage no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1280 dark usage main fits",
+      "pass": true
+    },
+    {
+      "name": "1280 dark finance keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1280 dark finance no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1280 dark finance no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1280 dark finance main fits",
+      "pass": true
+    },
+    {
+      "name": "1280 dark security keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1280 dark security no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1280 dark security no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1280 dark security main fits",
+      "pass": true
+    },
+    {
+      "name": "1280 dark feedback keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1280 dark Gmail button has 16px gap below divider",
+      "pass": true
+    },
+    {
+      "name": "1280 dark Gmail button stays aligned to left content edge",
+      "pass": true
+    },
+    {
+      "name": "1280 dark support email fits inside row",
+      "pass": true
+    },
+    {
+      "name": "1280 dark feedback no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1280 dark feedback no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1280 dark feedback main fits",
+      "pass": true
+    },
+    {
+      "name": "1024 light Keepit canvas tokens",
+      "pass": true
+    },
+    {
+      "name": "1024 light overview keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1024 light overview no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1024 light overview no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1024 light overview main fits",
+      "pass": true
+    },
+    {
+      "name": "1024 light users keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1024 light users no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1024 light users no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1024 light users main fits",
+      "pass": true
+    },
+    {
+      "name": "1024 light plans keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1024 plans retain all three pricing cards",
+      "pass": true
+    },
+    {
+      "name": "1024 light plans no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1024 light plans no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1024 light plans main fits",
+      "pass": true
+    },
+    {
+      "name": "1024 light offers keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1024 offers reference cards have equal width AND height",
+      "pass": true
+    },
+    {
+      "name": "1024 light offers no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1024 light offers no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1024 light offers main fits",
+      "pass": true
+    },
+    {
+      "name": "1024 light audit keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1024 light audit no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1024 light audit no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1024 light audit main fits",
+      "pass": true
+    },
+    {
+      "name": "1024 light audit labels stay on one line above controls",
+      "pass": true
+    },
+    {
+      "name": "1024 light audit actions fit filter card",
+      "pass": true
+    },
+    {
+      "name": "1024 audit has no horizontal table scroll",
+      "pass": true
+    },
+    {
+      "name": "1024 light usage keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1024 light usage no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1024 light usage no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1024 light usage main fits",
+      "pass": true
+    },
+    {
+      "name": "1024 light finance keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1024 light finance no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1024 light finance no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1024 light finance main fits",
+      "pass": true
+    },
+    {
+      "name": "1024 light security keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1024 light security no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1024 light security no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1024 light security main fits",
+      "pass": true
+    },
+    {
+      "name": "1024 light feedback keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1024 light Gmail button has 16px gap below divider",
+      "pass": true
+    },
+    {
+      "name": "1024 light Gmail button stays aligned to left content edge",
+      "pass": true
+    },
+    {
+      "name": "1024 light support email fits inside row",
+      "pass": true
+    },
+    {
+      "name": "1024 light feedback no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1024 light feedback no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1024 light feedback main fits",
+      "pass": true
+    },
+    {
+      "name": "1024 dark Keepit canvas tokens",
+      "pass": true
+    },
+    {
+      "name": "1024 dark overview keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1024 dark overview no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1024 dark overview no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1024 dark overview main fits",
+      "pass": true
+    },
+    {
+      "name": "1024 dark users keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1024 dark users no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1024 dark users no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1024 dark users main fits",
+      "pass": true
+    },
+    {
+      "name": "1024 dark plans keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1024 plans retain all three pricing cards",
+      "pass": true
+    },
+    {
+      "name": "1024 dark plans no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1024 dark plans no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1024 dark plans main fits",
+      "pass": true
+    },
+    {
+      "name": "1024 dark offers keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1024 offers reference cards have equal width AND height",
+      "pass": true
+    },
+    {
+      "name": "1024 dark offers no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1024 dark offers no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1024 dark offers main fits",
+      "pass": true
+    },
+    {
+      "name": "1024 dark audit keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1024 dark audit no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1024 dark audit no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1024 dark audit main fits",
+      "pass": true
+    },
+    {
+      "name": "1024 dark audit labels stay on one line above controls",
+      "pass": true
+    },
+    {
+      "name": "1024 dark audit actions fit filter card",
+      "pass": true
+    },
+    {
+      "name": "1024 audit has no horizontal table scroll",
+      "pass": true
+    },
+    {
+      "name": "1024 dark usage keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1024 dark usage no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1024 dark usage no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1024 dark usage main fits",
+      "pass": true
+    },
+    {
+      "name": "1024 dark finance keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1024 dark finance no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1024 dark finance no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1024 dark finance main fits",
+      "pass": true
+    },
+    {
+      "name": "1024 dark security keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1024 dark security no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1024 dark security no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1024 dark security main fits",
+      "pass": true
+    },
+    {
+      "name": "1024 dark feedback keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "1024 dark Gmail button has 16px gap below divider",
+      "pass": true
+    },
+    {
+      "name": "1024 dark Gmail button stays aligned to left content edge",
+      "pass": true
+    },
+    {
+      "name": "1024 dark support email fits inside row",
+      "pass": true
+    },
+    {
+      "name": "1024 dark feedback no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "1024 dark feedback no page overflow",
+      "pass": true
+    },
+    {
+      "name": "1024 dark feedback main fits",
+      "pass": true
+    },
+    {
+      "name": "390 light Keepit canvas tokens",
+      "pass": true
+    },
+    {
+      "name": "390 light overview keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "390 light overview no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "390 light overview no page overflow",
+      "pass": true
+    },
+    {
+      "name": "390 light overview main fits",
+      "pass": true
+    },
+    {
+      "name": "390 light users keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "390 light users no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "390 light users no page overflow",
+      "pass": true
+    },
+    {
+      "name": "390 light users main fits",
+      "pass": true
+    },
+    {
+      "name": "390 light plans keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "390 plans retain all three pricing cards",
+      "pass": true
+    },
+    {
+      "name": "390 light plans no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "390 light plans no page overflow",
+      "pass": true
+    },
+    {
+      "name": "390 light plans main fits",
+      "pass": true
+    },
+    {
+      "name": "390 light offers keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "390 light offers no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "390 light offers no page overflow",
+      "pass": true
+    },
+    {
+      "name": "390 light offers main fits",
+      "pass": true
+    },
+    {
+      "name": "390 light audit keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "390 light audit no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "390 light audit no page overflow",
+      "pass": true
+    },
+    {
+      "name": "390 light audit main fits",
+      "pass": true
+    },
+    {
+      "name": "390 light audit labels stay on one line above controls",
+      "pass": true
+    },
+    {
+      "name": "390 light audit actions fit filter card",
+      "pass": true
+    },
+    {
+      "name": "390 light usage keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "390 light usage no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "390 light usage no page overflow",
+      "pass": true
+    },
+    {
+      "name": "390 light usage main fits",
+      "pass": true
+    },
+    {
+      "name": "390 light finance keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "390 light finance no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "390 light finance no page overflow",
+      "pass": true
+    },
+    {
+      "name": "390 light finance main fits",
+      "pass": true
+    },
+    {
+      "name": "390 light security keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "390 light security no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "390 light security no page overflow",
+      "pass": true
+    },
+    {
+      "name": "390 light security main fits",
+      "pass": true
+    },
+    {
+      "name": "390 light feedback keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "390 light Gmail button has 16px gap below divider",
+      "pass": true
+    },
+    {
+      "name": "390 light Gmail button stays aligned to left content edge",
+      "pass": true
+    },
+    {
+      "name": "390 light support email fits inside row",
+      "pass": true
+    },
+    {
+      "name": "390 light feedback no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "390 light feedback no page overflow",
+      "pass": true
+    },
+    {
+      "name": "390 light feedback main fits",
+      "pass": true
+    },
+    {
+      "name": "390 dark Keepit canvas tokens",
+      "pass": true
+    },
+    {
+      "name": "390 dark overview keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "390 dark overview no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "390 dark overview no page overflow",
+      "pass": true
+    },
+    {
+      "name": "390 dark overview main fits",
+      "pass": true
+    },
+    {
+      "name": "390 dark users keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "390 dark users no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "390 dark users no page overflow",
+      "pass": true
+    },
+    {
+      "name": "390 dark users main fits",
+      "pass": true
+    },
+    {
+      "name": "390 dark plans keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "390 plans retain all three pricing cards",
+      "pass": true
+    },
+    {
+      "name": "390 dark plans no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "390 dark plans no page overflow",
+      "pass": true
+    },
+    {
+      "name": "390 dark plans main fits",
+      "pass": true
+    },
+    {
+      "name": "390 dark offers keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "390 dark offers no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "390 dark offers no page overflow",
+      "pass": true
+    },
+    {
+      "name": "390 dark offers main fits",
+      "pass": true
+    },
+    {
+      "name": "390 dark audit keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "390 dark audit no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "390 dark audit no page overflow",
+      "pass": true
+    },
+    {
+      "name": "390 dark audit main fits",
+      "pass": true
+    },
+    {
+      "name": "390 dark audit labels stay on one line above controls",
+      "pass": true
+    },
+    {
+      "name": "390 dark audit actions fit filter card",
+      "pass": true
+    },
+    {
+      "name": "390 dark usage keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "390 dark usage no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "390 dark usage no page overflow",
+      "pass": true
+    },
+    {
+      "name": "390 dark usage main fits",
+      "pass": true
+    },
+    {
+      "name": "390 dark finance keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "390 dark finance no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "390 dark finance no page overflow",
+      "pass": true
+    },
+    {
+      "name": "390 dark finance main fits",
+      "pass": true
+    },
+    {
+      "name": "390 dark security keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "390 dark security no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "390 dark security no page overflow",
+      "pass": true
+    },
+    {
+      "name": "390 dark security main fits",
+      "pass": true
+    },
+    {
+      "name": "390 dark feedback keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "390 dark Gmail button has 16px gap below divider",
+      "pass": true
+    },
+    {
+      "name": "390 dark Gmail button stays aligned to left content edge",
+      "pass": true
+    },
+    {
+      "name": "390 dark support email fits inside row",
+      "pass": true
+    },
+    {
+      "name": "390 dark feedback no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "390 dark feedback no page overflow",
+      "pass": true
+    },
+    {
+      "name": "390 dark feedback main fits",
+      "pass": true
+    },
+    {
+      "name": "844 light Keepit canvas tokens",
+      "pass": true
+    },
+    {
+      "name": "844 light overview keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "844 light overview no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "844 light overview no page overflow",
+      "pass": true
+    },
+    {
+      "name": "844 light overview main fits",
+      "pass": true
+    },
+    {
+      "name": "844 light users keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "844 light users no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "844 light users no page overflow",
+      "pass": true
+    },
+    {
+      "name": "844 light users main fits",
+      "pass": true
+    },
+    {
+      "name": "844 light plans keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "844 plans retain all three pricing cards",
+      "pass": true
+    },
+    {
+      "name": "844 light plans no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "844 light plans no page overflow",
+      "pass": true
+    },
+    {
+      "name": "844 light plans main fits",
+      "pass": true
+    },
+    {
+      "name": "844 light offers keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "844 light offers no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "844 light offers no page overflow",
+      "pass": true
+    },
+    {
+      "name": "844 light offers main fits",
+      "pass": true
+    },
+    {
+      "name": "844 light audit keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "844 light audit no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "844 light audit no page overflow",
+      "pass": true
+    },
+    {
+      "name": "844 light audit main fits",
+      "pass": true
+    },
+    {
+      "name": "844 light audit labels stay on one line above controls",
+      "pass": true
+    },
+    {
+      "name": "844 light audit actions fit filter card",
+      "pass": true
+    },
+    {
+      "name": "844 light usage keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "844 light usage no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "844 light usage no page overflow",
+      "pass": true
+    },
+    {
+      "name": "844 light usage main fits",
+      "pass": true
+    },
+    {
+      "name": "844 light finance keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "844 light finance no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "844 light finance no page overflow",
+      "pass": true
+    },
+    {
+      "name": "844 light finance main fits",
+      "pass": true
+    },
+    {
+      "name": "844 light security keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "844 light security no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "844 light security no page overflow",
+      "pass": true
+    },
+    {
+      "name": "844 light security main fits",
+      "pass": true
+    },
+    {
+      "name": "844 light feedback keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "844 light Gmail button has 16px gap below divider",
+      "pass": true
+    },
+    {
+      "name": "844 light Gmail button stays aligned to left content edge",
+      "pass": true
+    },
+    {
+      "name": "844 light support email fits inside row",
+      "pass": true
+    },
+    {
+      "name": "844 light feedback no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "844 light feedback no page overflow",
+      "pass": true
+    },
+    {
+      "name": "844 light feedback main fits",
+      "pass": true
+    },
+    {
+      "name": "844 dark Keepit canvas tokens",
+      "pass": true
+    },
+    {
+      "name": "844 dark overview keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "844 dark overview no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "844 dark overview no page overflow",
+      "pass": true
+    },
+    {
+      "name": "844 dark overview main fits",
+      "pass": true
+    },
+    {
+      "name": "844 dark users keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "844 dark users no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "844 dark users no page overflow",
+      "pass": true
+    },
+    {
+      "name": "844 dark users main fits",
+      "pass": true
+    },
+    {
+      "name": "844 dark plans keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "844 plans retain all three pricing cards",
+      "pass": true
+    },
+    {
+      "name": "844 dark plans no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "844 dark plans no page overflow",
+      "pass": true
+    },
+    {
+      "name": "844 dark plans main fits",
+      "pass": true
+    },
+    {
+      "name": "844 dark offers keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "844 dark offers no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "844 dark offers no page overflow",
+      "pass": true
+    },
+    {
+      "name": "844 dark offers main fits",
+      "pass": true
+    },
+    {
+      "name": "844 dark audit keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "844 dark audit no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "844 dark audit no page overflow",
+      "pass": true
+    },
+    {
+      "name": "844 dark audit main fits",
+      "pass": true
+    },
+    {
+      "name": "844 dark audit labels stay on one line above controls",
+      "pass": true
+    },
+    {
+      "name": "844 dark audit actions fit filter card",
+      "pass": true
+    },
+    {
+      "name": "844 dark usage keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "844 dark usage no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "844 dark usage no page overflow",
+      "pass": true
+    },
+    {
+      "name": "844 dark usage main fits",
+      "pass": true
+    },
+    {
+      "name": "844 dark finance keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "844 dark finance no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "844 dark finance no page overflow",
+      "pass": true
+    },
+    {
+      "name": "844 dark finance main fits",
+      "pass": true
+    },
+    {
+      "name": "844 dark security keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "844 dark security no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "844 dark security no page overflow",
+      "pass": true
+    },
+    {
+      "name": "844 dark security main fits",
+      "pass": true
+    },
+    {
+      "name": "844 dark feedback keeps approved v4 blocks",
+      "pass": true
+    },
+    {
+      "name": "844 dark Gmail button has 16px gap below divider",
+      "pass": true
+    },
+    {
+      "name": "844 dark Gmail button stays aligned to left content edge",
+      "pass": true
+    },
+    {
+      "name": "844 dark support email fits inside row",
+      "pass": true
+    },
+    {
+      "name": "844 dark feedback no test/demo UI labels",
+      "pass": true
+    },
+    {
+      "name": "844 dark feedback no page overflow",
+      "pass": true
+    },
+    {
+      "name": "844 dark feedback main fits",
+      "pass": true
+    },
+    {
+      "name": "short viewport sidebar still scrolls to logout",
+      "pass": true
+    },
+    {
+      "name": "logout remains keyboard accessible",
+      "pass": true
+    },
+    {
+      "name": "usage preserves original sample rows and disabled model action",
+      "pass": true
+    },
+    {
+      "name": "finance preserves all four reference tabs",
+      "pass": true
+    },
+    {
+      "name": "finance actual mutations are disabled",
+      "pass": true
+    },
+    {
+      "name": "finance simulate mutations are disabled",
+      "pass": true
+    },
+    {
+      "name": "finance pricing mutations are disabled",
+      "pass": true
+    },
+    {
+      "name": "finance billing mutations are disabled",
+      "pass": true
+    },
+    {
+      "name": "1512 light finance actual no horizontal page overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 light finance actual retains original content",
+      "pass": true
+    },
+    {
+      "name": "1512 light finance simulate no horizontal page overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 light finance simulate retains original content",
+      "pass": true
+    },
+    {
+      "name": "1512 light finance pricing no horizontal page overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 light finance pricing retains original content",
+      "pass": true
+    },
+    {
+      "name": "1512 light finance billing no horizontal page overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 light finance billing retains original content",
+      "pass": true
+    },
+    {
+      "name": "1512 dark finance actual no horizontal page overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 dark finance actual retains original content",
+      "pass": true
+    },
+    {
+      "name": "1512 dark finance simulate no horizontal page overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 dark finance simulate retains original content",
+      "pass": true
+    },
+    {
+      "name": "1512 dark finance pricing no horizontal page overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 dark finance pricing retains original content",
+      "pass": true
+    },
+    {
+      "name": "1512 dark finance billing no horizontal page overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 dark finance billing retains original content",
+      "pass": true
+    },
+    {
+      "name": "390 light finance actual no horizontal page overflow",
+      "pass": true
+    },
+    {
+      "name": "390 light finance actual retains original content",
+      "pass": true
+    },
+    {
+      "name": "390 light finance simulate no horizontal page overflow",
+      "pass": true
+    },
+    {
+      "name": "390 light finance simulate retains original content",
+      "pass": true
+    },
+    {
+      "name": "390 light finance pricing no horizontal page overflow",
+      "pass": true
+    },
+    {
+      "name": "390 light finance pricing retains original content",
+      "pass": true
+    },
+    {
+      "name": "390 light finance billing no horizontal page overflow",
+      "pass": true
+    },
+    {
+      "name": "390 light finance billing retains original content",
+      "pass": true
+    },
+    {
+      "name": "390 dark finance actual no horizontal page overflow",
+      "pass": true
+    },
+    {
+      "name": "390 dark finance actual retains original content",
+      "pass": true
+    },
+    {
+      "name": "390 dark finance simulate no horizontal page overflow",
+      "pass": true
+    },
+    {
+      "name": "390 dark finance simulate retains original content",
+      "pass": true
+    },
+    {
+      "name": "390 dark finance pricing no horizontal page overflow",
+      "pass": true
+    },
+    {
+      "name": "390 dark finance pricing retains original content",
+      "pass": true
+    },
+    {
+      "name": "390 dark finance billing no horizontal page overflow",
+      "pass": true
+    },
+    {
+      "name": "390 dark finance billing retains original content",
+      "pass": true
+    },
+    {
+      "name": "billing reference values preserved and marked unimplemented",
+      "pass": true
+    },
+    {
+      "name": "logout removes visible private data",
+      "pass": true
+    },
+    {
+      "name": "support can use shortcut but cannot edit connection or mailbox",
+      "pass": true
+    },
+    {
+      "name": "support cannot open plan editor",
+      "pass": true
+    },
+    {
+      "name": "support mutation controls disabled",
+      "pass": true
+    },
+    {
+      "name": "support cannot grant in detail",
+      "pass": true
+    },
+    {
+      "name": "support cannot edit inline grant fields",
+      "pass": true
+    },
+    {
+      "name": "admin without enrolled factor must configure own TOTP",
+      "pass": true
+    },
+    {
+      "name": "SDK QR renders as an inert data image",
+      "pass": true
+    },
+    {
+      "name": "new TOTP verification opens manager session",
+      "pass": true
+    },
+    {
+      "name": "normal account denied without showing data",
+      "pass": true
+    },
+    {
+      "name": "blocked account has no destructive change-project control",
+      "pass": true
+    },
+    {
+      "name": "access failure keeps saved configuration untouched",
+      "pass": true
+    },
+    {
+      "name": "no uncaught JS errors",
+      "pass": true
+    }
+  ],
+  "environment": "Real Chromium UI + Supabase SDK + local mocked Auth + PGlite real SQL RPC. No hosted deployment or real identity used."
+}

@@ -1,0 +1,28 @@
+PASS upgrade005 preserves catalog/activation and starts without entitlement changes
+PASS user cannot set any plan even with forged role/plan claims
+PASS support cannot set any plan even with forged role/plan claims
+PASS unverified cannot set any plan even with forged role/plan claims
+PASS anonymous and service role cannot execute Admin mutation
+PASS AAL1 admin rejected and disabled membership rejected
+PASS manager may set Pro and next Ultra replaces rather than stacks
+PASS Pro selection downgrades previous manual Ultra immediately
+PASS replaying prior Ultra selection leaves current Pro unchanged
+PASS request key payload/target reuse is rejected
+PASS invalid end rolls back without disabling valid current Pro
+PASS Free ends all manual grants, keeps history, retry is idempotent
+PASS retry of prior Free cannot undo a subsequent Ultra selection
+PASS legacy grant RPC also replaces manual grants after upgrade
+PASS stale revoke on a replaced grant does not revoke latest selection
+PASS revoke active manual selection cannot fall back to old manual grants
+PASS Free preserves paid/trial rights and exposes actual effective plan
+PASS future manual grants are also closed by replacement
+PASS claimed gift is not deleted or revoked by Free manual selection
+PASS private role/plan/history/usage tables and internal functions have no client grants
+PASS server rate limit counts cancelled attempts and rejects 61st request/minute
+PASS server caps concurrent online reservations at twelve and permits same-key retry
+PASS rate window expires without resetting quota ledger
+PASS unverified users cannot consume online service quota
+PASS new quota requests use downgraded server plan without trusting cached badge or resetting spent
+PASS manual replacements are audited with closed IDs and actual effective plan
+PASS all new/changed security-definer functions pin empty search_path
+27 PASS

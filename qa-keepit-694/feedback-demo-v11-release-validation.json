@@ -1,0 +1,41 @@
+{
+  "artifact": "Keepit-Feedback-demo-v11.html",
+  "sha256": "4f2d3c0941f29b6c0b80c5e687ccc4031250a0e9836119a6cfef0fb6b0f930f9",
+  "unit": 101,
+  "browser": 212,
+  "total": 313,
+  "fail": 0,
+  "errors": [],
+  "changes": [
+    "Native glass moved from dialog pseudo-element to dedicated aria-hidden sibling, z0 + containment + own transform layer; content z1 + layout/paint containment",
+    "Settings backdrop blur suspended only while feedback/preview modal is open; feedback backdrop blur suspended only while preview is on top; state restored on close incl modal open-attribute observer",
+    "Foreground glass retains original .78 tint, blur24/saturate1.6; no solid fallback, no per-scroll filter toggles",
+    "Popup/sheet geometry, scrollbar, native scrolling opt-in and v10 gesture module preserved; Gmail rich clipboard feedback/drafts/validation/locales unchanged"
+  ],
+  "performance": {
+    "v10": {
+      "medianFirstMovementMs": 48.5,
+      "slowRafPercent": 25.4,
+      "slowRafSamples": 15,
+      "totalRafSamples": 59,
+      "medianPerRunP95Ms": 83.4,
+      "scrollPx": 238
+    },
+    "v11": {
+      "medianFirstMovementMs": 26.8,
+      "slowRafPercent": 2.6,
+      "slowRafSamples": 2,
+      "totalRafSamples": 77,
+      "medianPerRunP95Ms": 33.4,
+      "scrollPx": 238
+    }
+  },
+  "visualInspection": "Browser view at1280x813 light desktop: native popup, fields, translucency/shape retained. Browser QA checks1512/390/844 shortlandscape light/dark computed material/geometry and scroll; no native extension screenshots claimed.",
+  "limits": [
+    "Three sequential wheel trials per version, not randomized or user hardware benchmark.",
+    "rAF timing proxy is not GPU FPS; sampled first movement is not end-to-end input latency.",
+    "No native phone touch, real Gmail paste/mail sending or extension integration acceptance.",
+    "Clipboard success tested with mocks capturing actual MIME blobs; fallback separately tested.",
+    "Extension/Admin/backend/source shared sheet-kit untouched."
+  ]
+}

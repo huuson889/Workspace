@@ -1,0 +1,35 @@
+{
+  "before": {
+    "bytes": 159361039,
+    "files": 4179
+  },
+  "after": {
+    "bytes": 47480764,
+    "files": 364
+  },
+  "qa_before_bytes": 112913728,
+  "qa_after_bytes": 1033453,
+  "old_qa_directories_deleted": [
+    "qa-keepit-676",
+    "qa-keepit-686",
+    "qa-keepit-690",
+    "qa-keepit-675",
+    "qa-keepit-681",
+    "qa-keepit-689",
+    "qa-keepit-691",
+    "qa-keepit-674",
+    "qa-keepit-687",
+    "qa-keepit-692",
+    "qa-keepit-683",
+    "qa-keepit-678",
+    "qa-keepit-677",
+    "qa-keepit-685",
+    "qa-keepit-680",
+    "qa-keepit-688",
+    "qa-keepit-679",
+    "qa-keepit-693",
+    "qa-keepit-682",
+    "qa-keepit-684"
+  ],
+  "source_zip_user_uploads_unchanged": true
+}

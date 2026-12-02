@@ -7,11 +7,18 @@
 | [Quy tắc code](code-rules.md) | Tìm file, cây thư mục, nhãn i18n, màu theme, cấm khối vá `/* v3.5.xxx */`/`legacy`, cách tách file | Thêm/sửa file, nhãn, màu, hoặc tách file. |
 | [Nguyên tắc giao diện](ui-layout.md) | Bố cục dọc/ngang, chạm/chuột, dồn nút vào ☰, kiểu menu/popup cho mọi module | Sửa giao diện, bố cục, responsive, thanh Keepit, menu/sheet, popup dịch/từ điển, Overlay, Reader hoặc Dashboard. |
 | [Ask AI](modules/ask-ai.md) | AI panel ChatGPT/Gemini/Claude: providers, panel, script trong trang AI, background service | Sửa AI panel, chọn provider, route/mapping, prompt/Send hoặc Alt+X/Hỏi AI. |
-| [Background](modules/background.md) | Service worker, runtime router, IndexedDB annotations, usage, TTS | Sửa router message, annotation storage, usage hoặc TTS. |
-| [Content](modules/content.md) | Tương tác trang: highlight, note, Sidebar trang, selection, restore | Sửa luồng website, DOM observer, sidebar trang hoặc annotation UI. |
+| [Background](modules/background.md) | Service worker, runtime router, IndexedDB annotations, account catalog/gifts, TTS | Sửa router message, annotation storage, usage hoặc TTS. |
+| [Content](modules/content.md) | Tương tác trang: highlight, note, Sidebar/read-failure715, selection, sync refresh/restore | Sửa luồng website, DOM observer, sidebar trang hoặc annotation UI. |
+| [Drive sync](drive-sync.md) | Drive714: successful-login Auto+originals setup; bounded review/conflict diagnostics; offline-consent/refresh/access recovery; originals drain/setup/resume, toggle tức thì, không hỏi lại; foreground30s/background2min, owner/delta/consent | Sửa Connect/Sync now/account check/transport. |
+| [Nhận vào thư viện](sync-library.md) | receiveMany692 batch/checkpoint forwarding; source-lock715 final export, latest-reading713/causal repair Word-import, waiting/exact-import/thumbnail, family saga/DB6; caller Drive riêng | Sửa mapping/receive/retry/anti-echo giữa replica và kho nguồn. |
+| [Nhận gói/merge thử nghiệm](sync-inbox.md) | Replica IDB/ledger692 durable, causal conflict/recovery; deferred binary opt-in, không live apply | Sửa incoming schema/merge/history/retry trong hai kho giả lập. |
+| [Portable batch/ACK](sync-batch.md) | Allowlisted source snapshots, binary dependencies, durable offer/hash và ACKrevision680; không transport | Sửa serializer/source snapshot/receipt hoặc nối transport tương lai. |
+| [Account/dataset fence](sync-scope.md) | Identity/proposal/context679+target dataset687; consent ở Drive | Sửa Auth identity, adoption consent hoặc guard tác vụ sync tương lai. |
+| [Storage learning owner](modules/storage-data.md) | Intent/replay và pending index storage.local678; loại settings | Sửa học/yêu thích, writer Dashboard/Overlay/import/Trash hoặc recovery. |
+| [Local outbox](modules/local-outbox.md) | Chỉ mục pending/revision/tombstone IndexedDB677; chưa sync | Sửa transaction annotations/Documents/OCR hoặc chuẩn bị adapters. |
 | [Core](modules/core.md) | Defaults, config, settings, messaging, languages, cache | Sửa nền tảng dùng chung hoặc thứ tự nạp. |
-| [Tài liệu cục bộ](documents.md) | PDF/Office/ảnh, IndexedDB, OCR responsive, công cụ Dịch/TTS/POS/AI | Sửa import, viewer v13, lưu tệp, notes hoặc vòng đời công cụ Tài liệu. |
-| [Dashboard](modules/dashboard.md) | Overview, Dictation, Highlights & Notes, Tài liệu, flashcards/settings | Sửa `pages/dashboard.html`, LR bridge hoặc chức năng Dashboard. |
+| [Tài liệu cục bộ](documents.md) | PDF/Office/ảnh, IndexedDB, OCR responsive, lỗi724 cùng host Login, công cụ Dịch/TTS/POS/AI | Sửa import, viewer v13, lưu tệp, notes hoặc vòng đời công cụ Tài liệu. |
+| [Dashboard](modules/dashboard.md) | Overview, Dictation, Highlights & Notes, Tài liệu, flashcards/settings, avatar direct-detail711/Account entry718 chờ phiên/logout723 đóng ngay; runtime auth và iframe bridge676 | Sửa `pages/dashboard.html`, LR bridge hoặc chức năng Dashboard. |
 | [Overlay](modules/overlay.md) | Overlay Video/Web, tab Xem · Nói · Chép · Rạp, chấm điểm và lưu tiến độ Study (gộp `dictation.md` ở v3.5.199) | Sửa overlay, nguồn Video/Web, Nói/Chép, chấm điểm, tiến độ hoặc chế độ hiển thị. |
 | [Popup](modules/popup.md) | Popup settings và website controls | Sửa popup, shortcut/settings controls hoặc mở Dashboard. |
 | [Reader](modules/reader.md) | Bilingual Reader và TTS | Sửa dịch trên trang, đọc liên tục, voice hoặc audio fallback. |
@@ -20,7 +27,8 @@
 | [Word class](modules/word-class.md) | Loại từ trên trang: mô hình POS trên máy (Transformers.js), ☰ Loại từ / Loại từ đoạn, Alt+G / Alt+J, Cài đặt → Loại từ | Sửa nhãn loại từ, mô hình, tải/xóa mô hình hoặc cách bọc từ. |
 | [Video](modules/video.md) | YouTube caption source, transcript, cache và timing | Sửa track selection, caption parsing, transcript cache hoặc cue/playback sync. |
 | [Nhật ký cũ](changelog/v3.5.md) | Lịch sử thay đổi đã chuyển khỏi `PROJECT.md`: [v3.5.x](changelog/v3.5.md), [v3.4.x và cũ hơn](changelog/v3.4-va-cu-hon.md) | Chỉ khi cần tra lý do/lịch sử của một version cũ. |
-| [Supabase](supabase/SUPABASE_SYNC.md) | Hợp đồng dữ liệu đồng bộ cloud + `supabase-schema.sql` (chưa nối trong addon) | Khi làm đồng bộ cloud. |
+| [Google Auth test](google-auth-test.md) | Account entry718/auth-only; Login714 defaults Auto+originals, AndroidEdge tab710/desktop popup, safe diagnostics, mock/native checklist | Khi thử đăng nhập Google, callback, lưu phiên hoặc đăng xuất. |
+| [Supabase](supabase/SUPABASE_SYNC.md) | [Kết nối Drive722 / account-first](supabase/DRIVE_CONNECTION.md): SQL vault service-only + Edge + activation; [refresh707](supabase/DRIVE_REFRESH.md), SQL cloud tương lai riêng | Khi làm đồng bộ cloud. |
 
 ## Sửa nhanh: muốn sửa → mở file
 
@@ -28,6 +36,12 @@ Tên file là đường dẫn từ gốc repo. "(nền)" = chạy trong service 
 
 | Muốn sửa | Mở file |
 |---|---|
+| Kết nối/đồng bộ Drive thủ công | `js/background/drive-sync.js`, `drive-auto-sync.js`, `js/shared/drive-activity.js`, `js/dashboard/drive-sync.js`, `js/background/auth.js`; [contract](drive-sync.md) |
+| Nhận vào kho nguồn, family Trash/Undo và chống echo | `js/background/sync-library.js`, `sync-sources.js`, `js/core/sync-native.js`; [contract](sync-library.md) |
+| Nhận gói, conflict và recovery ở replica riêng | `js/background/sync-inbox.js`, `js/core/sync-merge.js`, `js/core/sync-payload.js`; [contract](sync-inbox.md) |
+| Gói portable và xác nhận đúng revision | `js/core/sync-payload.js`, `js/background/sync-batch.js`, `js/core/local-outbox.js`; [contract](sync-batch.md) |
+| Hàng rào tài khoản/bộ dữ liệu nội bộ | `js/background/sync-scope.js`, `js/background/auth.js`; [contract](sync-scope.md) |
+| Đăng nhập Google / Supabase, phiên / đăng xuất | `js/background/auth.js` (nền), `js/dashboard/dashboard.js`; kiểm thử ở [Google Auth](google-auth-test.md) |
 | Thanh Keepit, ☰, cuộn ẩn/hiện, nút lên đầu trang | `js/content/keepit-bar.js`; giao diện (CSS) ở `js/content/keepit-bar-css.js` |
 | Vuốt thanh lùi/tới, sang tab trái/phải | `js/content/keepit-bar.js` → `SWITCH_TAB` trong `js/background/background.js` (nền) |
 | Cử chỉ trên trang: vuốt trái dịch đoạn, chạm 2 ngón dịch trang | `js/content/keepit-bar.js` |
@@ -46,10 +60,11 @@ Tên file là đường dẫn từ gốc repo. "(nền)" = chạy trong service 
 | Overlay: chấm điểm, luật giải câu | `js/overlay/study/` |
 | Overlay: cài đặt, chế độ phụ đề/xem, hàng đợi dịch phụ đề, yêu thích | `js/overlay/overlay-engine.js` |
 | AI panel / mobile sheet dùng chung | `js/ask-ai/` (`service.js`, `providers.js`, `prompt-format.js` chạy nền; `toolbar.js`, `panel/`, `page/`) |
-| Trang chủ Keepit / trang offline | `js/home/home-ui.js` + `pages/home.html` / `js/content/offline-page.js` |
+| Trang chủ Keepit / trang offline | `js/home/home-ui.js` + `pages/home.html` + `js/shared/profile-menu.js` (closed-root pointer717) + `css/shared/profile-menu.css` / `js/content/offline-page.js` |
 | Icon trang web (Trang chủ + Dashboard) | `js/shared/site-brands.js` (`LHN_SITE_BRANDS`) |
 | Công cụ chung cho Tài liệu | `js/dashboard/documents-context.js`; `js/content/content.js`, `sidebar.js`, `note-composer.js`; `js/reader/bilingual-reader.js`; `js/ask-ai/sheet.js` |
-| Tài liệu: import, thư viện, viewer | `js/dashboard/documents.js`, `documents-store.js`, `documents-renderers.js`, `documents-docx.mjs`, `documents-pptx.mjs`; `pages/documents.html`, `css/dashboard/documents.css`; nối route ở `dashboard.js` |
+| Tài liệu: import/progress hostdialog708 cùng vịtrí Login, dedupe686/Restore685, viewer | `js/dashboard/documents.js`, `documents-store.js`, `documents-renderers.js`, `documents-docx.mjs`, `documents-pptx.mjs`; `pages/documents.html`, `css/dashboard/documents.css`; nối route ở `dashboard.js` |
+| Xóa/khôi phục/Undo tài liệu và ghi chú phụ thuộc, replay liên DB | `js/background/document-lifecycle.js`, `js/dashboard/documents-store.js`, `js/background/annotations.js`; [Tài liệu](documents.md) |
 | OCR: controller, numeric/list controls và sheet responsive | `js/dashboard/ocr-controller.mjs`, `ocr-controls.mjs`, `documents-sheets.mjs`; `css/dashboard/ocr-demo.css`, `documents-responsive.css`; [hợp đồng](documents.md) |
 | Popup PDF tự hiện + toolbar, mở đúng PDF trong Tài liệu | `js/background/background.js`, `pages/pdf-suggestion.html`, `js/popup/pdf-suggestion.js`, `js/popup/popup.js`, `js/dashboard/dashboard.js`, `js/dashboard/documents.js` |
 | Dashboard / popup | `js/dashboard/` + `pages/dashboard.html` / `js/popup/popup.js` + `pages/popup.html` |
@@ -73,3 +88,5 @@ Tên file là đường dẫn từ gốc repo. "(nền)" = chạy trong service 
 
 
 OCR clean rebuild: xem mục OCR của `docs/documents.md`, `js/dashboard/ocr-controller.mjs`, `ocr-localize.mjs`, `ocr-controls.mjs`, `documents-sheets.mjs`, `css/dashboard/ocr-demo.css`, `documents-responsive.css` và host getter ở `documents.js`.
+
+- [Quyền/hạn mức server và rollout004](supabase/USAGE_ENFORCEMENT.md): activation/rollback, guest/offline, quota UTC, scope/local-client limits, AI scoring chưa triển khai và kiểm thử.

@@ -1,0 +1,21 @@
+{
+  "name": "keepit-admin",
+  "version": "0.2.11",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/database.mjs && node tests/frontend-unit.mjs",
+    "build": "node scripts/build.mjs",
+    "prepare:install": "node scripts/prepare-install.mjs",
+    "test:install": "node tests/install.mjs",
+    "reference:compile": "node scripts/compile-reference.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.1",
+    "acorn": "8.15.0",
+    "esbuild": "0.25.12"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.109.0"
+  }
+}

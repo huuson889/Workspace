@@ -33,7 +33,7 @@
     DEFAULT_BAR_HIDDEN_WEBSITES,
     DATABASE: Object.freeze({
       NAME: "local-highlight-notes",
-      VERSION: 1,
+      VERSION: 2,
       ANNOTATIONS_STORE: "annotations",
       LEGACY_MIGRATION_KEY: "lhnIndexedDbMigrationV1"
     }),

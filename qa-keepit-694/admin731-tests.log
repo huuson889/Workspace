@@ -1,0 +1,83 @@
+
+> keepit-admin@0.2.9 test
+> node tests/database.mjs && node tests/frontend-unit.mjs
+
+PASS migration executes in isolated PostgreSQL WASM engine
+PASS web migration002 executes after001
+PASS 003 adds guarded plan editor without modifying catalog
+PASS SQL Editor owner bootstrap provisions exactly one verified owner
+PASS anonymous cannot call account or admin RPC
+PASS ordinary user cannot read admin directory
+PASS private tables cannot be queried directly
+PASS ordinary user cannot call internal helper
+PASS ordinary user cannot assign own role
+PASS Free account returns approved features and quotas
+PASS unverified user account call rejected
+PASS admin requires real aal2 session even with owner membership
+PASS access gate returns membership before MFA but does not unlock admin data
+PASS support can read directory
+PASS support cannot grant or create campaigns
+PASS pagination and filter bounded
+PASS blank reason rejected
+PASS expired grant and invalid plan rejected
+PASS manager can grant Pro with request key
+PASS grant retry returns same id and rejects changed payload
+PASS manual Pro resolves data sync without originals
+PASS revoke manual idempotent
+PASS manual revoke falls back to Free
+PASS campaign deduplicates target accounts
+PASS campaign retry idempotent; changed target rejected
+PASS invalid recipients and durations rejected
+PASS send inserts verified gifts and skips unverified email
+PASS campaign detail available only to admin and lists outcomes
+PASS send retry creates no duplicates
+PASS claim deadline exactly168hours from send
+PASS ordinary user cannot inspect campaign membership
+PASS another account cannot claim gift
+PASS recipient explicitly claims and activates Ultra
+PASS claim retry returns existing entitlement
+PASS revoke only unclaimed, requires reason
+PASS revoked pending gift cannot be claimed
+PASS new send blocked for recently claimed but not revoked unclaimed account
+PASS existing pending gift prevents overlapping campaigns
+PASS gift grants cannot be revoked through manual RPC
+PASS expired unclaimed offer cannot be activated
+PASS claim cooldown uses claimed time rather than sent time
+PASS cooldown expires after2160hours from claim
+PASS expired unclaimed offer does not start90day cooldown
+PASS paid Ultra gift queues after existing end
+PASS unlimited Ultra skipped before sending
+PASS audit actor and reason generated server side
+PASS audit correction appends linked entry
+PASS audit cursor is composite and excludes previous page
+PASS ordinary admin cannot directly mutate or truncate audit
+PASS audit update/delete/truncate trigger rejects trusted accidental modification
+PASS disabled admin rejected even with same authenticated identity
+PASS service_role has no accidental direct access to private admin tables
+PASS server rich filters intersect plan/source/sync correctly
+PASS expiry none and expired filters are safe to evaluate
+PASS backend rejects fake Drive filters and reversed registration dates
+PASS user detail returns entitlement history without credentials
+PASS catalog and campaign list support real web pages
+PASS gift preview is readonly and deduplicates UUIDs
+PASS audit search filters action and reason on server
+PASS normal account cannot use new admin read endpoints
+PASS anonymous cannot inspect or change plan editor
+PASS service role has no new plan editor permission
+PASS ordinary account cannot inspect catalog editor
+PASS manager can read capability but cannot write catalog
+PASS support can read capability but cannot write catalog
+PASS plan editor requires AAL2 even for owner
+PASS owner editor capability is enabled
+PASS plan editor validates exact keys, integers and ranges
+PASS plan editor enforces five minute cap and day/month consistency
+PASS plan editor requires reason and coherent sync rights
+PASS owner saves real catalog values and before/after audit
+PASS plan update retry is idempotent and changed retry is rejected
+PASS stale catalog snapshot cannot overwrite a newer edit
+PASS plan save updates effective account catalog without extending paid or gift grants
+PASS catalog can be restored through the same audited owner path
+PASS all private tables have RLS enabled
+PASS public RPCs have fixed empty search_path
+77 PASS / 0 FAIL
+51 frontend unit checks PASS

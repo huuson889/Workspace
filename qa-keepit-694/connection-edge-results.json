@@ -1,0 +1,276 @@
+{
+  "version": "3.5.722",
+  "pass": 67,
+  "fail": 0,
+  "tests": [
+    {
+      "name": "missing connection explicitly requires grant",
+      "pass": true
+    },
+    {
+      "name": "missing grant never calls Google",
+      "pass": true
+    },
+    {
+      "name": "verified store succeeds",
+      "pass": true
+    },
+    {
+      "name": "reply only access token and lifetime",
+      "pass": true
+    },
+    {
+      "name": "no refresh/service/secret/key in response",
+      "pass": true
+    },
+    {
+      "name": "AES ciphertext is versioned, not plaintext",
+      "pass": true
+    },
+    {
+      "name": "subject bound to verified Google identity",
+      "pass": true
+    },
+    {
+      "name": "no-store reply",
+      "pass": true
+    },
+    {
+      "name": "stored connection returns access without client refresh",
+      "pass": true
+    },
+    {
+      "name": "fresh IV on re-encryption",
+      "pass": true
+    },
+    {
+      "name": "decrypted refresh stays server side",
+      "pass": true
+    },
+    {
+      "name": "client secret supplied server-side only",
+      "pass": true
+    },
+    {
+      "name": "rotated refresh persisted encrypted and reused",
+      "pass": true
+    },
+    {
+      "name": "another device reuses persisted grant",
+      "pass": true
+    },
+    {
+      "name": "disconnect deletes stored grant",
+      "pass": true
+    },
+    {
+      "name": "disconnect revokes Google grant",
+      "pass": true
+    },
+    {
+      "name": "after disconnect requires new grant",
+      "pass": true
+    },
+    {
+      "name": "late refresh rejected after disconnect",
+      "pass": true
+    },
+    {
+      "name": "late refresh exposes no access",
+      "pass": true
+    },
+    {
+      "name": "concurrent stale store cannot resurrect",
+      "pass": true
+    },
+    {
+      "name": "Google invalid_grant tombstones connection",
+      "pass": true
+    },
+    {
+      "name": "provider/config failure not consent 400",
+      "pass": true
+    },
+    {
+      "name": "provider/config failure not consent 401",
+      "pass": true
+    },
+    {
+      "name": "provider/config failure not consent 429",
+      "pass": true
+    },
+    {
+      "name": "provider/config failure not consent 500",
+      "pass": true
+    },
+    {
+      "name": "revoke failure reported honestly but vault remains deleted",
+      "pass": true
+    },
+    {
+      "name": "identity/permission/provider check before persistence 26",
+      "pass": true
+    },
+    {
+      "name": "identity/permission/provider check before persistence 27",
+      "pass": true
+    },
+    {
+      "name": "identity/permission/provider check before persistence 28",
+      "pass": true
+    },
+    {
+      "name": "identity/permission/provider check before persistence 29",
+      "pass": true
+    },
+    {
+      "name": "identity/permission/provider check before persistence 30",
+      "pass": true
+    },
+    {
+      "name": "identity/permission/provider check before persistence 31",
+      "pass": true
+    },
+    {
+      "name": "identity/permission/provider check before persistence 32",
+      "pass": true
+    },
+    {
+      "name": "missing config SUPABASE_URL",
+      "pass": true
+    },
+    {
+      "name": "missing config SUPABASE_ANON_KEY",
+      "pass": true
+    },
+    {
+      "name": "missing config SUPABASE_SERVICE_ROLE_KEY",
+      "pass": true
+    },
+    {
+      "name": "missing config GOOGLE_OAUTH_CLIENT_ID",
+      "pass": true
+    },
+    {
+      "name": "missing config GOOGLE_OAUTH_CLIENT_SECRET",
+      "pass": true
+    },
+    {
+      "name": "missing config DRIVE_TOKEN_KEY_V1",
+      "pass": true
+    },
+    {
+      "name": "invalid project JWT 401",
+      "pass": true
+    },
+    {
+      "name": "invalid project JWT 403",
+      "pass": true
+    },
+    {
+      "name": "invalid project JWT 500",
+      "pass": true
+    },
+    {
+      "name": "unverified identity denied 42",
+      "pass": true
+    },
+    {
+      "name": "unverified identity denied 43",
+      "pass": true
+    },
+    {
+      "name": "unverified identity denied 44",
+      "pass": true
+    },
+    {
+      "name": "invalid bearer 45",
+      "pass": true
+    },
+    {
+      "name": "invalid bearer 46",
+      "pass": true
+    },
+    {
+      "name": "invalid bearer 47",
+      "pass": true
+    },
+    {
+      "name": "bounded/allowlisted body 48",
+      "pass": true
+    },
+    {
+      "name": "bounded/allowlisted body 49",
+      "pass": true
+    },
+    {
+      "name": "bounded/allowlisted body 50",
+      "pass": true
+    },
+    {
+      "name": "bounded/allowlisted body 51",
+      "pass": true
+    },
+    {
+      "name": "bounded/allowlisted body 52",
+      "pass": true
+    },
+    {
+      "name": "bounded/allowlisted body 53",
+      "pass": true
+    },
+    {
+      "name": "bounded/allowlisted body 54",
+      "pass": true
+    },
+    {
+      "name": "DB outage never becomes permission request",
+      "pass": true
+    },
+    {
+      "name": "tampered cipher rejected",
+      "pass": true
+    },
+    {
+      "name": "cross-subject grant rejected",
+      "pass": true
+    },
+    {
+      "name": "raw exceptions sanitized",
+      "pass": true
+    },
+    {
+      "name": "preflight no credentials/network",
+      "pass": true
+    },
+    {
+      "name": "GET rejected",
+      "pass": true
+    },
+    {
+      "name": "table RLS enabled",
+      "pass": true
+    },
+    {
+      "name": "table privileges revoked",
+      "pass": true
+    },
+    {
+      "name": "RPCs service role only",
+      "pass": true
+    },
+    {
+      "name": "SQL CAS version fence",
+      "pass": true
+    },
+    {
+      "name": "disconnect SQL locks row before tombstone",
+      "pass": true
+    },
+    {
+      "name": "no raw token logging",
+      "pass": true
+    }
+  ],
+  "scope": "Exact Edge entry in Node VM, real WebCrypto AES-GCM/Request/Response; mocked Auth/Google/PostgREST. SQL static assertions only, not deployed PostgreSQL/Deno/Google."
+}

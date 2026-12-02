@@ -1,0 +1,117 @@
+{
+  "version": "3.5.731",
+  "admin": "0.2.9",
+  "pass": 27,
+  "fail": 0,
+  "tests": [
+    {
+      "name": "upgrade005 preserves catalog/activation and starts without entitlement changes",
+      "pass": true
+    },
+    {
+      "name": "user cannot set any plan even with forged role/plan claims",
+      "pass": true
+    },
+    {
+      "name": "support cannot set any plan even with forged role/plan claims",
+      "pass": true
+    },
+    {
+      "name": "unverified cannot set any plan even with forged role/plan claims",
+      "pass": true
+    },
+    {
+      "name": "anonymous and service role cannot execute Admin mutation",
+      "pass": true
+    },
+    {
+      "name": "AAL1 admin rejected and disabled membership rejected",
+      "pass": true
+    },
+    {
+      "name": "manager may set Pro and next Ultra replaces rather than stacks",
+      "pass": true
+    },
+    {
+      "name": "Pro selection downgrades previous manual Ultra immediately",
+      "pass": true
+    },
+    {
+      "name": "replaying prior Ultra selection leaves current Pro unchanged",
+      "pass": true
+    },
+    {
+      "name": "request key payload/target reuse is rejected",
+      "pass": true
+    },
+    {
+      "name": "invalid end rolls back without disabling valid current Pro",
+      "pass": true
+    },
+    {
+      "name": "Free ends all manual grants, keeps history, retry is idempotent",
+      "pass": true
+    },
+    {
+      "name": "retry of prior Free cannot undo a subsequent Ultra selection",
+      "pass": true
+    },
+    {
+      "name": "legacy grant RPC also replaces manual grants after upgrade",
+      "pass": true
+    },
+    {
+      "name": "stale revoke on a replaced grant does not revoke latest selection",
+      "pass": true
+    },
+    {
+      "name": "revoke active manual selection cannot fall back to old manual grants",
+      "pass": true
+    },
+    {
+      "name": "Free preserves paid/trial rights and exposes actual effective plan",
+      "pass": true
+    },
+    {
+      "name": "future manual grants are also closed by replacement",
+      "pass": true
+    },
+    {
+      "name": "claimed gift is not deleted or revoked by Free manual selection",
+      "pass": true
+    },
+    {
+      "name": "private role/plan/history/usage tables and internal functions have no client grants",
+      "pass": true
+    },
+    {
+      "name": "server rate limit counts cancelled attempts and rejects 61st request/minute",
+      "pass": true
+    },
+    {
+      "name": "server caps concurrent online reservations at twelve and permits same-key retry",
+      "pass": true
+    },
+    {
+      "name": "rate window expires without resetting quota ledger",
+      "pass": true
+    },
+    {
+      "name": "unverified users cannot consume online service quota",
+      "pass": true
+    },
+    {
+      "name": "new quota requests use downgraded server plan without trusting cached badge or resetting spent",
+      "pass": true
+    },
+    {
+      "name": "manual replacements are audited with closed IDs and actual effective plan",
+      "pass": true
+    },
+    {
+      "name": "all new/changed security-definer functions pin empty search_path",
+      "pass": true
+    }
+  ],
+  "scope": "Actual PostgreSQL WASM migrations001-005 and database roles. Serialized single-connection SQL; not hosted JWT or independent DB-session race proof."
+}

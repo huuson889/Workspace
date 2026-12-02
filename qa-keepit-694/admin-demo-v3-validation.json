@@ -1,0 +1,30 @@
+{
+  "file": "Keepit-Admin-demo-v3.html",
+  "version": "v3",
+  "browser_checks": 154,
+  "failed": 0,
+  "runtime_errors": [],
+  "widths": [
+    1512,
+    390,
+    844
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "checks": [
+    "Free lavender / Pro gold / Ultra purple from Keepit source",
+    "horizontal plan filters and account cards",
+    "month,3month,6month,year,custom report ranges",
+    "report date validation and aggregate accounting",
+    "audit search,action/date filters,CSV",
+    "append-only audit corrections/source actions",
+    "stable sidebar/main/filter-table coordinates",
+    "neutral equal-emphasis plan cards",
+    "v2 grant/quota/trial/gift/pricing/simulation regression"
+  ],
+  "excluded": "Floating white 50,000-character label belongs to another app, per user; no changes attempted.",
+  "backend_changes": false,
+  "sha256": "186f25eb69a70795cc09030377f0eabb51e19e844fcd59ce5c8c7b0a1ba29c5a"
+}

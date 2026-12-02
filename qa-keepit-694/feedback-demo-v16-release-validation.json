@@ -1,0 +1,12 @@
+{
+  "artifact": "Keepit-Feedback-demo-v16.html",
+  "sha256": "9bda0bbb38af11c5486189a7ee97602f4564b26d81f5b06fdb27bf123d94e86c",
+  "unit": 111,
+  "browser": 226,
+  "total": 337,
+  "fail": 0,
+  "errors": [],
+  "change": "Email subject now [KEEPIT ver] TYPE - FEATURE - title per user screenshots128/129 (bug adds selected feature, all uppercased locale-aware, empty title omitted, fallback type only). demoSub/title v16. Copy-icon SVG back-sheet path restored to v13 (v15 global version replace had collateral-hit path data; front rect height=13).",
+  "diffScope": "reverse-verified byte-identical to v15 after undoing buildEmail subject edit + demoSub/title version bump + copy-icon path restore; form/labels/required-links/focus/glass/scroll/sheet/body/email pipeline unchanged",
+  "limits": "Standalone local browser QA; subject asserted vi/en/ko. Real Gmail delivery not tested. Icon fix is path-data only, no layout change."
+}

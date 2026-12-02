@@ -1,0 +1,31 @@
+(async()=>{
+'use strict';const version=(await(await fetch('/manifest.json')).json()).version;const baseline=new URLSearchParams(location.search).has('baseline'),tests=[],errors=[],samples=[],pending=new Map();
+const check=(name,pass)=>{tests.push({name,pass:!!pass});if(!pass)throw Error(name);},eq=(name,a,b)=>check(name,JSON.stringify(a)===JSON.stringify(b));
+const control=async data=>(await fetch('/qa/control',{method:'POST',body:JSON.stringify(data||{})})).json();
+addEventListener('error',e=>errors.push(e.message));addEventListener('unhandledrejection',e=>errors.push(String(e.reason)));
+addEventListener('message',event=>{if(event.data?.type!=='qa-result')return;const p=pending.get(event.data.nonce);if(!p||p.source!==event.source)return;clearTimeout(p.timer);pending.delete(event.data.nonce);event.data.error?p.reject(Error(event.data.error)):p.resolve(event.data.value);});
+const call=(f,code)=>new Promise((resolve,reject)=>{const nonce=crypto.randomUUID(),timer=setTimeout(()=>reject(Error('timeout '+code)),120000);pending.set(nonce,{resolve,reject,timer,source:f.contentWindow});f.contentWindow.postMessage({type:'qa-eval',nonce,code},'*');});
+const boot=port=>new Promise((yes,no)=>{const f=document.createElement('iframe');f.width=500;f.height=100;document.getElementById('peers').append(f);const listen=e=>{if(e.source===f.contentWindow&&e.data?.type==='qa-ready'){removeEventListener('message',listen);yes(f);}};addEventListener('message',listen);f.src='http://localhost:'+port+'/qa/peer.html'+(baseline?'?build=691':'');setTimeout(()=>no(Error('boot timeout')),60000);});
+const sync=async(f,label,files=false)=>{
+ const prior=await control({control:{delayMs:20}}),t=performance.now();const plan=await call(f,`QA.drive('PREPARE',{includeFiles:${files}})`);check(label+' prepare',plan.ok);
+ await call(f,`(()=>{if(!window.PERF_INSTALLED){window.PERF_INSTALLED=true;const oldAll=IDBObjectStore.prototype.getAll;IDBObjectStore.prototype.getAll=function(...args){if(this.name==='files'&&this.transaction.db.name==='keepit-documents')window.LOCAL_COST.scans++;return oldAll.apply(this,args);};const oldHash=crypto.subtle.digest.bind(crypto.subtle);crypto.subtle.digest=function(algorithm,bytes){if(bytes.byteLength>=2*1024*1024)window.LOCAL_COST.largeHashes++;return oldHash(algorithm,bytes);};}window.LOCAL_COST={scans:0,largeHashes:0};return true;})()`);
+ const out=await call(f,`QA.drive('RUN',{nonce:'${plan.nonce}'})`),localCost=await call(f,'LOCAL_COST');check(label+' run '+JSON.stringify(out),out.ok);const elapsedMs=performance.now()-t,after=await control({control:{delayMs:20}}),calls=after.calls.slice(prior.calls.length),newRows=after.summaries.slice(prior.summaries.length);
+ samples.push({label,localCost,elapsedMs:Math.round(elapsedMs),requests:calls.length,listRequests:calls.filter(c=>c.method==='GET'&&!c.path.includes('alt=media')).length,downloadRequests:calls.filter(c=>c.path.includes('alt=media')).length,downloadBytes:calls.filter(c=>c.path.includes('alt=media')).reduce((n,c)=>n+c.bytes,0),uploads:newRows.length,uploadBytes:newRows.reduce((n,r)=>n+r.wireBytes,0),uploadedEvents:newRows.reduce((n,r)=>n+r.events.length,0),uploadedOriginalBytes:newRows.reduce((n,r)=>n+r.payloadBytes,0),prepareMetrics:plan.metrics,runMetrics:out.metrics});return out;
+};
+try{
+ await control({reset:true});const [a,b]=await Promise.all([boot(8199),boot(8200)]);await call(a,"QA.auth('DRIVE_CONNECT')");await call(b,"QA.auth('DRIVE_CONNECT')");
+ const ids=await call(a,`(async()=>{const ids=[];for(let i=0;i<30;i++)ids.push((await QA.addNote('Note '+i+' '+('context '.repeat(240)))).id);const blob=new Blob([await(await fetch('/qa/fixture.pdf')).blob(),new Uint8Array(2*1024*1024)]),id=await KeepitDocumentsStore.fingerprint(blob);await KeepitDocumentsStore.importFile({id,name:'benchmark.pdf',title:'benchmark',type:'pdf',format:'PDF',bytes:blob.size,pages:1,at:1,width:794,height:1123,sourceKey:crypto.randomUUID()},blob);return ids;})()`);
+ await sync(a,'seed originals',true);await sync(b,'first receiver originals',true);await sync(a,'sender settle',true);await sync(b,'receiver settle',true);
+ await sync(a,'no change originals off',false);
+ await call(a,`QA.edit('${ids[0]}','one tiny edit')`);await sync(a,'edit one note originals off',false);await sync(b,'receive one note originals off',false);
+ eq('receiver gets exact tiny edit',(await call(b,`QA.note('${ids[0]}')`)).note,'one tiny edit');await sync(b,'receiver no change',false);await sync(a,'sender no change',false);
+ await sync(a,'turn originals back on without new bytes',true);
+ if(!baseline){
+  for(const label of ['no change originals off','receiver no change','sender no change','turn originals back on without new bytes']){const s=samples.find(s=>s.label===label);check(label+' no old body downloads',s.downloadBytes===0);check(label+' no upload',s.uploadBytes===0);check(label+' one source snapshot',s.localCost.scans===1);check(label+' one original hash',s.localCost.largeHashes===1);}
+  const edit=samples.find(s=>s.label==='edit one note originals off');check('one edit uploads only one event',edit.uploadedEvents===1);check('one edit does not redownload packets',edit.downloadBytes===0);check('one edit sends no original',edit.uploadedOriginalBytes===0);check('tiny edit bounded below8KiB',edit.uploadBytes<8192);
+  const receive=samples.find(s=>s.label==='receive one note originals off');eq('receiver fetches just one new packet',receive.downloadRequests,1);eq('receiver never reuploads union history',receive.uploads,0);
+ }
+ eq('sender errors',await call(a,'QA.errors'),[]);eq('receiver errors',await call(b,'QA.errors'),[]);
+}catch(error){tests.push({name:'unexpected',pass:false,error:error.stack});}
+const result={version:baseline?'3.5.691':version,pass:tests.filter(t=>t.pass).length,fail:tests.filter(t=>!t.pass).length,errors,tests,samples,scope:'Same real production auth/library/IDB/WebLocks; synthetic Drive with20ms delay/request,30 notes+2MiB PDF fixture. Timing is HTTP sandbox not real Google latency.'};document.getElementById('status').textContent=`${result.pass} PASS / ${result.fail} FAIL`;document.getElementById('log').textContent=JSON.stringify(result,null,2);await fetch('/qa/performance-'+(baseline?'before':'after')+'-results',{method:'POST',body:JSON.stringify(result)});
+})();

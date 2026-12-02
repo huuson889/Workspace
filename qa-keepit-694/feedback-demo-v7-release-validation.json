@@ -1,0 +1,17 @@
+{
+  "artifact": "Keepit-Feedback-demo-v7.html",
+  "unit": 62,
+  "browser": 124,
+  "total": 186,
+  "fail": 0,
+  "errors": [],
+  "sha256": "97a690273efe0fd5e1c16667fd475165e037a660d0e55866ff9a93f68a014526",
+  "changes": [
+    "Feature selection list; custom feature input only for Other",
+    "Google Drive example placeholders restored for image/video links",
+    "Send via email uses native mailto link with prefilled recipient, subject, version and body, not preview-only",
+    "Preview/copy remain available; no auto-send or email API/backend",
+    "Keepit modal/sheet/material/scrollbar primitives and shared sheet-kit unchanged"
+  ],
+  "limits": "Standalone demo only. QA intercepted mailto navigation: no external mail app actually opened and no mail sent. OS/browser mail-handler configuration still required. Native phone touch and extension integration not tested. No extension/Admin/backend changes."
+}

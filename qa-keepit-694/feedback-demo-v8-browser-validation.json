@@ -1,0 +1,513 @@
+{
+  "artifact": "Keepit Feedback demo v8",
+  "pass": 126,
+  "fail": 0,
+  "errors": [],
+  "checks": [
+    {
+      "name": "About visible initially",
+      "pass": true
+    },
+    {
+      "name": "Exact shared sheet module available",
+      "pass": true
+    },
+    {
+      "name": "No old editor, log link or upload picker",
+      "pass": true
+    },
+    {
+      "name": "Two optional image/video link inputs",
+      "pass": true
+    },
+    {
+      "name": "Visible automatic version",
+      "pass": true
+    },
+    {
+      "name": "Only one illustrated guide and no external long helpers",
+      "pass": true
+    },
+    {
+      "name": "Feature is a selection list",
+      "pass": true
+    },
+    {
+      "name": "Custom feature hidden initially",
+      "pass": true
+    },
+    {
+      "name": "Google Drive placeholders restored",
+      "pass": true
+    },
+    {
+      "name": "Primary action is Send via Gmail, not mailto",
+      "pass": true
+    },
+    {
+      "name": "Empty detail form blocked",
+      "pass": true
+    },
+    {
+      "name": "Links alone not treated as feedback",
+      "pass": true
+    },
+    {
+      "name": "Other reveals custom field",
+      "pass": true
+    },
+    {
+      "name": "Feature name alone is not enough",
+      "pass": true
+    },
+    {
+      "name": "Known feature hides custom field without discarding it",
+      "pass": true
+    },
+    {
+      "name": "Labels have bold styling",
+      "pass": true
+    },
+    {
+      "name": "Suggestion has three fields and hides bug group",
+      "pass": true
+    },
+    {
+      "name": "Switching types preserves each draft",
+      "pass": true
+    },
+    {
+      "name": "Unsafe URL rejected with focus on link input",
+      "pass": true
+    },
+    {
+      "name": "URL with credentials rejected",
+      "pass": true
+    },
+    {
+      "name": "Version in subject and body",
+      "pass": true
+    },
+    {
+      "name": "Structured numbered uppercase headings and indents in email",
+      "pass": true
+    },
+    {
+      "name": "Image/video inputs serialized as plain text links",
+      "pass": true
+    },
+    {
+      "name": "No invented log link and no inactive draft in email",
+      "pass": true
+    },
+    {
+      "name": "Preview treats typed markup as text",
+      "pass": true
+    },
+    {
+      "name": "Send hands off a Gmail composer instead of showing preview",
+      "pass": true
+    },
+    {
+      "name": "Compose includes selected feature, version, body and evidence links",
+      "pass": true
+    },
+    {
+      "name": "Hidden Other feature value not leaked into email",
+      "pass": true
+    },
+    {
+      "name": "Gmail opens in isolated new tab",
+      "pass": true
+    },
+    {
+      "name": "Gmail uses own sender account, not support recipient",
+      "pass": true
+    },
+    {
+      "name": "Send status never claims delivery",
+      "pass": true
+    },
+    {
+      "name": "Send does not clear entered draft",
+      "pass": true
+    },
+    {
+      "name": "Other feature must be specified",
+      "pass": true
+    },
+    {
+      "name": "Custom feature appears in email only for Other",
+      "pass": true
+    },
+    {
+      "name": "1512x900 light native modal opens over About",
+      "pass": true
+    },
+    {
+      "name": "1512x900 light correct sheet mode",
+      "pass": true
+    },
+    {
+      "name": "1512x900 light exact Keepit glass",
+      "pass": true
+    },
+    {
+      "name": "1512x900 light exact blur24 saturate1.6",
+      "pass": true
+    },
+    {
+      "name": "1512x900 light no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "1512x900 light guide layout follows popup or sheet",
+      "pass": true
+    },
+    {
+      "name": "1512x900 light scroll containment",
+      "pass": true
+    },
+    {
+      "name": "1512x900 light16px popup corners",
+      "pass": true
+    },
+    {
+      "name": "1512x900 light desktop scrollbar3px",
+      "pass": true
+    },
+    {
+      "name": "1512x900 light scroll works when content overflows",
+      "pass": true
+    },
+    {
+      "name": "1512x900 light close stays above scrolling content",
+      "pass": true
+    },
+    {
+      "name": "1512x900 light close returns to About",
+      "pass": true
+    },
+    {
+      "name": "1512x900 dark native modal opens over About",
+      "pass": true
+    },
+    {
+      "name": "1512x900 dark correct sheet mode",
+      "pass": true
+    },
+    {
+      "name": "1512x900 dark exact Keepit glass",
+      "pass": true
+    },
+    {
+      "name": "1512x900 dark exact blur24 saturate1.6",
+      "pass": true
+    },
+    {
+      "name": "1512x900 dark no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "1512x900 dark guide layout follows popup or sheet",
+      "pass": true
+    },
+    {
+      "name": "1512x900 dark scroll containment",
+      "pass": true
+    },
+    {
+      "name": "1512x900 dark16px popup corners",
+      "pass": true
+    },
+    {
+      "name": "1512x900 dark desktop scrollbar3px",
+      "pass": true
+    },
+    {
+      "name": "1512x900 dark scroll works when content overflows",
+      "pass": true
+    },
+    {
+      "name": "1512x900 dark close stays above scrolling content",
+      "pass": true
+    },
+    {
+      "name": "1512x900 dark close returns to About",
+      "pass": true
+    },
+    {
+      "name": "390x844 light native modal opens over About",
+      "pass": true
+    },
+    {
+      "name": "390x844 light correct sheet mode",
+      "pass": true
+    },
+    {
+      "name": "390x844 light exact Keepit glass",
+      "pass": true
+    },
+    {
+      "name": "390x844 light exact blur24 saturate1.6",
+      "pass": true
+    },
+    {
+      "name": "390x844 light no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "390x844 light guide layout follows popup or sheet",
+      "pass": true
+    },
+    {
+      "name": "390x844 light scroll containment",
+      "pass": true
+    },
+    {
+      "name": "390x844 light96vh bottom sheet",
+      "pass": true
+    },
+    {
+      "name": "390x844 light22px top corners",
+      "pass": true
+    },
+    {
+      "name": "390x844 light38x5 handle",
+      "pass": true
+    },
+    {
+      "name": "390x844 light scrollbar hidden",
+      "pass": true
+    },
+    {
+      "name": "390x844 light sheet module locks background",
+      "pass": true
+    },
+    {
+      "name": "390x844 light scroll works when content overflows",
+      "pass": true
+    },
+    {
+      "name": "390x844 light close stays above scrolling content",
+      "pass": true
+    },
+    {
+      "name": "390x844 light close returns to About",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark native modal opens over About",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark correct sheet mode",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark exact Keepit glass",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark exact blur24 saturate1.6",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark guide layout follows popup or sheet",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark scroll containment",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark96vh bottom sheet",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark22px top corners",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark38x5 handle",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark scrollbar hidden",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark sheet module locks background",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark scroll works when content overflows",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark close stays above scrolling content",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark close returns to About",
+      "pass": true
+    },
+    {
+      "name": "844x390 light native modal opens over About",
+      "pass": true
+    },
+    {
+      "name": "844x390 light correct sheet mode",
+      "pass": true
+    },
+    {
+      "name": "844x390 light exact Keepit glass",
+      "pass": true
+    },
+    {
+      "name": "844x390 light exact blur24 saturate1.6",
+      "pass": true
+    },
+    {
+      "name": "844x390 light no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "844x390 light guide layout follows popup or sheet",
+      "pass": true
+    },
+    {
+      "name": "844x390 light scroll containment",
+      "pass": true
+    },
+    {
+      "name": "844x390 light96vh bottom sheet",
+      "pass": true
+    },
+    {
+      "name": "844x390 light22px top corners",
+      "pass": true
+    },
+    {
+      "name": "844x390 light38x5 handle",
+      "pass": true
+    },
+    {
+      "name": "844x390 light scrollbar hidden",
+      "pass": true
+    },
+    {
+      "name": "844x390 light sheet module locks background",
+      "pass": true
+    },
+    {
+      "name": "844x390 light scroll works when content overflows",
+      "pass": true
+    },
+    {
+      "name": "844x390 light close stays above scrolling content",
+      "pass": true
+    },
+    {
+      "name": "844x390 light close returns to About",
+      "pass": true
+    },
+    {
+      "name": "844x390 dark native modal opens over About",
+      "pass": true
+    },
+    {
+      "name": "844x390 dark correct sheet mode",
+      "pass": true
+    },
+    {
+      "name": "844x390 dark exact Keepit glass",
+      "pass": true
+    },
+    {
+      "name": "844x390 dark exact blur24 saturate1.6",
+      "pass": true
+    },
+    {
+      "name": "844x390 dark no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "844x390 dark guide layout follows popup or sheet",
+      "pass": true
+    },
+    {
+      "name": "844x390 dark scroll containment",
+      "pass": true
+    },
+    {
+      "name": "844x390 dark96vh bottom sheet",
+      "pass": true
+    },
+    {
+      "name": "844x390 dark22px top corners",
+      "pass": true
+    },
+    {
+      "name": "844x390 dark38x5 handle",
+      "pass": true
+    },
+    {
+      "name": "844x390 dark scrollbar hidden",
+      "pass": true
+    },
+    {
+      "name": "844x390 dark sheet module locks background",
+      "pass": true
+    },
+    {
+      "name": "844x390 dark scroll works when content overflows",
+      "pass": true
+    },
+    {
+      "name": "844x390 dark close stays above scrolling content",
+      "pass": true
+    },
+    {
+      "name": "844x390 dark close returns to About",
+      "pass": true
+    },
+    {
+      "name": "Reopening keeps entered values",
+      "pass": true
+    },
+    {
+      "name": "en translated popup and field labels",
+      "pass": true
+    },
+    {
+      "name": "en existing values preserved",
+      "pass": true
+    },
+    {
+      "name": "ko translated popup and field labels",
+      "pass": true
+    },
+    {
+      "name": "ko existing values preserved",
+      "pass": true
+    },
+    {
+      "name": "vi translated popup and field labels",
+      "pass": true
+    },
+    {
+      "name": "vi existing values preserved",
+      "pass": true
+    },
+    {
+      "name": "No uncaught JS errors",
+      "pass": true
+    }
+  ],
+  "limitations": "Local Chromium standalone HTML demo. Gmail navigation intercepted in QA; no Gmail login, mail reading/sending or files/logs read. Native touch drag/phone and extension integration not tested."
+}

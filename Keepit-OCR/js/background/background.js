@@ -1,8 +1,10 @@
 if (typeof importScripts === "function") {
-  importScripts("/js/core/browser-polyfill.js", "/js/core/messaging.js", "/js/core/error-logger.js", "/js/core/defaults.js", "/js/core/config.js", "/js/core/settings.js", "/js/core/cache.js", "/js/translate/translate.js", "/js/background/usage-limits.js", "/js/background/annotations.js", "/js/ask-ai/providers.js", "/js/ask-ai/prompt-format.js", "/js/ask-ai/service.js", "/js/shared/selection-toolbar.js", "/js/word-class/core.js");
+  importScripts("/js/core/browser-polyfill.js", "/js/core/messaging.js", "/js/core/error-logger.js", "/js/core/defaults.js", "/js/core/config.js", "/js/core/settings.js", "/js/core/cache.js", "/js/translate/translate.js", "/js/background/usage-limits.js", "/js/background/entitlements.js", "/js/core/local-outbox.js", "/js/background/storage-data.js", "/js/background/annotations.js", "/js/dashboard/documents-store.js", "/js/background/document-lifecycle.js", "/js/ask-ai/providers.js", "/js/ask-ai/prompt-format.js", "/js/ask-ai/service.js", "/js/shared/selection-toolbar.js", "/js/word-class/core.js", "/js/background/auth.js", "/js/background/sync-scope.js", "/js/core/sync-payload.js", "/js/background/sync-batch.js", "/js/core/sync-merge.js", "/js/background/sync-inbox.js", "/js/core/sync-native.js", "/js/background/sync-sources.js", "/js/background/sync-library.js", "/js/background/drive-sync.js", "/js/background/drive-auto-sync.js");
 }
 const CONFIG = globalThis.LHN_CONFIG;
 const USAGE_LIMITS = globalThis.LHN_USAGE_LIMITS.create({ browser });
+globalThis.KeepitAccount=USAGE_LIMITS;
+const ENTITLEMENTS=globalThis.KeepitEntitlements=globalThis.LHN_ENTITLEMENTS.create({browser});
 const KEEPIT_ACTION = browser.action || browser.browserAction;
 function isPdfTabUrl(value, depth = 0) {
   try {
@@ -89,14 +91,15 @@ async function resetLegacyDictationWrongWordStats() {
   try {
     // One-time upgrade migration: clear only the old error aggregates, preserving each session's notes/progress.
     const allData = await storage.get(null);
-    const updates = {};
+    const updates = {}, bases = {};
     for (const [key, record] of Object.entries(allData || {})) {
       if (!/^dictation:[A-Za-z0-9_-]{6,}$/.test(key)) continue;
       const stats = record?.wrongWordStats;
       if (!record || !stats || Number(stats.version) >= 3) continue;
+      bases[key] = record;
       updates[key] = { ...record, wrongWordStats: { version: 3, words: {} } };
     }
-    if (Object.keys(updates).length) await storage.set(updates);
+    if (Object.keys(updates).length) await LHN_STORAGE_DATA.set(updates, bases);
   } catch (error) {
     console.warn("Could not reset legacy Dictation error statistics", error);
   }
@@ -132,7 +135,7 @@ browser.runtime.onInstalled.addListener(async details => {
     await cleanupAskAIStorage();
   } catch (error) { console.warn("Could not clean expired or legacy Ask AI data", error); }
   try { await USAGE_LIMITS.initialize(); }
-  catch (error) { console.warn("Could not initialize local usage trial", error); }
+  catch (error) { console.warn("Could not initialize account status", error); }
   try { await ensureAIProviderFrameRule(true); }
   catch (error) { console.warn("Could not configure the AI-provider iframe header rule", error); }
   await ensureAskAIContextMenu();
@@ -210,6 +213,8 @@ async function fetchTtsAudio(message) {
       if (cached?.size) return { audioBase64: arrayBufferToBase64(await cached.arrayBuffer()), cached: true };
     } catch (error) { console.warn("TTS cache read failed; requesting fresh audio", error); }
 
+    const proxied=await ENTITLEMENTS.online('tts',text,language);
+    if(proxied){const bytes=Uint8Array.from(atob(proxied.audioBase64),c=>c.charCodeAt(0));const audio=new Blob([bytes],{type:'audio/mpeg'});try{await LHN_CACHE.cacheTtsAudio(key,audio);}catch{}return proxied;}
     const usage = await USAGE_LIMITS.consume("googleTts");
     if (!usage.allowed) throw new Error("Google TTS daily usage limit reached");
 
@@ -231,10 +236,10 @@ async function fetchTtsAudio(message) {
   finally { if (ttsAudioRequests.get(key) === request) ttsAudioRequests.delete(key); }
 }
 // v3.5.281: favorites = Keepit bar "Yêu thích" (YouTube) → Highlights & Notes, quick filter "Yêu thích" (hearted videos)
-async function openDashboard(openSettings = false, openAccount = false, settingsTab = "account", favorites = false) {
+async function openDashboard(openSettings = false, openAccount = false, settingsTab = "account", favorites = false, settingsShortcut = false) {
   const dashboardUrl = browser.runtime.getURL("pages/dashboard.html");
   const favoritesUrl = `${dashboardUrl}?openFavorites=1`;
-  const settingsUrl = `${dashboardUrl}?openSettings=1${openAccount ? "&openAccount=1" : ""}${settingsTab !== "account" ? `&openSettingsTab=${encodeURIComponent(settingsTab)}` : ""}`;
+  const settingsUrl = openAccount ? `${dashboardUrl}?openAccount=1` : `${dashboardUrl}?openSettings=1${settingsTab !== "account" || settingsShortcut ? `&openSettingsTab=${encodeURIComponent(settingsTab)}` : ""}`;
   const [tabs, activeTabs] = await Promise.all([
     browser.tabs.query({}),
     browser.tabs.query({ active: true, currentWindow: true })
@@ -249,7 +254,7 @@ async function openDashboard(openSettings = false, openAccount = false, settings
     await browser.windows.update(existing.windowId, { focused: true });
   }
   if (openSettings) {
-    try { await browser.tabs.sendMessage(existing.id, { type: settingsTab === "bilingualReader" ? "OPEN_DASHBOARD_BILINGUAL_SETTINGS" : openAccount ? "OPEN_DASHBOARD_ACCOUNT" : "OPEN_DASHBOARD_SETTINGS" }); }
+    try { await browser.tabs.sendMessage(existing.id, { type: settingsTab === "bilingualReader" ? "OPEN_DASHBOARD_BILINGUAL_SETTINGS" : openAccount ? "OPEN_DASHBOARD_ACCOUNT" : "OPEN_DASHBOARD_SETTINGS", settingsTab, settingsShortcut }); }
     catch { return browser.tabs.update(existing.id, { url: settingsUrl, active: true }); }
   }
   if (favorites) {
@@ -415,8 +420,22 @@ async function wordClassMessage(message) {
 }
 LHN_MESSAGING.onMessage.addListener(async (message, sender) => {
   if (!message || !message.type) return;
+  if (typeof message.type === "string" && message.type.startsWith("KEEPIT_AUTH_")) {
+    const result = await LHN_AUTH.handle(message, sender);
+    if (result?.ok && ["KEEPIT_AUTH_SIGN_OUT", "KEEPIT_AUTH_DRIVE_DISCONNECT"].includes(message.type)) await KeepitDriveAuto.stop().catch(() => {});
+    return result;
+  }
+  if (["KEEPIT_DRIVE_AUTO_STATUS", "KEEPIT_DRIVE_AUTO_SET", "KEEPIT_DRIVE_DIRTY", "KEEPIT_DRIVE_FOREGROUND"].includes(message.type)) return KeepitDriveAuto.handle(message, sender);
+  if (typeof message.type === "string" && message.type.startsWith("KEEPIT_DRIVE_")) return KeepitDriveSync.handle(message, sender);
+  if (message.type === "KEEPIT_LOCAL_DATA") return LHN_STORAGE_DATA.handle(message, sender);
+  if (message.type === "KEEPIT_DOCUMENT_LIFECYCLE") return LHN_DOCUMENT_LIFECYCLE.handle(message, sender);
   if (message.type === "LHN_ERROR_LOG") return globalThis.LHN_ERROR_LOGGER?.append(message.entry);
   if (typeof message.type === "string" && message.type.startsWith("WORD_CLASS_")) return wordClassMessage(message);
+  if(['KEEPIT_QUOTA_RESERVE','KEEPIT_QUOTA_COMMIT','KEEPIT_QUOTA_CANCEL','KEEPIT_POLICY_STATUS','KEEPIT_USAGE_STATUS'].includes(message.type))return ENTITLEMENTS.handle(message,sender);
+  if(message.type==='KEEPIT_ONLINE_TRANSLATE'){
+    const p=await ENTITLEMENTS.operationPolicy();if(!p.active)return {active:false};
+    const result=await LHN_TRANSLATE.translateBilingual(String(message.text||''),String(message.targetLang||'en'));return {active:true,...result};
+  }
   if (message.type === "DETECT_READ_LANGUAGE") return LHN_TRANSLATE.detectReadLanguageRemote(message.text);
   if (message.type === "BILINGUAL_TRANSLATE") { const targetLang = String(message.targetLang || "").trim(); return LHN_TRANSLATE.translateBilingual(String(message.text || ""), /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(targetLang) ? targetLang : "en"); }
   if (message.type === "BILINGUAL_CLEAR_CACHE") return LHN_CACHE.clearBilingualTranslationCache();
@@ -446,7 +465,7 @@ LHN_MESSAGING.onMessage.addListener(async (message, sender) => {
       return { ok:true, json:await response.json() };
     } catch (error) { return { ok:false, error:String(error?.message || error) }; }
   }
-  if (message.type === "USAGE_STATUS") return USAGE_LIMITS.status();
+  if (["USAGE_STATUS","ACCOUNT_REFRESH","ACCOUNT_CLAIM_GIFT"].includes(message.type)) return USAGE_LIMITS.handle(message,sender);
   if (message.type === "USAGE_ACTIVATE_KEY") return USAGE_LIMITS.activate(message.key);
   if (message.type === "USAGE_CONSUME") return USAGE_LIMITS.consume(message.service);
   if (message.type === "FETCH_TTS_AUDIO") return fetchTtsAudio(message);
@@ -459,7 +478,10 @@ LHN_MESSAGING.onMessage.addListener(async (message, sender) => {
     const pdfUrl = typeof message.pdfUrl === "string" ? pdfTabSource(message.pdfUrl) : "";
     return openDashboardDocuments(Number.isInteger(message.sourceTabId) ? message.sourceTabId : null, pdfUrl, message.fileAccessDenied === true);
   }
-  if (message.type === "OPEN_DASHBOARD_SETTINGS") return openDashboard(true);
+  if (message.type === "OPEN_DASHBOARD_SETTINGS") {
+    const direct = ["account","appearance","shortcuts","backup","about"].includes(message.settingsTab);
+    return openDashboard(true, false, direct ? message.settingsTab : "account", false, direct);
+  }
   if (message.type === "OPEN_DASHBOARD_ACCOUNT") return openDashboard(true, true);
   if (message.type === "OPEN_DASHBOARD_FAVORITES") return openDashboard(false, false, "account", true);
   if (message.type === "YT_SPA_NAV") return ytSpaNav(message.path, sender);

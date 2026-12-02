@@ -1,0 +1,120 @@
+{
+  "version": "3.5.722",
+  "pass": 28,
+  "fail": 0,
+  "tests": [
+    {
+      "name": "exact migration executes on PostgreSQL WASM",
+      "pass": true
+    },
+    {
+      "name": "migration rerun preserves schema",
+      "pass": true
+    },
+    {
+      "name": "anon cannot read table",
+      "pass": true
+    },
+    {
+      "name": "anon cannot insert",
+      "pass": true
+    },
+    {
+      "name": "anon cannot delete",
+      "pass": true
+    },
+    {
+      "name": "anon cannot invoke get",
+      "pass": true
+    },
+    {
+      "name": "anon cannot invoke put",
+      "pass": true
+    },
+    {
+      "name": "anon cannot invoke disconnect",
+      "pass": true
+    },
+    {
+      "name": "authenticated cannot read table",
+      "pass": true
+    },
+    {
+      "name": "authenticated cannot insert",
+      "pass": true
+    },
+    {
+      "name": "authenticated cannot delete",
+      "pass": true
+    },
+    {
+      "name": "authenticated cannot invoke get",
+      "pass": true
+    },
+    {
+      "name": "authenticated cannot invoke put",
+      "pass": true
+    },
+    {
+      "name": "authenticated cannot invoke disconnect",
+      "pass": true
+    },
+    {
+      "name": "service can create tombstone",
+      "pass": true
+    },
+    {
+      "name": "verified service can CAS store",
+      "pass": true
+    },
+    {
+      "name": "store changes version",
+      "pass": true
+    },
+    {
+      "name": "store preserves cipher and subject",
+      "pass": true
+    },
+    {
+      "name": "stale version cannot overwrite",
+      "pass": true
+    },
+    {
+      "name": "disconnect returns prior encrypted grant only",
+      "pass": true
+    },
+    {
+      "name": "disconnect tombstones cipher and subject",
+      "pass": true
+    },
+    {
+      "name": "inflight refresh cannot resurrect after disconnect",
+      "pass": true
+    },
+    {
+      "name": "different user distinct version/tombstone",
+      "pass": true
+    },
+    {
+      "name": "A version cannot update B",
+      "pass": true
+    },
+    {
+      "name": "new deliberate connection can write after tombstone",
+      "pass": true
+    },
+    {
+      "name": "rerun migration does not clear grant",
+      "pass": true
+    },
+    {
+      "name": "Auth account deletion cascades vault grant",
+      "pass": true
+    },
+    {
+      "name": "table RLS enabled",
+      "pass": true
+    }
+  ],
+  "scope": "Exact migration executed in PGlite PostgreSQL WASM, roles/ACL/RLS/service RPC/CAS/tombstone/FK/idempotency. Not hosted Supabase/PostgREST or concurrent multi-connection integration."
+}

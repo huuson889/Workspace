@@ -1,0 +1,112 @@
+{
+  "version": "3.5.731",
+  "pass": 26,
+  "fail": 0,
+  "checks": [
+    {
+      "name": "real plan and exact catalog quota values returned without enforcement",
+      "pass": true
+    },
+    {
+      "name": "five minute display cache coalesces calls",
+      "pass": true
+    },
+    {
+      "name": "returned objects cannot mutate cached entitlements or gifts",
+      "pass": true
+    },
+    {
+      "name": "refresh bypasses cache and resolves downgraded Free from server",
+      "pass": true
+    },
+    {
+      "name": "different account/session cannot reuse old plan cache",
+      "pass": true
+    },
+    {
+      "name": "logged out account gets no plan or gifts and causes no network",
+      "pass": true
+    },
+    {
+      "name": "network failures return unknown, not cached paid rights or fake Free",
+      "pass": true
+    },
+    {
+      "name": "late response after account switch is fenced",
+      "pass": true
+    },
+    {
+      "name": "malformed quotas and expired server rights are rejected",
+      "pass": true
+    },
+    {
+      "name": "expire cache at entitlement boundary using server relative clock",
+      "pass": true
+    },
+    {
+      "name": "untrusted origins/content senders cannot read gifts or claim",
+      "pass": true
+    },
+    {
+      "name": "home can read only own catalog",
+      "pass": true
+    },
+    {
+      "name": "local prototype keys are disabled and tool calls do not fake usage accounting",
+      "pass": true
+    },
+    {
+      "name": "gift claim must be explicit, UUID validated and duplicates coalesced",
+      "pass": true
+    },
+    {
+      "name": "claim response after logout never returns account data",
+      "pass": true
+    },
+    {
+      "name": "Auth RPC helper is background-only, fixed allowlist and no raw error propagation",
+      "pass": true
+    },
+    {
+      "name": "labels exist in all supported languages",
+      "pass": true
+    },
+    {
+      "name": "server gift blocks are sanitized for disabling claim controls",
+      "pass": true
+    },
+    {
+      "name": "identity refresh errors cannot reject the runtime claim promise",
+      "pass": true
+    },
+    {
+      "name": "future entitlement starts cannot be shown as currently active",
+      "pass": true
+    },
+    {
+      "name": "verified server snapshot reconciles actual feature config before returning badge data",
+      "pass": true
+    },
+    {
+      "name": "malformed/unavailable account data never mutates feature configuration",
+      "pass": true
+    },
+    {
+      "name": "identity change during config reconciliation cannot publish previous badge",
+      "pass": true
+    },
+    {
+      "name": "failed actual-config reconciliation cannot publish a paid ready snapshot",
+      "pass": true
+    },
+    {
+      "name": "changed verified plan emits local refresh notification without entitlement payload",
+      "pass": true
+    },
+    {
+      "name": "unavailable server snapshot never emits a forged Free plan event",
+      "pass": true
+    }
+  ],
+  "environment": "Node VM production provider, synthetic Auth/clock; not native extension or hosted SQL"
+}

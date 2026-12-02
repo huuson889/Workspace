@@ -1,0 +1,35 @@
+from pathlib import Path
+r=Path('/home/user/Workspace/Keepit-OCR')
+def upd(name,a,b):
+ p=r/name;s=p.read_text();assert a in s,(name,a[:80]);p.write_text(s.replace(a,b,1))
+upd('README.md','### Google Drive sync — test build3.5.720','### Google Drive sync — test build3.5.721')
+upd('README.md','- **Server-held Drive connection (enabled in720):**','- **Faster login completion in721:** removes four duplicate client-side Drive probes around the server call. The authenticated Edge still verifies Google identity/email/appData before returning access; local credentials still commit atomically before login succeeds. No server redeployment or secret changes are needed. This reduces redundant requests, not a guarantee of instant Google/network response.\n- **Server-held Drive connection (enabled since720):**')
+upd('docs/INDEX.md','[Kết nối Drive720 enabled](supabase/DRIVE_CONNECTION.md)','[Kết nối Drive721 / bỏ probe lặp](supabase/DRIVE_CONNECTION.md)')
+upd('docs/modules/background.md','[vault720 enabled](../supabase/DRIVE_CONNECTION.md) + encrypted grant/CAS/one consent retry;','[vault721 enabled](../supabase/DRIVE_CONNECTION.md) + encrypted grant/CAS/one consent retry, bỏ4client probes lặp;')
+upd('docs/modules/background.md','- Auth720: `CLOUD_DRIVE_CONNECTION=true` sau user xác nhận SQL/secrets/Edge+JWT OFF (ảnh43). login select_account→Edge store/access→verifiedDrive→atomic local short access only;','- Auth721: `CLOUD_DRIVE_CONNECTION=true` sau user xác nhận720 SQL/secrets/Edge+JWT OFF (ảnh43). login select_account→Edge store/access (server verify Google sub/email/appData)→client validate response/lifetime→atomic local short access only; bỏ4Google probes trùng trước/sau Edge ở cloud path, không bỏ xác thực server hay báo login sớm;')
+upd('docs/drive-sync.md','# Google Drive sync — hướng dẫn kỹ thuật720','# Google Drive sync — hướng dẫn kỹ thuật721')
+upd('docs/drive-sync.md','720 bật [vault grant Supabase]','721 bỏ4Drive client probes trùng ở login/refresh, giữ server xác minh Google sub/email/appData và response/lifetime+atomic/generation fences ở client; SQL/Edge không đổi, không cần redeploy. Không đóng popup sớm để giấu tác vụ chưa xác minh.\n\n720 bật [vault grant Supabase]')
+upd('docs/google-auth-test.md','# Google Auth — vault720 enabled, Account entry718 và login defaults714','# Google Auth — login721 bỏ probe trùng, vault720 và login defaults714')
+upd('docs/google-auth-test.md','## Kết nối lâu dài (720 enabled)','''## Giảm chờ cuối đăng nhập (721)
+- User720 báo hoàn tất lâu (ảnh44), đã xác nhận kết nối hoạt động. Root source: extension verifiedDrive 2probes trước Edge rồi2probes sau Edge, trong khi Edge tự verify Google subject/email/appData trước trả access.721 bỏ4client probes ở cloud path, không đổi SQL/Edge/scopes, không cần user redeploy/key mới.
+- QA `/qa/login-latency.html` dùng auth720 trực tiếp từ ZIP donor và auth721 hiện tại; cấp sẵn synthetic server grant để kiểm routine relogin, đếm client probes4→0, Edge1→1, OAuth1→1. Có delay giả80ms/probe; elapsed không phải thời gian thật. Hold Edge: không provisional session/Drive, không đóng popup trước server verify/atomic persist. Denial/bad lifetime/missing provider không thay credential cũ; cancellation/account fences giữ nguyên.
+- Client tin response của endpoint HTTPS cố định cùng project đã kiểm auth+Google. Không áp dụng tối ưu này nếu thay Edge bằng lookup/echo token chưa verify. Google/backend latency/cold start còn có thể gây chờ; cần user kiểm extension thật, không cam kết vào tức thì.
+
+## Kết nối lâu dài (720 enabled)''')
+upd('docs/supabase/DRIVE_CONNECTION.md','# Kết nối Google Drive lâu dài — 720','# Kết nối Google Drive lâu dài — 721')
+upd('docs/supabase/DRIVE_CONNECTION.md','## 1. Thiết kế và điều kiện','''**Tối ưu721:** chỉ sửa extension: bỏ4Google Drive probes lặp trước/sau Edge khi login và cặp probe sau refresh. Edge đang deploy vẫn kiểm cùng-project Auth, Google subject/email/appData, mã hóa/CAS trước khi trả access. Client kiểm response/lifetime và epoch/identity fence rồi atomic persist; không báo thành công hoặc đóng popup sớm khi server chưa xác minh. **Không cần chạy lại SQL, tạo lại key hoặc redeploy Edge.** Thời gian mạng/Google/Edge thật chưa được đo; không đảm bảo tức thì.
+
+## 1. Thiết kế và điều kiện''')
+upd('docs/supabase/SUPABASE_SYNC.md','Current720:','Current721: client removes duplicate Google Drive probes before/after the verified Edge response; server validation and deployment sources are unchanged. No SQL/secrets/redeploy needed.\n\nSince720:')
+p=r/'PROJECT.md';s=p.read_text();a=s.index('## 1. ');b=s.index('## 2. ');s=s[:a]+'''## 1. Trạng thái hiện tại
+- **3.5.721 — giảm chờ hoàn tất login.** User720 xác nhận «ok rồi» nhưng màn completing chờ lâu (ảnh44). Root source: client2Drive probes trước+2sau Edge, server đã verify Google sub/email/appData.721 bỏ4client probes ở cloud login, bỏ2sau refresh; không đóng popup hay báo login sớm trước verify/atomic persist.
+- Edge/SQL/mã hóa/CAS/owner/scopes/manifest key/UI/714 defaults giữ nguyên; không cần user redeploy/key mới. Client tin endpoint HTTPS fixed cùng project, kiểm response/lifetime+session/drive generations; server vẫn verify thực Google. Popup chỉ đóng khi completeLogin xong, không giấu thời gian bằng commit tạm.
+- QA721 đang rerun latency baseline720 donor→721 source, enabled desktop/Android-tab, real WebCrypto/PostgreSQL WASM, UI login defaults. Số request thay đổi, không đồng nghĩa tốc độ native; elapsed với artificial delay chỉ là QA evidence.
+- User đã setup backend720 và báo hoạt động; Google/hosted/timing/Edge phone/worker/ảnh4× chưa được agent nghiệm thu. Không reset/gỡ/cloud/Git/push/secret; giữ718/717/715/714. Lỗi native dùng Giới thiệu→Xuấtlog.
+
+'''+s[b:]
+a='- 720 flagON sau user xác nhận SQL/secrets/deploy/JWT OFF; cần user cập nhật cùngID và nghiệm thu Google Production, migrate707, logout/relogin/máy mới/expiry/revoke/disconnect thật;714 defaultON+2profilesnative/ảnh vẫn mở. Không tạo lại key/SQL/reset/gỡ; lỗi Giới thiệu→Xuấtlog. Agent chưa verify hosted/Google;715/713 đã xác nhận.'
+b='- 720 user xác nhận hoạt động;721 cần user cập nhật cùngID/đo completing thật sau bỏ probes trùng, login/relogin vẫn không consent lặp; không tạo lại key/SQL/deploy/reset/gỡ. Google Production/migrate707/máy mới/expiry/revoke/disconnect,714 defaultON+2profilesnative/ảnh vẫn mở. Agent chưa independently verify hosted/Google; lỗi Giới thiệu→Xuấtlog;715/713 đã xác nhận.'
+assert a in s;s=s.replace(a,b,1)
+s=s.replace('DriveConnection720 (enabled sau user xác nhận deploy/JWT OFF):','DriveConnection721 (enabled, bỏ probes trùng;720 user xác nhận hoạt động):',1)
+a='`cloudDrive` short access only; token707 migrate ở login/driveAccess.';b='`cloudDrive` kiểm response/lifetime, short access only sau server đã verify Google sub/email/appData; không gọi verifiedDrive lại. completeLogin không probe Google trước Edge; verifiedDrive chỉ còn cho fallback stateless. Token707 migrate ở login/driveAccess.';assert a in s;s=s.replace(a,b,1);p.write_text(s)

@@ -1,0 +1,477 @@
+{
+  "artifact": "Keepit Feedback demo v5",
+  "pass": 117,
+  "fail": 0,
+  "errors": [],
+  "checks": [
+    {
+      "name": "About visible initially",
+      "pass": true
+    },
+    {
+      "name": "Shared sheet module available",
+      "pass": true
+    },
+    {
+      "name": "Misleading attachment card and badges removed",
+      "pass": true
+    },
+    {
+      "name": "Guidance clearly says attach in email, not Keepit",
+      "pass": true
+    },
+    {
+      "name": "Three-step guide placed before email actions",
+      "pass": true
+    },
+    {
+      "name": "Bug template prefilled",
+      "pass": true
+    },
+    {
+      "name": "All three evidence link bullets provided",
+      "pass": true
+    },
+    {
+      "name": "No duplicate link input or upload picker",
+      "pass": true
+    },
+    {
+      "name": "Empty outline cannot preview/send",
+      "pass": true
+    },
+    {
+      "name": "Untouched outline switches to suggestion",
+      "pass": true
+    },
+    {
+      "name": "Untouched outline switches to other",
+      "pass": true
+    },
+    {
+      "name": "Changing type preserves typed draft",
+      "pass": true
+    },
+    {
+      "name": "Replace asks before overwriting",
+      "pass": true
+    },
+    {
+      "name": "Cancel preserves draft",
+      "pass": true
+    },
+    {
+      "name": "Explicit confirmation replaces with selected template",
+      "pass": true
+    },
+    {
+      "name": "Link-only outline is not a main description",
+      "pass": true
+    },
+    {
+      "name": "One filled heading is enough; other headings optional",
+      "pass": true
+    },
+    {
+      "name": "Evidence links and version included in email",
+      "pass": true
+    },
+    {
+      "name": "Language change preserves edited draft",
+      "pass": true
+    },
+    {
+      "name": "English template has evidence links",
+      "pass": true
+    },
+    {
+      "name": "Pristine template updates to Korean",
+      "pass": true
+    },
+    {
+      "name": "Pristine template returns to Vietnamese",
+      "pass": true
+    },
+    {
+      "name": "1512x900 light native modal opens over About",
+      "pass": true
+    },
+    {
+      "name": "1512x900 light correct sheet mode",
+      "pass": true
+    },
+    {
+      "name": "1512x900 light exact Keepit glass",
+      "pass": true
+    },
+    {
+      "name": "1512x900 light exact blur24 saturate1.6",
+      "pass": true
+    },
+    {
+      "name": "1512x900 light no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "1512x900 light guide layout follows popup or sheet",
+      "pass": true
+    },
+    {
+      "name": "1512x900 light scroll containment",
+      "pass": true
+    },
+    {
+      "name": "1512x900 light16px popup corners",
+      "pass": true
+    },
+    {
+      "name": "1512x900 light desktop scrollbar3px",
+      "pass": true
+    },
+    {
+      "name": "1512x900 light scroll works when content overflows",
+      "pass": true
+    },
+    {
+      "name": "1512x900 light close stays above scrolling content",
+      "pass": true
+    },
+    {
+      "name": "1512x900 light close returns to About",
+      "pass": true
+    },
+    {
+      "name": "1512x900 dark native modal opens over About",
+      "pass": true
+    },
+    {
+      "name": "1512x900 dark correct sheet mode",
+      "pass": true
+    },
+    {
+      "name": "1512x900 dark exact Keepit glass",
+      "pass": true
+    },
+    {
+      "name": "1512x900 dark exact blur24 saturate1.6",
+      "pass": true
+    },
+    {
+      "name": "1512x900 dark no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "1512x900 dark guide layout follows popup or sheet",
+      "pass": true
+    },
+    {
+      "name": "1512x900 dark scroll containment",
+      "pass": true
+    },
+    {
+      "name": "1512x900 dark16px popup corners",
+      "pass": true
+    },
+    {
+      "name": "1512x900 dark desktop scrollbar3px",
+      "pass": true
+    },
+    {
+      "name": "1512x900 dark scroll works when content overflows",
+      "pass": true
+    },
+    {
+      "name": "1512x900 dark close stays above scrolling content",
+      "pass": true
+    },
+    {
+      "name": "1512x900 dark close returns to About",
+      "pass": true
+    },
+    {
+      "name": "390x844 light native modal opens over About",
+      "pass": true
+    },
+    {
+      "name": "390x844 light correct sheet mode",
+      "pass": true
+    },
+    {
+      "name": "390x844 light exact Keepit glass",
+      "pass": true
+    },
+    {
+      "name": "390x844 light exact blur24 saturate1.6",
+      "pass": true
+    },
+    {
+      "name": "390x844 light no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "390x844 light guide layout follows popup or sheet",
+      "pass": true
+    },
+    {
+      "name": "390x844 light scroll containment",
+      "pass": true
+    },
+    {
+      "name": "390x844 light96vh bottom sheet",
+      "pass": true
+    },
+    {
+      "name": "390x844 light22px top corners",
+      "pass": true
+    },
+    {
+      "name": "390x844 light38x5 handle",
+      "pass": true
+    },
+    {
+      "name": "390x844 light scrollbar hidden",
+      "pass": true
+    },
+    {
+      "name": "390x844 light sheet module locks background",
+      "pass": true
+    },
+    {
+      "name": "390x844 light scroll works when content overflows",
+      "pass": true
+    },
+    {
+      "name": "390x844 light close stays above scrolling content",
+      "pass": true
+    },
+    {
+      "name": "390x844 light close returns to About",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark native modal opens over About",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark correct sheet mode",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark exact Keepit glass",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark exact blur24 saturate1.6",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark guide layout follows popup or sheet",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark scroll containment",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark96vh bottom sheet",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark22px top corners",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark38x5 handle",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark scrollbar hidden",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark sheet module locks background",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark scroll works when content overflows",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark close stays above scrolling content",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark close returns to About",
+      "pass": true
+    },
+    {
+      "name": "844x390 light native modal opens over About",
+      "pass": true
+    },
+    {
+      "name": "844x390 light correct sheet mode",
+      "pass": true
+    },
+    {
+      "name": "844x390 light exact Keepit glass",
+      "pass": true
+    },
+    {
+      "name": "844x390 light exact blur24 saturate1.6",
+      "pass": true
+    },
+    {
+      "name": "844x390 light no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "844x390 light guide layout follows popup or sheet",
+      "pass": true
+    },
+    {
+      "name": "844x390 light scroll containment",
+      "pass": true
+    },
+    {
+      "name": "844x390 light96vh bottom sheet",
+      "pass": true
+    },
+    {
+      "name": "844x390 light22px top corners",
+      "pass": true
+    },
+    {
+      "name": "844x390 light38x5 handle",
+      "pass": true
+    },
+    {
+      "name": "844x390 light scrollbar hidden",
+      "pass": true
+    },
+    {
+      "name": "844x390 light sheet module locks background",
+      "pass": true
+    },
+    {
+      "name": "844x390 light scroll works when content overflows",
+      "pass": true
+    },
+    {
+      "name": "844x390 light close stays above scrolling content",
+      "pass": true
+    },
+    {
+      "name": "844x390 light close returns to About",
+      "pass": true
+    },
+    {
+      "name": "844x390 dark native modal opens over About",
+      "pass": true
+    },
+    {
+      "name": "844x390 dark correct sheet mode",
+      "pass": true
+    },
+    {
+      "name": "844x390 dark exact Keepit glass",
+      "pass": true
+    },
+    {
+      "name": "844x390 dark exact blur24 saturate1.6",
+      "pass": true
+    },
+    {
+      "name": "844x390 dark no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "844x390 dark guide layout follows popup or sheet",
+      "pass": true
+    },
+    {
+      "name": "844x390 dark scroll containment",
+      "pass": true
+    },
+    {
+      "name": "844x390 dark96vh bottom sheet",
+      "pass": true
+    },
+    {
+      "name": "844x390 dark22px top corners",
+      "pass": true
+    },
+    {
+      "name": "844x390 dark38x5 handle",
+      "pass": true
+    },
+    {
+      "name": "844x390 dark scrollbar hidden",
+      "pass": true
+    },
+    {
+      "name": "844x390 dark sheet module locks background",
+      "pass": true
+    },
+    {
+      "name": "844x390 dark scroll works when content overflows",
+      "pass": true
+    },
+    {
+      "name": "844x390 dark close stays above scrolling content",
+      "pass": true
+    },
+    {
+      "name": "844x390 dark close returns to About",
+      "pass": true
+    },
+    {
+      "name": "nested preview is native modal",
+      "pass": true
+    },
+    {
+      "name": "preview content has correct recipient and draft",
+      "pass": true
+    },
+    {
+      "name": "close preview restores feedback modal",
+      "pass": true
+    },
+    {
+      "name": "reopen keeps draft",
+      "pass": true
+    },
+    {
+      "name": "en attachment guidance translated",
+      "pass": true
+    },
+    {
+      "name": "en translated popup heading",
+      "pass": true
+    },
+    {
+      "name": "ko attachment guidance translated",
+      "pass": true
+    },
+    {
+      "name": "ko translated popup heading",
+      "pass": true
+    },
+    {
+      "name": "vi attachment guidance translated",
+      "pass": true
+    },
+    {
+      "name": "vi translated popup heading",
+      "pass": true
+    },
+    {
+      "name": "no uncaught errors",
+      "pass": true
+    }
+  ],
+  "limitations": "Local Chromium standalone demo. Native touch drag/phone and extension integration not tested. No email sent."
+}

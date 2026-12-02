@@ -18,6 +18,7 @@ let bilingualPreviewRequestId = 0, bilingualPreviewPendingLanguage = null;
 const bilingualPreviewTranslations = new Map();
 let previewIdentityOverride = false;
 let drivePreviewSession = false; // RAM-only sample identity; never saved as an account.
+let authUiGeneration = 0, googleAuthBusy = false, signedInProfileFlight = null, accountEntryFlight = null;
 let demoProfile = null, profileAuthMode = "login", profileAuthAutoRegister = false;
 let overviewSessionsReady = false, overviewSessionsLoading = false;
 let editingDisabledWebsite = null;
@@ -167,9 +168,10 @@ SETTINGS_UI.initSettingsSearch();
 const SETTINGS_KIT = globalThis.LHN_SETTINGS_KIT.create({ t, escapeHtml });
 SETTINGS_KIT.initSelects();
 globalThis.LHN_SETTINGS_PREVIEWS?.init({ undo:SETTINGS_KIT.undo, drive:{
+  authOnly:true,
   profile:() => demoProfile,
   openAuth:() => openProfileAuth(), closeAuth:() => AUTH_POPUP.close(),
-  finishAuth:(profile,provider) => finishProfileAuth(profile,provider),
+  finishAuth:() => {},
   clearSession() { previewIdentityOverride = true; drivePreviewSession = false; demoProfile = null; renderProfileMenu(); if ($("dashboardSettingsDialog").open) refreshDashboardSettings(); },
   openBackup() {
     if (!$("dashboardSettingsDialog").open) openDashboardSettings("backup");
@@ -322,6 +324,7 @@ function refreshDashboardSettings() {
     accountState.dataset.mode = accountMode;
   }
   accountState.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  syncGoogleAuthButtons();
   if (demoProfile) {
     accountState.querySelector("#settingsAccountDisplayName").value = demoProfile.displayName || "";
     accountState.querySelector("#settingsAccountUsername").value = profileUsername();
@@ -332,6 +335,12 @@ function refreshDashboardSettings() {
     emailField.value = String(demoProfile.email || "").trim();
     emailField.disabled = emailField.dataset.editing !== "true";
     setDisabledTooltip(emailField, emailField.closest(".settings-account-controls"), emailField.disabled ? t("disabledEmail") : "");
+  }
+  if (demoProfile) {
+    accountState.querySelectorAll("input, button:not(#settingsAccountSignOut)").forEach(control => {
+      control.disabled = true;
+      control.title = t("authProfileReadOnly");
+    });
   }
   const settingsAvatar = $("settingsProfileAvatar");
   settingsAvatar.classList.toggle("profile-avatar-guest", !demoProfile);
@@ -369,27 +378,58 @@ function renderSettingsExtras() {
   globalThis.LHN_SETTINGS_PREVIEWS?.sync();
   SETTINGS_KIT.reset.sync();
 }
-async function refreshUsageLimitSettings() {
-  try {
-    const status = await LHN_MESSAGING.sendMessage({ type:"USAGE_STATUS" });
-    if (!status) return;
-    const planKey = ({ trial:"usagePlanTrial", free:"usagePlanFree", keyA:"usagePlanKeyA", keyB:"usagePlanKeyB" })[status.planId] || "usagePlanFree";
-    const limitLabel = status.dailyLimit === null ? t("usageUnlimited") : t("usageDailyLimit", { count:status.dailyLimit });
-    $("upgradePlanBadge").textContent = t(status.trialActive ? "usagePlanTrial" : planKey);
-    SETTINGS_KIT.plan.set(demoProfile ? (status.trialActive ? "trial" : status.planId) : "free");
-    $("usagePlanStatus").textContent = status.trialActive
-      ? `${t("usageTrialUntil", { date:new Date(status.trialEndsAt).toLocaleDateString(currentLang) })}${status.keyActive ? ` · ${t("usageKeyAfterTrial", { plan:t(planKey) })}` : ""}`
-      : status.keyActive ? t("usageKeyWithLimit", { plan:t(planKey), limit:limitLabel }) : t("usageFreeWithLimit", { limit:limitLabel });
-    $("upgradeKeyStatus").textContent = status.keyActive ? `${t(planKey)} · ${t("usageActive")}` : status.trialActive ? t("usageTrialActive") : t("usageNoActiveKey");
-    for (const [service, id, barId] of [["translate", "usageTranslateCount", "usageTranslateBar"], ["googleTts", "usageGoogleTtsCount", "usageGoogleTtsBar"]]) {
-      const used = status.usage[service], percent = status.dailyLimit === null ? null : Math.min(100, Math.round(used / status.dailyLimit * 100));
-      $(id).textContent = status.dailyLimit === null
-        ? t("usageCountUnlimited", { count:used })
-        : t("usageCountLimit", { used, limit:status.dailyLimit, percent });
-      $(barId).style.width = `${percent ?? 0}%`;
-    }
-  } catch (error) { console.warn("Could not read local usage status", error); }
+let usageSettingsRevision=0,usageSettingsFlight=null,usageSettingsTimer=null,usageScheduleSnapshot=null;
+function accountPageVisible(){return document.visibilityState==='visible'&&navigator.onLine!==false&&demoProfile;}
+function accountSurfaceVisible(){return accountPageVisible()&&($('dashboardSettingsDialog')?.open||!$('profileMenu')?.hidden);}
+function scheduleAccountRefresh(status){
+  clearTimeout(usageSettingsTimer);usageSettingsTimer=null;
+  if(status)usageScheduleSnapshot={status,at:Date.now()};
+  if(!accountPageVisible())return;
+  const snapshot=usageScheduleSnapshot,elapsed=snapshot?Math.max(0,Date.now()-snapshot.at):0;
+  status=snapshot?.status;
+  let delay=null;
+  if(accountSurfaceVisible())delay=(Number.isFinite(status?.refreshAfterMs)?status.refreshAfterMs:300000)-elapsed;
+  else if(status?.state==='ready'&&status.entitlement?.endsAt)delay=Date.parse(status.entitlement.endsAt)-Date.parse(status.serverTime)-elapsed;
+  if(!Number.isFinite(delay))return;
+  usageSettingsTimer=setTimeout(()=>{usageSettingsTimer=null;if(accountPageVisible())void refreshUsageLimitSettings();},Math.max(1000,Math.min(2147483647,delay)));
 }
+function refreshUsageLimitSettings(force=false){
+  const includeUsage=document.visibilityState==='visible'&&$('dashboardSettingsDialog')?.open&&document.querySelector('[data-settings-panel="upgrade"]')?.hidden===false;
+  if(usageSettingsFlight){const flight=usageSettingsFlight;if(flight.accountId!==(demoProfile?.id||null)||(force&&!flight.force)||(includeUsage&&!flight.includeUsage))return flight.promise.then(()=>refreshUsageLimitSettings(force));return flight.promise;}
+  const holder={force,includeUsage,accountId:demoProfile?.id||null,promise:null};
+  holder.promise=loadUsageLimitSettings(force,includeUsage).finally(()=>{if(usageSettingsFlight===holder)usageSettingsFlight=null;});usageSettingsFlight=holder;return holder.promise;
+}
+async function loadUsageLimitSettings(force,includeUsage) {
+  const revision=++usageSettingsRevision,profileId=demoProfile?.id||null;
+  try {
+    const status=await LHN_MESSAGING.sendMessage({type:force?'ACCOUNT_REFRESH':'USAGE_STATUS'});
+    const policy=await LHN_MESSAGING.sendMessage({type:'KEEPIT_POLICY_STATUS',force}).catch(()=>({ok:false}));
+    const totals=includeUsage&&policy?.ok&&policy.active?await LHN_MESSAGING.sendMessage({type:'KEEPIT_USAGE_STATUS'}).catch(()=>null):null;
+    if(revision!==usageSettingsRevision||profileId!==(demoProfile?.id||null))return;
+    scheduleAccountRefresh(status);
+    const ready=status?.state==='ready'&&status.accountId===profileId&&!!profileId;
+    const plan=ready?status.planId:profileId?'unknown':'free';
+    SETTINGS_KIT.plan.set(plan);
+    const drivePolicy=policy?.ok&&policy.active?(ready&&policy.accountId===profileId?{...policy,syncData:status.entitlement.syncData,syncOriginals:status.entitlement.syncOriginals}:null):policy;
+    globalThis.LHN_SETTINGS_PREVIEWS?.updateDrivePolicy?.(drivePolicy);
+    $('upgradePlanBadge').textContent=t(({pro:'usagePlanKeyA',ultra:'usagePlanKeyB',free:'usagePlanFree'})[plan]||'accountUnavailable');
+    $('accountRefresh').disabled=!profileId;
+    $('accountEnforcementStatus').textContent=t(policy?.ok?(policy.active?'usagePolicyActive':'usagePolicyPending'):'usageUnavailable');
+    const totalsHost=$('accountUsageTotals');if(includeUsage)totalsHost.replaceChildren();if(totals?.ok&&profileId){const heading=document.createElement('h4');heading.textContent=t('usageTotals');totalsHost.append(heading);for(const [action,label]of [['pdf','accountQuotaPdf'],['ocr','accountQuotaOcr'],['translate','accountQuotaTranslateDay'],['tts','accountQuotaTtsDay'],['dictation','usageDictation'],['shadowing','usageShadowing'],['ai','accountQuotaAiDay']]){const row=document.createElement('p'),v=totals.usage?.[action]||{day:0,month:0};row.textContent=t(label)+': '+(action==='ai'?v.day/60:v.day)+' / '+(action==='ai'?v.month/60:v.month);totalsHost.append(row);}}
+    if(totals?.ok&&totals.gift_budget){const title=document.createElement('h4');title.textContent=t('usageGiftBudget');totalsHost.append(title);for(const [action,budget,label]of [['translate','translate','usageServiceTranslate'],['tts','tts','usageServiceTts'],['ai','ai_minutes','usageServiceAi']]){const row=document.createElement('p'),units=action==='ai'?60:1,limit=totals.gift_budget.limits?.[budget]||0,used=(totals.gift_budget.used?.[action]||0)/units;row.textContent=t(label)+': '+Math.max(0,limit-used)+' / '+limit;totalsHost.append(row);}}
+    const disclaimer=document.querySelector('[data-i18n=accountNoEnforcement]');if(disclaimer)disclaimer.hidden=policy?.ok&&policy.active===true;
+    const list=$('accountQuotaList'),gifts=$('accountGiftList');list.replaceChildren();gifts.replaceChildren();
+    if(!ready){$('usagePlanStatus').textContent=t(profileId?'accountUnavailable':'accountSignIn');return;}
+    const e=status.entitlement,expiry=e.endsAt?new Date(e.endsAt).toLocaleString(currentLang):t('accountNoExpiry');
+    $('usagePlanStatus').textContent=t('accountPlanInfo',{source:t('accountSource_'+e.source),expiry});
+    const limits=[['pdf_day','accountQuotaPdf'],['ocr_pages_day','accountQuotaOcr'],['translate_day','accountQuotaTranslateDay'],['translate_month','accountQuotaTranslateMonth'],['tts_day','accountQuotaTtsDay'],['tts_month','accountQuotaTtsMonth'],['lessons_day','accountQuotaLessons'],['lesson_max_minutes','accountQuotaLessonMax'],['ai_minutes_day','accountQuotaAiDay'],['ai_minutes_month','accountQuotaAiMonth']];
+    for(const [key,label] of limits){const row=document.createElement('div');row.className='settings-account-row';const name=document.createElement('span'),value=document.createElement('strong');name.textContent=t(label);value.textContent=e.quotas[key]===null?t('usageUnlimited'):new Intl.NumberFormat(currentLang).format(e.quotas[key]);row.append(name,value);list.append(row);}
+    for(const [key,label]of [['syncData','accountSyncData'],['syncOriginals','accountSyncOriginals']]){const row=document.createElement('div');row.className='settings-account-row';const name=document.createElement('span'),value=document.createElement('strong');name.textContent=t(label);value.textContent=t(e[key]?'accountAllowed':'accountNotAllowed');row.append(name,value);list.append(row);}
+    if(!status.pendingGifts.length){const text=document.createElement('p');text.textContent=t('accountNoGifts');gifts.append(text);}
+    for(const gift of status.pendingGifts){const row=document.createElement('div');row.className='settings-account-row';const copy=document.createElement('span'),name=document.createElement('strong'),detail=document.createElement('small'),claim=document.createElement('button');name.textContent=gift.name;detail.textContent=t('accountGiftInfo',{days:gift.days,date:new Date(gift.claimBy).toLocaleString(currentLang)});copy.append(name,detail);claim.type='button';claim.className='settings-action-button settings-account-primary';claim.textContent=t('accountClaimGift');claim.disabled=!!status.giftBlock;if(status.giftBlock)detail.textContent+=' · '+t(status.giftBlock);claim.onclick=async()=>{if(claim.disabled)return;if(!confirm(t('accountGiftConfirm',{name:gift.name})))return;claim.disabled=true;try{const result=await LHN_MESSAGING.sendMessage({type:'ACCOUNT_CLAIM_GIFT',offer:gift.id});if(profileId!==(demoProfile?.id||null))return;$('accountStatusMessage').textContent=t(result?.ok?(result.queued?'accountGiftQueued':'accountGiftReceived'):result?.error||'accountUnavailable');await refreshUsageLimitSettings(true);}catch{if(profileId===(demoProfile?.id||null))$('accountStatusMessage').textContent=t('accountUnavailable');}finally{if(claim.isConnected)claim.disabled=false;}};row.append(copy,claim);gifts.append(row);}
+  } catch {if(revision===usageSettingsRevision&&profileId===(demoProfile?.id||null)){$('usagePlanStatus').textContent=t('accountUnavailable');$('accountQuotaList').replaceChildren();$('accountGiftList').replaceChildren();$('upgradePlanBadge').textContent=t(profileId?'accountUnavailable':'usagePlanFree');SETTINGS_KIT.plan.set(profileId?'unknown':'free');globalThis.LHN_SETTINGS_PREVIEWS?.updateDrivePolicy?.(null);scheduleAccountRefresh({refreshAfterMs:60000});}}
+}
+
 function normalizeDisabledWebsite(value) {
   const raw = String(value || "").trim();
   if (!raw) return "";
@@ -476,10 +516,10 @@ function openDashboardSettings(panel = "account", singlePage = false) {
   dashboardSettingsChangedWhileOpen = false;
   if (!settingsDefaultsCaptured) captureSettingsDefaults();
   refreshDashboardSettings();
-  refreshUsageLimitSettings();
   showDashboardSettingsPanel(panel);
   $("dashboardSettingsDialog").classList.remove("is-maximized");
   $("dashboardSettingsDialog").showModal();
+  void refreshUsageLimitSettings();
 }
 // Reset at the end of each panel compares the controls with how they look on default settings:
 // render once with the defaults (lists / pronunciation / shortcuts are parts with their own defaults), remember, render the real values again.
@@ -536,38 +576,28 @@ async function restoreAddonSettings() {
   }
 }
 function applyMenuPlanBadge() {
-  // Chưa đăng nhập thì luôn là gói Miễn phí; đã đăng nhập mới áp lại gói đã biết
-  try { if (demoProfile) SETTINGS_KIT.plan.apply(); else SETTINGS_KIT.plan.set("free"); } catch {}
-  if (applyMenuPlanBadge.fetched) return;
-  applyMenuPlanBadge.fetched = true;
-  try { Promise.resolve(refreshUsageLimitSettings()).catch(() => {}); } catch {}
+  const accountId=demoProfile?.id||null;
+  if(applyMenuPlanBadge.accountId!==accountId){
+    applyMenuPlanBadge.accountId=accountId;
+    usageScheduleSnapshot=null;clearTimeout(usageSettingsTimer);usageSettingsTimer=null;
+    ++usageSettingsRevision;
+    $('upgradePlanBadge').textContent=t(accountId?'accountUnknown':'usagePlanFree');
+    SETTINGS_KIT.plan.set(accountId?'unknown':'free');
+    $('accountQuotaList').replaceChildren();$('accountGiftList').replaceChildren();$('accountUsageTotals').replaceChildren();$('accountEnforcementStatus').textContent='';
+    $('accountStatusMessage').textContent='';
+    $('usagePlanStatus').textContent=t(accountId?'accountUnavailable':'accountSignIn');
+  } else SETTINGS_KIT.plan.apply();
+  void refreshUsageLimitSettings();
 }
 function renderProfileMenu() {
   applyMenuPlanBadge();
   const menuAvatar = $("profileMenuAvatar"), accountHost = $("profileMenuAccountHost"), menuIdentity = $("profileMenuIdentity"), signOutButton = $("profileMenuSignOut");
-  const menuToggleName = $("profileMenuToggleName"), menuToggleEmail = $("profileMenuToggleEmail"), popoverName = $("profilePopoverName"), popoverEmail = $("profilePopoverEmail"), popoverStatus = $("profilePopoverStatus"), menuToggleAvatar = $("profileMenuToggleAvatar"), profileMenuPlan = $("profileMenuPlan"), syncMenuItem = $("profileMenuSyncItem"), helpMenuItem = $("profileMenuHelpItem"), logoutMenuItem = $("profileMenuLogoutAction"), guestLoginItem = $("profileMenuGuestLogin");
+  const menuToggleName = $("profileMenuToggleName"), menuToggleEmail = $("profileMenuToggleEmail");
   const activeEmail = String(demoProfile?.email || "").trim();
   const activeName = demoProfile ? profileDisplayName(demoProfile) : t("profileGuest");
   if (menuToggleName) menuToggleName.textContent = activeName;
-  if (popoverName) popoverName.textContent = activeName;
-  for (const emailNode of [menuToggleEmail, popoverEmail]) {
-    if (!emailNode) continue;
-    emailNode.textContent = activeEmail;
-    emailNode.hidden = !demoProfile || !activeEmail;
-  }
-  for (const avatarNode of [menuToggleAvatar, $("dashboardHeaderProfileAvatar")]) {
-    if (!avatarNode) continue;
-    avatarNode.classList.toggle("profile-avatar-guest", !demoProfile);
-    avatarNode.innerHTML = demoProfile
-      ? profilePictureMarkup(demoProfile, escapeHtml(String(activeName).slice(0, 1).toLocaleUpperCase()))
-      : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>';
-  }
-  if (profileMenuPlan) profileMenuPlan.hidden = false;
-  $("profileMenu").querySelector(".dashboard-avatar-identity").classList.toggle("is-guest", !demoProfile);
-  if (popoverStatus) { popoverStatus.textContent = t("profileSignInToSync"); popoverStatus.hidden = Boolean(demoProfile); }
-  for (const item of [syncMenuItem, helpMenuItem]) if (item) item.hidden = !demoProfile;
-  if (logoutMenuItem) logoutMenuItem.hidden = !demoProfile;
-  if (guestLoginItem) guestLoginItem.hidden = Boolean(demoProfile);
+  if (menuToggleEmail) { menuToggleEmail.textContent = activeEmail; menuToggleEmail.hidden = !activeEmail; }
+  LHN_PROFILE_MENU.render(document, demoProfile, t);
   const guestAvatar = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>';
   if (menuAvatar) {
     menuAvatar.classList.toggle("profile-avatar-guest", !demoProfile);
@@ -585,6 +615,7 @@ function renderProfileMenu() {
   }
   if (signOutButton) signOutButton.hidden = !demoProfile;
   renderOverviewGreeting();
+  syncGoogleAuthButtons();
 
 }
 // lỗi từng ô: viền đỏ cho ô sai + aria-invalid + aria-describedby (như app hiện đại)
@@ -626,6 +657,7 @@ function profileEmailLooksValid(value) {
 // Một form duy nhất, 2 tab đã bỏ. Chỉ khi bấm "Đăng nhập ngay" mà email CHƯA có tài khoản
 // thì mới báo và mở thêm "Nhập lại mật khẩu" + "Tạo tài khoản" (không đoán lúc đang gõ).
 function setProfileAuthMode(mode) {
+  if (LHN_AUTH_POPUP.GOOGLE_ONLY) mode = "login";
   const isRegister = mode === "register";
   $("profileAuthForm").classList.toggle("is-register", isRegister);
   $("profileRetypePasswordLabel").hidden = !isRegister;
@@ -649,31 +681,105 @@ function setProfileAuthMode(mode) {
 }
 // Login popup opens above Settings (Settings stays open); touch: no auto focus (the keyboard would cover the sheet)
 function openProfileAuth(mode = "login") {
+  if (googleAuthBusy) return;
   profileAuthAutoRegister = false;
   setProfileAuthMode(mode); AUTH_POPUP.sync();
   if (!$("profileAuthDialog").open) $("profileAuthDialog").showModal();
-  if (!document.documentElement.classList.contains("kp-coarse")) $("profileUsername").focus(); else document.activeElement?.blur?.();
+  if (!document.documentElement.classList.contains("kp-coarse")) $(LHN_AUTH_POPUP.GOOGLE_ONLY ? "profileGoogleLogin" : "profileUsername").focus(); else document.activeElement?.blur?.();
 }
-async function finishProfileAuth(profile, provider = "email") {
-  // The approved review flow is RAM-only; never overwrite the saved local profile.
-  drivePreviewSession = previewIdentityOverride = true;
-  demoProfile = { ...profile, previewProvider:provider };
+function refreshSignedInProfile() {
+  if (signedInProfileFlight?.epoch === authUiGeneration) return signedInProfileFlight.promise;
+  const epoch = ++authUiGeneration;
+  const promise = (async () => {
+    let result;
+    try { result = await LHN_MESSAGING.sendMessage({ type:"KEEPIT_AUTH_STATUS" }); }
+    catch { result = { ok:false, error:"authNetwork" }; }
+    if (epoch !== authUiGeneration) return null;
+    if (!result?.ok) return result || { ok:false, error:"authNetwork" };
+    previewIdentityOverride = drivePreviewSession = true;
+    demoProfile = result.profile || null;
+    renderProfileMenu();
+    if ($("dashboardSettingsDialog").open) refreshDashboardSettings();
+    return result;
+  })();
+  signedInProfileFlight = { epoch, promise };
+  void promise.finally(() => { if (signedInProfileFlight?.promise === promise) signedInProfileFlight = null; }).catch(() => {});
+  return promise;
+}
+function openAccountEntry() {
+  if (accountEntryFlight) return accountEntryFlight;
+  if (googleAuthBusy) return Promise.resolve();
+  const promise = (async () => {
+    const pending = refreshSignedInProfile(), epoch = authUiGeneration;
+    const result = await pending;
+    if (epoch !== authUiGeneration || googleAuthBusy || !result) return;
+    if (!result.ok) { toast(t(result.error || "authNetwork")); return; }
+    closeMenus();
+    if (demoProfile) {
+      AUTH_POPUP.close({ immediate:true });
+      $("profileMenu").querySelector('[data-profile-menu-action="account"]').click();
+    } else {
+      // An account shortcut is not an instruction to open Settings underneath Login.
+      if ($("dashboardSettingsDialog").open) $("dashboardSettingsDialog").close();
+      openProfileAuth();
+    }
+  })();
+  accountEntryFlight = promise;
+  void promise.finally(() => { if (accountEntryFlight === promise) accountEntryFlight = null; }).catch(() => {});
+  return promise;
+}
+function syncGoogleAuthButtons() {
+  for (const id of ["settingsAccountSignIn", "profileMenuSignIn", "profileMenuGuestLogin"]) {
+    const button = $(id);
+    if (!button) continue;
+    const label = button.querySelector("[data-i18n], .profile-menu-item-label > span") || button;
+    label.textContent = t(googleAuthBusy ? "authSigningIn" : "profileLogin");
+    button.disabled = googleAuthBusy;
+    if (googleAuthBusy) button.setAttribute("aria-busy", "true");
+    else button.removeAttribute("aria-busy");
+  }
+  const google = $("profileGoogleLogin");
+  google.disabled = googleAuthBusy;
+  if (googleAuthBusy) google.setAttribute("aria-busy", "true");
+  else google.removeAttribute("aria-busy");
+}
+async function signInGoogle() {
+  if (googleAuthBusy) return;
+  googleAuthBusy = true;
+  const epoch = ++authUiGeneration;
+  hideProfileAuthError();
   $("profilePassword").value = $("profileRetypePassword").value = "";
-  AUTH_POPUP.close(); renderProfileMenu();
-  if ($("dashboardSettingsDialog").open) refreshDashboardSettings();
-  await globalThis.LHN_SETTINGS_PREVIEWS?.authenticated?.(demoProfile,provider);
+  AUTH_POPUP.close({ immediate:true });
+  syncGoogleAuthButtons();
+  try {
+    const result = await LHN_MESSAGING.sendMessage({ type:"KEEPIT_AUTH_GOOGLE" });
+    if (epoch !== authUiGeneration) return;
+    if (!result?.ok || !result.profile) {
+      if (result?.error !== "authCancelled") toast(t(result?.error || "authFailed", { redirect:result?.redirect || "" }));
+      return;
+    }
+    previewIdentityOverride = drivePreviewSession = true;
+    demoProfile = result.profile;
+    renderProfileMenu();
+    if ($("dashboardSettingsDialog").open) refreshDashboardSettings();
+    SETTINGS_KIT.undo.note(t("kpSignedIn", { name:profileDisplayName(demoProfile) }));
+    void globalThis.LHN_SETTINGS_PREVIEWS?.afterLogin?.(result.profile.id);
+  } catch { if (epoch === authUiGeneration) toast(t("authNetwork")); }
+  finally { googleAuthBusy = false; syncGoogleAuthButtons(); }
 }
 async function signOutDemoProfile(reason = "") {
-  if (!drivePreviewSession) await LHN_ACCOUNT.removeProfile(browser);
-  if (drivePreviewSession) previewIdentityOverride = true;
-  drivePreviewSession = false;
-  globalThis.LHN_SETTINGS_PREVIEWS?.signOutDemo?.();
-  demoProfile = null;
-  SETTINGS_KIT.plan.set("free"); // nhãn gói ở sidebar về Miễn phí ngay, không phải chờ mở Cài đặt
+  if (reason === "delete") { toast(t("authProfileReadOnly")); return; }
   closeMenus();
-  renderProfileMenu();
+  globalThis.LHN_SETTINGS_PREVIEWS?.cancelLoginDefaults?.();
+  ++authUiGeneration;
+  let result;
+  try { result = await LHN_MESSAGING.sendMessage({ type:"KEEPIT_AUTH_SIGN_OUT" }); } catch { toast(t("authNetwork")); return; }
+  if (!result?.ok) { toast(t(result?.error || "authFailed")); return; }
+  previewIdentityOverride = drivePreviewSession = true;
+  demoProfile = null;
+  SETTINGS_KIT.plan.set("free"); closeMenus(); renderProfileMenu();
   if ($("dashboardSettingsDialog").open) refreshDashboardSettings();
-  SETTINGS_KIT.undo.note(t(reason === "delete" ? "accountDeleteSuccess" : "kpSignedOut"));
+  SETTINGS_KIT.undo.note(t(result.revoked === false ? "authSignedOutLocal" : "kpSignedOut"));
 }
 function setStudyQueue(items) { studyQueue = items; studyQueueHead = 0; }
 function studyQueueLength() { return studyQueue.length - studyQueueHead; }
@@ -725,11 +831,11 @@ let toastTimer = null, activeToastElement = null;
    does the same thing while the toast is still on screen. */
 let pendingUndo = null, pendingUndoTimer = null;
 const UNDO_TTL_MS = 6000;
-function registerUndo(run, label = "") {
+function registerUndo(run, label = "", ttl = UNDO_TTL_MS) {
   if (typeof run !== "function") return;
   clearTimeout(pendingUndoTimer);
   pendingUndo = { run, label };
-  pendingUndoTimer = setTimeout(() => { pendingUndo = null; }, UNDO_TTL_MS);
+  pendingUndoTimer = setTimeout(() => { pendingUndo = null; }, ttl);
 }
 function runPendingUndo() {
   const entry = pendingUndo;
@@ -753,6 +859,8 @@ document.addEventListener("keydown", event => {
 /* A toast may carry one action (the Undo of a move to Trash). It lives as long as the
    action is offered, so the user still has time to click it. */
 function toast(message, action = null) {
+  if (action?.expiresAt && action.expiresAt <= Date.now()) action = null;
+  const actionTTL = action?.expiresAt ? Math.max(0, action.expiresAt - Date.now()) : CONFIG.TIMINGS.TOAST_LONG_MS || 6000;
   clearTimeout(toastTimer);
   if (activeToastElement) {
     if (activeToastElement instanceof HTMLDialogElement) { if (activeToastElement.open) activeToastElement.close(); }
@@ -766,7 +874,7 @@ function toast(message, action = null) {
   el.textContent = message;
   el.classList.toggle("hasAction", Boolean(action));
   if (action) {
-    registerUndo(action.run, action.label);
+    registerUndo(action.run, action.label, actionTTL);
     const button = document.createElement("button");
     button.type = "button";
     button.className = "toastAction";
@@ -797,7 +905,7 @@ function toast(message, action = null) {
     else el.hidden = true;
     el.classList.remove("hasAction");
     if (activeToastElement === el) activeToastElement = null;
-  }, action ? CONFIG.TIMINGS.TOAST_LONG_MS || 6000 : CONFIG.TIMINGS.TOAST_MS);
+  }, action ? actionTTL : CONFIG.TIMINGS.TOAST_MS);
 }
 /* Trashed notes are hidden from every page, so a restore has to ask the open tabs to
    draw their highlights again. */
@@ -997,14 +1105,14 @@ function sortedDictationSessions() {
 }
 /* Chuyển một buổi Chép chính tả vào Thùng rác: đặt deletedAt, có Hoàn tác như thẻ Tài liệu. */
 async function writeDictationSessionTrash(sessionId, deletedAt) {
-  const data = await browser.storage.local.get(OVERVIEW_STUDY_SESSION_INDEX_KEY);
+  const data = await LHN_LOCAL_DATA.get(OVERVIEW_STUDY_SESSION_INDEX_KEY);
   const index = normalizeOverviewSessionIndex(data?.[OVERVIEW_STUDY_SESSION_INDEX_KEY]);
   const sessions = index.sessions.map(session => (session.sessionId === sessionId ? { ...session, deletedAt } : session));
-  await browser.storage.local.set({
+  await LHN_LOCAL_DATA.set({
     [OVERVIEW_STUDY_SESSION_INDEX_KEY]: {
       ...index, version:index.version || 1, legacyMigrationComplete:true, updatedAt:Date.now(), sessions
     }
-  });
+  }, { [OVERVIEW_STUDY_SESSION_INDEX_KEY]:index });
   overviewSessionEntries = mergeOverviewSessions(overviewSessionEntries, sessions);
   renderOverviewDictationSessions();
 }
@@ -1317,6 +1425,7 @@ function applyTranslations() {
   renderExportMenus();
   refreshDictationView();
   if (typeof activeDashboardView !== "undefined") updateSharedTopbarContent(activeDashboardView);
+  syncGoogleAuthButtons();
 }
 function renderBilingualReaderControls() {
   $("bilingualTransFont").value = bilingualReaderSettings.fontFamily;
@@ -1337,6 +1446,7 @@ function renderBilingualReaderControls() {
   $("bilingualTranslationCustomColor").parentElement.classList.toggle("is-custom-selected", bilingualReaderSettings.translationTextColor === "custom");
 }
 async function load() {
+  await LHN_LOCAL_DATA.ready().catch(error => console.warn("Could not recover local learning journal", error));
   const settingsData = await browser.storage.local.get([CONFIG.STORAGE_KEYS.SETTINGS, CONFIG.STORAGE_KEYS.FAVORITES, CONFIG.STORAGE_KEYS.FAVORITE_VIDEOS, CONFIG.STORAGE_KEYS.NOTE_FAVORITES, STUDY_SHORTCUT_KEY, STUDY_FOCUS_MODE_KEY, STUDY_SHOW_SHORTCUTS_KEY, STUDY_PREFERENCES_KEY, STUDY_TRANSLATION_SETTINGS_KEY, FLASHCARD_TRANSLATE_SETTINGS_KEY, DEMO_PROFILE_KEY, BILINGUAL_READER_SETTINGS_KEY, LAST_DASHBOARD_SETTINGS_TAB_KEY]);
   if (DASHBOARD_SETTINGS_TAB_NAMES.has(settingsData[LAST_DASHBOARD_SETTINGS_TAB_KEY])) lastDashboardSettingsTab = settingsData[LAST_DASHBOARD_SETTINGS_TAB_KEY];
   try { const storedBar = (await browser.storage.local.get(BAR_SETTINGS_KEY))[BAR_SETTINGS_KEY]; barSettings = storedBar && typeof storedBar === "object" ? storedBar : {}; } catch { barSettings = {}; }
@@ -1404,7 +1514,7 @@ async function load() {
     try { await LHN_SETTINGS.save(dashboardSettings); }
     catch (error) { console.warn("Could not initialize pronunciation dictionary defaults", error); }
   }
-  if (!previewIdentityOverride) demoProfile = settingsData[DEMO_PROFILE_KEY] && typeof settingsData[DEMO_PROFILE_KEY] === "object" ? settingsData[DEMO_PROFILE_KEY] : null;
+  // Real auth is read separately from Background; the old demo profile is deliberately left untouched.
   syncDashboardTheme();
   currentLang = LANGUAGES.languageFor(dashboardSettings); favorites = Array.isArray(settingsData[CONFIG.STORAGE_KEYS.FAVORITES]) ? settingsData[CONFIG.STORAGE_KEYS.FAVORITES] : [];
   favoriteNoteIds = new Set(Array.isArray(settingsData[CONFIG.STORAGE_KEYS.NOTE_FAVORITES]) ? settingsData[CONFIG.STORAGE_KEYS.NOTE_FAVORITES] : []);
@@ -1419,6 +1529,7 @@ async function load() {
   render();
   syncHighlightsNotesView();
   if (!overviewSessionsReady) void loadOverviewDictationSessions();
+  if (!googleAuthBusy) void refreshSignedInProfile();
   if ($("dashboardSettingsDialog")?.open) refreshDashboardSettings();
 }
 async function loadAnnotationsInBatches() {
@@ -1498,9 +1609,9 @@ async function handleHighlightsNotesAction(data) {
         replyToHighlightsNotes(requestId, true); return;
       case "toggle-note-favorite": {
         if (!item) throw new Error("Highlight not found");
-        const wasFavorite = favoriteNoteIds.has(item.id);
+        const beforeFavoriteNotes = [...favoriteNoteIds], wasFavorite = favoriteNoteIds.has(item.id);
         if (wasFavorite) favoriteNoteIds.delete(item.id); else favoriteNoteIds.add(item.id);
-        try { await browser.storage.local.set({ [CONFIG.STORAGE_KEYS.NOTE_FAVORITES]:[...favoriteNoteIds] }); }
+        try { await LHN_LOCAL_DATA.set({ [CONFIG.STORAGE_KEYS.NOTE_FAVORITES]:[...favoriteNoteIds] }, { [CONFIG.STORAGE_KEYS.NOTE_FAVORITES]:beforeFavoriteNotes }); }
         catch (error) { if (wasFavorite) favoriteNoteIds.add(item.id); else favoriteNoteIds.delete(item.id); throw error; }
         render(); syncHighlightsNotesView(); replyToHighlightsNotes(requestId, true); return;
       }
@@ -1517,7 +1628,7 @@ async function handleHighlightsNotesAction(data) {
             const source = annotations.find(annotation => pageKey(annotation) === key);
             favoriteVideos = [{ videoId, title: String(source?.title || ""), channel: "", addedAt: Date.now() }, ...favoriteVideos];
           }
-          try { await browser.storage.local.set({ [CONFIG.STORAGE_KEYS.FAVORITES]:favorites, [CONFIG.STORAGE_KEYS.FAVORITE_VIDEOS]:favoriteVideos }); }
+          try { await LHN_LOCAL_DATA.set({ [CONFIG.STORAGE_KEYS.FAVORITES]:favorites, [CONFIG.STORAGE_KEYS.FAVORITE_VIDEOS]:favoriteVideos }, { [CONFIG.STORAGE_KEYS.FAVORITES]:before.favorites, [CONFIG.STORAGE_KEYS.FAVORITE_VIDEOS]:before.favoriteVideos }); }
           catch (error) { ({ favorites, favoriteVideos } = before); throw error; }
           render(); syncHighlightsNotesView(); replyToHighlightsNotes(requestId, true); return;
         }
@@ -1527,14 +1638,14 @@ async function handleHighlightsNotesAction(data) {
           const before = { favorites, favoriteVideos };
           favoriteVideos = favoriteVideos.filter(video => video.url !== pageUrl);
           favorites = favorites.filter(value => value !== key);
-          try { await browser.storage.local.set({ [CONFIG.STORAGE_KEYS.FAVORITES]:favorites, [CONFIG.STORAGE_KEYS.FAVORITE_VIDEOS]:favoriteVideos }); }
+          try { await LHN_LOCAL_DATA.set({ [CONFIG.STORAGE_KEYS.FAVORITES]:favorites, [CONFIG.STORAGE_KEYS.FAVORITE_VIDEOS]:favoriteVideos }, { [CONFIG.STORAGE_KEYS.FAVORITES]:before.favorites, [CONFIG.STORAGE_KEYS.FAVORITE_VIDEOS]:before.favoriteVideos }); }
           catch (error) { ({ favorites, favoriteVideos } = before); throw error; }
           render(); syncHighlightsNotesView(); replyToHighlightsNotes(requestId, true); return;
         }
         if (!key || !annotations.some(annotation => pageKey(annotation) === key)) throw new Error("Source page not found");
-        const wasFavorite = favorites.includes(key);
+        const beforeFavorites = favorites, wasFavorite = favorites.includes(key);
         favorites = wasFavorite ? favorites.filter(value => value !== key) : [...favorites, key];
-        try { await browser.storage.local.set({ [CONFIG.STORAGE_KEYS.FAVORITES]:favorites }); }
+        try { await LHN_LOCAL_DATA.set({ [CONFIG.STORAGE_KEYS.FAVORITES]:favorites }, { [CONFIG.STORAGE_KEYS.FAVORITES]:beforeFavorites }); }
         catch (error) { favorites = wasFavorite ? [...favorites, key] : favorites.filter(value => value !== key); throw error; }
         render(); syncHighlightsNotesView(); replyToHighlightsNotes(requestId, true); return;
       }
@@ -2073,13 +2184,14 @@ async function recoverDictationTotals(allData, indexedSessions) {
     const youtubeItems = {};
     for (const [id] of missing) if (!STUDY_SESSION_INDEX.isWebSourceId(id) && transcripts.has(id)) youtubeItems[id] = transcripts.get(id);
     const youtubeTotals = await countTranscriptSentences(youtubeItems);
-    const updates = {};
+    const updates = {}, bases = {};
     for (const [id, key, record] of missing) {
       const total = STUDY_SESSION_INDEX.isWebSourceId(id) ? webTotals.get(norm(record.title)) : youtubeTotals[id];
       if (!(Number(total) > 0)) continue;
+      bases[key] = record;
       allData[key] = updates[key] = { ...record, totalCount:Number(total) };
     }
-    if (Object.keys(updates).length) await browser.storage.local.set(updates);
+    if (Object.keys(updates).length) await LHN_LOCAL_DATA.set(updates, bases);
   } catch (error) {
     console.warn("Could not recover Dictation sentence totals", error);
   }
@@ -2096,6 +2208,7 @@ async function loadOverviewDictationSessions() {
   if (overviewSessionsReady || overviewSessionsLoading) return;
   overviewSessionsLoading = true;
   try {
+    await LHN_LOCAL_DATA.ready();
     const allData = await browser.storage.local.get(null);
     const index = normalizeOverviewSessionIndex(allData?.[OVERVIEW_STUDY_SESSION_INDEX_KEY]);
     await recoverDictationTotals(allData, index.sessions);
@@ -2105,10 +2218,10 @@ async function loadOverviewDictationSessions() {
     if (!index.legacyMigrationComplete || overviewSessionsNeedReconciliation(index.sessions, reconciledSessions)) {
       const migrated = { version:1, updatedAt:Date.now(), legacyMigrationComplete:true, sessions:overviewSessionEntries };
       try {
-        const recheck = await browser.storage.local.get(OVERVIEW_STUDY_SESSION_INDEX_KEY);
+        const recheck = await LHN_LOCAL_DATA.get(OVERVIEW_STUDY_SESSION_INDEX_KEY);
         const concurrent = normalizeOverviewSessionIndex(recheck?.[OVERVIEW_STUDY_SESSION_INDEX_KEY]);
         migrated.sessions = mergeOverviewSessions(concurrent.sessions, overviewSessionEntries);
-        await browser.storage.local.set({ [OVERVIEW_STUDY_SESSION_INDEX_KEY]:migrated });
+        await LHN_LOCAL_DATA.set({ [OVERVIEW_STUDY_SESSION_INDEX_KEY]:migrated }, { [OVERVIEW_STUDY_SESSION_INDEX_KEY]:concurrent });
       } catch (error) {
         console.warn("Could not persist Dictation session index reconciliation", error);
       }
@@ -3057,7 +3170,7 @@ updateStudyFullscreenButton();
 $("closeStudyDone").addEventListener("click", () => $("studyDialog").close());
 $("studyDialog").addEventListener("close", () => { stopStudySpeech(); if (annotationsChangedDuringStudy) { annotationsChangedDuringStudy = false; load(); } });
 $("profileAuthDialog").addEventListener("click", event => { if (event.target === $("profileAuthDialog")) AUTH_POPUP.close(); });
-$("profileGoogleLogin").addEventListener("click", () => { globalThis.LHN_SETTINGS_PREVIEWS?.googleDemo?.(); });
+$("profileGoogleLogin").addEventListener("click", signInGoogle);
 // Login ↔ Register: the "Retype password" field opens / closes smoothly
 // rời ô Email (đã có nội dung) mà sai định dạng → báo ngay dưới ô
 $("profileUsername").addEventListener("blur", () => {
@@ -3112,45 +3225,10 @@ $("settingsCheckUpdate").addEventListener("click", () => {
 });
 $("profileSwitchRegister").addEventListener("click", () => { profileAuthAutoRegister = false; AUTH_POPUP.morph(() => setProfileAuthMode("register")); });
 $("profileSwitchLogin").addEventListener("click", () => AUTH_POPUP.morph(() => setProfileAuthMode("login")));
-$("profileAuthForm").addEventListener("submit", async event => {
+$("profileAuthForm").addEventListener("submit", event => {
   event.preventDefault();
-  const typedEmail = $("profileUsername").value.trim();
-  // Enter/gửi khi ô còn trống hoặc sai định dạng → chỉ báo lỗi tại ô Email, không đi tiếp
-  if (!typedEmail) {
-    showProfileAuthError(t("profileEmailRequired"), ["profileUsername"]);
-    $("profileUsername").focus();
-    return;
-  }
-  if (!profileEmailLooksValid(typedEmail)) {
-    showProfileAuthError(t("profileEmailInvalid"), ["profileUsername"]);
-    $("profileUsername").focus();
-    return;
-  }
-  if (!$("profilePassword").value) {
-    showProfileAuthError(t("profilePasswordRequired"), ["profilePassword"]);
-    $("profilePassword").focus();
-    return;
-  }
-  // bấm Đăng nhập mà email chưa có tài khoản → báo rồi mở nhánh tạo tài khoản
-  if (profileAuthMode === "login" && !LHN_SETTINGS_PREVIEWS.accountExists(typedEmail)) {
-    profileAuthAutoRegister = true;   // sửa email là tự quay lại "đăng nhập"
-    AUTH_POPUP.morph(() => setProfileAuthMode("register"));
-    showProfileAuthError(t("profileAccountNotFound"), []);
-    return;
-  }
-  const result = LHN_SETTINGS_PREVIEWS.checkAccount(profileAuthMode, $("profileUsername").value, $("profilePassword").value, $("profileRetypePassword").value);
-  if (result.error) { showProfileAuthError(t(result.error), PROFILE_AUTH_FIELDS[result.error] || []); return; }
-  // lỗi ô nhập phải hiện TRƯỚC; đồng ý điều khoản là bước cuối mới nhắc
-  if (profileAuthMode === "register" && !$("profileTerms").checked) {
-    showProfileAuthError(t("profileTermsRequired"), []);
-    $("profileTermsRow").classList.add("is-invalid");
-    $("profileTerms").setAttribute("aria-invalid", "true");
-    $("profileTerms").setAttribute("aria-describedby", "profileAuthError");
-    $("profileTerms").focus();
-    return;
-  }
-  if (profileAuthMode === "register") LHN_SETTINGS_PREVIEWS.rememberAccount(result.profile.email, $("profilePassword").value);
-  await finishProfileAuth(result.profile);
+  $("profilePassword").value = $("profileRetypePassword").value = "";
+  showProfileAuthError(t("authGoogleOnly"));
 });
 $("exportAllBtn").addEventListener("click", e => { e.stopPropagation(); const menu = $("exportAllMenu"), open = menu.hidden; closeMenus(); $("profileMenu").hidden = false; $("profileMenuToggle").setAttribute("aria-expanded", "true"); menu.hidden = !open; $("exportAllBtn").setAttribute("aria-expanded", String(open)); });
 document.addEventListener("click", e => { const option = e.target.closest("button[data-export]"); if (option) { const format = option.dataset.export; if (format === "json") downloadJsonExport().catch(error => { console.error("JSON export failed", error); alert(error.message || "JSON export failed"); }); else downloadExport(format, annotations); closeMenus(); return; } if (!e.target.closest(".menu-wrap, .profile-menu-wrap, #profileMenu, .settings-backup-export-wrap")) closeMenus(); });
@@ -3853,15 +3931,17 @@ $("profileMenu").addEventListener("click", async event => {
   else if (action === "settings") openDashboardSettings(lastDashboardSettingsTab);
   else if (action === "appearance") openDashboardSettings("appearance");
   else if (action === "shortcuts") openDashboardSettings("shortcuts");
+  else if (action === "backup") openDashboardSettings("backup");
+  else if (action === "about") openDashboardSettings("about");
   else if (action === "login") { closeMenus(); openProfileAuth("login"); }
   else if (action === "logout") await signOutDemoProfile();
 });
-$("profileMenuSyncItem").addEventListener("click", event => { event.preventDefault(); closeMenus(); globalThis.LHN_SETTINGS_PREVIEWS?.syncDemo?.(); });
 $("profileMenuAccountHost").addEventListener("click", e => { if (e.target.closest("#profileMenuSignIn")) { closeMenus(); openProfileAuth("login"); } });
 $("profileOpenSettings").addEventListener("click", openDashboardSettings);
 $("settingsAccountState").addEventListener("click", async event => {
   if (event.target.closest("#settingsAccountSignIn")) { openProfileAuth("login"); return; }
   if (event.target.closest("#settingsAccountSignOut")) { await signOutDemoProfile(); return; }
+  if (demoProfile) { toast(t("authProfileReadOnly")); return; }
   if (event.target.closest("#settingsProfilePictureOpen")) { openAvatarDialog(); return; }
   if (event.target.closest("#settingsAccountChangeEmail")) {
     const field = $("settingsAccountState").querySelector("#settingsAccountEmail"), button = event.target.closest("#settingsAccountChangeEmail");
@@ -4043,26 +4123,13 @@ $("resetPronunciationRules").addEventListener("click", () => {
   SETTINGS_KIT.undo.show(() => saveDashboardSettings({ customPronunciationDictionary:before }));
 });
 SETTINGS_KIT.reset.part("speech", { isDefault:pronunciationIsDefault, save:() => dashboardSettings.customPronunciationDictionary, restore:dictionary => saveDashboardSettings({ customPronunciationDictionary:dictionary }), initial:defaultPronunciationDictionary });
-$("upgradeActivateCta").addEventListener("click", () => {
-  $("usageKeyInput").scrollIntoView({ behavior:"smooth", block:"center" });
-  $("usageKeyInput").focus({ preventScroll:true });
-});
-$("usageKeyForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  const button = $("usageKeyActivate"), message = $("usageKeyMessage");
-  button.disabled = true;
-  setDisabledTooltip(button, button, t("disabledActivatingKey"));
-  try {
-    const result = await LHN_MESSAGING.sendMessage({ type:"USAGE_ACTIVATE_KEY", key:$("usageKeyInput").value });
-    if (!result?.activated) { message.textContent = t("usageKeyInvalid"); return; }
-    $("usageKeyInput").value = "";
-    message.textContent = t("usageKeyActivated");
-    await refreshUsageLimitSettings();
-  } catch (error) {
-    message.textContent = t("usageKeyActivationFailed");
-    console.warn("Could not activate local test key", error);
-  } finally { button.disabled = false; setDisabledTooltip(button, button, ""); }
-});
+$('accountRefresh').addEventListener('click',async()=>{const button=$('accountRefresh');button.disabled=true;try{await refreshUsageLimitSettings(true);}finally{button.disabled=!demoProfile;}});
+document.addEventListener('visibilitychange',()=>{clearTimeout(usageSettingsTimer);usageSettingsTimer=null;if(document.visibilityState==='visible'&&demoProfile)void refreshUsageLimitSettings();});
+addEventListener('online',()=>{if(document.visibilityState==='visible'&&demoProfile)void refreshUsageLimitSettings();});
+addEventListener('offline',()=>{clearTimeout(usageSettingsTimer);usageSettingsTimer=null;});
+addEventListener('pagehide',()=>{clearTimeout(usageSettingsTimer);usageSettingsTimer=null;});
+$('dashboardSettingsDialog').addEventListener('close',()=>scheduleAccountRefresh());
+
 setupWebsiteList({ formId:"settingsDisabledWebsiteForm", inputId:"settingsDisabledWebsiteInput", listId:"settingsDisabledWebsiteList", attribute:"disabled-site-action",
   get:() => Array.isArray(dashboardSettings.disabledWebsites) ? dashboardSettings.disabledWebsites : [], set:updateDisabledWebsites, setEditing:site => { editingDisabledWebsite = site; }, render:renderDisabledWebsiteList });
 setupWebsiteList({ formId:"barHiddenWebForm", inputId:"barHiddenWebInput", listId:"barHiddenWebList", attribute:"bar-site-action",
@@ -4372,16 +4439,19 @@ $("importFile").addEventListener("change", async e => {
     const items = payload.items;
     const result = await LHN_MESSAGING.sendMessage({ type:"IMPORT", items, origin:DASHBOARD_INSTANCE_ID });
     if (!payload.isLegacyArray && Array.isArray(payload.favorites)) {
+      const beforeImport = favorites;
       favorites = [...new Set([...favorites, ...payload.favorites.filter(value => typeof value === "string")])];
-      await browser.storage.local.set({ [CONFIG.STORAGE_KEYS.FAVORITES]:favorites });
+      await LHN_LOCAL_DATA.set({ [CONFIG.STORAGE_KEYS.FAVORITES]:favorites }, { [CONFIG.STORAGE_KEYS.FAVORITES]:beforeImport });
     }
     if (!payload.isLegacyArray && Array.isArray(payload.favoriteVideos)) {
+      const beforeImport = favoriteVideos;
       favoriteVideos = LHN_BACKUP.sanitizeFavoriteVideos([...favoriteVideos, ...payload.favoriteVideos]);
-      await browser.storage.local.set({ [CONFIG.STORAGE_KEYS.FAVORITE_VIDEOS]:favoriteVideos });
+      await LHN_LOCAL_DATA.set({ [CONFIG.STORAGE_KEYS.FAVORITE_VIDEOS]:favoriteVideos }, { [CONFIG.STORAGE_KEYS.FAVORITE_VIDEOS]:beforeImport });
     }
     if (!payload.isLegacyArray && Array.isArray(payload.favoriteNoteIds)) {
+      const beforeImport = [...favoriteNoteIds];
       favoriteNoteIds = new Set([...favoriteNoteIds, ...payload.favoriteNoteIds.filter(value => typeof value === "string")]);
-      await browser.storage.local.set({ [CONFIG.STORAGE_KEYS.NOTE_FAVORITES]:[...favoriteNoteIds] });
+      await LHN_LOCAL_DATA.set({ [CONFIG.STORAGE_KEYS.NOTE_FAVORITES]:[...favoriteNoteIds] }, { [CONFIG.STORAGE_KEYS.NOTE_FAVORITES]:beforeImport });
     }
     await load(); toast(t("importedCount", { count:result.imported })); closeMenus();
   } catch (error) { alert(t("importFailed", { error:error.message })); }
@@ -4476,11 +4546,20 @@ function scrollToFavoriteVideos(smooth, tries = 0) {
   const y = dashboardScroller.scrollTop + target.getBoundingClientRect().top - box.top;
   dashboardScroller.scrollTo({ top: Math.max(0, y - cover - 12), behavior: smooth ? "smooth" : "auto" });
 }
-LHN_MESSAGING.onMessage.addListener(message => {
+LHN_MESSAGING.onMessage.addListener((message,sender) => {
+  if(message?.type==='KEEPIT_PLAN_CHANGED'){
+    if(sender?.id===browser.runtime.id&&(!sender.url||sender.url===browser.runtime.getURL('js/background/background.js'))&&message.accountId===demoProfile?.id)void refreshUsageLimitSettings();
+    return;
+  }
+  if (message?.type === "KEEPIT_AUTH_CHANGED") { if (!googleAuthBusy) void refreshSignedInProfile(); return; }
   if (message?.type === "OPEN_DASHBOARD_DOCUMENTS") { setDashboardView("documents"); return; }
   if (message?.type === "OPEN_DASHBOARD_FAVORITES") { openFavoriteVideos(); return; }
-  if (message?.type === "OPEN_DASHBOARD_SETTINGS") { openDashboardSettings(); return; }
-  if (message?.type === "OPEN_DASHBOARD_ACCOUNT") { openDashboardSettings(); if (!demoProfile) openProfileAuth(); return; }
+  if (message?.type === "OPEN_DASHBOARD_SETTINGS") {
+    const shortcut = message.settingsShortcut && ["account","appearance","shortcuts","backup","about"].includes(message.settingsTab) && $("profileMenu").querySelector(`[data-profile-menu-action="${message.settingsTab}"]`);
+    if (shortcut) shortcut.click(); else openDashboardSettings(DASHBOARD_SETTINGS_TAB_NAMES.has(message.settingsTab) ? message.settingsTab : "account");
+    return;
+  }
+  if (message?.type === "OPEN_DASHBOARD_ACCOUNT") return openAccountEntry();
   if (message?.type === "OPEN_DASHBOARD_BILINGUAL_SETTINGS") { openDashboardSettings("bilingualReader"); return; }
   if (message?.type !== "ANNOTATIONS_CHANGED") return;
   if (message.change?.origin === DASHBOARD_INSTANCE_ID) return;
@@ -4489,15 +4568,8 @@ LHN_MESSAGING.onMessage.addListener(message => {
 });
 $("exportErrorLog")?.addEventListener("click", async () => {
   try {
-    const key = "lhnDiagnosticErrorLogV1";
-    const stored = await browser.storage.local.get(key);
-    const entries = Array.isArray(stored[key]) ? stored[key].slice(-200).map(entry => ({
-      timestamp: typeof entry?.timestamp === "string" && Number.isFinite(Date.parse(entry.timestamp)) ? new Date(entry.timestamp).toISOString() : null,
-      component: ["background", "content", "dashboard", "popup"].includes(entry?.component) ? entry.component : "app",
-      severity: ["error", "warning"].includes(entry?.severity) ? entry.severity : "error",
-      code: typeof entry?.code === "string" && /^[a-z.]+$/.test(entry.code) ? entry.code : "app.error"
-    })) : [];
-    const blob = new Blob([JSON.stringify({ formatVersion:1, exportedAt:new Date().toISOString(), entries }, null, 2)], { type:"application/json" });
+    const log = await LHN_ERROR_LOGGER.exportData();
+    const blob = new Blob([JSON.stringify(log, null, 2)], { type:"application/json" });
     const url = URL.createObjectURL(blob), link = document.createElement("a");
     link.href = url;
     link.download = `keepit-error-log-${new Date().toISOString().slice(0, 10)}.json`;
@@ -4515,7 +4587,7 @@ document.addEventListener("keydown", e => {
   trigger?.focus({ preventScroll:true });
 });
 window.matchMedia?.("(prefers-color-scheme: dark)").addEventListener?.("change", () => { if (dashboardSettings.sidebarTheme !== "dark" && dashboardSettings.sidebarTheme !== "light") syncDashboardTheme(); });
-load().then(() => {
+load().then(async () => {
   overviewInitialDataReady = true;
   /* Purge anything past its 30-day retention as soon as the app opens, not only when the
      Trash route is visited (a browser that was closed for weeks never swept otherwise). */
@@ -4535,6 +4607,7 @@ load().then(() => {
     } catch { /* khung chưa sẵn sàng */ }
   }, 500);
   if (new URLSearchParams(location.search).get("openFavorites") === "1") openFavoriteVideos(0, false);
-  if (new URLSearchParams(location.search).get("openSettings") === "1") { const params = new URLSearchParams(location.search); openDashboardSettings(params.get("openSettingsTab") || "account",params.get("singlePage")==="1"); if(params.get("openSettingsTab")==="documents"&&matchMedia("(orientation: portrait)").matches)requestAnimationFrame(()=>document.querySelector('[data-settings-tab="documents"]')?.click()); if (params.get("openAccount") === "1" && !demoProfile) openProfileAuth(); }
+  if (new URLSearchParams(location.search).get("openAccount") === "1") await openAccountEntry();
+  else if (new URLSearchParams(location.search).get("openSettings") === "1") { const params = new URLSearchParams(location.search); openDashboardSettings(params.get("openSettingsTab") || "account",params.get("singlePage")==="1"); if(params.get("openSettingsTab")==="documents"&&matchMedia("(orientation: portrait)").matches)requestAnimationFrame(()=>document.querySelector('[data-settings-tab="documents"]')?.click()); }
 });
 

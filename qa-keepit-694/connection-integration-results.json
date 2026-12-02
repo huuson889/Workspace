@@ -1,0 +1,116 @@
+{
+  "version": "3.5.722",
+  "pass": 27,
+  "fail": 0,
+  "tests": [
+    {
+      "name": "RPC always uses server-only service auth",
+      "pass": true
+    },
+    {
+      "name": "real RPC missing grant gives428",
+      "pass": true
+    },
+    {
+      "name": "RPC always uses server-only service auth",
+      "pass": true
+    },
+    {
+      "name": "RPC always uses server-only service auth",
+      "pass": true
+    },
+    {
+      "name": "real crypto + SQL store works",
+      "pass": true
+    },
+    {
+      "name": "SQL contains encrypted value not refresh",
+      "pass": true
+    },
+    {
+      "name": "real DB owner and subject correct",
+      "pass": true
+    },
+    {
+      "name": "RPC always uses server-only service auth",
+      "pass": true
+    },
+    {
+      "name": "RPC always uses server-only service auth",
+      "pass": true
+    },
+    {
+      "name": "real SQL decrypt/refresh/CAS works",
+      "pass": true
+    },
+    {
+      "name": "refresh does not escape Edge",
+      "pass": true
+    },
+    {
+      "name": "RPC always uses server-only service auth",
+      "pass": true
+    },
+    {
+      "name": "B cannot inherit A SQL row",
+      "pass": true
+    },
+    {
+      "name": "RPC always uses server-only service auth",
+      "pass": true
+    },
+    {
+      "name": "RPC always uses server-only service auth",
+      "pass": true
+    },
+    {
+      "name": "B gets own connection",
+      "pass": true
+    },
+    {
+      "name": "RPC always uses server-only service auth",
+      "pass": true
+    },
+    {
+      "name": "disconnect SQL + revoke succeeds",
+      "pass": true
+    },
+    {
+      "name": "RPC always uses server-only service auth",
+      "pass": true
+    },
+    {
+      "name": "A disconnected in DB",
+      "pass": true
+    },
+    {
+      "name": "RPC always uses server-only service auth",
+      "pass": true
+    },
+    {
+      "name": "RPC always uses server-only service auth",
+      "pass": true
+    },
+    {
+      "name": "B unaffected by A disconnect",
+      "pass": true
+    },
+    {
+      "name": "RPC always uses server-only service auth",
+      "pass": true
+    },
+    {
+      "name": "RPC always uses server-only service auth",
+      "pass": true
+    },
+    {
+      "name": "invalid Google grant clears via real CAS",
+      "pass": true
+    },
+    {
+      "name": "invalid_grant tombstone actually committed",
+      "pass": true
+    }
+  ],
+  "scope": "Exact Edge entry + actual migration/RPC in PGlite PostgreSQL WASM + actual AES-GCM; mocked Auth/Google/HTTP transport. Not hosted Supabase/PostgREST/Deno/Google."
+}

@@ -1,0 +1,164 @@
+{
+  "version": "3.5.716",
+  "pass": 39,
+  "fail": 0,
+  "tests": [
+    {
+      "name": "valid verified Google user refreshes",
+      "pass": true
+    },
+    {
+      "name": "only explicit allowlisted response fields",
+      "pass": true
+    },
+    {
+      "name": "responses never cache",
+      "pass": true
+    },
+    {
+      "name": "server validates same-project Auth before Google",
+      "pass": true
+    },
+    {
+      "name": "uses matching server-only client secret",
+      "pass": true
+    },
+    {
+      "name": "no client secret in response",
+      "pass": true
+    },
+    {
+      "name": "email and appData permission probes both required",
+      "pass": true
+    },
+    {
+      "name": "rotation forwarded only when supplied",
+      "pass": true
+    },
+    {
+      "name": "CORS preflight no network",
+      "pass": true
+    },
+    {
+      "name": "GET rejected",
+      "pass": true
+    },
+    {
+      "name": "missing/malformed Bearer rejected 10",
+      "pass": true
+    },
+    {
+      "name": "missing/malformed Bearer rejected 11",
+      "pass": true
+    },
+    {
+      "name": "missing/malformed Bearer rejected 12",
+      "pass": true
+    },
+    {
+      "name": "invalid/project JWT or auth error 401",
+      "pass": true
+    },
+    {
+      "name": "invalid/project JWT or auth error 403",
+      "pass": true
+    },
+    {
+      "name": "invalid/project JWT or auth error 500",
+      "pass": true
+    },
+    {
+      "name": "unverified/nonGoogle/identity mismatch rejected 16",
+      "pass": true
+    },
+    {
+      "name": "unverified/nonGoogle/identity mismatch rejected 17",
+      "pass": true
+    },
+    {
+      "name": "unverified/nonGoogle/identity mismatch rejected 18",
+      "pass": true
+    },
+    {
+      "name": "invalid/bounded body 19",
+      "pass": true
+    },
+    {
+      "name": "invalid/bounded body 20",
+      "pass": true
+    },
+    {
+      "name": "invalid/bounded body 21",
+      "pass": true
+    },
+    {
+      "name": "invalid/bounded body 22",
+      "pass": true
+    },
+    {
+      "name": "invalid/bounded body 23",
+      "pass": true
+    },
+    {
+      "name": "missing config fails safely GOOGLE_OAUTH_CLIENT_ID",
+      "pass": true
+    },
+    {
+      "name": "missing config fails safely GOOGLE_OAUTH_CLIENT_SECRET",
+      "pass": true
+    },
+    {
+      "name": "missing config fails safely SUPABASE_URL",
+      "pass": true
+    },
+    {
+      "name": "missing config fails safely SUPABASE_ANON_KEY",
+      "pass": true
+    },
+    {
+      "name": "Google token failure 400",
+      "pass": true
+    },
+    {
+      "name": "Google token failure 401",
+      "pass": true
+    },
+    {
+      "name": "Google token failure 429",
+      "pass": true
+    },
+    {
+      "name": "Google token failure 500",
+      "pass": true
+    },
+    {
+      "name": "invalid grant/account/permission/provider response 32",
+      "pass": true
+    },
+    {
+      "name": "invalid grant/account/permission/provider response 33",
+      "pass": true
+    },
+    {
+      "name": "invalid grant/account/permission/provider response 34",
+      "pass": true
+    },
+    {
+      "name": "invalid grant/account/permission/provider response 35",
+      "pass": true
+    },
+    {
+      "name": "invalid grant/account/permission/provider response 36",
+      "pass": true
+    },
+    {
+      "name": "network/raw exception sanitized",
+      "pass": true
+    },
+    {
+      "name": "function does not use service role or DB",
+      "pass": true
+    }
+  ],
+  "scope": "Exact Edge Function entry in Node VM with Deno/fetch/env mocks, real Request/Response. Not deployed Deno/Google."
+}

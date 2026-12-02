@@ -1,0 +1,43 @@
+{
+  "version": "3.5.707",
+  "pass": 9,
+  "fail": 0,
+  "tests": [
+    {
+      "name": "en only paused help changed",
+      "pass": true
+    },
+    {
+      "name": "en same keys",
+      "pass": true
+    },
+    {
+      "name": "en interpolation retained",
+      "pass": true
+    },
+    {
+      "name": "vi only paused help changed",
+      "pass": true
+    },
+    {
+      "name": "vi same keys",
+      "pass": true
+    },
+    {
+      "name": "vi interpolation retained",
+      "pass": true
+    },
+    {
+      "name": "ko only paused help changed",
+      "pass": true
+    },
+    {
+      "name": "ko same keys",
+      "pass": true
+    },
+    {
+      "name": "ko interpolation retained",
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "artifact": "Keepit-Admin-demo-v4.html",
+  "bytes": 140525,
+  "sha256": "16a45c03257e4ce7ff1769dbc61d868aea14dcbe9c89e0259bf930503657dbbb",
+  "syntax": "node --check PASS",
+  "browser_validation": {
+    "pass": 246,
+    "fail": 0,
+    "runtime_errors": [],
+    "audit_seven_columns_no_horizontal_scroll_widths": [
+      1568,
+      1512,
+      1440,
+      1366,
+      1280,
+      1024
+    ],
+    "responsive_widths": [
+      1512,
+      390,
+      844
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "tested": [
+      "Existing quotas, paid entitlements, grant/revoke, price simulation, draft/publish, historical payments and reports",
+      "Rich intersecting user filters, retained explicit selection, filtered CSV",
+      "Campaign preview, multiple audience scopes, dedup, skip reasons, partial failure retry, idempotence, unclaimed-only revoke",
+      "Claimed gift with separate API budget, paid Ultra gift starts at existing entitlement end",
+      "Seven separate audit columns, append-only corrections, filtering and exports",
+      "Reload persistence, v3 migration, interrupted campaign resume",
+      "API sample values preserved; costs, budget and alert inputs disabled; no save action",
+      "Invitation, MFA and session-revocation actions disabled; admin role demo retained",
+      "Gift cooldown starts at successful claim; expired or revoked unclaimed gifts do not consume cooldown; verified email and no perpetual Ultra checks",
+      "Gift revocation requires a new reason and only affects unclaimed gifts"
+    ]
+  },
+  "scope": "Single offline HTML demo; no production changes, no backend/email/payment/MFA integrations",
+  "revision_note": "Same single HTML updated in place: visible demo values with unavailable integrations disabled; approved gift rules."
+}

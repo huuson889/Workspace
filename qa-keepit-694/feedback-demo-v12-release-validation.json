@@ -1,0 +1,12 @@
+{
+  "artifact": "Keepit-Feedback-demo-v12.html",
+  "sha256": "edf7c0ad791057aef07e3b9ae2b3089916b4fce5ffa6d056b89da3035def37be",
+  "unit": 101,
+  "browser": 212,
+  "total": 313,
+  "fail": 0,
+  "errors": [],
+  "change": "bugActual label: vi Kết quả lỗi hiện tại, en Current error result, ko 현재 오류 결과. Existing shared label automatically updates form, plain email and rich clipboard headings.",
+  "preserved": "Only labels and demo revision changed; CSS, glass, scroll controller and all function bodies unchanged from v11. No repeated performance benchmark needed/claimed. No extension/Admin/backend edits.",
+  "limits": "Standalone local QA; clipboard success mocked, Gmail navigation intercepted, native user device/paste/mail sending not tested."
+}

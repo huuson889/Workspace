@@ -1,0 +1,10 @@
+/* Local popup status only; no external fonts, images or network dependencies. */
+:root { color-scheme: light dark; background: Canvas; color: CanvasText; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: var(--auth-wait-bg, Canvas); color: var(--auth-wait-tx, CanvasText); font-family: system-ui, sans-serif; }
+main { width: 100%; max-width: 360px; display: grid; justify-items: center; gap: 16px; text-align: center; overflow-wrap: anywhere; }
+h1 { margin: 0; font-size: 18px; line-height: 1.5; font-weight: 600; }
+p { margin: 0; font-size: 14px; line-height: 1.5; opacity: .7; }
+.auth-wait-spinner { width: 26px; height: 26px; border: 3px solid color-mix(in srgb, currentColor 20%, transparent); border-top-color: currentColor; border-radius: 50%; animation: auth-wait-spin .8s linear infinite; }
+@keyframes auth-wait-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .auth-wait-spinner { animation: none; } }

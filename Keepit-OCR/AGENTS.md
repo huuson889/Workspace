@@ -77,7 +77,7 @@
 
 ## 5. Không được làm
 - Không commit khoá `.pem` ký CRX và không đưa khoá vào ZIP/CRX; nếu tạo CRX thì dùng `python3 scripts/build_release.py` và luôn ký bằng cùng một khoá để ID tiện ích không đổi.
-- Không sửa hoặc xóa ZIP version cũ. Ngoại lệ: watcher được phép thay thế ZIP của version hiện hành sau mỗi đợt lưu trong repo để Claude nhận được nội dung mới; giữ nguyên version.
+- Theo chỉ thị mới nhất của người dùng: workspace local luôn chỉ giữ MỘT ZIP Keepit mới nhất. Kiểm tra ZIP mới hợp lệ (CRC/manifest/nội dung) trước khi xóa ZIP cũ để tránh vượt ngân sách lưu trữ; không tích lũy bản sao/archive ZIP trong workspace. Quy tắc này ưu tiên hơn yêu cầu giữ ZIP cũ hoặc chờ remote bên dưới; không tự xóa source, uploads hay bản GitHub. Được cập nhật tài liệu trong ZIP hiện hành mà không đổi version khi chỉ dọn lưu trữ/quy trình, không thay runtime.
 - Không sửa thư mục nguồn khi có zip mới đang được đồng bộ (chờ người dùng báo xong).
 - Không commit file tạm, file log, hay thư mục .git vào zip.
 
@@ -85,7 +85,7 @@
 Các quy tắc dưới đây **chỉ áp dụng khi tác nhân thực hiện là Arena.ai Agent** và ưu tiên hơn quy tắc chung nếu có mâu thuẫn:
 - Code Keepit app lưu ở: `Workspace/Keep-it`
 - Code Keepit app thử nghiệm lưu ở: `Workspace/Keepit-Check`
-- File uploads lưu ở `Workspace/Upload`
+- Tệp mẫu người dùng ở **`Uploads`** (có s): https://github.com/huuson889/Workspace/tree/main/Uploads — repo https://github.com/huuson889/Workspace, branch `main`. Tra link này trước khi yêu cầu tải lại; bản local có thể thiếu thư mục. Chỉ đọc public không suy ra quyền ghi/push.
 - File zip đóng gói Keepit test app lưu ở: `Workspace/Keepit-Check-Zip`
 - File zip demo lưu ở: `Workspace/Keepit-Demo-Zip`
 

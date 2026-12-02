@@ -1,0 +1,121 @@
+{
+  "version": "3.5.731",
+  "pass": 27,
+  "fail": 0,
+  "tests": [
+    {
+      "name": "cold concurrent metadata readers share one account and one policy RPC",
+      "pass": true
+    },
+    {
+      "name": "one hundred display reads within cache window add zero RPCs",
+      "pass": true
+    },
+    {
+      "name": "display metadata remains cached at 4 minutes 59 seconds",
+      "pass": true
+    },
+    {
+      "name": "expired five minute caches revalidate once for concurrent readers",
+      "pass": true
+    },
+    {
+      "name": "manual refresh bypasses both display caches without duplicate account lookup",
+      "pass": true
+    },
+    {
+      "name": "known entitlement expiry shortens next UI refresh below cache TTL",
+      "pass": true
+    },
+    {
+      "name": "expired cached paid entitlement is never returned as current",
+      "pass": true
+    },
+    {
+      "name": "actual sync authorization ignores paid display cache after server downgrade",
+      "pass": true
+    },
+    {
+      "name": "offline actual sync cannot reuse cached paid rights",
+      "pass": true
+    },
+    {
+      "name": "offline OCR admission still calls trusted reservation and fails closed",
+      "pass": true
+    },
+    {
+      "name": "offline online translation still calls proxy and fails closed",
+      "pass": true
+    },
+    {
+      "name": "failed account metadata lookup backs off passive reads without inventing Free or paid",
+      "pass": true
+    },
+    {
+      "name": "explicit refresh bypasses passive failure backoff",
+      "pass": true
+    },
+    {
+      "name": "account switch invalidates shared display cache",
+      "pass": true
+    },
+    {
+      "name": "logout causes no account RPC and exposes no previous entitlement",
+      "pass": true
+    },
+    {
+      "name": "disabled cached policy is rechecked before any local bypass after activation",
+      "pass": true
+    },
+    {
+      "name": "visible account surface schedules one five minute timer, not thirty second polling",
+      "pass": true
+    },
+    {
+      "name": "known expiry schedules an earlier refresh",
+      "pass": true
+    },
+    {
+      "name": "hidden documents or closed settings/menu schedule no account wakeups",
+      "pass": true
+    },
+    {
+      "name": "closed settings still get one known-expiry refresh for the visible dashboard badge",
+      "pass": true
+    },
+    {
+      "name": "offline account display schedules no network timer",
+      "pass": true
+    },
+    {
+      "name": "one hundred same-page refresh callers coalesce into one load",
+      "pass": true
+    },
+    {
+      "name": "account switch during in-flight UI refresh queues a fresh account load",
+      "pass": true
+    },
+    {
+      "name": "paused Free scheduler checks rights at most once per five minutes",
+      "pass": true
+    },
+    {
+      "name": "paused scheduler cooldown survives worker restart through existing state storage",
+      "pass": true
+    },
+    {
+      "name": "after cooldown upgrade can resume only previously enabled automatic sync",
+      "pass": true
+    },
+    {
+      "name": "an OFF automatic preference is never enabled by foreground checks",
+      "pass": true
+    }
+  ],
+  "measured": {
+    "display_100_reads_initial_RPCS": 2,
+    "cached_additional_RPCS": 0,
+    "metadata_TTL_ms": 300000
+  },
+  "environment": "Exact production factories and extracted production UI scheduler/foreground code in VM with synthetic clock/Auth/RPC; no hosted cost or native proof."
+}

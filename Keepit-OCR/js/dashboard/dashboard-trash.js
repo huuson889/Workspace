@@ -4,7 +4,7 @@
    the "coming soon" chip. */
 (() => {
   'use strict';
-  const DB_NAME = 'keepit-documents';  // v3.5.480: không giữ version ở đây — chỉ mở đúng version đang có
+  const DocumentStore = globalThis.KeepitDocumentsStore;
   const RETAIN_DAYS = 30, DAY = 86400000;
   const $ = id => document.getElementById(id);
   const t = (key, vars) => globalThis.LHN_LANGUAGES?.t?.(key, vars) ?? key;
@@ -40,89 +40,8 @@
   const PAGE_PREFIX = 'page:';
   const pageKeyOf = item => String(item?.url || '');
 
-  /* Never create the documents database from here: opening it with a version would make
-     the library's own upgrade never run and leave it without object stores. */
-  const openDb = version => new Promise((resolve, reject) => {
-    const request = version ? indexedDB.open(DB_NAME, version) : indexedDB.open(DB_NAME);
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-    request.onblocked = () => reject(new Error('documentsDatabaseBlocked'));
-  });
-  async function openExisting() {
-    try {
-      if (typeof indexedDB.databases === 'function') {
-        const list = await indexedDB.databases();
-        if (!list.some(entry => entry.name === DB_NAME)) return null;
-      }
-    } catch { /* fall through to the version check */ }
-    const db = await openDb();
-    if (!db.objectStoreNames.contains('meta')) { db.close(); return null; }
-    return db;
-  }
-  const readAll = (db, store) => new Promise((resolve, reject) => {
-    const request = db.transaction([store]).objectStore(store).getAll();
-    request.onsuccess = () => resolve(request.result || []);
-    request.onerror = () => reject(request.error);
-  });
-  function removeForever(id) {
-    return openDb().then(db => new Promise((resolve, reject) => {
-      if (!db.objectStoreNames.contains('meta')) { db.close(); resolve(); return; }
-      const tx = db.transaction(['meta', 'files', 'translations'], 'readwrite');
-      tx.objectStore('meta').delete(id);
-      tx.objectStore('files').delete(id);
-      const keys = tx.objectStore('translations').index('document').getAllKeys(id);
-      keys.onsuccess = () => { for (const key of keys.result || []) tx.objectStore('translations').delete(key); };
-      tx.oncomplete = () => { db.close(); resolve(); };
-      tx.onerror = tx.onabort = () => { db.close(); reject(tx.error); };
-    }));
-  }
-  /* "Delete forever" is still undoable while the toast lives: the record (and the file
-     blob) is read before the delete and written back if the user undoes it. */
-  const readOne = (db, store, pick) => new Promise((resolve, reject) => {
-    const request = pick(db.transaction([store]).objectStore(store));
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-  async function snapshotDocument(id) {
-    const db = await openExisting();
-    if (!db) return null;
-    try {
-      if (!db.objectStoreNames.contains('meta')) return null;
-      const meta = await readOne(db, 'meta', store => store.get(id));
-      if (!meta) return null;
-      const file = db.objectStoreNames.contains('files') ? await readOne(db, 'files', store => store.get(id)) : null;
-      const translations = db.objectStoreNames.contains('translations') ? await readOne(db, 'translations', store => store.index('document').getAll(id)) : [];
-      return { meta, file, translations: translations || [] };
-    } catch { return null; } finally { db.close(); }
-  }
-  async function restoreDocument(snapshot) {
-    if (!snapshot?.meta) return;
-    const db = await openExisting();
-    if (!db) return;
-    try {
-      const names = ['meta', ...(snapshot.file ? ['files'] : []), ...(snapshot.translations.length ? ['translations'] : [])]
-        .filter(name => db.objectStoreNames.contains(name));
-      await new Promise((resolve, reject) => {
-        const tx = db.transaction(names, 'readwrite');
-        tx.objectStore('meta').put(snapshot.meta);
-        if (snapshot.file) tx.objectStore('files').put(snapshot.file);
-        for (const item of snapshot.translations || []) tx.objectStore('translations').put(item);
-        tx.oncomplete = () => resolve();
-        tx.onerror = tx.onabort = () => reject(tx.error);
-      });
-    } finally { db.close(); }
-  }
-  function restoreRecord(id) {
-    return openDb().then(db => new Promise((resolve, reject) => {
-      if (!db.objectStoreNames.contains('meta')) { db.close(); resolve(); return; }
-      const tx = db.transaction(['meta'], 'readwrite');
-      const store = tx.objectStore('meta');
-      const record = store.get(id);
-      record.onsuccess = () => { if (record.result) store.put({ ...record.result, deletedAt: null }); };
-      tx.oncomplete = () => { db.close(); resolve(); };
-      tx.onerror = tx.onabort = () => { db.close(); reject(tx.error); };
-    }));
-  }
+  // Library and Trash share the same storage owner; no separate delete/Undo schema.
+  const restoreRecord = id => DocumentStore.restore(id);
 
   const fmtSize = bytes => {
     const value = Number(bytes) || 0;
@@ -145,11 +64,7 @@
   const escapeHtml = value => String(value).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
 
   async function loadDocuments() {
-    const db = await openExisting();
-    if (!db) return [];
-    const metas = await readAll(db, 'meta');
-    db.close();
-    return metas
+    return (await DocumentStore.allExisting())
       .filter(meta => Number(meta.deletedAt) > 0)
       .map(meta => ({ ...meta, kind:'document' }));
   }
@@ -166,14 +81,13 @@
   const emptyIndex = () => ({ version:1, updatedAt:0, legacyMigrationComplete:true, sessions:[] });
   async function readDictationIndex() {
     try {
-      const data = await browser.storage.local.get(DICTATION_KEY);
+      const data = await LHN_LOCAL_DATA.get(DICTATION_KEY);
       const raw = data?.[DICTATION_KEY];
       return raw && Array.isArray(raw.sessions) ? { ...emptyIndex(), ...raw, sessions:raw.sessions } : emptyIndex();
     } catch { return emptyIndex(); }
   }
-  async function writeDictationSessions(sessions) {
-    const index = await readDictationIndex();
-    await browser.storage.local.set({ [DICTATION_KEY]: { ...index, version:index.version || 1, legacyMigrationComplete:true, updatedAt:Date.now(), sessions } });
+  async function writeDictationSessions(sessions, index) {
+    await LHN_LOCAL_DATA.set({ [DICTATION_KEY]: { ...index, version:index.version || 1, legacyMigrationComplete:true, updatedAt:Date.now(), sessions } }, { [DICTATION_KEY]:index }, { removeSessions:true });
   }
   async function loadDictation() {
     const index = await readDictationIndex();
@@ -198,7 +112,7 @@
       count += 1;
       return { ...session, deletedAt:0 };
     });
-    if (count) await writeDictationSessions(sessions);
+    if (count) await writeDictationSessions(sessions, index);
     return count;
   }
   async function purgeDictation(ids) {
@@ -206,13 +120,13 @@
     const want = new Set(ids.map(id => id.slice('dictation:'.length)));
     const index = await readDictationIndex();
     const keep = index.sessions.filter(session => !want.has(String(session.sessionId || `${session.sourceType}:${session.sourceId}`)));
-    if (keep.length !== index.sessions.length) await writeDictationSessions(keep);
+    if (keep.length !== index.sessions.length) await writeDictationSessions(keep, index);
   }
   async function sweepDictation() {
     const index = await readDictationIndex();
     const now = Date.now();
     const keep = index.sessions.filter(session => !(Number(session.deletedAt) > 0 && Number(session.deletedAt) + RETAIN_DAYS * DAY <= now));
-    if (keep.length !== index.sessions.length) await writeDictationSessions(keep);
+    if (keep.length !== index.sessions.length) await writeDictationSessions(keep, index);
     return index.sessions.length - keep.length;
   }
 
@@ -226,24 +140,19 @@
   }
   const itemById = id => itemsCache.find(item => item.id === id) || null;
   async function purgeExpired() {
-    const db = await openExisting();
-    if (!db) {
-      let notesOnly = 0;
-      try { notesOnly = Number((await LHN_MESSAGING.sendMessage({ type:'TRASH_NOTES_SWEEP' }))?.purged) || 0; } catch { /* keep going */ }
-      try { notesOnly += await sweepDictation(); } catch { /* keep going */ }
-      return notesOnly;
+    const cutoff = Date.now() - RETAIN_DAYS * DAY;
+    const metas = await DocumentStore.allExisting();
+    let documents = 0;
+    for (const meta of metas) {
+      if (!(Number(meta.deletedAt) > 0) || Number(meta.deletedAt) > cutoff) continue;
+      // Recheck inside the delete transaction: another tab may have restored it.
+      try { if (await DocumentStore.purge(meta.id, { expiredBefore:cutoff })) documents++; } catch { /* keep the other records */ }
     }
-    const metas = await readAll(db, 'meta');
-    db.close();
-    const now = Date.now();
-    const dead = metas.filter(meta => Number(meta.deletedAt) > 0 && Number(meta.deletedAt) + RETAIN_DAYS * DAY <= now);
-    for (const meta of dead) { try { await removeForever(meta.id); } catch { /* keep going */ } }
     let notes = 0;
-    try { notes = Number((await LHN_MESSAGING.sendMessage({ type:'TRASH_NOTES_SWEEP' }))?.purged) || 0; }
-    catch { /* annotations store unavailable: keep the documents result */ }
+    try { notes = Number((await LHN_MESSAGING.sendMessage({ type:'TRASH_NOTES_SWEEP' }))?.purged) || 0; } catch { /* keep documents result */ }
     let dictation = 0;
     try { dictation = await sweepDictation(); } catch { /* keep the rest */ }
-    return dead.length + notes + dictation;
+    return documents + notes + dictation;
   }
   function refreshDocumentsFrame() {
     const frame = $('dashboardDocumentsFrame');
@@ -723,17 +632,18 @@
   async function restoreItems(rawIds) {
     const ids = expandIds(rawIds);
     const { noteIds, documentIds, dictationIds } = splitKinds(ids);
-    for (const id of documentIds) { try { await restoreRecord(id); } catch { /* keep going */ } }
+    let documentFailures = 0;
+    for (const id of documentIds) { try { if (!await restoreRecord(id)) documentFailures++; } catch { documentFailures++; } }
     await restoreNotes(noteIds);
     try { await restoreDictation(dictationIds); } catch { /* keep going */ }
     for (const id of ids) selected.delete(id);
     if (documentIds.length) refreshDocumentsFrame();
     await readQuota();
     await render();
-    globalThis.toast?.(t('trashRestoreDone', { count: ids.length }));
+    globalThis.toast?.(t(documentFailures ? 'docs_storageFailed' : 'trashRestoreDone', { count: ids.length - documentFailures }));
   }
-  /* Everything that is about to be deleted forever is kept in memory until the toast with
-     Undo disappears, so the undo can put the very same rows (ids included) back. */
+  /* Document payloads are captured by the delete transaction, not from the list cache.
+     Background journals the payload and owned annotations before deleting either. */
   async function purgeForever(rawIds) {
     const ids = expandIds(rawIds);
     const { noteIds, documentIds, dictationIds } = splitKinds(ids);
@@ -746,34 +656,52 @@
         if (want.has(sessionId)) dictations.push({ ...session });
       }
     }
-    for (const id of documentIds) {
-      try { const snapshot = await snapshotDocument(id); if (snapshot) documents.push(snapshot); } catch { /* keep going */ }
+    let documentFailures = 0;
+    if (documentIds.length) {
+      try {
+        const result = await DocumentStore.purgeMany(documentIds, { snapshot:true });
+        documents.push(...result.tokens); documentFailures = result.failed;
+      } catch { documentFailures = documentIds.length; }
     }
     for (const id of noteIds) { const item = itemById(id); if (item) { const { kind, expires, ...record } = item; notes.push(record); } }
-    for (const id of documentIds) { try { await removeForever(id); } catch { /* keep going */ } }
     await purgeNotes(noteIds);
     try { await purgeDictation(dictationIds); } catch { /* keep going */ }
     for (const id of ids) selected.delete(id);
     if (documentIds.length) refreshDocumentsFrame();
     await readQuota();
     await render();
+    let undoRunning = false, undoExpired = false;
     const undo = async () => {
-      for (const snapshot of documents) { try { await restoreDocument(snapshot); } catch { /* keep going */ } }
+      if (undoRunning || undoExpired) return;
+      undoRunning = true;
+      let failures = 0;
+      for (const snapshot of documents) {
+        try { if (!await DocumentStore.restoreSnapshot(snapshot)) failures++; } catch { failures++; }
+      }
       if (notes.length) {
         try { await LHN_MESSAGING.sendMessage({ type:'TRASH_NOTES_INSERT', items:notes }); } catch { /* keep going */ }
       }
       if (dictations.length) {
         try {
           const index = await readDictationIndex();
-          await writeDictationSessions([...index.sessions, ...dictations]);
+          await writeDictationSessions([...index.sessions, ...dictations], index);
         } catch { /* keep going */ }
       }
       if (documentIds.length) refreshDocumentsFrame();
       await readQuota();
       await render();
-      globalThis.toast?.(t('trashPurgeUndone'));
+      documents.length = 0; notes.length = 0; dictations.length = 0;
+      globalThis.toast?.(t(failures ? 'docs_storageFailed' : 'trashPurgeUndone'));
     };
-    if (ids.length && globalThis.toast) globalThis.toast(t('trashPurgeDone', { count:ids.length }), { label:t('trashUndo'), run:undo });
+    const count = ids.length - documentIds.length + documents.length;
+    const expiresAt = documents.length ? Math.min(...documents.map(token => token.undoUntil)) : Date.now() + 6000;
+    // Tokens, not Blob/OCR payloads, cross the runtime boundary.
+    setTimeout(() => {
+      undoExpired = true;
+      if (!undoRunning) { documents.length = 0; notes.length = 0; dictations.length = 0; }
+    }, Math.max(0, expiresAt - Date.now()));
+    if (count && globalThis.toast) globalThis.toast(t(documentFailures ? 'docs_storageFailed' : 'trashPurgeDone', { count }), { label:t('trashUndo'), run:undo, expiresAt });
+    else if (documentFailures) globalThis.toast?.(t('docs_storageFailed'));
   }
   async function purgeItems(rawIds) {
     const ids = expandIds(rawIds);

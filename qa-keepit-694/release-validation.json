@@ -1,0 +1,117 @@
+{
+  "version": "3.5.731",
+  "previous": "3.5.730",
+  "admin": "0.2.9",
+  "migration": "005_manual_plan_security.sql",
+  "date": "2026-11-26",
+  "changed": [
+    "PROJECT.md",
+    "README.md",
+    "docs/changelog/v3.5.md",
+    "docs/drive-sync.md",
+    "docs/modules/background.md",
+    "docs/modules/dashboard.md",
+    "docs/supabase/USAGE_ENFORCEMENT.md",
+    "docs/supabase/usage-service.ts",
+    "js/background/auth.js",
+    "js/background/drive-auto-sync.js",
+    "js/background/usage-limits.js",
+    "js/core/languages.js",
+    "js/dashboard/dashboard.js",
+    "js/dashboard/drive-sync.js",
+    "js/shared/profile-menu.js",
+    "manifest.json"
+  ],
+  "entries": 463,
+  "CRC_manifest_fullbytes": "PASS",
+  "tests": {
+    "cost": {
+      "pass": 27,
+      "fail": 0,
+      "errors": []
+    },
+    "account": {
+      "pass": 26,
+      "fail": 0,
+      "errors": []
+    },
+    "enforcement-controller": {
+      "pass": 25,
+      "fail": 0,
+      "errors": []
+    },
+    "auto-scheduler": {
+      "pass": 142,
+      "fail": 0,
+      "errors": []
+    },
+    "enforcement-ui": {
+      "pass": 53,
+      "fail": 0,
+      "errors": []
+    },
+    "profile-ui": {
+      "pass": 240,
+      "fail": 0,
+      "errors": []
+    },
+    "split-auth": {
+      "pass": 111,
+      "fail": 0,
+      "errors": []
+    },
+    "split-auth-mobile": {
+      "pass": 111,
+      "fail": 0,
+      "errors": []
+    },
+    "enforcement-edge": {
+      "pass": 16,
+      "fail": 0,
+      "errors": []
+    },
+    "enforcement-sql": {
+      "pass": 28,
+      "fail": 0,
+      "errors": []
+    },
+    "security005": {
+      "pass": 27,
+      "fail": 0,
+      "errors": []
+    }
+  },
+  "total_pass": 806,
+  "admin_tests": {
+    "database": 77,
+    "unit": 51,
+    "browser": 605,
+    "total": 733,
+    "fail": 0,
+    "errors": []
+  },
+  "combined_pass": 1539,
+  "fail": 0,
+  "syntax_files": 117,
+  "admin_syntax_files": 19,
+  "runtime_scope": "Server-verified snapshot restricts actual Auto/originals config before badge; Free OFF/locked, Pro data-only/originals OFF, upgrade no old ON restore. Local PLAN_CHANGED notification to reread cache, no server Realtime. Manual replacement/Free, old RPC and stale replay/revoke guarded; paid/trial/claimed gifts preserved. Online account rate60/min+12held; Edge/body/state/timeouts and auth labels. No manifest ID/permissions, layout/CSS or Drive protocol changes.",
+  "hosted_status": "PREPARED ONLY: user must apply005 once, deploy keepit-usage, upload Admin009 and update extension731. No agent hosted SQL/deploy/account changes, no new secrets, no004 rerun/activation/bootstrap.",
+  "native_acceptance": "No unpacked1512/390lightdark+4x screenshots, hostedJWT/gateway/provider/multiple DB-session race or immediate revoked-token proof. HTTP/mock Auth/SQLWASM is not hosted or native proof. Local OCR/PDF/direct user Drive is not DRM.",
+  "artifacts": {
+    "extension": {
+      "path": "/home/user/Workspace/Keepit-OCR-Zip/Keepit - Optimize Test-v3.5.731.zip",
+      "bytes": 23145494,
+      "sha256": "8c5eb781fbc7f5c8db9bf755edfdc54b107fbbc970699aca45a49a5bbebd99e1"
+    },
+    "admin": {
+      "path": "/home/user/Keepit-Admin-Web-v0.2.9.zip",
+      "bytes": 106434,
+      "sha256": "cb0124d829d8576659cff319a2433c06eb80a62b4faedcc2e358a25683403f12"
+    },
+    "backend": {
+      "path": "/home/user/Keepit-Backend-Security-005.zip",
+      "bytes": 9443,
+      "sha256": "85054d43767c5d6e5aef06eb1c0e2972cbf6d5d425a059cb0806f10a212f49e7"
+    }
+  }
+}

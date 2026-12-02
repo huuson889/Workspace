@@ -1,0 +1,31 @@
+{
+  "artifact": "Keepit-Feedback-demo-v10.html",
+  "sha256": "d4c37e39966ffaadbbc1c1b307fe567c5db14a02c6643384696f7cb4fd1aa39d",
+  "unit": 92,
+  "browser": 186,
+  "total": 278,
+  "fail": 0,
+  "errors": [],
+  "changes": [
+    "Demo-only nativeScroll opt-in on existing sheet controller: no global wheel/touchmove blocking listeners for these dialogs; touch drag retained on header and original grip; background locked via modal/body overflow + overscroll containment",
+    "Scrollable content separated into compositor layer, default browser scroll behavior retained; material geometry and scrollbars unchanged",
+    "Immediate busy label; confirmation check/state and top-layer toast for rich success / plain-only copy; explicit failure state for manual fallback; 5s feedback reset; repeated copy requests blocked while pending",
+    "vi/en/ko labels and reduced-motion behavior"
+  ],
+  "actual_browser_input": {
+    "desktop": {
+      "wheelEvents": 3,
+      "cancelled": 0,
+      "scrollTop": 424,
+      "backgroundScroll": 0
+    },
+    "portrait": {
+      "cumulativeWheelEvents": 6,
+      "cancelled": 0,
+      "scrollTop": 50,
+      "backgroundScroll": 0
+    },
+    "success_feedback": "Inspected using mocked clipboard success: checkmark, label and toast visible in portrait sheet"
+  },
+  "limits": "Standalone demo only; no extension/Admin/backend changes. Embedded sheet-kit intentionally has opt-in modifications; source shared sheet-kit in extension untouched. No measured FPS/jank benchmark or user-device/native-phone smoothness proof. Synthetic touch tests do not prove native phone gestures. Clipboard successful paths tested with mocks/real MIME payloads, actual Gmail paste and mail sending not verified."
+}

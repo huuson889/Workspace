@@ -3,6 +3,11 @@
 // -l = chủ đề sáng, -d = chủ đề tối. css(selector) trả về khối biến để chèn trước CSS của từng giao diện.
 (() => {
   const TOKENS = Object.freeze({
+    "avatar-bg":"#7262df", "avatar-text":"#fff",
+    "drive-neutral-l":"#9294a0", "drive-neutral-d":"#a1a1aa",
+    "drive-ok-l":"#3a9b72", "drive-ok-d":"#4ade80",
+    "drive-warn-l":"#c58b2e", "drive-warn-d":"#fbbf24",
+    "drive-error-l":"#dc2626", "drive-error-d":"#f87171",
     "glass-l":"rgba(255,255,255,.78)",   // nền kính sáng (thanh, ☰, nút lên đầu trang, thanh/bảng Reader)
     "glass-d":"rgba(24,24,28,.78)",      // nền kính tối
     "blur":"blur(24px) saturate(1.6)",   // độ mờ kính (backdrop-filter)

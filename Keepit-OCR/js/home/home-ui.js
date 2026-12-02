@@ -145,11 +145,12 @@ ${V12CSS}${globalThis.LHN_THEME?.scrollbar || ""}`;
   }
   function openBm(b) { edit = false; location.href = full(b.url); }
   // ------------------------------------------------------------------ start page (Kiểu B)
-  let homeRoot = null, edit = false;
+  let homeRoot = null, edit = false, disposeProfile = null;
   const HOME_CSS = `:host{all:initial;display:block}
 .dev{position:relative;min-height:100vh;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;-webkit-font-smoothing:antialiased;--bh:92px;--gi:0px}
 .dev *{box-sizing:border-box}.dev svg{display:block}.dev button{font:inherit;color:inherit}
 .dev[data-o=l]{--bh:80px}
+.home-profile-row{display:flex;align-items:center;justify-content:space-between;gap:16px}.home-profile-row .top{margin:0}
 .hbh{padding-top:calc(14px + env(safe-area-inset-top,0px))}
 .semp{grid-column:1/-1;padding:14px;text-align:center;color:var(--mu);font-size:13px;border:1px dashed var(--bd);border-radius:18px}
 ${V12CSS}${globalThis.LHN_THEME?.scrollbar || ""}`;
@@ -180,7 +181,7 @@ ${V12CSS}${globalThis.LHN_THEME?.scrollbar || ""}`;
     const tipIco = ["sel", "lang", "search", "menu"];
     return `<div class="hb">
     <div class="hbh"><div class="in">
-      <div class="top"><span style="width:30px;height:30px;display:block">${LOGO}</span>Keepit</div>
+      <div class="home-profile-row"><div class="top"><span style="width:30px;height:30px;display:block">${LOGO}</span>Keepit</div>${globalThis.LHN_PROFILE_MENU.trigger()}</div>
       <div class="row"><div><h1>${esc(g)}</h1><p class="ask">${esc(L.ask)}</p></div>${searchPill()}</div>
     </div></div>
     <div class="bb">
@@ -206,7 +207,10 @@ ${V12CSS}${globalThis.LHN_THEME?.scrollbar || ""}`;
   }
   function renderHome() {
     if (!homeRoot) return;
-    const dev = homeDev(); dev.innerHTML = homeHTML(); document.title = "Keepit";
+    disposeProfile?.();
+    const dev = homeDev(); dev.innerHTML = homeHTML() + globalThis.LHN_PROFILE_MENU.markup(); document.title = "Keepit";
+    homeRoot.querySelector("#profileMenu").classList.add("is-header-menu");
+    disposeProfile = globalThis.LHN_PROFILE_MENU.attachHome(homeRoot, {t:key => LHN_LANGUAGES.t(key,{},lang()),notify:text => snack(text)});
     wireTiles();
     const tips = homeRoot.getElementById("tips"), dots = homeRoot.getElementById("dots");
     tips?.addEventListener("scroll", () => { const w = tips.firstElementChild?.offsetWidth || 1, i = Math.round(tips.scrollLeft / (w + 10)); [...dots.children].forEach((x, k) => x.classList.toggle("on", k === i)); }, { passive:true });
@@ -266,7 +270,7 @@ ${V12CSS}${globalThis.LHN_THEME?.scrollbar || ""}`;
     const box = document.getElementById("keepit-home"); if (!box || homeRoot) return;
     homeRoot = box.attachShadow({ mode:"closed" });
     box.dataset.ready = "1";
-    homeRoot.innerHTML = `<style>${HOME_CSS}</style><div class="dev"></div>`;
+    homeRoot.innerHTML = `<link rel="stylesheet" href="${API.runtime.getURL("css/shared/profile-menu.css")}"><style>${HOME_CSS}</style><div class="dev"></div>`;
     homeRoot.addEventListener("click", e => { if (performance.now() < bmEatUntil) { bmEatUntil = 0; e.stopPropagation(); e.preventDefault(); return; } onHomeClick(e); }, true);
     renderHome();
     addEventListener("resize", () => homeRoot && homeDev());

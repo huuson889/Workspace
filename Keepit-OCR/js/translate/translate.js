@@ -38,6 +38,8 @@ async function translateBilingual(text, targetLang) {
       const translated=chunks.map(chunk => `${chunk.text ? results[resultIndex++].translated : ""}${chunk.separator}`).join("");
       return { translated:leading+translated+trailing, detectedLang:results.find(result => result.detectedLang)?.detectedLang || "" };
     }
+    const proxied=await globalThis.KeepitEntitlements?.online('translate',text,targetLang);
+    if(proxied){await LHN_CACHE.saveBilingualTranslation(key,proxied);return proxied;}
     const engines = [
       async () => { const r = await bilingualFetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`); if (!r.ok) throw Error(); const d = await r.json(); const value = Array.isArray(d?.[0]) ? d[0].map(row => row?.[0] || "").join("") : ""; if (!value) throw Error(); return { translated:value, detectedLang:d?.[2] || "" }; },
       async () => { const r = await bilingualFetch(`https://translate.googleapis.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=${targetLang}&q=${encodeURIComponent(text)}`); if (!r.ok) throw Error(); const d = await r.json(); const value = Array.isArray(d) ? (typeof d[0] === "string" ? d[0] : Array.isArray(d[0]) ? d[0].map(row => Array.isArray(row) ? row[0] || "" : "").join("") : "") : d?.sentences?.map(s => s.trans).join(""); if (!value) throw Error(); return { translated:value }; },

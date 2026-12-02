@@ -1,0 +1,41 @@
+{
+  "artifact": "Keepit-Admin-Install-v0.2.1.sql",
+  "sha256": "a721f9e24ec1fbfafc346e57b04eb3269b2154c7f94290fc41e18163e00cd11f",
+  "pass": 8,
+  "fail": 0,
+  "tests": [
+    {
+      "name": "combined installer commits successfully with existing Drive schema",
+      "pass": true
+    },
+    {
+      "name": "Drive rows/ACL/RLS/functions plus Auth and existing pages unchanged",
+      "pass": true
+    },
+    {
+      "name": "installer does not grant any automatic admin membership",
+      "pass": true
+    },
+    {
+      "name": "second install is refused without modifying existing data",
+      "pass": true
+    },
+    {
+      "name": "authenticated user cannot access new private tables",
+      "pass": true
+    },
+    {
+      "name": "existing Drive service-role RPC access remains intact",
+      "pass": true
+    },
+    {
+      "name": "mid-install failure rolls back all new schema and public RPCs",
+      "pass": true
+    },
+    {
+      "name": "RPC name collision aborts before schema creation",
+      "pass": true
+    }
+  ],
+  "environment": "Local PostgreSQL WASM with actual existing Drive migration; no hosted SQL executed. No guarantee of hosted ACL/schema compatibility beyond local checks."
+}

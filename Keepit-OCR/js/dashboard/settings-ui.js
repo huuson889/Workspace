@@ -254,16 +254,19 @@
 
     // ---------- toast: "Reset done · Undo" / "Deleted · Undo" (5 s) and plain notes at the top (2.6 s) ----------
     const UNDO = (() => {
-      let el, timer, undo;
+      let el, timer, undo, frame, revision=0;
       const host = () => dialog()?.open ? dialog().querySelector(".settings-window") : document.body;
       function show(fn, key = "kpResetDone", text = "") {
         if (!el) { el = document.createElement("div"); el.className = "kp-toast"; el.setAttribute("role", "status"); el.innerHTML = '<span></span><button type="button"></button>'; el.querySelector("button").addEventListener("click", () => { const f = undo; hide(); f?.(); }); }
         if (el.parentElement !== host()) host().append(el);
         el.classList.toggle("is-page", host() === document.body); el.classList.toggle("is-note", !fn); el.classList.toggle("is-top", !fn);
         el.querySelector("span").textContent = text || t(key); el.querySelector("button").textContent = t("kpUndo"); el.querySelector("button").hidden = !fn;
-        undo = fn; clearTimeout(timer); el.classList.remove("is-on"); el.offsetWidth; requestAnimationFrame(() => el.classList.add("is-on")); timer = setTimeout(hide, fn ? 5000 : 2600);
+        undo = fn; clearTimeout(timer); cancelAnimationFrame(frame);const ticket=++revision,expires=Date.now()+(fn?5000:2600);
+        el.classList.remove("is-on"); el.offsetWidth;
+        frame=requestAnimationFrame(()=>{if(ticket===revision&&Date.now()<expires)el.classList.add("is-on");});
+        timer=setTimeout(hide,fn?5000:2600);
       }
-      function hide() { clearTimeout(timer); undo = null; el?.classList.remove("is-on"); }
+      function hide() { revision++;cancelAnimationFrame(frame);clearTimeout(timer); undo = null; el?.classList.remove("is-on"); }
       dialog()?.addEventListener("close", () => { if (undo) hide(); });
       return { show, hide, note:text => show(null, null, text) };
     })();
@@ -316,15 +319,12 @@
 
     // ---------- plan badge on the profile card: Free (shield) · Pro (bolt) · Ultra (crown) ----------
     const PLAN = (() => {
-      const shield = $("settingsProfilePlan")?.querySelector("svg")?.outerHTML || "";
-      const bolt = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.2 2.3a.6.6 0 0 1 1.05.5L12.9 10h6.3a.6.6 0 0 1 .46.98l-8.86 10.7a.6.6 0 0 1-1.05-.5L11.1 14H4.8a.6.6 0 0 1-.46-.98z"/></svg>';
-      const crown = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.6 7.4a.8.8 0 0 1 1.26-.83l4.3 3.3 3.15-5.3a.8.8 0 0 1 1.38 0l3.15 5.3 4.3-3.3a.8.8 0 0 1 1.26.83l-2.1 10.1a1.2 1.2 0 0 1-1.18.95H5.88a1.2 1.2 0 0 1-1.18-.95z"/></svg>';
-      const PLANS = { free:["usagePlanFree", shield], trial:["usagePlanTrial", bolt], keyA:["usagePlanKeyA", bolt], keyB:["usagePlanKeyB", crown] };
       const current = { id: "free" };
       function set(id) {
-        id = PLANS[id] ? id : "free";
+        const badge = LHN_PROFILE_MENU.plan(id,t);
+        id = badge.id;
         current.id = id;
-        const [key, svg] = PLANS[id];
+        const {key,svg} = badge;
         const label = escapeHtml(t(key));
         const b = $("settingsProfilePlan");
         if (b) { b.dataset.plan = id; const card = b.closest(".settings-window-profile"); if (card) card.dataset.plan = id;
@@ -672,6 +672,7 @@
   function drive(hooks = {}) {
     const $ = id => document.getElementById(id), panel = document.querySelector('[data-settings-panel="backup"]'), settings = $("dashboardSettingsDialog"), modal = $("settingsDriveDemoDialog"), auth = $("profileAuthDialog"), review = $("settingsFlowReview");
     if (!panel || !modal || !review) return null;
+    if (hooks.authOnly) return globalThis.KeepitDriveControls.create(hooks);
     const lang = () => ["vi", "en", "ko"].includes(document.documentElement.lang) ? document.documentElement.lang : "en";
     const t = (key, vars = {}) => globalThis.LHN_LANGUAGES.t(key, vars, lang());
     const esc = value => String(value || "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -798,7 +799,9 @@
   globalThis.LHN_SETTINGS_PREVIEWS = Object.freeze({
     init(kit) { dictionary(); ai = askAI(); wc = wordClass(kit); drivePreview = drive(kit.drive); },
     sync() { dictRender?.(); ai?.sync(); wc?.sync(); drivePreview?.sync(); },
+    updateDrivePolicy:rights=>drivePreview?.updatePolicy?.(rights),
     authenticated:(profile,provider)=>drivePreview?.authenticated(profile,provider),
+    afterLogin:profileId=>drivePreview?.afterLogin?.(profileId), cancelLoginDefaults:()=>drivePreview?.cancelLoginDefaults?.(),
     googleDemo:()=>drivePreview?.google(), signOutDemo:()=>drivePreview?.signOut(), syncDemo:()=>drivePreview?.runFromMenu(),
     accountExists:value=>drivePreview?.accountExists(value) || globalThis.LHN_AUTH_POPUP.accountExists(value),
     checkAccount:(...args)=>drivePreview?.checkAccount(...args) || globalThis.LHN_AUTH_POPUP.check(...args),

@@ -1,0 +1,576 @@
+{
+  "version": "3.5.731",
+  "pass": 142,
+  "fail": 0,
+  "tests": [
+    {
+      "name": "default off creates no alarm",
+      "pass": true
+    },
+    {
+      "name": "default off has no transport",
+      "pass": true
+    },
+    {
+      "name": "default off status",
+      "pass": true
+    },
+    {
+      "name": "forged sender denied",
+      "pass": true
+    },
+    {
+      "name": "web sender denied",
+      "pass": true
+    },
+    {
+      "name": "malformed toggle rejected",
+      "pass": true
+    },
+    {
+      "name": "no implicit adoption",
+      "pass": true
+    },
+    {
+      "name": "rejected grant no network",
+      "pass": true
+    },
+    {
+      "name": "originals need previous explicit consent",
+      "pass": true
+    },
+    {
+      "name": "enable bound account succeeds",
+      "pass": true
+    },
+    {
+      "name": "enable performs no transfer",
+      "pass": true
+    },
+    {
+      "name": "two durable alarms",
+      "pass": true
+    },
+    {
+      "name": "quiet delay thirty seconds",
+      "pass": true
+    },
+    {
+      "name": "not due cannot transfer",
+      "pass": true
+    },
+    {
+      "name": "typing max wait bounded two minutes",
+      "pass": true
+    },
+    {
+      "name": "one coalesced transfer",
+      "pass": true
+    },
+    {
+      "name": "success timestamp persisted",
+      "pass": true
+    },
+    {
+      "name": "next remote poll two minutes",
+      "pass": true
+    },
+    {
+      "name": "periodic alarm follows two minute period",
+      "pass": true
+    },
+    {
+      "name": "no confirm true passed",
+      "pass": true
+    },
+    {
+      "name": "single flight while edits arrive",
+      "pass": true
+    },
+    {
+      "name": "edit during flight queues another batch",
+      "pass": true
+    },
+    {
+      "name": "network retry 0",
+      "pass": true
+    },
+    {
+      "name": "backoff bounded 0",
+      "pass": true
+    },
+    {
+      "name": "edit cannot bypass backoff 0",
+      "pass": true
+    },
+    {
+      "name": "network retry 1",
+      "pass": true
+    },
+    {
+      "name": "backoff bounded 1",
+      "pass": true
+    },
+    {
+      "name": "edit cannot bypass backoff 1",
+      "pass": true
+    },
+    {
+      "name": "network retry 2",
+      "pass": true
+    },
+    {
+      "name": "backoff bounded 2",
+      "pass": true
+    },
+    {
+      "name": "edit cannot bypass backoff 2",
+      "pass": true
+    },
+    {
+      "name": "network retry 3",
+      "pass": true
+    },
+    {
+      "name": "backoff bounded 3",
+      "pass": true
+    },
+    {
+      "name": "edit cannot bypass backoff 3",
+      "pass": true
+    },
+    {
+      "name": "network retry 4",
+      "pass": true
+    },
+    {
+      "name": "backoff bounded 4",
+      "pass": true
+    },
+    {
+      "name": "edit cannot bypass backoff 4",
+      "pass": true
+    },
+    {
+      "name": "network retry 5",
+      "pass": true
+    },
+    {
+      "name": "backoff bounded 5",
+      "pass": true
+    },
+    {
+      "name": "edit cannot bypass backoff 5",
+      "pass": true
+    },
+    {
+      "name": "network retry 6",
+      "pass": true
+    },
+    {
+      "name": "backoff bounded 6",
+      "pass": true
+    },
+    {
+      "name": "edit cannot bypass backoff 6",
+      "pass": true
+    },
+    {
+      "name": "network retry 7",
+      "pass": true
+    },
+    {
+      "name": "backoff bounded 7",
+      "pass": true
+    },
+    {
+      "name": "edit cannot bypass backoff 7",
+      "pass": true
+    },
+    {
+      "name": "restart retains retry deadline",
+      "pass": true
+    },
+    {
+      "name": "restart does not start network",
+      "pass": true
+    },
+    {
+      "name": "restart reconstructs missing alarms",
+      "pass": true
+    },
+    {
+      "name": "driveExpired pauses",
+      "pass": true
+    },
+    {
+      "name": "driveExpired clears alarms",
+      "pass": true
+    },
+    {
+      "name": "driveExpired cannot loop",
+      "pass": true
+    },
+    {
+      "name": "drivePermission pauses",
+      "pass": true
+    },
+    {
+      "name": "drivePermission clears alarms",
+      "pass": true
+    },
+    {
+      "name": "drivePermission cannot loop",
+      "pass": true
+    },
+    {
+      "name": "driveFormat pauses",
+      "pass": true
+    },
+    {
+      "name": "driveFormat clears alarms",
+      "pass": true
+    },
+    {
+      "name": "driveFormat cannot loop",
+      "pass": true
+    },
+    {
+      "name": "driveQuota pauses",
+      "pass": true
+    },
+    {
+      "name": "driveQuota clears alarms",
+      "pass": true
+    },
+    {
+      "name": "driveQuota cannot loop",
+      "pass": true
+    },
+    {
+      "name": "driveDataset pauses",
+      "pass": true
+    },
+    {
+      "name": "driveDataset clears alarms",
+      "pass": true
+    },
+    {
+      "name": "driveDataset cannot loop",
+      "pass": true
+    },
+    {
+      "name": "driveLimit pauses",
+      "pass": true
+    },
+    {
+      "name": "driveLimit clears alarms",
+      "pass": true
+    },
+    {
+      "name": "driveLimit cannot loop",
+      "pass": true
+    },
+    {
+      "name": "scope-account-mismatch pauses",
+      "pass": true
+    },
+    {
+      "name": "scope-account-mismatch clears alarms",
+      "pass": true
+    },
+    {
+      "name": "scope-account-mismatch cannot loop",
+      "pass": true
+    },
+    {
+      "name": "driveConsent pauses",
+      "pass": true
+    },
+    {
+      "name": "driveConsent clears alarms",
+      "pass": true
+    },
+    {
+      "name": "driveConsent cannot loop",
+      "pass": true
+    },
+    {
+      "name": "expiry before transport no network",
+      "pass": true
+    },
+    {
+      "name": "expiry logged without identity",
+      "pass": true
+    },
+    {
+      "name": "account switch cannot sync",
+      "pass": true
+    },
+    {
+      "name": "turning originals on cannot auto-consent",
+      "pass": true
+    },
+    {
+      "name": "conflict pauses rather than endless retry",
+      "pass": true
+    },
+    {
+      "name": "disable invalidates active transfer guard",
+      "pass": true
+    },
+    {
+      "name": "completion cannot reenable after disable",
+      "pass": true
+    },
+    {
+      "name": "logout/disconnect stop removes schedules",
+      "pass": true
+    },
+    {
+      "name": "foreground OFF never performs transfer",
+      "pass": true
+    },
+    {
+      "name": "foreground keeps initial opt-in quiet delay",
+      "pass": true
+    },
+    {
+      "name": "foreground rate limited before thirty seconds",
+      "pass": true
+    },
+    {
+      "name": "return receives at thirty seconds instead of two minutes",
+      "pass": true
+    },
+    {
+      "name": "multi-page hints cannot repeat same poll",
+      "pass": true
+    },
+    {
+      "name": "foreground cannot bypass dirty quiet deadline",
+      "pass": true
+    },
+    {
+      "name": "recent upload batches new edits for two minute gap",
+      "pass": true
+    },
+    {
+      "name": "continuous edits bounded by batch max wait",
+      "pass": true
+    },
+    {
+      "name": "foreground during upload gap cannot force packet",
+      "pass": true
+    },
+    {
+      "name": "batched edits generate one later transfer",
+      "pass": true
+    },
+    {
+      "name": "foreground cannot bypass retry",
+      "pass": true
+    },
+    {
+      "name": "forged foreground message rejected",
+      "pass": true
+    },
+    {
+      "name": "disabled foreground never reconnects or transfers",
+      "pass": true
+    },
+    {
+      "name": "focused app opening sends only activity hint",
+      "pass": true
+    },
+    {
+      "name": "foreground heartbeat is thirty seconds",
+      "pass": true
+    },
+    {
+      "name": "focus storm locally rate limited",
+      "pass": true
+    },
+    {
+      "name": "hidden app does not request foreground poll",
+      "pass": true
+    },
+    {
+      "name": "unfocused app keeps background cadence",
+      "pass": true
+    },
+    {
+      "name": "return after thirty seconds emits fresh hint",
+      "pass": true
+    },
+    {
+      "name": "documents standalone shares foreground behavior",
+      "pass": true
+    },
+    {
+      "name": "website cannot start activity module",
+      "pass": true
+    },
+    {
+      "name": "upgrade shortens old clean five minute deadline",
+      "pass": true
+    },
+    {
+      "name": "upgrade restore never starts network",
+      "pass": true
+    },
+    {
+      "name": "upgrade recreates two minute periodic alarm",
+      "pass": true
+    },
+    {
+      "name": "background does not poll before two minute deadline",
+      "pass": true
+    },
+    {
+      "name": "background polls at two minute deadline",
+      "pass": true
+    },
+    {
+      "name": "upgrade preserves backoff deadline",
+      "pass": true
+    },
+    {
+      "name": "upgrade preserves dirty deadline",
+      "pass": true
+    },
+    {
+      "name": "access recovery never opts in unbound fresh scheduler",
+      "pass": true
+    },
+    {
+      "name": "driveExpired verified recovery clears access pause",
+      "pass": true
+    },
+    {
+      "name": "driveExpired recovery only schedules no immediate transfer",
+      "pass": true
+    },
+    {
+      "name": "drivePermission verified recovery clears access pause",
+      "pass": true
+    },
+    {
+      "name": "drivePermission recovery only schedules no immediate transfer",
+      "pass": true
+    },
+    {
+      "name": "authExpired verified recovery clears access pause",
+      "pass": true
+    },
+    {
+      "name": "authExpired recovery only schedules no immediate transfer",
+      "pass": true
+    },
+    {
+      "name": "authCancelled verified recovery clears access pause",
+      "pass": true
+    },
+    {
+      "name": "authCancelled recovery only schedules no immediate transfer",
+      "pass": true
+    },
+    {
+      "name": "passive connected status never loops a permission pause",
+      "pass": true
+    },
+    {
+      "name": "driveConsent recovery never clears unrelated pause",
+      "pass": true
+    },
+    {
+      "name": "driveFormat recovery never clears unrelated pause",
+      "pass": true
+    },
+    {
+      "name": "driveNeedsReview recovery never clears unrelated pause",
+      "pass": true
+    },
+    {
+      "name": "driveDataset recovery never clears unrelated pause",
+      "pass": true
+    },
+    {
+      "name": "scope-account-mismatch recovery never clears unrelated pause",
+      "pass": true
+    },
+    {
+      "name": "recovery verifies unchanged account/dataset",
+      "pass": true
+    },
+    {
+      "name": "recovery never approves missing originals consent",
+      "pass": true
+    },
+    {
+      "name": "recovery cannot override explicit OFF/logout",
+      "pass": true
+    },
+    {
+      "name": "recovery waits old flight cleanup without queue deadlock",
+      "pass": true
+    },
+    {
+      "name": "drained recovery never duplicates immediate transfer",
+      "pass": true
+    },
+    {
+      "name": "disable during recovery wait wins permanently",
+      "pass": true
+    },
+    {
+      "name": "known Free clears actual Auto config rather than hiding saved ON",
+      "pass": true
+    },
+    {
+      "name": "known Free clears actual originals preference and alarms",
+      "pass": true
+    },
+    {
+      "name": "Ultra after Free never restores previous ON settings",
+      "pass": true
+    },
+    {
+      "name": "known Pro disables actual originals but leaves data Auto enabled",
+      "pass": true
+    },
+    {
+      "name": "Pro resumes previously enabled data-only scheduling without manual intervention",
+      "pass": true
+    },
+    {
+      "name": "stale identity callback never changes settings",
+      "pass": true
+    },
+    {
+      "name": "foreign-account snapshot never changes bound scheduler settings",
+      "pass": true
+    },
+    {
+      "name": "malformed plan cannot mutate settings",
+      "pass": true
+    },
+    {
+      "name": "downgrade invalidates in-flight transport guard immediately",
+      "pass": true
+    },
+    {
+      "name": "late transfer result cannot re-enable Auto after downgrade",
+      "pass": true
+    },
+    {
+      "name": "reconciliation during setEnabled eligibility does not deadlock scheduler queue",
+      "pass": true
+    },
+    {
+      "name": "worker restart cannot recover old ON after verified Free",
+      "pass": true
+    }
+  ],
+  "scope": "Production scheduler in VM; fake clock/alarms/auth/transport, no native worker acceptance."
+}

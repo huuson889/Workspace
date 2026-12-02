@@ -1,7 +1,82 @@
 # Ghi chú đang mở (chi tiết)
 
+## Drive687 — nghiệm thu ưu tiên
+
+- Mã OAuth/REST/manual caller đã nối; cần bật Drive API/scope/audience ở Google project rồi nghiệm thu unpacked và hai thiết bị thật. Không đi vòng chờ conflict UI/tối ưu trước khi kiểm Connect/Sync now.
+- Phải kiểm grant/cancel/deny/saiaccount/reconnect/reload/worker-crash/offline/partial receive/conflict, gửiA→nhậnB→nhậnA; tệp/OCR/Trash/Restore/purge/Undo giữ cùng identity/noecho, settings riêng từng máy. Chưa ảnh/native acceptance1512/390 sáng-tối/crop4× hoặc Firefox/mobile OAuth.
+- Giới hạn full DAG/bundle/snapshots, chưa lazy-download/compaction/remote cleanup/full conflict UI/E2EE/auto-sync. Files off bỏ toàn document family; UI và consent nêu rõ. Sau manual thực mới ưu tiên tiếp các phần hoãn, không tuyên bố toàn lộ trình xong. Xem `drive-sync.md`.
+- Các đoạn lịch sử bên dưới nói «chưa Drive» là trạng thái trước687, không phải lý do khóa caller hiện tại. Các rủi ro lifecycle/legacy/dependency/scale chưa có bằng chứng mới vẫn còn mở.
+
 Tách từ `PROJECT.md` mục 2 để mục 2 ngắn (quy định: tối đa ~20 dòng).
 Đây là **ghi chú chi tiết**: việc đã làm xong rồi thì ghi vào mục 5 «Nhật ký» của `PROJECT.md`, không ghi ở đây.
+
+## Restore trước mở file Trash686 — nghiệm thu native còn mở
+
+- User đã xác nhận vị trí685đúng, báo nháy trước mở;686 đổi thứ tự dedupe trước progress, baseline685 tái hiện intermediate popup iframe. Chưa user/native acceptance686. Cần thử extension thật picker và OS drop file trùng đang Trash, Hủy/accept/fault/cross-tab purge, giữ ghi chú/OCR/review/identity. Kiểm ảnh1512/390 sáng-tối/crop4× và focus touch/keyboard; HTTP production-module geometry không thay native acceptance. Giữ layout viewer/engine lifecycle; CSS chỉ content popup dùng lại style Login.
+
+## Library adapter683 — chặng nguồn của toàn lộ trình user đã cho làm
+
+- Đã nối API vào nguồn;683 thêm group Trash/Restore/purge/causal Undo qua coordinator/journal, DB6 protocol fence và whole-family conflict guard. Chưa production caller/runtime entry/UI hoặc nghiệm thu unpacked. Native acceptance là cổng trước mở UI/Drive; HTTP module tests không thay thế. Chưa tuyên bố toàn bộ sync xong.
+- Tiếp: nghiệm thu native/crash/upgrade/replay/Undo trên profile thử và legacy nguồn chưa portable (invalid sourceKey, untracked/alias/collision/unsafe URL/old web tombstone); trường hợp thiếu dependency hoặc parent xóa local khi child chưa apply vẫn block, không đoán/cascade/ghi đè. Capture/sourcecheckpoint có thể fail closed và cần xử lý thủ công các dependency history không tương thích; không tự cascade dữ liệu chưa từng apply.
+- Sau nghiệm thu nguồn: conflict UI/opt-in consent/account match và runtime caller đúng sender; delta/compaction/chunk/quota/GC để bỏ prototype bounds; sau đó extension OAuth Drive appDataFolder, scheduler/retry/status, hai thiết bị offline/account-switch/crash/settings tests. Không dùng connector chat làm quyền extension; hỏi xác nhận trước cấp quyền/tác động tài khoản.
+- Replica vẫn1000events/8MiB JSON/128MiBfiles/64MiBfile/10000receipts/depth256/heads64; block khi đầy. Snapshot/hash toàn kho RAM chưa benchmark. Source/storage/auth không chung transaction; raw/phiên cũ không hợp tác còn giới hạn. Không coi nhận vào nguồn là completed Drive sync/account isolation.
+
+## Portable batch680 — còn mở trước transport
+
+- Snapshot schemaallowlist và durableoffer/exactrevisionACK đã nối source thật; chưa scheduler/upload/remoteapply/opt-inUI/callerbind/caller gửi/ACK production. ReceiptQA là giảlập, không bằng chứngcloudsave. 681 có common-base/merge/recovery ở replica riêng, chưa live apply; tiếp live-source integration/immutable remotebatch/dependency-publish/checkpoint/download và accountGoogleDrive match/authatomicguardedcommit; chưa fullphaA.
+- UnsafeURL/credentialquery/missingdata/file/oldwebtombstonekhôngURL/extensionfavorite/aliascollisioncùngpage/unknownschema giữpending+blocked. Cần migrationbảo toàn identity/source normalization/aliasxuyênscanpage và xử lýconflict UX; indexcapomission khôngdelete. Unknownfields khôngcopytheoschema, không hứa toàn bộpayloadlegacyđãportable.
+- Blobhash đọc tối đa64MiB/file vàoRAM, chưa chunk/resumable/performance/kholớn/quota. BatchRAM16/TTL5phút; reloadrepreparepending+offermetadata, chưa durableoutgoingbatch/remoteacceptancereceipts. ACK từngentity/DB, partialcommitretryidempotent, khôngcrossDBtransaction. Source không hợp tác/phiêncũ còn giới hạnstorageAPIatomicity. Chưa nativeextension/MV3/OAuth/Firefox/ảnh1512/390/crop4×/hai thiết bị/Drive.
+
+## Scopeguard679 — chưa là account isolation hoặc quyền mạng
+
+- Có internal proposal/confirmCAS/contextguard, nhưng chưa opt-inUI hoặc caller bind production; localdataset mặc địnhunbound. Cần kiểm cloud/localadoption consent, accountSupabase↔GoogleDriveprovider match, identitymapping/accountstamppayload/transportACK; snapshot/offer/localACKrevisionfence đã có680. Không tự lấy SupabaseID làm GoogleDriveID; không tự gán pendingmarkers sang account. Source vẫn dùng chungnhưcũ, chưa namespace/hide/switch/reset/rebase dataset.
+- Contextvalidate không khóa auth/sourceDB chungtx và không hủy request đã gửi. Khi có transport phải check trướcgửi/sauresponse/trướccommit, tích hợp atomicguardedapply/revisionfence và crashrecovery; không gọi helper là engine đã được cô lập hoàn chỉnh. Chưa nativeOAuth/workertermination/Firefox/quota/latency/hai thiết bị/ảnhnative; user đã xác nhận678ổn,679 vẫn cần thử.
+
+## Storage owner678 — còn mở
+
+- Known writers học/yêu thích đã qua owner; portable snapshot/localACK có680; chưa field bases/guard transport integration/remote apply/Drive, không gọi fullphaA hoàn tất. Native storage/quota/worker restart/YouTubeNói-Chép/import thiết bị và latency kho lớn cần đo; mockfault/reload không thay acceptance.
+- Conflicts giữ candidate local, chưa màn chọn/GC. Receipt chỉ256gần nhất, không replaydedupe vô hạn. Lesson và sessionindex vẫn2intent; cap500 không là remote delete. DictationTrash vẫn purgeindex như baseline, lesson/source normalization/webhashcollision/SpeakingTrash/optimistic error UX còn ngoài vòng này. Writer không hợp tác (tabcode cũ) không có crossAPIatomicity; onChanged/startup reconcile chỉ bổ trợ.
+
+## Outbox677 — phạm vi còn mở
+
+- Chỉ mới coalesced dirty index trong source DB annotations/Documents/OCR, không immutable op log; portable snapshot đã nối680. Adapter storage.local đã nối ở678, xem mục trên; không settings. 680 có payload filters/localACK; còn field bases/remote hydration, first-binding consent/accountmatch, conflict preservation/source normalization trước transport. Replica UUID hiện riêng DB/account null, không tái dùng làm account identity.
+- Không GC tombstone; đo migration1200row mới fixture nhỏ, chưa kho lớn/quota/worker/profile thật. Future sender bắt buộc recover saga, khóa/chụp source+revision nhất quán, không upload lifecycle pending; marker không là backup. Không gọi bước1/fullphaA xong.
+
+## Viewer676 đã được người dùng xác nhận; nghiệm thu rộng còn mở
+
+- Người dùng đã báo «ok rồi» sau676. Đã tái hiện lỗi675 trong full Dashboard và sửa JS routing;111HTTPchecks+10handlerchecks đạt. Chưa ảnh extension unpacked1512/390 sáng-tối/crop4×, profile/CSP/worker/Firefox/PDF–Office thực; không coi HTTP mock là native acceptance. Browser tool chặn chrome://extensions; hướng dẫn `/home/user/qa/README.md` được AGENTS trỏ tới không tồn tại ở workspace phiên này. Giữ UI đã duyệt, không thay CSS để che lỗi.
+
+## Phát hiện trong QA675 — thứ tự annotation trang (baseline, chưa sửa)
+
+- Regression GetPage khi syncPageOrder lưu 0/1: comparator dùng `Number(pageOrder) || Number(createdAt)` nên giá trị0 rơi về ngày tạo. Biểu thức byte-identical với674, không do gate675. Giữ ngoài phạm vi lifecycle, chưa sửa hành vi sắp xếp; cần test riêng trước khi đổi. QA675 chỉ xác nhận API lưu đúng0/1 và GetPage giữ đủ records, không chứng nhận thứ tự đọc trường hợp0.
+- 675 cần đo kho lớn/latency trước khi quảng bá tối ưu; harness correctness dùng fixture nhỏ, không chứng minh throughput/quota/worker thực.
+
+## Checklist đang mở được giữ nguyên khi rút gọn handoff674
+
+Chưa mục nào bên dưới được coi là đã nghiệm thu.674 chỉ sửa payload Documents cùng DB; không giải quyết các checklist cũ. Nội dung mục2 trước khi rút gọn:
+
+### OCR — chặn nghiệm thu
+- Cần người dùng thử bản 3.5.660: sidebar/popup, cuộn OCR và scan/khung trên PDF gây lỗi trong extension thật; HTTP đã đo nhưng chưa có nghiệm thu bằng ảnh/video extension.
+- Cần môi trường unpacked thật để kiểm CSP/worker/model/permission; Chrome công cụ hiện chặn chrome://extensions.
+- Cần PNG extension634 1512/390 sáng/tối, crop 4× và so pixel/trạng thái với demo; mới có DOM/số đo HTTP. Kiểm lại hai lỗi HTTP Documents/OCR trong môi trường extension thật.
+- Kiểm profile/thiết bị/tệp thực, PDF xoay/mật khẩu/lớn/hỏng, clipboard, note anchors cũ/mới, dịch/TTS/AI và fidelity Office phức tạp và picker/OS drag extension634; người dùng đã xác nhận632 kéo thả bình thường, không còn coi632 là lỗi chặn. Mẫu ảnh Việt/Hàn tổng hợp đã chạy; Hàn còn lỗi đọc giống demo trên cùng byte PNG.
+- Bản test được đóng gói theo xác nhận của người dùng; chỉ nâng trạng thái nghiệm thu sau khi kiểm đủ unpacked/ảnh, không dùng phép đo HTTP thay ảnh/pixel.
+### Cần người dùng xác nhận
+- 651: thử cuộn Tổng quan lặp lại trên thiết bị thật;652vệtxanhPDFđượcngườidùngkhen/xácnhận,songchưaQAOSclipboard/unpacked.
+- ScrollTàiliệu641: thửHome→Documents,resize/cuộnđáy,mở/đóngfile trên extensionthật;HTTPđãcoframeđúnglibrary,chưaunpacked/ảnhpixel.
+- 644thayquyếtđịnhđáy640:Keepitoverlaymọitabkhôngđẩyfooter,cầnuserxácnhậnextensionthật;chưahardware/crop4×.
+- Nền638: kiểm tab Tài liệu đồng bộ vùng trên khi đổi tab/theme trên extension thật; HTTP đã đối chiếu màu, chưa ảnhcrop4×.
+- Chú thích636: kiểm hover/chạm/kéo, sáng-tối và vị trí trên extension thật; HTTP mới là kiểm UI có fixture, chưa ảnh/crop4×.
+- DOCX658 đã được người dùng xác nhận; tiếp tục kiểm font/layout phức tạp, chọn chữ + notes cũ/mới, dịch/TTS/AI trên extension thật; HTTP đã qua nhưng chưa có ảnh/crop4×/CSP/OS drop.
+- Home/dashboard: giữ hay tắt popup giới thiệu thanh; Documents 3.5.503: thử lại mở/nhập/bôi đen để đóng lỗi 3.5.483–502; kéo-thả: xác nhận lại 3.5.491+.
+### Tiếp theo
+- Drive/A0: tiếp tục điều phối annotations theo documentAnchor với durable intent/recovery trước khi xóa liên DB; thêm journal/revision/tombstone/account fence.674 mới sửa payload cùng DB; mọi cài đặt giữ local. Kế hoạch chi tiết tại `../Keepit-Drive-Sync-Plan.md`, chưa OAuth/Drive upload.
+- Auth673: thử Google thực: click ẩn form ngay, nút Dashboard yêu cầu disabled/Đang đăng nhập, cancel/error/retry/success direct-close, callback672 không DNS error/flash; reload/logout/offline/worker và ảnh extension thật còn thiếu.671UI/669căn giữa/666login-reload user đã xác nhận. Email ẩn/chưa nối; Drive chưa làm, xem docs/pending-notes.md.
+- Speaking vào danh sách Thùng rác sau Dictation; Documents Batch 3 bỏ VIEWPORT/đo cao, thêm OPEN_RESULT và chuyển entry sang dashboard.
+### Các việc mở cũ khác
+- Kiểm Documents 3.5.597–611, UI 3.5.593, popup 3.5.586 và Dictation thực; giữ toàn bộ điều kiện cũ tại `docs/pending-notes.md`.
+- Highlight ẩn/điều hướng ↑↓ chưa triển khai; LICENSE/PRIVACY chưa đủ điều kiện phát hành công khai.
+
 
 ## Documents PDF permission guide — v3.5.379
 
@@ -133,3 +208,28 @@ Tách từ `PROJECT.md` mục 2 để mục 2 ngắn (quy định: tối đa ~20
 - Stable IDs/version/common ancestor, gộp khác mục, conflict cùng sửa/xóa-sửa hỏi giữ máy/Drive/cảhai; giữ unresolved an toàn, không overwrite theo timestamp đơn thuần. Tombstone phân biệt máy trống mới cài với thao tác xóa.
 - Drive write phải tránh lost update/race/partial và kiểm hash; quota/revocation/network failures không phá dữ liệu. Đổi tài khoản cần xác nhận, disconnect không xóa dữ liệu.
 - Nghiệm thu:2thiếtbị,cài lại sau sync,OAuth thật,CSP/permissions,large files/resume,offline/quota/corruption/xóa-sửa/đóngbrowser;HTTPkhôngthaythếextensionthật. Trước gỡ bản chưa sync phải xuất local; giữ luồng cảnh báo.
+
+## Handoff chi tiết trước730 (2026-11-26)
+
+## 2. Việc đang mở / Tiếp theo (sửa đè)
+### Account/quyền/hạn mức — triển khai và nghiệm thu
+- User đã tự triển khai004/keepit-usage và bật policy, ảnh105active:true/106Freepause xác nhận bước activation; không chạy lại004/activation/001–003, không uploadAdminweb.729 chỉ cập nhật extension cùngID. Cần nghiệm thu hostedproxy/quota/Pro-Ultra thực; ảnh không chứng minh code Edge hay provider hoạt động đầy đủ.
+- Kiểm hostedJWT/providerGoogle/TTS/Free-Pro-Ultra, adminrevoke/expiry/giftfinite, offline/logout/switch/2profiles gầnquota, sync đangchạy và native1512/390 sáng-tối+4×. Longlesson vượtmax từchối, resume cùngnguồn/mode/ngàyUTCkhôngtrừlại. AI scoring thật cần endpoint/model/credential/quy trìnhđo phù hợp, hiệnkhôngcó trong sảnphẩm; không tuyênbố hoàn tất nó. Chi tiết [policy](docs/supabase/USAGE_ENFORCEMENT.md).
+### OCR / Documents — nghiệm thu thực
+- Viewer676/678 và Restore685/686 đã được user chấp nhận; cần regression unpacked lỗi660 sidebar/popup/cuộn/scan, CSP/worker/model/permission,1512/390 sáng-tối/crop4×. HTTP không thay nghiệm thu.
+- Profile/tệpPDFxoay–khóa–lớn–hỏng/Office phức tạp/clipboard/anchors/dịch–TTS–AI/picker–OSdrop;632drag/658DOCX đã được xác nhận phạm vi cũ. Chi tiết còn mở: `docs/pending-notes.md`.
+### Giao diện cần người dùng xác nhận
+- 724 cần kiểm popup lỗi tệp/quyền PDF giống Login/xử lý file trên extension unpacked1512/390 sáng-tối+4×, cuộn/resize/ngang/dọc, đóng mở/phímEscape/password/permission không kẹt nền. HTTP740 đạt không thay ảnh native.
+- 723 cần user kiểm native Đăng xuất đóng menu ngay/không guest popup, chỉ avatar click mới mở; không ảnh unpacked1512/390+4×. User xác nhận718 «ok rồi»;717 còn cần xác nhận Home menu click trên extension thật/mouse/touch;716 Home/avatar/Thêm và menu dùng chung sáng-tối trên extension thật1512/390+ảnh4×, login/logout/account/sync route. 711 cần user kiểm menu avatar trên màn dọc (390/501), Account/Giao diện/Phím tắt/Đồng bộ/Trợ giúp vào detail đúng, Back về danh sách, đóng/mở lại, desktop giữ hai cột; native sáng-tối/ảnh4× chưa kiểm.
+- 708 popup mởtệp cần user kiểm native cùng vịtrí Login khi cuộn/resize/chọntệp/OSdrop/batch,1512/390 sáng-tối+crop4×,password/Hủy/error khônglockkẹt; chưa nghiệm thuảnh. 706 nhãn busy “Đang đồng bộ...” cũng cần kiểm extension thật.
+- 651scroll;641Home→Documents/resize/cuộn/mở–đóng;644overlayfooter;638nềntab/theme;636chúthíchhover/chạm/kéo;658font/notes/tools;Homeintro/503mở–nhập–bôiđen/491drag. Giữ điều kiện native/ảnh/CSP/thiết bị và652đãkhen tại pending-notes.
+### Auth / Drive — ưu tiên kiểm thật
+- 720 backend và722 account-first/ảnh tải sau user xác nhận «ok rồi»; native Google/Drive pending-error/account giữ signed-in/714 defaults/2profiles vẫn cần kiểm cùngID. Google Production/migrate707/máy mới/expiry/revoke/disconnect native vẫn mở; không SQL/key/deploy/reset/gỡ; lỗi Giới thiệu→Xuấtlog.715/713 đã xác nhận.
+- User xác nhận login710 OK sau thêm callbackEdge; còn kiểm cancel/ownedtabclose/focus/keepalive/retry/OS và tránhcrash regression. Cậpnhật cùngID, khônggỡ/reset; ID Edge tronglog khác manifestkey, chưa kiểm Edge reinstall. Không thay callbackdesktop/GoogleCloud; logno-secret qua Giới thiệu→Xuấtlog.
+- User xác nhận690 OK. Cần nghiệm thu691 Google login/signup xin luôn Drive cùng lượt, không checkbox/Connect lần hai; deny/cancel/expiry/reload giữ data. 703 thao tác Sync now/bật Auto thay hộp hỏi adoption/originals, giữ backend guards/thumbnail/OFF notes/OCR/progress trên cùng unpacked ID; không uninstall. Assistant chưa kiểm native Connect/cancel/deny/reload/expiry/logout, hai thiết bị thật/tệp/OCR/Trash/Restore/conflict/offline/worker-crash/upgrade/Undo/khôngecho.
+- User xác nhận manual694, auto698 và UI699 latest-status/màu OK; native auto đầy đủ vẫn cần2profiles cùng sửa, network/rate retry, worker restart/sleep/alarm timing/expiry/disable/logout; UI697 icon/menu còn chờ xác nhận. Owner cũ/thiếu không auto migrate; scale/compaction/conflict UI/account/guest/Ultra7day→Free hoãn. Giữ Xuất log; [contract](docs/drive-sync.md).
+- 705 UI: cần user kiểm AutoON→bật/tắt originals→nhận byte/note và tiếp tục lịch không lỗi consent/manual/off-on; đổi khi auto flight/network/error/retry, công tắc phản hồi ngay và không dialog. 700 server: user đã deploy/function legacyJWT OFF/lưu2secret và xác nhận manual700 thành công. 707 cần kiểm >50phút Google thật sau reconnect một lần/profile, refresh/rotate/revoked/logout/accountswitch/Auto tựresume; thiếugrant hay relayreject đọc refresh.reason/httpStatus từ Xuấtlog, không gửi secret; không coi clockmock là nghiệm thu.701 cần kiểm nhịp30s/2phút native/sleep/nhiều profile. Checkpoint thay lịch sử/long-offline recovery chưa triển khai; gap upload chỉ giảm gói mới.
+- Auth691 Google+Drive cùng lượt cần kiểm thật; pending-disabled/cancel/error/retry/success-close/callback672/reload/logout/offline/worker/ảnh còn mở;671UI/669centering/666login-reload đã được user xác nhận. Email chỉ ẩn, chưa nối.
+### Việc mở khác
+- SpeakingTrash sauDictation;DocumentsBatch3 bỏVIEWPORT/đocao/thêmOPEN_RESULT/chuyểnentry;597–611/593/586/Dictationthực; Highlightẩn/điềuhướng↑↓;chi tiết pending-notes. LICENSE/PRIVACY/legal chưa đủ public. Không khôi phục Git metadata/quyền ghi hoặc push.
+

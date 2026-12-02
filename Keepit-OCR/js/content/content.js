@@ -1693,7 +1693,10 @@
     let items = [];
     if (useCachedItems && Array.isArray(sidebarItemsCache)) items = sidebarItemsCache.slice();
     else {
-      try { items = await LHN_MESSAGING.sendMessage({ type: "GET_PAGE", url: pageUrl() }); } catch { /* extension context may be reloading */ }
+      const requestedUrl=pageUrl();
+      try { items = await LHN_MESSAGING.sendMessage({ type: "GET_PAGE", url: requestedUrl }); }
+      catch { return; } // Unavailable storage is not an authoritative empty page.
+      if(requestedUrl!==pageUrl()||!Array.isArray(items))return;
     }
     if (!sidebarOpen || !sidebar || renderToken !== sidebarRenderToken) return;
     const current = items.filter(item => item.url === pageUrl());
@@ -2333,7 +2336,10 @@
         if (Array.isArray(sidebarItemsCache)) sidebarItemsCache = sidebarItemsCache.filter(item => item.id !== change.id);
       } else if (change.type === "deletePage" && change.url === currentUrl) {
         pageAnnotationCache.clear(); sidebarItemsCache = [];
-      } else if (change.type === "refresh") { if (sidebarOpen) renderSidebar(); return; }
+      } else if (change.type === "refresh") {
+        // Sync can deliver annotations after the current document was rendered.
+        sidebarItemsCache=null;void restoreAnnotations();if(sidebarOpen)void renderSidebar();return;
+      }
       else return;
       if (sidebarOpen) renderSidebar(true);
       return;

@@ -101,13 +101,17 @@ async function run(){
    if(token!==job)break;await host.goTo(n);if(token!==job)break;current=n;scanPage=n;setScanEffect(true,n);controls();
    setStatus(`Trang ${n}/${last}: đang chuẩn bị và nhận dạng…`);
    let result,error;
+   try{result=await LHN_QUOTA.run('ocr',1,String(host.state().document?.id)+':'+n,async()=>{
    // Approved demo retries a failed Tesseract page once, then continues the batch.
    for(let attempt=0;attempt<2&&token===job;attempt++){
     try{const canvas=await renderFor(n);try{result=await guarded(tessRun(canvas,langs,fileKind==='image'));}finally{canvas.width=canvas.height=1;}error=null;break;}
     catch(failure){error=failure;if(token!==job)break;await releaseEngines();}
    }
+    if(error)throw error;if(token!==job)throw Error('Đã dừng');return result;
+   });error=null;}catch(failure){error=failure;}
+
    if(token!==job)break;
-   if(error){runStats.failed++;firstFailure ||= error?.message||String(error);}
+   if(error){runStats.failed++;firstFailure ||= error?.message||String(error);if(error.code?.startsWith('usage')||error.code==='authCancelled')break;}
    else{await changed(n,{...result,mode:'tess'});done++;runStats.processed=done;regionHistory.delete(n);}
    $('progress').value=(n-first+1)/(last-first+1);drawLayer();
   }
@@ -176,7 +180,7 @@ $('ocrRegion').onclick=async()=>{
   let langs=[...document.querySelectorAll('.lang:checked')].map(e=>e.value);
   if(mode==='tess'&&!langs.length){setStatus('Chọn ít nhất một ngôn ngữ.');return}
   busy=true;cancelled=false;controls();startClock();
-  const start=performance.now();let texts=[],doneN=0,history=false;
+  const start=performance.now();let texts=[],doneN=0,history=false,regionCharged=false;
   try{
     for(const reg of queue){
       if(cancelled)break;
@@ -184,7 +188,7 @@ $('ocrRegion').onclick=async()=>{
       setStatus(`Đang nhận dạng vùng ${doneN+1}/${queue.length}…`);
       let r;
       if(mode==='fusor')throw Error('Deferred');
-      else{let c=await renderRegion(current,2000,reg,mode);try{r=await guarded(tessRun(c,langs.join('+'),true))}finally{c.width=c.height=1}}
+      else{const recognize=async()=>{let c=await renderRegion(current,2000,reg,mode);try{const out=await guarded(tessRun(c,langs.join('+'),true));if(cancelled)throw Error('Đã dừng');return out;}finally{c.width=c.height=1}};r=regionCharged?await recognize():await LHN_QUOTA.run('ocr',1,String(host.state().document?.id)+':region:'+current,recognize);regionCharged=true;}
       if(cancelled&&!r?.boxes?.length)break;
       if(!history){pushRegionHistory(current);history=true}
       mergeRegionBoxes(current,reg,r);      // ghép xong là khung xanh hiện ra
@@ -1285,7 +1289,7 @@ $('savePdf').onclick=async()=>{
   }
   const file=await host.file();if(identity!==host.state().document?.id)return;
   if(!overlays.size){setStatus('Không xuất: các trang có kết quả đều đã có lớp chữ gốc.');return;}
-  const out=await createPdf(await file.arrayBuffer(),overlays,$('ocrOutput').value);if(identity!==host.state().document?.id||cancelled)return;download(new Blob([out.bytes],{type:'application/pdf'}),host.state().document.name.replace(/\.pdf$/i,'')+'-co-lop-chu.pdf');setStatus(`Đã xuất PDF: ${out.count} khung chữ. Hãy kiểm tra vị trí.`);
+  const out=await LHN_QUOTA.run('pdf',1,identity,async()=>{const out=await createPdf(await file.arrayBuffer(),overlays,$('ocrOutput').value);if(identity!==host.state().document?.id||cancelled)throw Error('Đã dừng');return out;});if(identity!==host.state().document?.id||cancelled)return;download(new Blob([out.bytes],{type:'application/pdf'}),host.state().document.name.replace(/\.pdf$/i,'')+'-co-lop-chu.pdf');setStatus(`Đã xuất PDF: ${out.count} khung chữ. Hãy kiểm tra vị trí.`);
  }catch(error){setStatus('Không xuất được PDF: '+error.message);}finally{busy=false;exporting=false;controls();}
 };
 const exportPdf=$('savePdf').onclick;

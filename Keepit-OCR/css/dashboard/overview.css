@@ -628,10 +628,7 @@ html.dark #dashboardScroller { background:var(--lhn-ui-page,#000000);color:var(-
 #dashboardSharedTopbar .ov-crumb { min-width:0;display:flex;align-items:center;gap:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#8790a4;font-size:15px; }
 #dashboardSharedTopbar .ov-crumb span { overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
 #dashboardSharedTopbar .dashboard-shared-topbar-right { min-width:0;margin-left:auto;display:flex;align-items:center;gap:10px; }
-#dashboardSharedTopbar .dashboard-header-profile-toggle { appearance:none;display:grid;place-items:center;flex:none;width:36px;height:36px;padding:2px;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer; }
-#dashboardSharedTopbar .dashboard-header-profile-toggle:hover { background:var(--lhn-ui-subtle,#f1f5f9);filter:none; }
-#dashboardSharedTopbar .dashboard-header-profile-toggle:focus-visible { outline:2px solid var(--lhn-ui-accent,#7262df);outline-offset:2px; }
-#dashboardSharedTopbar #dashboardHeaderProfileAvatar { width:32px;height:32px;font-size:14px; }
+
 
 #dashboardSharedTopbarActionsSlot:not([hidden]) { min-width:0;display:flex;align-items:center; }
 #dashboardSharedTopbarActionsSlot .demo-topbar-actions { display:flex;align-items:center;gap:9px; }

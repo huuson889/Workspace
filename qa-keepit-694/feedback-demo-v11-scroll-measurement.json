@@ -1,0 +1,125 @@
+{
+  "viewport": [
+    1280,
+    813
+  ],
+  "input": "browser.scroll_at x650 y600 down amount1; 2 observed wheel events, total deltaY240 each run, top reset before each run, no bottom clamp",
+  "probe": "feedback-scroll-quiet-probe.js; identical collection code on v10/v11, no rendered overlay, DevTools closed",
+  "order": "3 v11 trials then 3 v10 baseline trials; sequential diagnostic, not randomized benchmark",
+  "groups": {
+    "v10": [
+      {
+        "run": 1,
+        "events": 2,
+        "deltaY": 240,
+        "cancelled": 0,
+        "scrollPx": 238,
+        "firstMovementMs": 48.5,
+        "rafSamples": 18,
+        "rafMedianMs": 16.7,
+        "rafP95Ms": 83.4,
+        "rafMaxMs": 83.4,
+        "rafOver33ms": 5,
+        "scrollMax": 356
+      },
+      {
+        "run": 2,
+        "events": 2,
+        "deltaY": 240,
+        "cancelled": 0,
+        "scrollPx": 238,
+        "firstMovementMs": 43.4,
+        "rafSamples": 21,
+        "rafMedianMs": 16.7,
+        "rafP95Ms": 66.6,
+        "rafMaxMs": 83.3,
+        "rafOver33ms": 5,
+        "scrollMax": 356
+      },
+      {
+        "run": 3,
+        "events": 2,
+        "deltaY": 240,
+        "cancelled": 0,
+        "scrollPx": 238,
+        "firstMovementMs": 77,
+        "rafSamples": 20,
+        "rafMedianMs": 16.7,
+        "rafP95Ms": 83.4,
+        "rafMaxMs": 83.4,
+        "rafOver33ms": 5,
+        "scrollMax": 356
+      }
+    ],
+    "v11": [
+      {
+        "run": 1,
+        "events": 2,
+        "deltaY": 240,
+        "cancelled": 0,
+        "scrollPx": 238,
+        "firstMovementMs": 31,
+        "rafSamples": 26,
+        "rafMedianMs": 16.7,
+        "rafP95Ms": 33.4,
+        "rafMaxMs": 33.4,
+        "rafOver33ms": 0,
+        "scrollMax": 356
+      },
+      {
+        "run": 2,
+        "events": 2,
+        "deltaY": 240,
+        "cancelled": 0,
+        "scrollPx": 238,
+        "firstMovementMs": 14.6,
+        "rafSamples": 25,
+        "rafMedianMs": 16.7,
+        "rafP95Ms": 33.4,
+        "rafMaxMs": 33.4,
+        "rafOver33ms": 0,
+        "scrollMax": 356
+      },
+      {
+        "run": 3,
+        "events": 2,
+        "deltaY": 240,
+        "cancelled": 0,
+        "scrollPx": 238,
+        "firstMovementMs": 26.8,
+        "rafSamples": 26,
+        "rafMedianMs": 16.7,
+        "rafP95Ms": 33.4,
+        "rafMaxMs": 33.5,
+        "rafOver33ms": 2,
+        "scrollMax": 356
+      }
+    ]
+  },
+  "summary": {
+    "v10": {
+      "medianFirstMovementMs": 48.5,
+      "slowRafPercent": 25.4,
+      "slowRafSamples": 15,
+      "totalRafSamples": 59,
+      "medianPerRunP95Ms": 83.4,
+      "scrollPx": 238
+    },
+    "v11": {
+      "medianFirstMovementMs": 26.8,
+      "slowRafPercent": 2.6,
+      "slowRafSamples": 2,
+      "totalRafSamples": 77,
+      "medianPerRunP95Ms": 33.4,
+      "scrollPx": 238
+    }
+  },
+  "v11Glass": "Active .dialog-glass retains rgba white/dark .78 and blur24 saturate1.6; covered settings/feedback glass suspended; no scroll-driven filter changes",
+  "limits": [
+    "Small VM Chromium sample, not user hardware or GPU presented frames.",
+    "FirstMovementMs is wheel callback to observed scrollTop change sampled at rAF, not hardware end-to-end latency.",
+    "rAF>33.4ms are main-thread scheduling intervals including500ms settling; no claim of actual FPS.",
+    "Earlier VnExpress numbers belong to previous diagnostic; not retested in this release.",
+    "Native phone and extension not tested."
+  ]
+}

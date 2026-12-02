@@ -2,6 +2,10 @@
 
 > Internal. Prepared for later submission; not submitted. Re-check every store form at submission time. Data details: `DATA-INVENTORY.md`. Policy text: `PRIVACY-POLICY.md`.
 
+## Development override — test703 (not submitted)
+
+Optional Drive sync requests `drive.appdata` together with Google sign-in, through the existing Google/Supabase OAuth provider. Google processes account identity/auth traffic and stores user-selected library data in Keepit's private `appDataFolder`; no developer library server. Originals default off: document metadata, saved OCR, attached notes and reading/lifecycle history still transfer; enabling additionally transfers original bytes. Missing-file families stay pending until an exact SHA-256 local import. Safe web thumbnail URLs also transfer, not image caches. Settings/auth/cache/drafts excluded. Sync now or the default-off Automatic sync switch authorizes first binding/transfer with the selected originals preference, without a second in-app confirmation dialog; the switch completes initial setup/transfer before enabling scheduling, with local browser alarms, batched changes, bounded backoff and fail-closed pauses. No background OAuth or remote cleanup/E2EE. Google offline refresh credentials are retained background-only and, when configured, sent with authenticated requests to a same-project stateless Edge Function for real renewal. Google web-client secrets remain server-side; deployment is separate and has not been performed by the agent. Visible focused app checks about every30seconds; background about2minutes; automatic uploads batch30–120seconds. Disconnect/sign-out deletes local Drive credentials, not remote packets. Historical packets retain previous/deleted/conflicting data; Google connected-app management can remove app data. Update/review all collection answers below against this flow before any submission; the original136 table is **not a current declaration**. Native Google/two-device testing and policy/legal contact completion remain open. See `PRIVACY-POLICY.md` and `docs/drive-sync.md`.
+
 ## 1. Listing
 
 | Field | Value | Limit |

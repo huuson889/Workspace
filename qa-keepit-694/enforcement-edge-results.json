@@ -1,0 +1,72 @@
+{
+  "version": "3.5.731",
+  "pass": 16,
+  "fail": 0,
+  "tests": [
+    {
+      "name": "CORS preflight works without auth, unsupported method rejected",
+      "pass": true
+    },
+    {
+      "name": "invalid JWT and unverified account cause no upstream/billing",
+      "pass": true
+    },
+    {
+      "name": "invalid operation/language/id/oversized payload denied before reservation",
+      "pass": true
+    },
+    {
+      "name": "trusted Edge measures Unicode characters and ignores client user/amount",
+      "pass": true
+    },
+    {
+      "name": "fixed upstream URL never accepts URL injection or sends bearer to provider",
+      "pass": true
+    },
+    {
+      "name": "daily/monthly/gift limits fail closed without network provider call",
+      "pass": true
+    },
+    {
+      "name": "disabled policy reports unavailable, not successful unmetered service",
+      "pass": true
+    },
+    {
+      "name": "idempotent committed request replays stored output, no upstream or charge",
+      "pass": true
+    },
+    {
+      "name": "in-flight duplicate cannot execute provider a second time",
+      "pass": true
+    },
+    {
+      "name": "TTS validates maximum size and produces committed audio, no key in response",
+      "pass": true
+    },
+    {
+      "name": "ambiguous commit failure never refunds completed provider work",
+      "pass": true
+    },
+    {
+      "name": "upstream failure refunds only held work and never exposes raw error",
+      "pass": true
+    },
+    {
+      "name": "forged Ultra/admin/foreign user fields do not change server identity or measured billing",
+      "pass": true
+    },
+    {
+      "name": "expired/revoked token is rejected on every new service request",
+      "pass": true
+    },
+    {
+      "name": "null/array/malformed JSON request cannot reach quota or provider",
+      "pass": true
+    },
+    {
+      "name": "unconfirmed settlement never returns successful provider output or refunds ambiguously",
+      "pass": true
+    }
+  ],
+  "environment": "Exact production Edge factory with injected JWT/RPC/provider. No hosted Google/TTS/Deno acceptance."
+}

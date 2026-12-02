@@ -1,0 +1,13 @@
+{
+  "artifact": "Keepit-Feedback-demo-v14.html",
+  "sha256": "425dca52d58fa8ed578011531d2327c6e2aa4fa4546fbc81b232e1a0bac60f54",
+  "unit": 102,
+  "browser": 217,
+  "total": 319,
+  "fail": 0,
+  "errors": [],
+  "change": "Dialog text fields (input/textarea/select) on focus reuse Keepit Settings search-field style: border #a299ec + halo rgba(81,69,232,.08), outline none; keyboard Tab keeps2px accent outline on buttons; no layout/scroll/blur/email changes.",
+  "diffScope": "single CSS rule insertion only; scripts byte-identical to v13",
+  "settingsSource": "css/dashboard/dashboard.css .settings-language-search:focus { border-color:#a299ec; box-shadow:0 0 0 3px #5145e815; }",
+  "limits": "Standalone local browser QA; computed-style assertions. Real user-device/native extension/Gmail delivery not tested."
+}

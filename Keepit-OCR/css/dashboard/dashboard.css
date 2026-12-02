@@ -1023,27 +1023,9 @@ body.dashboard-sidebar-pinned #dashboardSidebar.dashboard-reference-sidebar { wi
 #dashboardSidebar .dashboard-reference-user-copy strong,#dashboardSidebar .dashboard-reference-user-copy span { display:block; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 #dashboardSidebar .dashboard-reference-user-copy strong { color:#1e293b; font-size:12px; font-weight:600; }
 #dashboardSidebar .dashboard-reference-user-copy span { color:#64748b; font-size:10px; }
-#dashboardSidebar .dashboard-reference-user-copy span[hidden], #profileMenu .dashboard-avatar-identity-copy > span[hidden], #profileMenu .dashboard-avatar-item[hidden] { display:none !important; }
+#dashboardSidebar .dashboard-reference-user-copy span[hidden] { display:none !important; }
 #dashboardSidebar .dashboard-reference-profile-wrap { position:static; }
-#profileMenu.dashboard-avatar-popover { position:absolute; z-index:1000; bottom:56px; left:10px; width:258px; padding:8px; border:1px solid #e2e8f0; border-radius:14px; background:#fff; color:#334155; box-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1); font-size:14px; transform-origin:bottom left; }
-#profileMenu.dashboard-avatar-popover.is-header-menu { position:fixed;top:var(--profile-menu-top,64px);left:var(--profile-menu-left,12px);bottom:auto;width:min(276px,calc(100vw - 24px));max-height:var(--profile-menu-max-height,calc(100dvh - 80px));box-sizing:border-box;overflow:auto;overscroll-behavior:contain;transform-origin:top right; }
-#profileMenu.dashboard-avatar-popover[hidden] { display:none!important; }
-#profileMenu .dashboard-avatar-identity { display:flex; align-items:center; gap:16px; margin-bottom:6px; padding:10px; border-bottom:1px solid #e2e8f0; }
-#profileMenu .dashboard-avatar-identity-copy { min-width:0; flex:1 1 auto; }
-#profileMenu .dashboard-avatar-identity strong { display:block; color:#1e293b; font-size:14px; font-weight:600; }
-#profileMenu .dashboard-avatar-identity-copy > span { display:block; overflow:hidden; color:#64748b; font-size:13px; text-overflow:ellipsis; white-space:nowrap; }
-#profileMenu .dashboard-avatar-options { display:grid; gap:4px; }
-#profileMenu .dashboard-avatar-item { display:flex; width:100%; min-height:34px; align-items:center; gap:12px; padding:10px 14px; border:0; border-radius:10px; background:transparent; color:#334155; font:400 14px/1.2 var(--lhn-app-font-family); text-align:left; text-decoration:none; cursor:pointer; }
-#profileMenu .dashboard-avatar-item:hover { background:#f1f5f9; color:#0f172a; }
-#profileMenu .dashboard-avatar-item svg { width:18px; height:18px; flex:0 0 18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; color:#94a3b8; }
-#profileMenu .dashboard-avatar-guest-login { color:#7262df; font-weight:600; }
-#profileMenu .dashboard-avatar-guest-login svg { color:#7262df; }
-#profileMenu .dashboard-avatar-guest-login:hover { background:#f2efff; color:#7262df; }
-#profileMenu .dashboard-avatar-logout { margin-top:6px; padding-top:6px; border-top:1px solid #e2e8f0; }
-#profileMenu .dashboard-avatar-logout button { color:#ef4444; font-weight:500; }
-#profileMenu .dashboard-avatar-logout button svg { color:currentColor; }
-#profileMenu .dashboard-avatar-logout .dashboard-avatar-guest-login,
-#profileMenu .dashboard-avatar-logout .dashboard-avatar-guest-login svg { color:#7262df; }
+
 #dashboardSidebar .dashboard-legacy-controls[hidden] { display:none!important; }
 html.dark #dashboardSidebar.dashboard-reference-sidebar { border-color:#232327; background:#0d0d0f; color:#95959c; }
 html.dark #dashboardSidebar .dashboard-reference-header,html.dark #dashboardSidebar .dashboard-reference-footer { border-color:#232327; }
@@ -1057,19 +1039,7 @@ html.dark #dashboardSidebar .reference-nav-item { color:#95959c; }
 html.dark #dashboardSidebar .reference-nav-item:hover { background:#1a1a1d; color:#eaeaea; }
 html.dark #dashboardSidebar .reference-nav-item.is-active { background:rgba(143,134,242,.1); color:#a5a9ff; }
 html.dark #dashboardSidebar .reference-avatar-letter { color:#a5a9ff; }
-html.dark #profileMenu.dashboard-avatar-popover { border-color:#232327; background:#0d0d0f; color:#c8c8cc; box-shadow:0 25px 50px -12px rgba(0,0,0,.6); }
-html.dark #profileMenu .dashboard-avatar-identity { border-color:#232327; }
-html.dark #profileMenu .dashboard-avatar-identity strong { color:#e2e2e5; }
-html.dark #profileMenu .dashboard-avatar-identity-copy > span { color:#95959c; }
-html.dark #profileMenu .dashboard-avatar-item { color:#c8c8cc; }
-html.dark #profileMenu .dashboard-avatar-item:hover { background:#1a1a1d; color:#fff; }
-html.dark #profileMenu .dashboard-avatar-item svg { color:#95959c; }
-html.dark #profileMenu .dashboard-avatar-guest-login,html.dark #profileMenu .dashboard-avatar-guest-login svg { color:#a5a9ff; }
-html.dark #profileMenu .dashboard-avatar-guest-login:hover { background:#1a1a1d; color:#a5a9ff; }
-html.dark #profileMenu .dashboard-avatar-logout { border-color:#232327; }
-html.dark #profileMenu .dashboard-avatar-logout button { color:#f87171; }
-html.dark #profileMenu .dashboard-avatar-logout .dashboard-avatar-guest-login,
-html.dark #profileMenu .dashboard-avatar-logout .dashboard-avatar-guest-login svg { color:#a5a9ff; }
+
 #dashboardSidebar .dashboard-sidebar-tooltip { position:absolute; top:0; left:calc(100% + 8px); z-index:1200; display:flex; min-height:38px; max-width:min(280px,calc(100vw - 88px)); align-items:center; padding:8px 12px; border:1px solid #e2e8f0; border-radius:10px; background:#fff; color:#1f2937; box-shadow:0 8px 20px rgba(0,0,0,.16); font:500 14px/1.3 var(--lhn-app-font-family); white-space:nowrap; pointer-events:none; opacity:0; visibility:hidden; transform:translate3d(-4px,-50%,0); transition:opacity .15s ease,transform .15s ease,visibility 0s linear .15s; }
 #dashboardSidebar .dashboard-sidebar-tooltip::before { content:""; position:absolute; top:50%; left:-8px; width:0; height:0; border-top:7px solid transparent; border-bottom:7px solid transparent; border-right:8px solid #fff; transform:translateY(-50%); }
 #dashboardSidebar .dashboard-sidebar-tooltip.is-visible { opacity:1; visibility:visible; transform:translate3d(0,-50%,0); transition-delay:0s; }
@@ -1233,21 +1203,21 @@ html.dark #dashboardScroller > #dashboardSharedTopbarPortal > #dashboardSharedTo
 }
 /* v3.5.444 — avatar + nhãn gói ở chân sidebar: màu / viền / kiểu = đúng khung Cài đặt, chỉ giữ kích thước 28px */
 /* đã đăng nhập: nền tím #7262df, chữ trắng, bóng trong như .profile-avatar */
-:is(#dashboardSidebar .reference-avatar-letter, #dashboardHeaderProfileAvatar).profile-avatar {
+#dashboardSidebar .reference-avatar-letter.profile-avatar {
   width:28px; height:28px; flex:0 0 28px; font-size:12px; font-weight:650;
   border:0; border-radius:50%; overflow:hidden;
   background:#7262df; color:#fff; box-shadow:inset 0 2px 5px #0002;
 }
 /* khách: viền liền 2px, nền trong suốt, icon xám trung tính như trong Cài đặt */
-:is(#dashboardSidebar .reference-avatar-letter, #dashboardHeaderProfileAvatar).profile-avatar.profile-avatar-guest {
+#dashboardSidebar .reference-avatar-letter.profile-avatar.profile-avatar-guest {
   border:2px solid #cbd5e1; background:transparent; color:#71717a; box-shadow:none;
 }
-html.dark :is(#dashboardSidebar .reference-avatar-letter, #dashboardHeaderProfileAvatar).profile-avatar { color:#fff; border-color:#fff; }
-html.dark :is(#dashboardSidebar .reference-avatar-letter, #dashboardHeaderProfileAvatar).profile-avatar.profile-avatar-guest {
+html.dark #dashboardSidebar .reference-avatar-letter.profile-avatar { color:#fff; border-color:#fff; }
+html.dark #dashboardSidebar .reference-avatar-letter.profile-avatar.profile-avatar-guest {
   border-color:#55555c; background:transparent; color:#a1a1aa;
 }
-:is(#dashboardSidebar .reference-avatar-letter, #dashboardHeaderProfileAvatar).profile-avatar svg { width:13px; height:13px; }
-:is(#dashboardSidebar .reference-avatar-letter, #dashboardHeaderProfileAvatar).profile-avatar img { width:100%; height:100%; border-radius:50%; object-fit:cover; }
+#dashboardSidebar .reference-avatar-letter.profile-avatar svg { width:13px; height:13px; }
+#dashboardSidebar .reference-avatar-letter.profile-avatar img { width:100%; height:100%; border-radius:50%; object-fit:cover; }
 /* nhãn gói "Miễn phí": đúng bảng màu .kp-plan-badge[data-plan="free"] của Cài đặt */
 #dashboardSidebar .reference-footer-button > .kp-plan-badge {
   display:inline-flex; align-items:center; gap:4px; height:21px;
@@ -1277,29 +1247,29 @@ html.dark #dashboardSidebar .reference-footer-button:has(.profile-avatar-guest) 
 html.dark #dashboardSidebar .reference-footer-button > .kp-plan-badge[data-plan="free"] {
   background:rgba(165,169,255,.12); color:#b9b3ff; border-color:rgba(165,169,255,.6);
 }
-/* Pro (trial / keyA) = vàng; Ultra (keyB) = tím, chữ trắng. !important vì luật cũ .dashboard-profile-free-badge đặt box-shadow:none!important */
-#dashboardSidebar .reference-footer-button > .kp-plan-badge:is([data-plan="trial"],[data-plan="keyA"]) {
+/* Pro (trial / keyA / pro) = vàng; Ultra (keyB / ultra) = tím, chữ trắng. !important vì luật cũ .dashboard-profile-free-badge đặt box-shadow:none!important */
+#dashboardSidebar .reference-footer-button > .kp-plan-badge:is([data-plan="trial"],[data-plan="keyA"],[data-plan="pro"]) {
   border-color:transparent; background:linear-gradient(135deg,#f59e0b,#b45309);
   color:#fff; text-shadow:0 1px 1px rgba(0,0,0,.12);
   box-shadow:0 2px 8px rgba(180,83,9,.3)!important;
 }
-#dashboardSidebar .reference-footer-button > .kp-plan-badge[data-plan="keyB"] {
+#dashboardSidebar .reference-footer-button > .kp-plan-badge:is([data-plan="keyB"],[data-plan="ultra"]) {
   border-color:transparent; background:linear-gradient(135deg,#8b5cf6,#5b21b6);
   color:#fff; text-shadow:0 1px 1px rgba(0,0,0,.12);
   box-shadow:0 2px 8px rgba(109,40,217,.35)!important;
 }
 /* vòng quanh avatar theo gói như Cài đặt (Pro/Ultra) — dùng màu tuyệt đối, không qua biến */
-#dashboardSidebar .dashboard-reference-profile-wrap:is([data-plan="trial"],[data-plan="keyA"]) .profile-avatar:not(.profile-avatar-guest) {
+#dashboardSidebar .dashboard-reference-profile-wrap:is([data-plan="trial"],[data-plan="keyA"],[data-plan="pro"]) .profile-avatar:not(.profile-avatar-guest) {
   outline-width:2px; outline-style:solid; outline-color:#d97706; outline-offset:2px;
 }
-html.dark #dashboardSidebar .dashboard-reference-profile-wrap:is([data-plan="trial"],[data-plan="keyA"]) .profile-avatar:not(.profile-avatar-guest) {
+html.dark #dashboardSidebar .dashboard-reference-profile-wrap:is([data-plan="trial"],[data-plan="keyA"],[data-plan="pro"]) .profile-avatar:not(.profile-avatar-guest) {
   outline-color:#fbbf24;
 }
-#dashboardSidebar .dashboard-reference-profile-wrap[data-plan="keyB"] .profile-avatar:not(.profile-avatar-guest) {
+#dashboardSidebar .dashboard-reference-profile-wrap:is([data-plan="keyB"],[data-plan="ultra"]) .profile-avatar:not(.profile-avatar-guest) {
   outline-width:2px; outline-style:solid; outline-color:#7c3aed; outline-offset:2px;
   box-shadow:0 0 14px 4px rgba(124,58,237,.32);
 }
-html.dark #dashboardSidebar .dashboard-reference-profile-wrap[data-plan="keyB"] .profile-avatar:not(.profile-avatar-guest) {
+html.dark #dashboardSidebar .dashboard-reference-profile-wrap:is([data-plan="keyB"],[data-plan="ultra"]) .profile-avatar:not(.profile-avatar-guest) {
   outline-color:#a78bfa;
   box-shadow:0 0 14px 4px rgba(139,92,246,.38);
 }

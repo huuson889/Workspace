@@ -1,0 +1,256 @@
+{
+  "formatVersion": 2,
+  "appVersion": "3.5.710",
+  "exportedAt": "2026-12-01T05:20:31.502Z",
+  "entries": [
+    {
+      "timestamp": "2026-12-01T05:05:27.793Z",
+      "component": "background",
+      "severity": "info",
+      "code": "auth.google",
+      "appVersion": "3.5.709",
+      "diagnostic": {
+        "operation": "login",
+        "stage": "start",
+        "outcome": "pending",
+        "extensionId": "alhcglkbclllaeahkahhadcjehjcpnkp",
+        "expectedRedirect": "https://alhcglkbclllaeahkahhadcjehjcpnkp.chromiumapp.org/",
+        "browserFamily": "edge",
+        "mobile": true,
+        "reconnect": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T05:05:27.802Z",
+      "component": "background",
+      "severity": "info",
+      "code": "auth.google",
+      "appVersion": "3.5.709",
+      "diagnostic": {
+        "operation": "login",
+        "stage": "start",
+        "outcome": "ok",
+        "extensionId": "alhcglkbclllaeahkahhadcjehjcpnkp",
+        "expectedRedirect": "https://alhcglkbclllaeahkahhadcjehjcpnkp.chromiumapp.org/",
+        "browserFamily": "edge",
+        "mobile": true,
+        "reconnect": false,
+        "redirectMatchesId": true
+      }
+    },
+    {
+      "timestamp": "2026-12-01T05:05:27.807Z",
+      "component": "background",
+      "severity": "info",
+      "code": "auth.google",
+      "appVersion": "3.5.709",
+      "diagnostic": {
+        "operation": "login",
+        "stage": "popup",
+        "outcome": "pending",
+        "extensionId": "alhcglkbclllaeahkahhadcjehjcpnkp",
+        "expectedRedirect": "https://alhcglkbclllaeahkahhadcjehjcpnkp.chromiumapp.org/",
+        "browserFamily": "edge",
+        "mobile": true,
+        "reconnect": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T05:06:39.370Z",
+      "component": "background",
+      "severity": "info",
+      "code": "auth.google",
+      "appVersion": "3.5.709",
+      "diagnostic": {
+        "operation": "login",
+        "stage": "start",
+        "outcome": "pending",
+        "extensionId": "alhcglkbclllaeahkahhadcjehjcpnkp",
+        "expectedRedirect": "https://alhcglkbclllaeahkahhadcjehjcpnkp.chromiumapp.org/",
+        "browserFamily": "edge",
+        "mobile": true,
+        "reconnect": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T05:06:39.428Z",
+      "component": "background",
+      "severity": "info",
+      "code": "auth.google",
+      "appVersion": "3.5.709",
+      "diagnostic": {
+        "operation": "login",
+        "stage": "start",
+        "outcome": "ok",
+        "extensionId": "alhcglkbclllaeahkahhadcjehjcpnkp",
+        "expectedRedirect": "https://alhcglkbclllaeahkahhadcjehjcpnkp.chromiumapp.org/",
+        "browserFamily": "edge",
+        "mobile": true,
+        "reconnect": false,
+        "redirectMatchesId": true
+      }
+    },
+    {
+      "timestamp": "2026-12-01T05:19:29.986Z",
+      "component": "background",
+      "severity": "info",
+      "code": "auth.google",
+      "appVersion": "3.5.710",
+      "diagnostic": {
+        "operation": "login",
+        "stage": "start",
+        "outcome": "pending",
+        "extensionId": "alhcglkbclllaeahkahhadcjehjcpnkp",
+        "expectedRedirect": "https://alhcglkbclllaeahkahhadcjehjcpnkp.chromiumapp.org/",
+        "browserFamily": "edge",
+        "mobile": true,
+        "reconnect": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T05:19:29.996Z",
+      "component": "background",
+      "severity": "info",
+      "code": "auth.google",
+      "appVersion": "3.5.710",
+      "diagnostic": {
+        "operation": "login",
+        "stage": "start",
+        "outcome": "ok",
+        "extensionId": "alhcglkbclllaeahkahhadcjehjcpnkp",
+        "expectedRedirect": "https://alhcglkbclllaeahkahhadcjehjcpnkp.chromiumapp.org/",
+        "browserFamily": "edge",
+        "mobile": true,
+        "reconnect": false,
+        "redirectMatchesId": true
+      }
+    },
+    {
+      "timestamp": "2026-12-01T05:19:29.997Z",
+      "component": "background",
+      "severity": "info",
+      "code": "auth.google",
+      "appVersion": "3.5.710",
+      "diagnostic": {
+        "operation": "login",
+        "stage": "tab",
+        "outcome": "pending",
+        "extensionId": "alhcglkbclllaeahkahhadcjehjcpnkp",
+        "expectedRedirect": "https://alhcglkbclllaeahkahhadcjehjcpnkp.chromiumapp.org/",
+        "browserFamily": "edge",
+        "mobile": true,
+        "reconnect": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T05:19:30.063Z",
+      "component": "background",
+      "severity": "info",
+      "code": "auth.google",
+      "appVersion": "3.5.710",
+      "diagnostic": {
+        "operation": "login",
+        "stage": "tab",
+        "outcome": "ok",
+        "extensionId": "alhcglkbclllaeahkahhadcjehjcpnkp",
+        "expectedRedirect": "https://alhcglkbclllaeahkahhadcjehjcpnkp.chromiumapp.org/",
+        "browserFamily": "edge",
+        "mobile": true,
+        "reconnect": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T05:19:30.072Z",
+      "component": "background",
+      "severity": "info",
+      "code": "auth.google",
+      "appVersion": "3.5.710",
+      "diagnostic": {
+        "operation": "login",
+        "stage": "authorize",
+        "outcome": "pending",
+        "extensionId": "alhcglkbclllaeahkahhadcjehjcpnkp",
+        "expectedRedirect": "https://alhcglkbclllaeahkahhadcjehjcpnkp.chromiumapp.org/",
+        "browserFamily": "edge",
+        "mobile": true,
+        "reconnect": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T05:19:30.115Z",
+      "component": "background",
+      "severity": "info",
+      "code": "auth.google",
+      "appVersion": "3.5.710",
+      "diagnostic": {
+        "operation": "login",
+        "stage": "navigation",
+        "outcome": "observed",
+        "extensionId": "alhcglkbclllaeahkahhadcjehjcpnkp",
+        "expectedRedirect": "https://alhcglkbclllaeahkahhadcjehjcpnkp.chromiumapp.org/",
+        "browserFamily": "edge",
+        "target": "supabase",
+        "mobile": true,
+        "reconnect": false,
+        "navigationFailed": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T05:19:32.713Z",
+      "component": "background",
+      "severity": "info",
+      "code": "auth.google",
+      "appVersion": "3.5.710",
+      "diagnostic": {
+        "operation": "login",
+        "stage": "navigation",
+        "outcome": "observed",
+        "extensionId": "alhcglkbclllaeahkahhadcjehjcpnkp",
+        "expectedRedirect": "https://alhcglkbclllaeahkahhadcjehjcpnkp.chromiumapp.org/",
+        "browserFamily": "edge",
+        "target": "google",
+        "mobile": true,
+        "reconnect": false,
+        "navigationFailed": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T05:19:41.976Z",
+      "component": "background",
+      "severity": "info",
+      "code": "auth.google",
+      "appVersion": "3.5.710",
+      "diagnostic": {
+        "operation": "login",
+        "stage": "navigation",
+        "outcome": "observed",
+        "extensionId": "alhcglkbclllaeahkahhadcjehjcpnkp",
+        "expectedRedirect": "https://alhcglkbclllaeahkahhadcjehjcpnkp.chromiumapp.org/",
+        "browserFamily": "edge",
+        "target": "localhost",
+        "mobile": true,
+        "reconnect": false,
+        "navigationFailed": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T05:19:41.982Z",
+      "component": "background",
+      "severity": "info",
+      "code": "auth.google",
+      "appVersion": "3.5.710",
+      "diagnostic": {
+        "operation": "login",
+        "stage": "navigation",
+        "outcome": "observed",
+        "extensionId": "alhcglkbclllaeahkahhadcjehjcpnkp",
+        "expectedRedirect": "https://alhcglkbclllaeahkahhadcjehjcpnkp.chromiumapp.org/",
+        "browserFamily": "edge",
+        "target": "localhost",
+        "mobile": true,
+        "reconnect": false,
+        "navigationFailed": true
+      }
+    }
+  ]
+}

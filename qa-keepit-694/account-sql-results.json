@@ -1,0 +1,40 @@
+{
+  "version": "3.5.725",
+  "pass": 8,
+  "fail": 0,
+  "tests": [
+    {
+      "name": "real SQL default Free response accepted by extension parser",
+      "pass": true
+    },
+    {
+      "name": "real admin Pro grant flows through account RPC to extension",
+      "pass": true
+    },
+    {
+      "name": "real admin revoke reflected on extension refresh",
+      "pass": true
+    },
+    {
+      "name": "real gift campaign exposes sanitized pending offer without auto claim",
+      "pass": true
+    },
+    {
+      "name": "explicit extension claim calls actual SQL and refreshes to Ultra",
+      "pass": true
+    },
+    {
+      "name": "retry claim is idempotent against actual SQL",
+      "pass": true
+    },
+    {
+      "name": "switching account never reuses actual SQL Ultra rights",
+      "pass": true
+    },
+    {
+      "name": "expired gift falls back to actual SQL Free rather than client trial",
+      "pass": true
+    }
+  ],
+  "environment": "Actual migrations 001–003 in isolated PostgreSQL WASM + production extension provider; not hosted JWT acceptance"
+}

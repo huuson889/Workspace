@@ -7,6 +7,17 @@ File này lưu **ý tưởng và thiết kế đã chốt qua thảo luận vớ
 
 ---
 
+## 2026-11-26 | Drive — thumbnail, metadata độc lập bản gốc và tiến độ thật
+
+**Trạng thái:** Thiết kế và phạm vi đã được người dùng chốt.
+
+- Tắt bản gốc chỉ bỏ byte tệp; notes/OCR/metadata/vị trí đọc vẫn đồng bộ. Máy thiếu tệp giữ chờ, nhập đúng SHA-256 tự gắn dữ liệu, không dựa tên và không cần OCR lại.
+- Thumbnail web truyền URL HTTP(S) an toàn, không binary cache; nhận xong cập nhật card, tải lỗi giữ fallback.
+- Tiến độ hiển thị pha và số gói thực; không biết tổng thì indeterminate, không giả phần trăm/tốc độ. Giữ layout/settings đã duyệt.
+- Làm Drive trước; không lấy full conflict UI hoặc tối ưu thư viện lớn làm điều kiện chặn. Giữ consent/account/causal conflict protection, settings local và autosync OFF.
+
+---
+
 ## 2026-11-26 | UI kéo thả Tài liệu — nguồn bắt buộc630
 
 **Trạng thái:** Thiết kế và ràng buộc đã chốt với người dùng.

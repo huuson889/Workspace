@@ -546,12 +546,14 @@ function exportBaseName() {
 // Dịch lười nên có thể còn cue chưa dịch: khi xuất thì để trống thay vì ghi "Đang dịch...".
 const viForExport = (c) => (c.vi === PENDING ? '' : c.vi);
 
-function printPdf(title, showTime, includeVi) {
+async function printPdf(title, showTime, includeVi) {
   const w = window.open('', '_blank');
   if (!w) {
     alert(overlayT('videoPopupBlocked'));
     return;
   }
+  try{await LHN_QUOTA.run('pdf',1,state.sourceId||location.href,async()=>{
+  if(w.closed)throw Error(overlayT('usageCancelled'));
   const rows = state.captions.map((c) =>
     `<tr>${showTime ? `<td class="t">${formatTime(c.start)}</td>` : ''}` +
     `<td>${escapeHtml(c.en)}</td>${includeVi ? `<td>${escapeHtml(viForExport(c))}</td>` : ''}</tr>`
@@ -562,6 +564,8 @@ function printPdf(title, showTime, includeVi) {
     'td.t{white-space:nowrap;color:#666;width:70px}</style></head><body>' +
     `<h2>${escapeHtml(title)}</h2><table>${rows}</table></body></html>`);
   w.document.close();
+  });}catch(error){if(!w.closed)w.close();alert(error.message);return;}
+  if(w.closed)return;
   w.focus();
   w.print();
 }
@@ -969,14 +973,14 @@ browser.storage.onChanged.addListener((changes, area) => {
 const DICTATION_OPEN_INTENT_KEY = 'lhnDictationOpenIntent';
 if (/^https?:$/.test(location.protocol) && !OVERLAY_YOUTUBE_HOST_RE.test(location.hostname) && globalThis.LHN_STUDY_SESSION_INDEX?.webSourceIdOf) {
   const webSourceId = globalThis.LHN_STUDY_SESSION_INDEX.webSourceIdOf(location.href), webKey = `dictation:${webSourceId}`;
-  browser.storage.local.get(webKey).then((stored) => {
+  LHN_LOCAL_DATA.get(webKey).then((stored) => {
     const record = stored?.[webKey];
     if (!record || typeof record !== 'object') return;
     const thumbnailUrl = globalThis.LHN_THUMBNAILS?.fromPageMetadata?.(document, location.href) || '';
     const patch = {};
     if (!record.url) patch.url = location.href;
     if (thumbnailUrl && !record.thumbnailUrl) patch.thumbnailUrl = thumbnailUrl;
-    if (Object.keys(patch).length) return browser.storage.local.set({ [webKey]: { ...record, ...patch } });
+    if (Object.keys(patch).length) return LHN_LOCAL_DATA.set({ [webKey]: { ...record, ...patch } }, { [webKey]:record });
   }).catch(() => {});
   // v3.5.312: Dashboard → Tiếp tục on a web lesson opens Dictation on the page, the same as YouTube's lhn_open_dictation.
   let webIntentBusy = false;

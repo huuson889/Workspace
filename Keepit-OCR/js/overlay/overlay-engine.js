@@ -454,7 +454,7 @@ function touchVideoMeta() {
 async function loadTouchFavorites() {
   const key = touchFavoriteStorageKey();
   try {
-    const stored = await globalThis.browser?.storage?.local?.get(key);
+    const stored = await LHN_LOCAL_DATA.get(key);
     const list = Array.isArray(stored?.[key]) ? stored[key] : [];
     touchFavoriteIds = new Set(list.map(touchFavoriteEntryKey).filter(Boolean));
   } catch { touchFavoriteIds = new Set(); }
@@ -464,14 +464,14 @@ async function setTouchFavorite(on) {
   const id = touchFavoriteKey();
   if (!id) return false;
   const key = touchFavoriteStorageKey();
-  const stored = await globalThis.browser.storage.local.get(key);
+  const stored = await LHN_LOCAL_DATA.get(key);
   const list = Array.isArray(stored?.[key]) ? stored[key] : [];
   const has = list.some((entry) => touchFavoriteEntryKey(entry) === id);
   if (has !== on) {
     const rest = list.filter((entry) => touchFavoriteEntryKey(entry) !== id);
     const entry = touchVideoId() ? { videoId: id, ...touchVideoMeta(), addedAt: Date.now() } : { ...touchVideoMeta(), addedAt: Date.now() };
     const next = on ? [entry, ...rest] : rest;
-    await globalThis.browser.storage.local.set({ [key]: next });
+    await LHN_LOCAL_DATA.set({ [key]:next }, { [key]:list });
     touchFavoriteIds = new Set(next.map(touchFavoriteEntryKey).filter(Boolean));
   }
   return true;

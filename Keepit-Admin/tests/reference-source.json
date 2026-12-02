@@ -1,0 +1,16 @@
+{
+  "source": "Keepit-Admin-demo-v4.html",
+  "sha256": "16a45c03257e4ce7ff1769dbc61d868aea14dcbe9c89e0259bf930503657dbbb",
+  "views": [
+    "overview",
+    "plans",
+    "offers",
+    "usage",
+    "security",
+    "finance_actual",
+    "finance_simulate",
+    "finance_pricing",
+    "finance_billing"
+  ],
+  "strategy": "Preserve original DOM blocks. Hydrate supported data; disable unsupported actions; retain reference values."
+}

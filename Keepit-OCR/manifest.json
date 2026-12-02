@@ -1,13 +1,15 @@
 {
   "manifest_version": 3,
   "name": "Keepit - Translate, Learn, Ask AI",
-  "version": "3.5.662",
+  "version": "3.5.731",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArslwv432HEjUuV+YAaIEMnnQBhRRV6tuAoy82Mrx7loUhwkmD89cKhGCe74nFzq1ykZVf05Kadu4o9NENW41iJtaAgrXrjAi27qwksPkk7cX13vKuMTZLsEubXyUi66r1QW++gUoRRL7KSwo+K26IfFv00OOy+U5y+PTyr7HrFtWHSfA0QTD/AVQczrEvyjzywggKlIYoKAeqzrJ6tMNqGBSoiQRn5ebEyF3tfE+Q70PGpYQkkhCQKz5pJgoQIR7pWkzTWgwkrpFbu6ld0gV/I4ovlTA0KG06NLuTTrJ6OM5j6IU1I4rPUUmWzsSUAA3AIUPV6T6ANLVi9NXyZa7LwIDAQAB",
   "description": "Translate web pages bilingually. Highlights, notes, dictionary, video player, Ask AI, speaking and listening practice, flashcards.",
   "content_security_policy": {
     "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
   },
   "permissions": [
     "storage",
+    "alarms",
     "unlimitedStorage",
     "activeTab",
     "tabs",
@@ -15,7 +17,9 @@
     "sidePanel",
     "contextMenus",
     "scripting",
-    "offscreen"
+    "offscreen",
+    "identity",
+    "webNavigation"
   ],
   "background": {
     "service_worker": "js/background/background.js",
@@ -29,12 +33,28 @@
       "js/core/cache.js",
       "js/translate/translate.js",
       "js/background/usage-limits.js",
+      "js/background/entitlements.js",
+      "js/core/local-outbox.js",
+      "js/background/storage-data.js",
       "js/background/annotations.js",
+      "js/dashboard/documents-store.js",
+      "js/background/document-lifecycle.js",
       "js/ask-ai/providers.js",
       "js/ask-ai/prompt-format.js",
       "js/ask-ai/service.js",
       "js/shared/selection-toolbar.js",
       "js/word-class/core.js",
+      "js/background/auth.js",
+      "js/background/sync-scope.js",
+      "js/core/sync-payload.js",
+      "js/background/sync-batch.js",
+      "js/core/sync-merge.js",
+      "js/background/sync-inbox.js",
+      "js/core/sync-native.js",
+      "js/background/sync-sources.js",
+      "js/background/sync-library.js",
+      "js/background/drive-sync.js",
+      "js/background/drive-auto-sync.js",
       "js/background/background.js"
     ]
   },
@@ -71,6 +91,7 @@
         "js/content/page-dark.js",
         "js/content/keepit-bar-css.js",
         "js/shared/icons.js",
+        "js/shared/profile-menu.js",
         "js/content/keepit-bar.js",
         "js/content/offline-page.js"
       ],
@@ -111,6 +132,7 @@
         "js/word-class/page.js",
         "js/overlay/source/video.js",
         "js/overlay/source/web.js",
+        "js/core/local-data.js",
         "js/overlay/overlay-engine.js",
         "js/overlay/study/study-score.js",
         "js/overlay/study/learning-rules.js",

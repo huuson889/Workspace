@@ -92,6 +92,8 @@
         if (cached && Date.now() - cached.timestamp < DICTIONARY_CACHE_TTL && cached.data?.translatedText) return cached.data;
         if (cached) await browser.storage.local.remove(cacheKey);
       } catch (error) { console.warn("Could not read related-word translation cache", error); }
+      const remote=await LHN_MESSAGING.sendMessage({type:'KEEPIT_ONLINE_TRANSLATE',text,targetLang:targetLanguage});
+      if(remote?.active){if(!remote.translated)throw Error('usageUnavailable');const result={translatedText:String(remote.translated).normalize('NFC'),posDict:[],engine:'Keepit'};await setDictionaryCache(cacheKey,result);return result;}
       let result;
       if (text.length > 450) {
         const translated=await LHN_MESSAGING.sendMessage({type:"BILINGUAL_TRANSLATE",text,targetLang:targetLanguage});

@@ -1,0 +1,17 @@
+{
+  "artifact": "Keepit-Feedback-demo-v9.html",
+  "sha256": "88209d841926a377eb8133523791a132c96848ad713ac35917a4600567905471",
+  "unit": 84,
+  "browser": 140,
+  "total": 224,
+  "fail": 0,
+  "errors": [],
+  "preserved": "CSS byte-exact vs v8, including Keepit popup/sheet/material/scrollbar; shared sheet-kit unchanged. Gmail compose link and drafts unchanged. No extension/Admin/backend modifications.",
+  "changes": [
+    "Formatted clipboard body with escaped HTML, bold numbered uppercase headings, indented multiline detail, clickable safe HTTP(S) evidence links",
+    "text/html + text/plain ClipboardItem; body only to avoid duplicating Gmail recipient/subject",
+    "Rich copy failure -> explicit plain-copy fallback -> selectable body on total denial",
+    "vi/en/ko labels, paste instructions and preview-visible feedback"
+  ],
+  "limits": "Automated successful rich/plain clipboard paths use mocks capturing real ClipboardItem/Blob payloads. Actual clicks in local Chromium did not copy; manual fallback displayed as expected. Actual clipboard paste and Gmail formatting NOT verified. Gmail navigation intercepted; no external login/mail sending. Browser responsiveness tested as standalone demo, not native extension."
+}

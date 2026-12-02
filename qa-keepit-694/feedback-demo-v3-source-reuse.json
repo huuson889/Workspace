@@ -1,0 +1,21 @@
+{
+  "sheet_kit_sha256": "31eed33c80a9185db16f2c8bdd87d6c2ab5dd341926b02b9cb2e600c482c60c3",
+  "sheet_kit_embedded_byte_exact": true,
+  "desktop_scrollbar_block_embedded_byte_exact": true,
+  "settings_source": "css/dashboard/settings.css: glass223\u2013246, sheet98\u2013115/613\u2013630, scroll1373\u20131376",
+  "scope": "Standalone demo only; runtime source unchanged",
+  "browser_pass": 88,
+  "browser_fail": 0,
+  "browser_errors": [],
+  "tested_viewports": [
+    "1512x900",
+    "390x844",
+    "844x390"
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "file_sha256": "983931a33652fcd51db3dc87a13e06994e255f9c308a56ac23abc74e2d6349a7",
+  "limitations": "Standalone Chromium demo QA; real touch drag/phone, native extension and real email not tested."
+}

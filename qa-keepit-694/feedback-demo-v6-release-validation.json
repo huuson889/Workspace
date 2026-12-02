@@ -1,0 +1,19 @@
+{
+  "artifact": "Keepit-Feedback-demo-v6.html",
+  "unit": 56,
+  "browser": 111,
+  "total": 167,
+  "fail": 0,
+  "errors": [],
+  "sha256": "a0d1f2ed929b4736984150d9b1fafa93e4ae6728992854ec56c2193fcf3e9c7f",
+  "changes": [
+    "Structured bold-labelled controls for bug/suggestion/other; independent drafts preserved",
+    "Two separate optional image/video URL controls serialized as plain text links",
+    "Visible version metadata; version present in both email subject and body",
+    "No log link/upload control: attach log file in email",
+    "Single short illustrated3step guide, no repeated helper paragraphs",
+    "Plain-text email uses numbered uppercase headings and indented multiline values",
+    "Keepit popup/sheet/material/scrollbar primitives and shared sheet-kit unchanged"
+  ],
+  "limits": "Standalone demo only. No actual email sent, logs/files read, hosted operation or extension/Admin/backend changes. Native phone touch not tested."
+}

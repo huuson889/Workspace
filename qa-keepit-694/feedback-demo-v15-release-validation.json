@@ -1,0 +1,12 @@
+{
+  "artifact": "Keepit-Feedback-demo-v15.html",
+  "sha256": "3b86d12aaff131088dfdc3acefede50f06a1bae512e657890e8130474480df9f",
+  "unit": 108,
+  "browser": 225,
+  "total": 333,
+  "fail": 0,
+  "errors": [],
+  "change": "7-point revision: labels (chia s\u1ebb c\u00f4ng khai) + red *; image & video links required (linkRequired vi/en/ko, focus first empty field); heading \u1ea2nh/video minh ho\u1ea1; --danger vivid #dc2626/#f87171 matching Keepit login popup --au-err; guide step2 T\u1ec7p \u0111\u00ednh k\u00e8m + step2Sub log(xu\u1ea5t log) tr\u01b0\u1edbc; red asterisk span.req; demoSub v15.",
+  "diffScope": "reverse-verified byte-identical to v14 after undoing listed edits; focus style, glass, scroll, sheet, email pipeline unchanged",
+  "limits": "Standalone local browser QA; computed styles and validation flows. Real user-device/native extension/Gmail delivery not tested."
+}

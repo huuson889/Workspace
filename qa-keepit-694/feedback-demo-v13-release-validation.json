@@ -1,0 +1,11 @@
+{
+  "artifact": "Keepit-Feedback-demo-v13.html",
+  "sha256": "14e14e347ca3abcf9b9a3aaaffdcbd3f583bdc1ea7ec54a542ff7c724df54f8b",
+  "unit": 101,
+  "browser": 215,
+  "total": 316,
+  "fail": 0,
+  "errors": [],
+  "change": "Suppress focus outlines for pointer/touch; retain focus-visible outline after keyboard Tab; no layout/blur/scroll/email behavior changes.",
+  "limits": "Standalone local browser QA; pointer/keyboard modality automated events and computed styles. Real user-device/native extension/Gmail delivery not tested."
+}

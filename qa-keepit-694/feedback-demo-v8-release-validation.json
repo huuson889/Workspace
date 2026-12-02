@@ -1,0 +1,17 @@
+{
+  "artifact": "Keepit-Feedback-demo-v8.html",
+  "unit": 66,
+  "browser": 126,
+  "total": 192,
+  "fail": 0,
+  "errors": [],
+  "sha256": "df46f2cca8c72235b063eda26e8d71162825e19953166631d25775d91ce7aa83",
+  "changes": [
+    "Gmail HTTPS compose link replaces mailto entirely",
+    "Prefilled recipient, subject, app version and plain-text body; recipient never forced as Gmail sender account",
+    "New tab with noopener/noreferrer/no-referrer",
+    "Labels and guide updated in vi/en/ko; preview/copy preserved",
+    "Keepit modal/sheet/material/scrollbar primitives and shared sheet-kit unchanged"
+  ],
+  "limits": "Standalone demo only. QA intercepted navigation to Gmail: real Gmail login/compose delivery not tested, no mail read/sent. Open downloaded HTML in own browser to test signed-in Gmail. Native phone touch and extension integration not tested. No extension/Admin/backend edits."
+}

@@ -1,0 +1,27 @@
+{
+  "extension_version": "3.5.724",
+  "release_zip": "Keepit - Optimize Test-v3.5.724.zip",
+  "checked_files": {
+    "manifest.json": {
+      "sha256": "28e09758f8203e7fb5930e32556cc0dcd2665136299f4162e648bdbefdb75a9c",
+      "matches_delivered_724_zip": true
+    },
+    "js/background/auth.js": {
+      "sha256": "ade62e30926f0b8d5e47b4647f24d3a823a1a33618c9f9baab59f83e2370e396",
+      "matches_delivered_724_zip": true
+    },
+    "js/background/usage-limits.js": {
+      "sha256": "3c615784192c4f73221589e80d55f3b5cfc2536438fe3014536c52a46a4c2572",
+      "matches_delivered_724_zip": true
+    },
+    "docs/supabase/drive-connection.sql": {
+      "sha256": "1b802d71be3460d01e6be0e46f5f85299dc4778241e8feef15eb9d1534bf20be",
+      "matches_delivered_724_zip": true
+    },
+    "docs/supabase/drive-connection.ts": {
+      "sha256": "67b424476e906beabb468c2c7d393f790b4d1575b8e4154cae958d5ab60864b4",
+      "matches_delivered_724_zip": true
+    }
+  },
+  "scope": "Read-only comparison. Admin draft is separate; not a native extension UI test."
+}

@@ -1,0 +1,29 @@
+{
+  "file": "Keepit-Admin-demo-v2.html",
+  "version": "v2",
+  "browser_checks": 76,
+  "failed": 0,
+  "runtime_errors": [],
+  "tested_widths": [
+    1512,
+    390,
+    844
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "scope": "Standalone demo with synthetic data; no Supabase or extension changes",
+  "checks": [
+    "live price simulation",
+    "draft/publish separation",
+    "historical ledger preserved",
+    "quota editing",
+    "manual grant/revoke",
+    "gift claim/90day limit",
+    "trial once",
+    "responsive overflow",
+    "theme toggle"
+  ],
+  "single_html": true
+}

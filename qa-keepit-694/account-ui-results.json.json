@@ -1,0 +1,161 @@
+{
+  "version": "3.5.725",
+  "pass": 38,
+  "fail": 0,
+  "errors": [],
+  "tests": [
+    {
+      "name": "RPC sends only background bearer for signed-in account",
+      "pass": true
+    },
+    {
+      "name": "RPC has no-store/omit/error network guards",
+      "pass": true
+    },
+    {
+      "name": "server plan reaches settings and shared profile badges",
+      "pass": true
+    },
+    {
+      "name": "no auto claim on startup",
+      "pass": true
+    },
+    {
+      "name": "plan data never stored in storage.local with credentials",
+      "pass": true
+    },
+    {
+      "name": "catalog uses server characters, not local request key quota",
+      "pass": true
+    },
+    {
+      "name": "gift name rendered as text, never HTML",
+      "pass": true
+    },
+    {
+      "name": "UI explicitly states no enforcement",
+      "pass": true
+    },
+    {
+      "name": "1512 light quota panel no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 light plan/gift controls remain mounted",
+      "pass": true
+    },
+    {
+      "name": "1512 dark quota panel no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "1512 dark plan/gift controls remain mounted",
+      "pass": true
+    },
+    {
+      "name": "390 light quota panel no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "390 light plan/gift controls remain mounted",
+      "pass": true
+    },
+    {
+      "name": "390 dark quota panel no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "390 dark plan/gift controls remain mounted",
+      "pass": true
+    },
+    {
+      "name": "cancelled confirmation does not call claim RPC",
+      "pass": true
+    },
+    {
+      "name": "RPC sends only background bearer for signed-in account",
+      "pass": true
+    },
+    {
+      "name": "RPC has no-store/omit/error network guards",
+      "pass": true
+    },
+    {
+      "name": "claim payload only contains offer identifier",
+      "pass": true
+    },
+    {
+      "name": "RPC sends only background bearer for signed-in account",
+      "pass": true
+    },
+    {
+      "name": "RPC has no-store/omit/error network guards",
+      "pass": true
+    },
+    {
+      "name": "RPC sends only background bearer for signed-in account",
+      "pass": true
+    },
+    {
+      "name": "RPC has no-store/omit/error network guards",
+      "pass": true
+    },
+    {
+      "name": "double click sends only one claim request",
+      "pass": true
+    },
+    {
+      "name": "gift disappears after server claim",
+      "pass": true
+    },
+    {
+      "name": "claim status communicates success",
+      "pass": true
+    },
+    {
+      "name": "RPC sends only background bearer for signed-in account",
+      "pass": true
+    },
+    {
+      "name": "RPC has no-store/omit/error network guards",
+      "pass": true
+    },
+    {
+      "name": "manual refresh reflects backend downgrade",
+      "pass": true
+    },
+    {
+      "name": "offline does not claim previous paid rights or fake Free",
+      "pass": true
+    },
+    {
+      "name": "RPC sends only background bearer for signed-in account",
+      "pass": true
+    },
+    {
+      "name": "RPC has no-store/omit/error network guards",
+      "pass": true
+    },
+    {
+      "name": "runtime response has no bearer or refresh secrets",
+      "pass": true
+    },
+    {
+      "name": "content sender cannot read private gifts",
+      "pass": true
+    },
+    {
+      "name": "logout clears catalog and pending gifts",
+      "pass": true
+    },
+    {
+      "name": "signout retains local settings",
+      "pass": true
+    },
+    {
+      "name": "console.error/pageerror empty",
+      "pass": true
+    }
+  ],
+  "environment": "Real production Dashboard/Auth/account provider in Chromium HTTP harness; synthetic session/RPC, no hosted writes or native MV3"
+}

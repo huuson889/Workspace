@@ -1,0 +1,120 @@
+{
+  "version": "3.5.731",
+  "pass": 28,
+  "fail": 0,
+  "tests": [
+    {
+      "name": "migration004 executes without modifying existing catalog",
+      "pass": true
+    },
+    {
+      "name": "public readiness reveals only policy, initially disabled",
+      "pass": true
+    },
+    {
+      "name": "anonymous cannot reserve or inspect usage",
+      "pass": true
+    },
+    {
+      "name": "signed-in user cannot change activation flag or raw ledger",
+      "pass": true
+    },
+    {
+      "name": "disabled policy rejects reservation",
+      "pass": true
+    },
+    {
+      "name": "unverified email cannot reserve",
+      "pass": true
+    },
+    {
+      "name": "online billing cannot be reserved by an untrusted client",
+      "pass": true
+    },
+    {
+      "name": "5 Free PDF holds consume the whole daily quota across devices",
+      "pass": true
+    },
+    {
+      "name": "same request ID retry reserves exactly once at the quota boundary",
+      "pass": true
+    },
+    {
+      "name": "idempotency key cannot change amount/action/resource",
+      "pass": true
+    },
+    {
+      "name": "failed local work can release an uncommitted hold",
+      "pass": true
+    },
+    {
+      "name": "committed work cannot later be refunded by client cancel",
+      "pass": true
+    },
+    {
+      "name": "another account cannot settle or inspect another reservation",
+      "pass": true
+    },
+    {
+      "name": "server enforces 30 OCR pages, not client batch amount",
+      "pass": true
+    },
+    {
+      "name": "expired holds release capacity, but cannot commit late",
+      "pass": true
+    },
+    {
+      "name": "lesson max length and separate Dictation/Shadowing daily limits",
+      "pass": true
+    },
+    {
+      "name": "service computes characters and enforces daily translation quota",
+      "pass": true
+    },
+    {
+      "name": "online result is committed by service and replayable only by service",
+      "pass": true
+    },
+    {
+      "name": "usage status shows only aggregate counts for current user",
+      "pass": true
+    },
+    {
+      "name": "monthly limit persists across day boundaries",
+      "pass": true
+    },
+    {
+      "name": "null/negative/oversized amounts are rejected",
+      "pass": true
+    },
+    {
+      "name": "Pro grant immediately allows larger quota, no reset of spent usage",
+      "pass": true
+    },
+    {
+      "name": "gift finite budget is enforced independently of Ultra catalog",
+      "pass": true
+    },
+    {
+      "name": "Ultra null PDF cap is unlimited while OCR is still finite",
+      "pass": true
+    },
+    {
+      "name": "gift remaining budget returned separately from Ultra catalog",
+      "pass": true
+    },
+    {
+      "name": "resuming same lesson and mode on same UTC day does not consume a second slot",
+      "pass": true
+    },
+    {
+      "name": "deactivation preserves all existing user data and settles in-flight work",
+      "pass": true
+    },
+    {
+      "name": "shipped activation and rollback SQL execute without deleting ledger",
+      "pass": true
+    }
+  ],
+  "environment": "Actual migrations001–004 in isolated PostgreSQL WASM; not hosted deployment"
+}

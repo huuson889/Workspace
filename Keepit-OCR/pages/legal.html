@@ -28,9 +28,9 @@
     <main id="top" class="legal-doc">
       <p class="legal-kicker">Legal</p>
       <h1>Terms of Use &amp; Privacy Policy</h1>
-      <p class="legal-meta">Last updated: 17 November 2026 · Applies to the Keepit browser extension (demo build)</p>
+      <p class="legal-meta">Authentication update: 26 November 2026 · Development test build · DRAFT — not reviewed for public release</p>
 
-      <p class="legal-lead">Keepit runs on your own device. There is no Keepit account server, no tracking, and nothing is uploaded to us. These two documents say that in detail: what you agree to when you use the extension, and what happens to your data.</p>
+      <p class="legal-lead">Keepit keeps learning data on your device. Optional Google sign-in uses Google and the Keepit Supabase Auth project, which process basic identity and authentication traffic. Signing in does not back up or sync notes, documents or settings. This is a draft for the current test build; contact details and a full release review are still pending.</p>
 
       <nav class="legal-toc" aria-label="Contents">
         <ol>
@@ -47,11 +47,11 @@
         <p>Keepit is a browser extension for bilingual translation, reading, notes, highlights, dictionary lookup, video study, speaking and listening practice, and AI assistance. This is a <strong>demo build</strong>: it is distributed as an unpacked extension for testing. Features, storage format and behaviour may change or break without notice.</p>
 
         <h3>2. Your account</h3>
-        <p>The account you create in Keepit exists <strong>only on this device</strong>. It is not registered anywhere, cannot be recovered, and does not follow you to another browser or computer.</p>
+        <p>Google sign-in creates or accesses an account in the configured Keepit Supabase Auth project. A minimal profile and Supabase session credentials are kept separately on this device. Local notes, documents and preferences are not automatically assigned, merged or uploaded to that account.</p>
         <ul>
-          <li>You are responsible for the device the account lives on.</li>
-          <li>Use a real email only if you are comfortable storing it locally. Any password works; <strong>do not reuse a password you use elsewhere</strong>.</li>
-          <li>To remove the account, delete it in Settings → Account, or remove the extension. There is no “password reset” — nothing to reset it from.</li>
+          <li>You are responsible for securing your Google account and browser profile.</li>
+          <li>Email/password sign-in and registration are not connected in this build. Their interface is hidden; Keepit does not ask you to enter a Google password into its own form.</li>
+          <li>Signing out clears this device’s Keepit session without deleting local learning data. Remote account editing/deletion is not available in this test build. Removing the extension may erase local data but does not delete the Supabase account.</li>
         </ul>
 
         <h3>3. Acceptable use</h3>
@@ -67,7 +67,7 @@
         <p>Translations, notes, highlights, documents and dictation results you create stay yours. We claim no licence over them, because we never receive them. You are responsible for keeping backups if you care about the data — clearing site data or removing the extension deletes it permanently.</p>
 
         <h3>5. Third-party services</h3>
-        <p>Some features hand text to services that are not ours. When you translate, the text you selected is sent to a translation provider. When you use Ask AI, the content you attach is sent through the AI service you chose. Those services have their own terms and privacy policies, and your use of them is subject to those documents, not this one.</p>
+        <p>Google and Supabase provide authentication and have their own terms and privacy policies. Other features hand text to services that are not ours. When you translate, the text you selected is sent to a translation provider. When you use Ask AI, the content you attach is sent through the AI service you chose. Those services have their own terms and privacy policies, and your use of them is subject to those documents, not this one.</p>
 
         <h3>6. Availability and changes</h3>
         <p>The extension is provided as-is for testing. We may change, suspend or withdraw any part of it at any time, including features that a demo relies on. Nothing here promises uptime.</p>
@@ -87,29 +87,30 @@
         <h2>Privacy Policy</h2>
 
         <h3>1. Summary</h3>
-        <p>Keepit is local-first. We have no server that stores your profile, your notes, your documents or your usage. We do not use analytics, advertising or tracking pixels. The only data that leaves your device is the text you deliberately send to a translation or AI service.</p>
+        <p>Keepit is local-first for learning data, not authentication. Google and the configured Supabase project process your basic account identity and authentication traffic when you sign in. Sign-in requests OpenID/email/profile and Keepit's private Drive appDataFolder, not ordinary Drive files; signing in alone does not upload notes, documents or preferences. Other enabled features may contact translation, AI, speech, font and media providers. This draft is not an exhaustive production service inventory.</p>
 
         <h3>2. What stays on your device</h3>
-        <p>Stored in your browser’s local storage for this extension, and nowhere else:</p>
+        <p>Local learning data is stored in this extension’s browser storage and IndexedDB databases:</p>
         <ul>
-          <li>the account you create — email address (or username) and the password you typed;</li>
+          <li>learning data remains separate from the Google/Supabase authentication session;</li>
           <li>your settings, interface language and theme;</li>
           <li>documents you add, plus their extracted text;</li>
           <li>notes, highlights, saved words and study progress;</li>
           <li>dictation and listening results, and the counters shown on the dashboard.</li>
         </ul>
-        <p><strong>About the password:</strong> in this demo build it is kept in local storage as you typed it, not hashed and not verified by a server. That is why you should never use a password that protects anything else.</p>
+        <p><strong>Authentication storage:</strong> Supabase access/refresh credentials and a minimal profile are stored in a separate extension-origin IndexedDB database. They are not included in local backup exports. Google access and available offline refresh credentials are stored separately in the same background-only credential database and removed on disconnect/sign-out. When the supplied same-project authenticated Supabase Edge Function is deployed, refresh credentials and the Supabase Bearer credential travel to it over HTTPS to renew real Google access. The supplied function stores/logs no tokens and keeps the Google client secret on the server. Revoked/missing grants or missing deployment still require reconnect. The hidden email/password submit path is not connected and clears submitted passwords rather than saving them.</p>
 
         <h3>3. What leaves your device</h3>
         <ul>
           <li><strong>Translation:</strong> the text you select, plus the source and target language, is sent to a translation provider (for example Google Translate, MyMemory or a Lingva instance) so it can return a translation.</li>
           <li><strong>Ask AI:</strong> the page context or text you attach, and your prompt, are handed to the AI service you open it in.</li>
-          <li><strong>Nothing else.</strong> No profile, no notes, no document list, no history of visited pages goes anywhere.</li>
+          <li><strong>Drive sync:</strong> Manual sync or separately enabled automatic sync sends selected learning data directly to Keepit’s private Drive folder. Automatic sync defaults off. Sync now or turning on Automatic sync approves first account/dataset binding and transfer with the selected originals preference, without a second in-app confirmation dialog. The switch completes the initial transfer before enabling scheduling; errors or conflicts keep it off. Originals default off; metadata, notes, OCR and history still transfer. Automatic sends batch30–120seconds; visible focused app checks about every30seconds, background about every2minutes. Immutable old/deleted/conflicting packets remain without automatic cleanup. Credentials/settings/cache/drafts are excluded; missing originals stay pending. No app-level E2EE. Disconnect does not erase packets.</li>
+          <li><strong>Google sign-in:</strong> Google and the Keepit Supabase project handle basic identity (user ID, email, name and Google-supplied profile metadata), authentication requests and standard connection metadata. Signing in does not upload your notes or document library.</li>
         </ul>
 
         <h3>4. What we never collect</h3>
         <ul>
-          <li>no account is created on our side, so there is no server-side profile to breach;</li>
+          <li>the Google sign-in flow does not upload local notes, documents or preferences;</li>
           <li>no analytics, crash reporting, session recording or A/B testing;</li>
           <li>no advertising identifiers, and no data sold or shared with data brokers;</li>
           <li>no reading of page content beyond what a feature needs at the moment you use it.</li>
@@ -119,6 +120,8 @@
         <ul>
           <li><strong>storage, unlimitedStorage</strong> — to keep your account, notes, documents and settings locally.</li>
           <li><strong>activeTab, tabs, scripting</strong> — to translate, highlight and read the page you are on, when you ask.</li>
+          <li><strong>identity, webNavigation</strong> — to derive the current extension callback URL and recognize the owned login popup’s top-frame return navigation. Authentication does not store general navigation history.</li>
+          <li><strong>alarms</strong> — durable scheduling for explicitly enabled automatic Drive sync, with retry/backoff and no background OAuth.</li>
           <li><strong>contextMenus</strong> — for right-click actions such as translating a selection.</li>
           <li><strong>sidePanel, offscreen</strong> — for the AI side panel and for audio playback of dictation and reading.</li>
           <li><strong>declarativeNetRequest</strong> — to adjust request headers needed by the translation and reading features.</li>
@@ -126,24 +129,24 @@
         </ul>
 
         <h3>6. Retention and deletion</h3>
-        <p>Data stays until you delete it. Deleting the account in Settings → Account clears the profile; removing the extension, or clearing this site’s data in your browser settings, deletes everything else. We hold no copy, so there is nothing for us to delete on request.</p>
+        <p>Local data remains until you remove it or browser storage is cleared. Signing out removes the local Supabase session without deleting local learning data; server-session revocation can fail while offline. Removing the extension can erase local learning data and credentials, but does not delete the server-side Supabase account. Remote account deletion and a reviewed production retention/contact process are not implemented yet. Keep backups and original document files.</p>
 
         <h3>7. Your choices</h3>
         <ul>
           <li>Turn off translation, or use Keepit only on sites you choose.</li>
           <li>Keep sensitive documents out of the library, since they are stored unencrypted in the browser profile.</li>
-          <li>Use the demo without an email you care about.</li>
+          <li>Use Keepit as a guest without signing in, or sign out of the Google-linked Keepit account on this device.</li>
         </ul>
 
         <h3>8. Children</h3>
-        <p>Keepit is not directed at children under 13, and because no data is collected centrally, there is no child-specific data to handle.</p>
+        <p>Keepit is not directed at children under 13. Google sign-in processes personal data through Google and Supabase; child-privacy and age requirements require review before a public release.</p>
 
         <h3>9. Changes and contact</h3>
         <p>If this policy changes, the “Last updated” date above changes too. Questions or a correction request: <span class="legal-fill">[contact email]</span>.</p>
       </section>
 
       <footer class="legal-foot">
-        <p>Keepit — demo build. Text on this page is provided in English only.</p>
+        <p>Keepit — development test build. DRAFT with incomplete contact details; not a reviewed public-release policy. Full text is currently provided in English only.</p>
       </footer>
     </main>
   </div>

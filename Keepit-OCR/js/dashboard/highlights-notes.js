@@ -19,6 +19,33 @@ const lhnRevealEffects=globalThis.KeepitDashboardReveal,lhnSourceRevealScope=lhn
 const text=key=>(labels[currentLanguage]||labels.vi)[key]||labels.vi[key]||key;
 function applyNewLabels(){ document.documentElement.lang=currentLanguage;$('lrDataBadge').textContent=text('dataBadge');$('exportAllText').textContent=text('exportAll');$('exportAllDemoBtn').setAttribute('aria-label',text('exportAll'));$('exportAllDemoBtn').title=text('exportAll');$('statsDataCaption').textContent=text('statsCaption'); }
 let pages=[], annotationRecords=[], favorites=[], favoriteVideos=[], favoriteNoteIds=new Set(), selected=null, noteColor='all', scope='filtered', period='365', distMode='tags', quickFilter='all', favoriteNotes=false, viewMode='grid', toastTimer, requestSequence=0, currentLanguage='vi';
+// Preview images stay in the local document cache, never in annotation sync data.
+let documentPreviews=new Map(),documentPreviewCycle=0;
+async function refreshDocumentPreviews(){
+ const store=globalThis.KeepitDocumentsStore;if(!store)return;
+ const cycle=++documentPreviewCycle,ids=new Set(annotationRecords.map(n=>n.documentAnchor?.documentId).filter(Boolean));
+ if(!ids.size){documentPreviews.clear();return;}
+ try{
+  const records=await store.allExisting();if(cycle!==documentPreviewCycle)return;
+  const local=records.filter(meta=>ids.has(meta.id)&&!meta.deletedAt);
+  documentPreviews=new Map(local.map(meta=>[meta.id,globalThis.LHN_THUMBNAILS?.safeUrl(meta.thumbnail)||'']));
+  let changed=false;
+  for(const page of pages){
+   if(!page.documentId)continue;
+   const item=annotationRecords.find(n=>n.documentAnchor?.documentId===page.documentId);
+   const url=documentPreviews.get(page.documentId)||globalThis.LHN_THUMBNAILS?.safeUrl(item?.thumbnailUrl,item?.url)||'';
+   if(url===page.thumbnailUrl)continue;
+   page.thumbnailUrl=url;changed=true;
+   for(const row of sourceList.querySelectorAll('.source-item'))if(row.dataset.url===page.key){
+    let image=row.querySelector('.source-thumb img');if(!image){image=document.createElement('img');image.alt='';image.loading='lazy';row.querySelector('.source-thumb').prepend(image);}
+    globalThis.LHN_THUMBNAILS?.loadSource(image,page,{onLoad:()=>row.querySelector('.thumb-fallback')?.setAttribute('hidden',''),onError:()=>image.remove()});
+   }
+  }
+  if(changed)renderLatestHighlightCard();
+  const missing=local.filter(meta=>!documentPreviews.get(meta.id)).map(meta=>meta.id);
+  if(missing.length)$('dashboardDocumentsFrame')?.contentWindow?.postMessage({type:'KEEPIT_DOCUMENTS_THUMBNAILS',ids:missing},location.origin);
+ }catch{ /* Missing local originals retain the existing fallback. */ }
+}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const validColors=['yellow','green','purple','red','blue','orange'];
 const lhnCounterFormatters=new WeakMap(),lhnCounterFrames=new Map(),lhnCounterTimers=new Map(),lhnChartFrames=new Map(),lhnPanelRevealTimes=new Map();
@@ -175,7 +202,7 @@ function buildPages(items){
   if(!item||typeof item!=='object')continue;
   const key=String(item.__keepitPageKey||item.url||item.hostname||item.title||'unknown');
   let page=grouped.get(key);
-  if(!page){const site=String(item.__keepitSite||hostnameOf(item.url,item.hostname||''));page={key,url:String(item.url||key),title:String(item.title||site||'Trang không có tiêu đề'),site,thumbnailUrl:globalThis.LHN_THUMBNAILS?.safeUrl(item.thumbnailUrl,item.url)||'',notes:[],colors:[],tags:[],favorite:isFavoriteKey(key,item.url),createdAtMs:Infinity,editedAtMs:0,created:'',edited:'',date:'',thumb:null,highlights:0,noteCount:0};grouped.set(key,page)}
+  if(!page){const site=String(item.__keepitSite||hostnameOf(item.url,item.hostname||''));page={key,url:String(item.url||key),title:String(item.title||site||'Trang không có tiêu đề'),site,documentId:item.documentAnchor?.documentId||null,thumbnailUrl:documentPreviews.get(item.documentAnchor?.documentId)||globalThis.LHN_THUMBNAILS?.safeUrl(item.thumbnailUrl,item.url)||'',notes:[],colors:[],tags:[],favorite:isFavoriteKey(key,item.url),createdAtMs:Infinity,editedAtMs:0,created:'',edited:'',date:'',thumb:null,highlights:0,noteCount:0};grouped.set(key,page)}
   if((!page.title||page.title===page.site)&&item.title)page.title=String(item.title);
   if(!page.thumbnailUrl&&item.thumbnailUrl)page.thumbnailUrl=globalThis.LHN_THUMBNAILS?.safeUrl(item.thumbnailUrl,item.url)||'';
   const createdAt=dateMs(item.createdAt),updatedAt=dateMs(item.updatedAt);
@@ -370,7 +397,7 @@ function applyData(data){
  selected=pages.find(page=>page.key===previousKey)||null;
  if(!selected)selected=allFiltered()[0]||pages[0]||null;
  if(selected?.key!==previousKey){noteColor='all';favoriteNotes=false}
- refresh();
+ refresh();void refreshDocumentPreviews();
 }
 function sendParent(action,payload={}){const requestId=`lr-${Date.now()}-${++requestSequence}`;window.dispatchEvent(new CustomEvent('keepit:highlights-notes-action',{detail:{type:'HIGHLIGHTS_NOTES_ACTION',version:1,action,requestId,...payload}}));return requestId}
 function exportMenuMarkup(scopeName){return ['txt','csv','md','json'].map(format=>`<button class="export-option" type="button" data-export="${format}" data-scope="${scopeName}"><span class="file-icon ${format}">${format.toUpperCase()}</span><span>${text(scopeName==='page'?'exportPage':'exportAll')} (.${format})</span></button>`).join('')}
@@ -406,6 +433,8 @@ $('dashboardHighlightsNotesView').querySelectorAll('[data-stats-scope]').forEach
 $('dashboardHighlightsNotesView').querySelectorAll('[data-heat-period]').forEach(button=>button.addEventListener('click',()=>{period=button.dataset.heatPeriod;$('dashboardHighlightsNotesView').querySelectorAll('[data-heat-period]').forEach(item=>item.classList.toggle('active',item===button));updateStats()}));
 $('dashboardHighlightsNotesView').querySelector('.old-stats-close').addEventListener('click',()=>showToast('Thống kê được giữ mở.'));
 $('dashboardHighlightsNotesView').querySelectorAll('[data-demo-dist]').forEach(button=>button.addEventListener('click',()=>{distMode=button.dataset.demoDist;$('dashboardHighlightsNotesView').querySelectorAll('[data-demo-dist]').forEach(item=>{const active=item===button;item.classList.toggle('active',active);item.setAttribute('aria-selected',String(active))});drawDemoDistribution()}));
+globalThis.KeepitDocumentsStore?.changes?.addEventListener('message',()=>void refreshDocumentPreviews());
+$('dashboardDocumentsFrame')?.addEventListener('load',()=>void refreshDocumentPreviews());
 window.dispatchEvent(new CustomEvent('keepit:highlights-notes-ready',{detail:{version:1}}));
 refresh();
 })();

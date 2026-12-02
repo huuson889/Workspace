@@ -142,6 +142,9 @@ button,input{font-family:inherit}
 .lchip .av{width:22px;height:22px;border-radius:50%;background:#e2e8f0;color:#475569;display:grid;place-items:center;margin-left:-5px}
 .dark .lchip .av{background:#3f3f46;color:#e4e4e7}
 .lchip .av svg{width:15px;height:15px;color:inherit}
+.lchip.signed-in{width:32px;padding:0;border:0;justify-content:center}
+.lchip.signed-in .av{width:28px;height:28px;margin:0;overflow:hidden;background:var(--kp-avatar-bg);color:var(--kp-avatar-text);font-size:13px}
+.lchip .av img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .q small{display:block;font-size:11px;font-weight:500;margin-top:-3px}
 .sx{width:38px;height:38px;flex:none;border:0;border-radius:10px;background:none;display:grid;place-items:center;cursor:pointer}
 .sx:active,.desk .sx:hover{background:rgba(148,163,184,.18)}

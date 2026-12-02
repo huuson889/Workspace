@@ -1,4 +1,4 @@
-# Keepit — Data Inventory (internal, v3.5.315)
+# Keepit — Data Inventory (internal, auth/Drive update v3.5.700)
 
 > Internal review file for the test ZIP. **Remove from public release copies.** Lists only data type, recipient, purpose and code location — no endpoints, payloads, tokens or internal logic.
 
@@ -24,6 +24,10 @@ Classification: **required** = sent when the user uses the feature (Firefox `req
 | 14 | Page URL in icon request | Google favicon service | Dashboard icon fallback | **ngừng gửi** (removed v3.5.136) | — | — | `js/shared/site-icons.js` (line deleted) |
 | 15 | Default thumbnail request | Unsplash | Web source card artwork | **ngừng gửi** (now bundled) | — | — | `js/overlay/source/web.js:499` |
 
+### Google authentication — development665–668
+
+Explicit Google sign-in sends OAuth authentication traffic and basic identity (user ID, email, name and Google-supplied profile metadata) to Google and the configured Keepit Supabase project. The extension persists Supabase and verified same-account Drive credentials separately, plus a minimal profile in a dedicated extension-origin `KeepitAuth` IndexedDB database. Credentials are never returned to content/Dashboard messages or local exports and are removed by local sign-out; Google access and available offline refresh credentials remain background-only and are removed on disconnect/sign-out. Scope: OpenID/email/profile and private drive.appdata, not ordinary Drive files. When separately deployed, an authenticated stateless same-project Edge Function receives provider refresh credentials and Supabase Bearer authorization to obtain real Google access; it stores/logs no tokens and keeps client secrets server-side. Manual/explicit opt-in automatic Drive sync sends selected library data directly to Google, including metadata/notes/OCR/history with optional original bytes; settings/auth/cache/drafts stay local. No automatic remote cleanup or E2EE. No notes/documents/preferences uploaded by auth. Background auth endpoints require the exact owned Dashboard sender URL and extension ID. This is a Chromium test integration; Firefox redirects and store personal/authentication data declarations need review before enabling live sign-in there. Existing local learning stores are unchanged. 668 adds webNavigation permission and an explicitly opened browser popup; navigation/tab handlers use only the active owned login tab/top-frame callback and do not persist browsing history. A window-presence check runs during the bounded flow only. No extra recipient or remote hosted login bridge. Code: `js/background/auth.js`.
+
 ## 2. Data kept only in the browser (not sent by Keepit)
 
 Local Documents: raw files, SHA-256 identity, random source UUID, names/types/dimensions, allowed thumbnails and progress remain in local IndexedDB `keepit-documents`. The v3.5.314 `notes`/`translations` stores are compatibility data only; old notes migrate to the existing common annotations DB with page/block/quote anchors and timestamps preserved. New notes/Flashcards use that same common store/backup as web annotations. The JSON backup contains document notes/anchors/references but not file bytes. PDF passwords remain in the active reader only; protected-PDF thumbnails are not persisted. Explicit native Reader/selection/dictionary/AI tools send text through their existing services; AI Send may include the owned, non-public local source URL containing a random UUID, never the file hash/bytes. Native mobile AI/Notes sheets and the touch bridge are shared components, not new data recipients.
@@ -40,3 +44,8 @@ Keepit bar preferences (hidden, compact, back-to-top, gesture switches, sites wh
 ## 4. Firefox manifest declaration
 
 `browser_specific_settings.gecko.data_collection_permissions.required = ["websiteContent", "browsingActivity"]` — no `optional` (would need new consent code). Source: rows 1–9 above.
+
+## Policy004 usage accounting
+- Private Supabase `keepit_admin.usage_jobs`: account/request UUID, action, amount, SHA256 fingerprint, entitlement ID, UTCday/month, state/lease timestamps. No local document body for PDF/OCR/lesson admission.
+- Trusted Edge online processing receives translation/TTS text and language; measures Unicode characters. Successful translated output/audio may be stored service-role-only for replay; replay24h, opportunistic/operator cleanup, metadata retained for quotas.
+- Extension RAM keeps local ticket sender/account/session and recent online request ID/content-hash mapping. No local counter is authority, no service-role secret or raw bearer in messaging/storage.local. Policy active requires login and connectivity for new metered actions; inactive rollout is explicit.

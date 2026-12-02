@@ -786,6 +786,18 @@
     <div class="zrow"><button class="zpm" type="button" data-q="zminus" title="${esc(t("zoomOut"))}" aria-label="${esc(t("zoomOut"))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><input id="zr" type="range" min="50" max="200" step="10" value="${extZoom}" aria-label="${esc(t("zoomT"))}"><button class="zpm" type="button" data-q="zplus" title="${esc(t("zoomIn"))}" aria-label="${esc(t("zoomIn"))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button><output id="zo">${extZoom}%</output></div>
     <div class="zact"><button class="zbtn" type="button" data-q="zreset">${esc(t("zoomReset"))}</button><span class="sp"></span><button class="zbtn pri" type="button" data-q="back">${esc(t("zoomDone"))}</button></div>`;
   }
+  let sheetProfile = null, sheetProfileRevision = 0;
+  function accountChip() {
+    const label = sheetProfile ? (globalThis.LHN_PROFILE_MENU.name(sheetProfile) || globalThis.LHN_LANGUAGES.t("account",{},langCode())) : t("login");
+    return `<button class="lchip${sheetProfile ? " signed-in" : ""}" type="button" data-q="account" title="${esc(label)}" aria-label="${esc(label)}"><span class="av">${globalThis.LHN_PROFILE_MENU.avatar(sheetProfile)}</span>${sheetProfile ? "" : esc(t("login"))}</button>`;
+  }
+  async function refreshSheetProfile() {
+    const stamp = ++sheetProfileRevision;
+    const r = await send("KEEPIT_AUTH_PROFILE_VIEW");
+    if (stamp !== sheetProfileRevision || !r?.ok) return;
+    sheetProfile = r.profile || null;
+    if (mounted && $("sheet")?.classList.contains("open")) renderSheet();
+  }
   let sheetPaneDrawn = "";
   function renderSheet() {
     const panel = $("panel"), same = sheetPaneDrawn === S.sheetPane && $("sheet").classList.contains("open"), top = same ? panel.querySelector(".sbody")?.scrollTop || 0 : 0;
@@ -807,7 +819,7 @@
     // v3.5.179: Keepit for Android (LHN_ANDROID_UI) = the demo v12 ☰ (Công cụ · Trang này · Khi chọn chữ · Màu · Trình đọc ·
     // Giao diện + browser tiles); the browser keeps the v3.5.174 ☰
     const A = AUI(), home = onHome(), marked = !home && !!A?.isMarked?.(), zoom = Number(A?.zoomValue?.()) || 100;
-    panel.innerHTML = A ? `<div class="grip"></div><div class="shead"><span class="logo">${ic("logo")}</span><b>Keepit</b><span class="sp"></span><button class="lchip" type="button" data-q="account"><span class="av">${ic("user")}</span>${esc(t("login"))}</button></div>
+    panel.innerHTML = A ? `<div class="grip"></div><div class="shead"><span class="logo">${ic("logo")}</span><b>Keepit</b><span class="sp"></span>${accountChip()}</div>
   <div class="sbody">
     <div class="langrow"><label for="lsearch">${esc(t("language"))}</label><div class="lwrap"><span class="lflag">${FLAG[cur.code] || ""}</span><input id="lsearch" role="combobox" aria-expanded="false" aria-controls="lopts" autocomplete="off" placeholder="${esc(t("langSearch"))}" value="${esc(cur.native)}"><svg class="caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span class="lname">${esc(cur.name)}</span><div class="lopts" id="lopts" role="listbox"></div></div></div>
     <div class="divider"></div>
@@ -822,7 +834,7 @@
     <div class="divider"></div>
     <div class="sec">${esc(t("lookSec"))}</div><div class="quick">${tile("theme", isDark() ? "moon" : "sun", t("theme"), isDark())}${S.documentsSheet ? "" : tile("pdark", "pdark", t("pdark"), !!A.pageDark?.() && isDark(), t("pdarkBetaTip"), "", t("beta")) + tile("zoom", "tsize", zoom === 100 ? t("zoom") : `${t("zoom")} ${zoom}%`, zoom !== 100, t("zoomTip")) + tile("font", "type", t("font"), fontOn)}${narrow ? tile("compact", "minimize", t("compact"), isFive(), compactTip) : ""}${tile("btop", "totop", t("btopTile"), S.btop, t("btopTip"))}${tile("t:suggest", "tsearch", t("suggest"), false, t("suggestTip"))}</div>
   </div><button class="smore" type="button" aria-label="${esc(t("moreBelow"))}">${ic("down")}</button>
-  <div class="mfoot">${foot("settings", "settings", t("settings"))}${documentActionFooter()}${S.documentsSheet ? "" : foot("site", "power", t("siteTile"), false, t("siteTip")) + (barOff() ? foot("show", "barshow", t("show")) : foot("hide", "barhide", t("hide")))}</div>` : `<div class="grip"></div><div class="shead"><span class="logo">${ic("logo")}</span><b>Keepit</b><span class="sp"></span><button class="lchip" type="button" data-q="account"><span class="av">${ic("user")}</span>${esc(t("login"))}</button></div>
+  <div class="mfoot">${foot("settings", "settings", t("settings"))}${documentActionFooter()}${S.documentsSheet ? "" : foot("site", "power", t("siteTile"), false, t("siteTip")) + (barOff() ? foot("show", "barshow", t("show")) : foot("hide", "barhide", t("hide")))}</div>` : `<div class="grip"></div><div class="shead"><span class="logo">${ic("logo")}</span><b>Keepit</b><span class="sp"></span>${accountChip()}</div>
   <div class="sbody">
     <div class="langrow"><label for="lsearch">${esc(t("language"))}</label><div class="lwrap"><span class="lflag">${FLAG[cur.code] || ""}</span><input id="lsearch" role="combobox" aria-expanded="false" aria-controls="lopts" autocomplete="off" placeholder="${esc(t("langSearch"))}" value="${esc(cur.native)}"><svg class="caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span class="lname">${esc(cur.name)}</span><div class="lopts" id="lopts" role="listbox"></div></div></div>
     <div class="divider"></div>
@@ -898,6 +910,7 @@
     panel.style.bottom = (innerHeight - br.top) * k + 10 + "px";
   }
   function openSheet({ documents = false } = {}) {
+    void refreshSheetProfile();
     S.documentsSheet = documents;
     introDone(); closePop(); hideCoach(); S.sheetPane = "main"; const panel = $("panel");
     panel.classList.remove("full"); panel.style.maxHeight = ""; fontOn = globalThis.LHN_READER_BAR?.webFont?.() ?? fontOn; renderSheet(); setTimeout(updFade, 320);
@@ -1408,6 +1421,7 @@
     if (!mounted) return;
     const target = event.target === document ? document.scrollingElement : event.target;
     if (!(target instanceof Element) || isOwnUi(target)) return;
+    if (DASHBOARD && target.closest("#dashboardSettingsDialog")) return;
     const main = (DOCUMENTS_HOST && target === document.getElementById("stage")) || target === document.scrollingElement || target === document.documentElement || target === document.body || target.clientHeight >= innerHeight * 0.5;
     if (!main) return;
     scroller = target;
@@ -1516,7 +1530,7 @@
     if (DASHBOARD) document.documentElement.classList.add("keepit-bar-on");
     const passive = { capture:true, passive:true };
     document.addEventListener("scroll", onScroll, passive);
-    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refreshTabs(); });
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { refreshTabs(); void refreshSheetProfile(); } });
     refreshTabs();
     window.addEventListener("touchstart", onPageTouchStart, { passive:true });
     window.addEventListener("touchmove", onPageTouchMove, { passive:true });

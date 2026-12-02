@@ -1,0 +1,108 @@
+{
+  "version": "3.5.731",
+  "pass": 25,
+  "fail": 0,
+  "tests": [
+    {
+      "name": "Free cannot sync data, Pro cannot sync originals, Ultra can both",
+      "pass": true
+    },
+    {
+      "name": "offline permission check never reuses a previous paid allowance",
+      "pass": true
+    },
+    {
+      "name": "disabled server policy preserves current behavior without reservations",
+      "pass": true
+    },
+    {
+      "name": "guest needs sign in for quota operations",
+      "pass": true
+    },
+    {
+      "name": "content pages cannot reserve OCR/PDF as an extension Documents frame",
+      "pass": true
+    },
+    {
+      "name": "real Documents sender can reserve and commit with private hashed resource",
+      "pass": true
+    },
+    {
+      "name": "another frame/document/tab cannot settle a ticket",
+      "pass": true
+    },
+    {
+      "name": "logout/account switch invalidates pending local permission",
+      "pass": true
+    },
+    {
+      "name": "server limit response is sanitized and denied",
+      "pass": true
+    },
+    {
+      "name": "online request supplies no client amount to Edge and keeps response behind Auth",
+      "pass": true
+    },
+    {
+      "name": "private policy/usage details restricted to Dashboard/Home",
+      "pass": true
+    },
+    {
+      "name": "client wrapper cannot execute OCR/PDF work after denied reservation",
+      "pass": true
+    },
+    {
+      "name": "client wrapper returns result only after successful commit",
+      "pass": true
+    },
+    {
+      "name": "client wrapper propagates failed local work",
+      "pass": true
+    },
+    {
+      "name": "client wrapper fails closed after ambiguous commit",
+      "pass": true
+    },
+    {
+      "name": "only explicit disabled policy permits old behavior",
+      "pass": true
+    },
+    {
+      "name": "network retry for same online content keeps the same request ID",
+      "pass": true
+    },
+    {
+      "name": "actual lesson gate computes full duration in seconds, not sentence count",
+      "pass": true
+    },
+    {
+      "name": "actual Shadowing uses its own service quota while View is unmetered",
+      "pass": true
+    },
+    {
+      "name": "landscape resume delegates to authenticated setTab, never restores study directly",
+      "pass": true
+    },
+    {
+      "name": "rotate to theater while awaiting server cannot enter study on response",
+      "pass": true
+    },
+    {
+      "name": "closing PDF popup while server pending cancels before rendering or charge",
+      "pass": true
+    },
+    {
+      "name": "subtitle PDF renders then commits exactly once before printing",
+      "pass": true
+    },
+    {
+      "name": "one page with multiple OCR regions reserves only once",
+      "pass": true
+    },
+    {
+      "name": "denied region OCR never calls recognizer or merges text",
+      "pass": true
+    }
+  ],
+  "environment": "Production controller/shared helper in VM with synthetic Auth/clock/RPC, not native extension."
+}

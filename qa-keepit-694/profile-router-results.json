@@ -1,0 +1,128 @@
+{
+  "version": "3.5.718",
+  "pass": 30,
+  "fail": 0,
+  "tests": [
+    {
+      "name": "fresh tab correct target undefined",
+      "pass": true
+    },
+    {
+      "name": "only explicit shortcut requests detail undefined",
+      "pass": true
+    },
+    {
+      "name": "fresh tab correct target account",
+      "pass": true
+    },
+    {
+      "name": "only explicit shortcut requests detail account",
+      "pass": true
+    },
+    {
+      "name": "fresh tab correct target appearance",
+      "pass": true
+    },
+    {
+      "name": "only explicit shortcut requests detail appearance",
+      "pass": true
+    },
+    {
+      "name": "fresh tab correct target shortcuts",
+      "pass": true
+    },
+    {
+      "name": "only explicit shortcut requests detail shortcuts",
+      "pass": true
+    },
+    {
+      "name": "fresh tab correct target backup",
+      "pass": true
+    },
+    {
+      "name": "only explicit shortcut requests detail backup",
+      "pass": true
+    },
+    {
+      "name": "fresh tab correct target about",
+      "pass": true
+    },
+    {
+      "name": "only explicit shortcut requests detail about",
+      "pass": true
+    },
+    {
+      "name": "fresh tab correct target reset",
+      "pass": true
+    },
+    {
+      "name": "only explicit shortcut requests detail reset",
+      "pass": true
+    },
+    {
+      "name": "fresh tab correct target <script>",
+      "pass": true
+    },
+    {
+      "name": "only explicit shortcut requests detail <script>",
+      "pass": true
+    },
+    {
+      "name": "reused tab correct target undefined",
+      "pass": true
+    },
+    {
+      "name": "reused tab correct target account",
+      "pass": true
+    },
+    {
+      "name": "reused tab correct target appearance",
+      "pass": true
+    },
+    {
+      "name": "reused tab correct target shortcuts",
+      "pass": true
+    },
+    {
+      "name": "reused tab correct target backup",
+      "pass": true
+    },
+    {
+      "name": "reused tab correct target about",
+      "pass": true
+    },
+    {
+      "name": "reused tab correct target reset",
+      "pass": true
+    },
+    {
+      "name": "reused tab correct target <script>",
+      "pass": true
+    },
+    {
+      "name": "fresh account query exists",
+      "pass": true
+    },
+    {
+      "name": "fresh account query does not open Settings first",
+      "pass": true
+    },
+    {
+      "name": "existing account route uses dedicated entry",
+      "pass": true
+    },
+    {
+      "name": "existing account route does not navigate unnecessarily",
+      "pass": true
+    },
+    {
+      "name": "fallback account query exists",
+      "pass": true
+    },
+    {
+      "name": "fallback account query does not open Settings first",
+      "pass": true
+    }
+  ],
+  "scope": "Production router/openDashboard extracted in Node VM, mock tabs/windows; not native browser acceptance."
+}

@@ -1,0 +1,5 @@
+{
+  "source": "../Keepit-OCR/assets/icons/icon.svg",
+  "sha256": "738f699e16b65f98f26ff1b2dec20fd8e2975001749bef93136e7dc13b130aa0",
+  "method": "byte-for-byte embedding as base64 in UI and favicon; no extension changes"
+}

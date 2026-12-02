@@ -29,12 +29,14 @@ Content là controller duy nhất cho chọn chữ, popup dịch/Full Dictionary
 
 ## 4. Hợp đồng và quy tắc cần giữ
 
+- Thanh Keepit: `onScroll` bỏ qua target trong `#dashboardSettingsDialog` khi ở Dashboard trước khi cập nhật bất kỳ trạng thái cuộn nào. Không chặn event hoặc nhận Settings làm page scroller; giữ vị trí/thanh ẩn-hiện/nút lên đầu phía sau, còn cuộn trang bình thường vẫn hoạt động.
+
 - `notesEnabled`, `translateEnabled`, `askAIEnabled` tắt thì tool tương ứng không có/không chạy; cả ba tắt không tạo icon. Đừng ghi đè preference icon để thực hiện master.
 - Giữ 8 style, dạng 0 chỉ logo, `data-layout/labels/collapsible/slot`, action fallback và logo default. Full dict bật + một từ English phải đi `allowDictionary:true`; cụm từ dùng popup dịch.
 - Field annotation theo `PERSISTED_FIELDS`; `dictionaryOnly` và optional `documentAnchor` là cờ/ngữ cảnh rõ ràng. Web records không tự có document fields.
 - Tim từ đang chọn trên source → native mark + record; từ khác → dictionary-only Flashcard. Brand dict không được lọt vào nghĩa/ghi chú vì đọc textContent.
 - H&N/Flashcards/backup dùng annotations chung. Metadata tệp, blob và tiến độ vẫn thuộc DB Tài liệu; migration không được tái tạo note đã xóa.
-- `LHN_CONTENT_TOOLS` không dựng UI: toggleNotes/compose/askAI/dictionary/restore/refresh/close và dismiss dùng chính controller. Chỉ source adapter có hooks; web fallback và selector `lhn-*` không đổi.
+- `LHN_CONTENT_TOOLS` không dựng UI: toggleNotes/compose/askAI/dictionary/restore/refresh/close và dismiss dùng chính controller. Chỉ source adapter có hooks; web fallback và selector `lhn-*` không đổi. 715 sidebar GET_PAGE lỗi/non-array/stale URL giữ rows/cache/count, không coi là empty; valid [] vẫn xóa view. Sync refresh invalidates sidebar cache và gọi restoreAnnotations kể cả sidebar đóng.
 - Main sheet mở trong Documents đưa Dịch/Đọc to xuống footer cố định cạnh Cài đặt; dùng `LHN_DOCUMENTS_MAIN_ACTIONS` để gọi cùng viewer handlers, không route qua generic web `page`/`reader`. Ẩn điều khiển Ẩn/Hiện thanh chỉ trong Documents sheet.
 - Nút cạnh `#lhn-sidebar-edge-toggle` có width=min-width=max-width20px, height=min-height=max-height40px với !important; không cho min/max-size toàn cục của website ép lớn/nhỏ hơn. Kích thước hiển thị vẫn theo `--keepit-uiz`; không ghim right bằng CSS !important vì controller đặt right theo bề rộng sidebar. Không đổi chính sách ẩn trên thiết bị coarse/no-hover hoặc inactive Documents.
 - Giữ keyboard/editable/composition, native Android selection-dismiss, site-disabled và source isolation; không chặn Ctrl+A hay tạo thêm cử chỉ riêng.

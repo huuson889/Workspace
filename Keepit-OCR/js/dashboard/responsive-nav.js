@@ -159,6 +159,12 @@
   // Settings inside the Keepit bar sheet (?openSettings=1&sheet=1): the outer sheet handles dragging
   const SHEET_EMBED = window.top !== window && new URLSearchParams(location.search).get("sheet") === "1";
   let wantSettingsPanel = /[?&]openSettingsTab=/.test(location.search) || /[?&]openAccount=1/.test(location.search);
+  // Avatar shortcuts request a detail page before Dashboard opens the dialog.
+  // Capture runs before its existing action handlers; generic Settings still opens the list.
+  document.getElementById("profileMenu")?.addEventListener("click", event => {
+    const action = event.target.closest("[data-profile-menu-action]")?.dataset.profileMenuAction;
+    if (["account", "settings", "appearance", "shortcuts", "about"].includes(action) || event.target.closest("#profileMenuSyncItem")) wantSettingsPanel = true;
+  }, true);
   let settingsPanelState = false, ignorePop = false;
   const settingsSearch = settingsDialog?.querySelector(".settings-search");
   const settingsInput = settingsDialog?.querySelector("#settingsSearch");
@@ -199,7 +205,7 @@
     PUSH.addEventListener?.("change", () => { placeSettingsSearch(); if (!PUSH.matches) settingsDialog.classList.remove("rn-set-panel", "rn-set-searching"); else syncSettingsSearch(); });
     new MutationObserver(() => {
       // mở: focus vào chính hộp thoại (không phải nút ‹ / ✕ / phóng to → không hiện viền focus đen); Tab vẫn đi tiếp như thường
-      if (settingsDialog.open) { setSettingsPanel(wantSettingsPanel, false, true); wantSettingsPanel = false; settingsDialog.tabIndex = -1; requestAnimationFrame(() => { if (settingsDialog.open && !settingsDialog.contains(document.activeElement) || document.activeElement?.closest?.(".settings-window-actions, .rn-set-back")) settingsDialog.focus({ preventScroll:true }); }); }
+      if (settingsDialog.open) { if (settingsDialog.querySelector('[data-settings-tab="shortcuts"].is-active')) defaultKeysMode(); setSettingsPanel(wantSettingsPanel, false, true); wantSettingsPanel = false; settingsDialog.tabIndex = -1; requestAnimationFrame(() => { if (settingsDialog.open && !settingsDialog.contains(document.activeElement) || document.activeElement?.closest?.(".settings-window-actions, .rn-set-back")) settingsDialog.focus({ preventScroll:true }); }); }
       else { settingsDialog.classList.remove("rn-set-panel", "rn-set-searching"); if (settingsPanelState) { settingsPanelState = false; ignorePop = true; try { history.back(); } catch { ignorePop = false; } } }
     }).observe(settingsDialog, { attributes:true, attributeFilter:["open"] });
     // dọc: vuốt xuống ở bất kỳ đâu trên sheet để đóng (danh sách đang cuộn thì cuộn lên trước) — cùng sheet-kit với các sheet khác

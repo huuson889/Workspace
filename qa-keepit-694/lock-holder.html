@@ -1,0 +1,1 @@
+<!doctype html><meta charset="UTF-8"><script>let release;addEventListener('message',event=>{if(event.origin===location.origin&&event.data==='RELEASE_LOCK')release?.();});navigator.locks.request('keepit-document-lifecycle:v1',async()=>{parent.postMessage('LOCK_HELD',location.origin);await new Promise(resolve=>{release=resolve;});});</script>

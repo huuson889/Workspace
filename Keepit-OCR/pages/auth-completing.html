@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Keepit</title>
+  <link rel="stylesheet" href="../css/pages/auth-completing.css">
+  <script defer src="../js/core/browser-polyfill.js"></script>
+  <script defer src="../js/core/defaults.js"></script>
+  <script defer src="../js/core/config.js"></script>
+  <script defer src="../js/core/settings.js"></script>
+  <script defer src="../js/core/languages.js"></script>
+  <script defer src="../js/shared/theme-tokens.js"></script>
+  <script defer src="../js/pages/auth-completing.js"></script>
+</head>
+<body>
+  <main role="status" aria-live="polite" aria-busy="true">
+    <img src="../assets/icons/icon.svg" alt="Keepit" width="48" height="48">
+    <span class="auth-wait-spinner" aria-hidden="true"></span>
+    <h1 id="authCompletingTitle"></h1>
+    <p id="authCompletingHelp"></p>
+  </main>
+</body>
+</html>

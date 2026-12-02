@@ -1,0 +1,34 @@
+{
+  "version": "0.2.11",
+  "tests": {
+    "database": 77,
+    "unit": 66,
+    "browser": 698,
+    "total": 841,
+    "fail": 0,
+    "errors": []
+  },
+  "syntax_files": 20,
+  "CRC_fullbytes": "PASS",
+  "artifact": {
+    "path": "/home/user/Keepit-Admin-Web-v0.2.11.zip",
+    "bytes": 106401,
+    "sha256": "2a1cb58a481160e77bed67c089f7c6f1235a02fa230d3b0f1f1417534c60b19f",
+    "entries": [
+      "DEPLOY.txt",
+      "THIRD-PARTY-NOTICES.txt",
+      "_headers",
+      "app-0.2.11.js",
+      "index.html",
+      "styles-0.2.11.css"
+    ]
+  },
+  "changes": [
+    "User-approved support mailbox huuson889@gmail.com",
+    "Scoped16px top gap above Gmail button, left aligned"
+  ],
+  "extension731_and_backend005_zip_sha_unchanged": true,
+  "css_diff_from010": "Exactly one scoped feedback-actions margin-top16px rule",
+  "hosted_status": "Prepared only; no hosted deployment or account change. Upload six staticfiles only to upgrade010->011. No SQL/Edge/extension update.",
+  "limitations": "Local real Chromium + SDK, mocked Auth + PGlite SQL. Gmail window.open intercepted; no real Gmail login or mail access. Screenshot114 confirms user opened hosted010, not independent ACL acceptance."
+}

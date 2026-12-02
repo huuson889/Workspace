@@ -1,0 +1,132 @@
+# Keepit Admin — handoff
+
+## 1. Snapshot
+- **Web0.2.11 / SQL005 / extension3.5.731**. Admin-only email/spacing; chưa agent deploy. Ảnh114 xác nhận user mở hostedAdmin010; không suy ra toàn bộ005/ACL đã nghiệm thu.
+- User chỉ định **huuson889@gmail.com** làm email hỗ trợ. `web/deployment.js` đặt SUPPORT_EMAIL; Gmail authuser chọn đúng account, vẫn phải có quyền Gmail, không API/OAuth/mail access/server/storage.
+- Nút Gmail giữ căn trái, cách divider16px bằng `.summaryline+.feedback-actions`; không thay khoảng cách các action khác. FixedKeepitproject/authsession/theme/MFA giữ nguyên; không extension/SQL/Edge changes.
+- QA011: **77DB+66unit+698Chromium=841PASS**,0FAIL/errors[];16pxgap/căntrái/emailfit ở6width×2theme, regressionMFA/session/ACL. Rà ảnh feedback desktop bản011. Chromium+SDK/Authmock+SQLWASM không thay thế hosted/native/Google acceptance; không đăng nhập Gmail thật.
+
+## 2. Việc còn mở
+- User upload sáu staticfile Admin011 lên Cloudflare cũ; kiểm email hiển thị/Gmail account và Google/MFA/ACL/session thật cùng project. Chưa agent hostedwrite. Chưa thêm form gửi phản hồi vào extension.
+
+- Nếu chưa triển khai bộ731/009/005: user chạy005 một lần trênprojectđãcó004, deploychỉkeepit-usage và updateextension731 cùngID. Nâng010→011 chỉ uploadweb011, không lặp005/Edge/extension; không rerun004/ACTIVATE/install/bootstrap/reset. Agentchưa thực hiện hosted.
+- Kiểm hosted JWT/AAL/ACL/directprivateaccess/manager/support/revokedmembership, multi-sessionrace, retry/stalerevoke và paid/trial/giftFreebehavior. Manualgrant/revoke cũ userđã xác nhận qua ảnh, không suy ra005đãdeploy.
+- Kiểm native extension gói/badge/Auto/originals/offline/expiry/downgrade khi flight,1512/390sángtối+4×; dữliệu local/Drive phảigiữ. OCR/PDF/DriveclientkhôngDRM.
+- Hostedgifts/queue/budget/provider/cost/CSVscale/keyset còn chờ. Payment/AIscoring/teammanagement/telemetrycác khối mẫu vẫn chưa triển khai, không bậtplaceholder.
+
+## 3. Ranh giới
+Không tự deploy/push/chạy migration hosted hay nhập credentials. Không đưa service_role/secret/Google grant vào browser/ZIP. Web ZIP chỉ chứa static build, không SQL/mock/test/source map. Đăng nhập/MFA của chính admin là thật; không giả làm đã bật MFA hộ người khác. Giữ một ZIP web admin mới nhất và ZIP extension hiện hành độc lập.
+
+## 4. Kiến trúc
+- `web/deployment.js`: public fixed project + explicit supportemail huuson889@gmail.com; `api.readConfig()` validates these settings only. Session key không đổi. `app.js` feedbackView mở Gmail, không mailnetwork/data integration. DeployZIP chỉ sáu staticfile, publickey có chủ đích, không secrets.
+
+-005 `manual_changes` actor/requestidempotency private → `_set_manual_plan` accountlock → endoldmanual/newmanual/audit; legacygrantforward, stale-revokeguard. NoFreeentitlement, paid/trial/claimedgift không đổi. SQLcopy cung cấp trong Backend-Security-005ZIP, không nằm webstatic.
+-Extension731 accountsnapshot gọi background applyPlan trước publishbadge; actualsettingsOFF/transportgenerationfence, không restoreON khiupgrade. SQL005 rateadmission trong usage_reserve; updatedEdge riêng tại Keepit-OCR/docs/supabase/usage-service.ts → keepit-usage/index.ts. Không sửa hai EdgeDrive.
+- `Keepit-Admin-Install-v0.2.1.sql` sinh bởi `scripts/prepare-install.mjs`: bộ cài gộp một transaction, guard dependency/conflict, NOTIFY schema cache; `tests/install.mjs` kiểm độc lập với Drive hiện có.
+
+- `web/app.js`, `api.js`, `icons.js`, `styles.css`, `index.html`: frontend thật, reuse bố cục/palette từ demo được duyệt; không đọc data demo.
+- `scripts/build.mjs`: esbuild bundle SDK tại chỗ, tạo `site/` static với CSP/security headers và notices.
+- `migrations/001_entitlements_draft.sql`: tám bảng private, RPC nền quyền/quà/audit.
+- `migrations/003_plan_editor.sql`: upgrade độc lập thêm owner-only catalog write, không đổi giá trị lúc cài; không nằm trong baseline installer.
+- `migrations/002_web_admin.sql`: access handshake, search users/user detail/plans, preview/list campaigns và audit search.
+- `bootstrap-owner.sql` dùng SQL Editor; `.psql` dùng psql; `preflight.sql` chỉ đọc metadata.
+- `tests/database.mjs`: PGlite; `frontend-unit.mjs`: validator/CSV; `preview-server.mjs` + `browser-harness.html`: Auth mock chỉ cục bộ, RPC SQL thật; không nằm trong static ZIP.
+
+## 5. Nhật ký
+
+**2026-11-26 | v0.2.11 | Arena sửa:**
+
+- Tóm tắt: user chỉ định huuson889@gmail.com (ảnh114) và duyệt sửa nút hơi sát divider. SUPPORT_EMAIL đặt đúng email; Gmail authuser accountselector, không OAuth/API/readmail mới. Scopedfeedback-actions margin-top16px, giữ căntrái; không ảnh hưởng actions khác.
+- File: web/deployment.js/app.js/styles.css; package/lock/api/reference-layout/index nhãnversion; build/README/PROJECT và tests. Không extension731, SQL005, Edge, authsession/theme/MFA changes; chưa agent hostedwrite. Ảnh114 cho thấy user đã mở hosted010, không suy ra ACL/005 đã nghiệmthu.
+- Kiểm tra:77DB+66unit+698Chromium=841PASS/0FAIL/errors[],20syntaxPASS. Gmail URL/target/noopener/noreferrer bị bắt để kiểm, không mở/đăng nhập mail thật.6width×2theme đo16pxgap/căntrái/emailfit và không overflow; Authmock/SQLWASM không hostedproof. So bytes CSS010 chỉ đúng một scopedrule mới; ZIP731/backend005 SHA unchanged. ZIP011 sáu file CRC/fullbytes/SHA trong tests/release-validation.json.
+
+
+**2026-11-26 | v0.2.10 | Arena sửa:**
+
+- Tóm tắt: theo user “ok làm”, chỉ Admin: bỏ setup/đổi project ở login và lỗi; bỏ destructivechangeConfig, fixeddeployment khớp Keepit. Localconfig cũ không xóa/không chọnproject; giữ authsessionkey/theme/MFA. Hộpthưphảnhồi→genericGmail tabriêng/noopener/noreferrer; chưa email hỗtrợ nên hiển thị chưa cung cấp, không suy địa chỉ từ screenshot. Không GmailAPI/ticket/server/storage/formextension.
+- File: web/deployment.js mới; web/app.js/api.js/reference-layout.js; package/lock; build/README/PROJECT; unit/browser/mockfixture và báo cáo. Không CSS/brand/layoutredesign, không extension731/SQL005/Edge/hostedwrite. Bản deploy chỉ publicURL/publishablekey, không service_role/credentials.
+- Kiểm tra:77SQL+64unit+662Chromium=803PASS/0FAIL/errors[], syntax20filePASS. Authmock+SQLWASM; Gmail open được bắt kiểm URL/target/features, không đăng nhập/đọc mail thật. Rà ảnh browser feedback sáng/tối; measurements6width×2theme. ReloadAAL2 không login lại; stale localconfig không xóa; supportreadonly/ordinarydenied giữ. ZIP731SHA giữ nguyên; 242sourceentry hiện có khớp731ZIP, 221vendorentry chỉ nằm gói phát hành, không tái tạo/sửa. Backend005SHA+SQLbytesunchanged. Không native/hostedproof. ZIP CRC/fullbytes/SHA trong tests/release-validation.json.
+
+**2026-11-26 | v0.2.9 + SQL005 | Arena sửa:**
+
+- Tóm tắt: ảnh109–112/user bác bỏstackmanual/khôngFree/disabledcònbấm/bắtusertắt. FormFree-Pro-Ultra replacement, durationsFreeoff, confirmationbảo vệ paid/trial/gift, historyendednorevoke, filterauditmanual_plan_set; nhãnversion009mọiview và bundle009. SQL005 atomic/idempotentactorrequest, sameaccountlock, closeoldfuturemanual, legacygrantforward, stalerevokeguard/audit; không mutateexistingrows lúccài. PrivateRLS/no clientgrants; online60newjobs/phút/cancelcount+12held/rangeindexes. Extension731 thực thiOFFthật/phânquyền snapshot, Edgefactoryhardening cung cấp chung release.
+- File: migrations/005_manual_plan_security.sql; web/app.js/user-detail.js/reference-layout.js/api.js; package/lock; scripts/build.mjs/site; README/PROJECT/API-CONTRACT; testsfixtures. KhôngCSS/layout/brand/Authcallback/MFA/Googleconfig/hostedwrite.
+- Kiểm tra:77DB+51unit+605ChromiumHTTP PASS/errors[], SQL00527/Edge16 riêng QAngoàiAdmin. SQL thậtPostgreSQLWASM/claimsgiả, SupabaseSDK/Authmock; không hostedproof. QA lặp managerđãenroll bị timeoutfixture, restartfixtureDBsạch mới pass; không bỏMFA. FullstaticCRC/bytes/version kiểm lúcđónggói. User phải deploy005/Edge/web, không chạy lại004.
+
+**2026-11-26 | v0.2.8 exact signout glyph | Arena:**
+- User ảnh95 xác nhậnUI0.2.7 OK, yêu cầu đúngsignoutKeepit; ảnh96Arena recovering (không phải Keepit). Trả lời trạng thái extension rõ ràng, không tự sửa extension khi mới hỏi đãnốichưa.
+- Lấy SVGnguyênvăn từ js/shared/profile-menu.js (path+polyline+line) vào icons.js, giữ aria-hidden trangtrí. CSS18px/stroke2/round/red#ef4444 trùng shared/profile-menu.css. Khôngđổi UIkhác hoặc logout/session/auth/MFA. Versionassets0.2.8.
+-77DB+51unit+595Chromium PASS/errors[], browser report trong tests/browser-validation.json; hai unit và hai browser checks mới đối chiếu SVG/stroke/màu chínhxác. ExtensionZIP/source khôngđổi; SQL003nguyên.
+- Phạm vi: iconfix thật + báo trạng thái/đềxuất bước nối extension. Readonly usage-limits.js xác nhận localprototype; không có accountRPC/claimRPC integration trong background/profile. Chưa quotaenforcement; không bậtchặnsync hay reset dữliệu. Tíchhợp cầnthực hiện riêng sau thốngnhất chínhsách chuyển tiếp cho existingFree/toggles/Drive.
+
+
+**2026-11-26 | v0.2.7 audit / sidebar / MFA / skeleton | Arena:**
+- User ảnh91–94 xác nhận ghi cấp/thu hồi/journal hosted OK (manual_grant Ultra/manual_revoke hiện đủ). Chưa suy thành gifts/ACL độc lập/extension đã nghiệm thu. UI request mới cho phép chỉnh toolbar/sidebar/loading ngoài fidelity gốc.
+- Audit trước dùng full render gây nháy. Đổi refreshAudit patch tbody/tablefoot, giữ form/heading/scroll/focus; debounce220ms, auditRequest+epoch+view chống stale. Mutation annotate cũng refresh tại chỗ. Bảy cột nguyên vẹn. Toolbar dùng label trên input, nhóm actions và breakpoints, status cố định.
+- Sidebar bỏ nested sandbox card, project ellipsis/title + hàng role/MFA/avatar/logout đỏ icon có accessible name. Giữ short-viewport scrolling và keyboard logout.
+- MFAback local signout rồi login mới; tự focus OTP challenge/enroll/chọn lại mã sai. Factor auto-generated timestamp đổi label dễ đọc. Không bỏ AAL2/membership/verified checks. SDK/session keys không đổi.
+- Skeleton loading.js+initialHTML: centeredauthcard boot, page stats/cards/table, user/campaign panel; status/aria-busy/reducedmotion. Table filtering giữ rows+busy indicator không xóa controls. Action gửi/lưu spinner+disabled để chốngdoubleclick; campaignprogress vẫn số liệu thật, không fake delay.
+- BackendSQL/extension3.5.724/Drive/Authcallback không đổi. Artifact0.2.7 bao gồm0.2.6 nên user chỉupload mộtZIPlatest, khôngSQL.
+- QA77DB+49unit+593Chromium PASS/errors[]; browser report trong tests/browser-validation.json. Manualgrant/revoke/audit trong screenshot là thao tác user, agent không hostedwrite.
+
+
+**2026-11-26 | v0.2.6 account detail drawer | Arena:**
+- Lỗi user chỉ ra ảnh89/90:0.2.5 vẫn thiếu avatar/source/sync/usage và form inline; agent trước đó kiểm trang tĩnh chưa đủ. Đã đọc chính openUser trong demo gốc, không thiết kế mới.
+- web/user-detail.js render cấu trúc identity/avatar → metadata2×2 → Các quyền cấp → Thêm quyền cấp thủ công (form inline) → Sử dụng minh họa. Grant history thật; manual-only revoke, trạng thái theo starts/ends/revoked. Hoạt động thiếuAPI giữ ngày mẫu17/9/2026+Chưa triển khai; usage giữ numerator mẫu+cataloglimit thật+nhãn không telemetry. Email/giftblock/singleGift xuống details bổ sung sau các khối gốc.
+- app.js dùng bindGrantForm chung, không chuyển panel khi bấm cấp. Header picker cũng mở userDetail. Giữ stableUUID/frozenpayload/retry/confirmation/API/ACL/audit; support disabled cả select/textarea/submit, backend kiểm như cũ. Không migration mới, không đổi extension/Drive/Auth/storagekeys.
+- QA77SQL+44unit+561Chromium PASS, errors[]; browser report trong tests/browser-validation.json, thêm contract/avatar/order/sync/sample/inline grant/revoke/header picker/support và drawer1512/390lightdark. Lần đầu harness đọc kết quả trước RPC hoàn tất vì nútinline luôn tồn tại; sửa wait theo identityPro rồi chạy fixture sạch.
+- HostedSQL003/userdeploy0.2.5 đã có ảnh87/88/90. Hostedwrite vẫn chờ; không bảo user uploadSQL hay chạy lại install. Artifact0.2.6 chỉ6staticfiles, khôngSQL/mocks/source.
+
+
+**2026-11-26 | v0.2.5 bốn sửa lỗi sau phản hồi ảnh 82–86 | Arena:**
+- Mục tiêu: không nhầm bằng chiều cao thành bằng kích thước; 50/50 width AND equal height. Giữ nguyên mẫu đầy đủ trong form quà, không chỉ trang tĩnh.
+- Form: gift-form.js theo đúng năm scope/chips, controls và sections gốc. Chọn checkbox người thật/email dedup/group/filtered/all. Ngân sách riêng hiển thị 20k/5k/5 phút nhưng disabled + chưa triển khai vì API không hỗ trợ, không giả lưu. Back giữ draft.
+- Users: cập nhật tbody/selectionbar/tablefoot/counts tại chỗ, form/search/chips/heading không remount; debounce, stale response sequence + epoch + view guards, giữ focus/disclosure/scroll. Không thay toàn trang bằng loading mỗi lần lọc.
+- Catalog: migrations/003_plan_editor.sql thêm đúng một RPC security definer, search_path rỗng, verified member/AAL2/owner-only write; validates exact ten keys/integer/range/day≤month/lesson1–5/sync flags, reason, before/after append-only audit, row locking + optimistic expected snapshot + per-request advisory lock/idempotency. Không đổi catalog lúc upgrade, không đổi baseline installer. plan-editor.js nối save/reload thật; baseline chưa có 003 đọc được, save khóa + hướng dẫn. Chặn manager/support phía server và UI.
+- QA: 77 SQL + 38 unit + 552 Chromium PASS, errors[]; 8 installer PASS. Browser report tại tests/browser-validation.json. Drawer quà và hạn mức1512/390 × light/dark không tràn ngang. Hai lần đầu bổ sung QA phát hiện lỗi harness (nav lại cùng page không reload, fixture enroll đã tồn tại do không restart), đã sửa/chạy lại fixture sạch; không coi các lần fail đó là kết quả cuối. Có test fallback baseline/missing RPC, conflict không đóng form, save/restore thật, lesson mirror/unlimited, sync dependency, five recipient tabs, back/filtered/all, delay response filter và DOM/focus/scroll.
+- Phát hành: một ZIP web 0.2.5 + SQL003 tách riêng. User chạy SQL003 một lần rồi upload toàn bộ static vào worker cũ. Không chạy lại 001/002/bootstrap; không reset. Agent chưa chạy SQL/deploy/hosted writes. Extension/Drive/Auth callback/logo/config/session/theme nguyên trạng. Extension chưa enforcement, chưa claim UI.
+
+
+**2026-11-26 | v0.2.4 approved layout restoration | Arena:**
+- Mục tiêu: sửa việc rút gọn trái yêu cầu; giữ nguyên bố cục v4 mọi tab, dữ liệu chưa có vẫn mẫu và disable.
+- Cách làm: compiler build-time dùng Acorn/VM để tạo HTML từ chính render v4, không chạy demo engine trên browser. Khôi phục overview 4 stats/distribution/simulator/feed/attention; offers 2 full budget cards/history; plans 3 pricing cards/matrix; finance 4 full tabs; usage rows; security team/matrix/reset-disabled. Dữ liệu thật hydrate từ RPC, không fallback giả khi lỗi. User/audit giữ phần thật, bổ sung các controls/card heading đã thiếu.
+- Kiểm: 61 DB + 33 unit + 522 browser PASS/errors[]; 6 widths × 2 themes × 8 pages, finance4tabs ở1512/390 ×2themes, cardheight/DOM landmarks/giá trị mẫu disabled. Xem thực tế Chromium overview/offers dark và plans light; badge sizing và spacing được sửa trước đóng gói.
+- Nguồn demo gốc hash 16a45c... vẫn nguyên. File mới scripts/compile-reference.mjs, web/reference-views.js/reference-layout.js, tests/reference-source.json. Không tạo HTML demo khác. Acorn chỉ dev dependency, không bundle.
+- Không đổi config/session storage keys; không chủ động logout khi user upload web. Giữ logo/auth/theme đã duyệt. SQL/backend/extension3.5.724 không đổi, chưa hosted write acceptance.
+
+**2026-11-26 | v0.2.3 login/branding/copy | Arena:**
+- Mục tiêu: logo đúng Keepit, form login như Keepit với Google icon thật ở trên, bỏ nhãn demo/thử nghiệm.
+- Cách làm: dùng logo icon.svg byte-for-byte; copy chính SVG Google/Eye từ js/shared/auth-popup.js; card 400px dùng hệ border/glass/spacing của css/dashboard/settings.css. Google-first, email thu gọn; giữ nguyên OAuth/password/MFA authorization. JS/CSS dùng tên version hóa để không lẫn cache cũ.
+- Phần chưa triển khai giữ disabled + giá trị cũ và nhãn Chưa triển khai / Số liệu minh họa; không ngụy tạo billing/usage thật.
+- QA mục tiêu: 61 DB/26 unit/369 browser checks; report trong tests/. Kiểm login desktop/mobile light/dark, màu SVG Google, thứ tự Google/email, eye và cấm test/demo labels ở mọi trang.
+- Không có SQL/Auth/Drive/extension thay đổi hay deploy hosted bởi agent. User upload nguyên 6 file vào worker cũ, không chạy SQL.
+
+**2026-11-26 | v0.2.2 UI | Arena:**
+- Mục tiêu: bỏ scrollbar sidebar, tăng phân lớp light, dark cùng kiểu Keepit, logo chính xác.
+- Cách làm: đọc token override dashboard.css hiện tại, áp vào Admin độc lập; tạo brand.js + favicon từ icon.svg gốc dạng base64. Không sửa extension/backend/SQL.
+- Kiểm: 61 DB + 23 unit + 253 Chromium UI PASS/errors[]. Sidebar ngắn 520px vẫn cuộn tới Logout; logo/favicons byte-for-byte; xem thực tế light/dark và audit bằng Chromium cục bộ.
+- Hosted hiện tại vẫn 0.2.1; web 0.2.2 chưa upload. Tiếp theo hosted grant/revoke có thời hạn trên account test do user chọn, kiểm audit rồi mới gifts/ACL và extension.
+
+**2026-11-26 | v0.2.1 installer | Arena:**
+
+- Tóm tắt: dựa trên ảnh preflight của user, chuẩn bị một SQL cài đặt gộp cho project Keepit hiện tại. Không tự chạy Supabase, không auto-provision owner và không sửa source/migration Drive.
+- File: scripts/prepare-install.mjs, Keepit-Admin-Install-v0.2.1.sql, tests/install.mjs/install-validation.json, README/PROJECT và npm scripts.
+- Kiểm tra: 8 PASS / 0 FAIL PostgreSQL WASM, dữ liệu/ACL/RLS/functions Drive + Auth/pages không đổi; lỗi giữa bộ cài rollback hết schema/RPC mới. Hosted chưa chạy.
+
+**2026-11-26 | v0.2.1 | Arena:**
+
+- Tóm tắt: theo xác nhận người dùng, dùng chung project Keepit đang thử nghiệm thay vì bắt tạo project khác; cập nhật xác nhận cấu hình web, validator tương thích cấu hình cũ và preflight chỉ đọc. Chưa chạy SQL hosted.
+- File: web/app.js/api.js, package/lock/build, preflight, bootstrap/README và tests.
+- Kiểm tra: xem báo cáo tests/ hiện hành; cần preflight thật trước migration. Không thay extension 3.5.724/Drive.
+
+**2026-11-26 | v0.2.0 | Arena:**
+
+- Tóm tắt: xây frontend có thể upload Cloudflare, cấu hình public staging key, auth/MFA và các thao tác admin thật qua RPC; không deploy hoặc sửa extension. Bổ sung migration 002, SQL Editor bootstrap owner và hướng dẫn upload.
+- File: web/, site/, scripts/, migrations/002_web_admin.sql, bootstrap-owner.sql/.psql, package/lock, tests/, README/API-CONTRACT/PROJECT.
+- Kiểm tra: DB 61 PASS, frontend unit 19 PASS, Chromium UI 237 PASS/0 FAIL/errors[] (SDK + Auth mock + PGlite). Responsive 1568/1512/1280/1024/390/844 sáng/tối; audit bảy cột không cuộn ngang ở desktop đã kiểm. Hosted/multi-session/extension integration chưa kiểm.
+
+**2026-11-26 | v0.1.0 draft | Arena:**
+
+- Tóm tắt: kiểm nguồn hiện có; tạo backend nền riêng cho gói, quà và nhật ký; không tác động Supabase/extension thật. Quy tắc quà nhận thành công một lần/90 ngày, email xác minh, hạn nhận 7 ngày, nối Ultra hữu hạn, thu hồi quà chưa nhận có lý do.
+- File: migration, hợp đồng API, hướng dẫn staging/preflight/bootstrap, package/lock và tests trong thư mục này.
+- Kiểm tra: 50 PASS / 0 FAIL cục bộ PGlite; năm file extension được đối chiếu khớp ZIP 3.5.724. Chưa kiểm Supabase hosted/PostgREST/MFA thật, nhiều session, UI admin thật hoặc extension integration.

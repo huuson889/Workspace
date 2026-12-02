@@ -4,28 +4,35 @@
    check(): the local mock sign-in check moved from dashboard.js (nothing is sent anywhere). */
 (() => {
   if (globalThis.LHN_AUTH_POPUP) return;
+  const GOOGLE_ONLY = true;  // Email/register nodes and handlers are retained, not removed.
   const PHONE = matchMedia("(orientation: portrait) and (max-width: 699px), (orientation: landscape) and (max-height: 499.98px)");   // sheet từ đáy: điện thoại dọc + ngang
   const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.9"/><path class="kp-eye-slash" d="M4 4l16 16"/></svg>';
   const GOOGLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.7v3h3.9c2.3-2.1 3.5-5.2 3.5-8.9Z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.1-4 1.1-3.1 0-5.7-2.1-6.7-5H1.3v3.2A12 12 0 0 0 12 24Z"/><path fill="#FBBC05" d="M5.3 14.2a7.2 7.2 0 0 1 0-4.4V6.6H1.2a12 12 0 0 0 0 10.8l4.1-3.2Z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8L20 3.2A11.7 11.7 0 0 0 12 0 12 12 0 0 0 1.2 6.6l4.1 3.2c1-2.9 3.6-5 6.7-5Z"/></svg>';
   // cùng markup với pages/dashboard.html (#profileAuthDialog) — trang web dựng bằng hàm này trong shadow DOM
   function markup(t) {
-    return `<form id="profileAuthForm" method="dialog" novalidate><span class="profile-auth-grip" aria-hidden="true"></span>
+    return `<form id="profileAuthForm" class="is-google-only" method="dialog" novalidate><span class="profile-auth-grip" aria-hidden="true"></span>
     <div class="profile-auth-head"><h2 id="profileAuthTitle" class="profile-auth-title">${t("profileLogin")}</h2></div>
     <div class="profile-auth-body">
       <div class="profile-auth-side">
         <button id="profileGoogleLogin" class="profile-google-button" type="button">${GOOGLE}<span>${t("profileGoogleContinue")}</span></button>
+      </div>
+      <div class="profile-auth-google-notice">
+        <p class="profile-auth-local-note"><span>${t("authLocalOnlyNote")}</span></p>
+        <p class="profile-auth-consent"><span>${t("authConsentBefore")}</span> <button class="profile-auth-legal" type="button" data-legal="terms">${t("profileTermsLink")}</button> <span>${t("authConsentBetween")}</span> <button class="profile-auth-legal" type="button" data-legal="privacy">${t("profilePrivacyLink")}</button>.</p>
       </div>
       <div class="profile-auth-divider"><span>${t("profileOrEmail")}</span></div>
       <div class="profile-auth-fields">
         <label><span>${t("profileUsername")}</span><input id="profileUsername" type="text" placeholder="${t("profileUsernamePlaceholder")}" autocomplete="email" required></label>
         <label><span>${t("profilePassword")}</span><span class="profile-auth-pw"><input id="profilePassword" type="password" placeholder="${t("profilePasswordPlaceholder")}" autocomplete="current-password" required><button class="profile-auth-eye" type="button" data-password-toggle="profilePassword" aria-pressed="false" aria-label="${t("profileShowPassword")}" data-label-show="${t("profileShowPassword")}" data-label-hide="${t("profileHidePassword")}">${EYE}</button></span></label>
         <label id="profileRetypePasswordLabel" hidden><span>${t("profileRetypePassword")}</span><span class="profile-auth-pw"><input id="profileRetypePassword" type="password" placeholder="${t("profileRetypePassword")}" autocomplete="new-password"><button class="profile-auth-eye" type="button" data-password-toggle="profileRetypePassword" aria-pressed="false" aria-label="${t("profileShowPassword")}" data-label-show="${t("profileShowPassword")}" data-label-hide="${t("profileHidePassword")}">${EYE}</button></span></label>
-        <p id="profileAuthError" class="profile-auth-error" role="status" hidden></p>
         <div id="profileTermsRow" class="profile-auth-terms" hidden>
           <input id="profileTerms" type="checkbox">
           <div class="profile-auth-terms-text"><label for="profileTerms">${t("profileTermsAgree")}</label> <button class="profile-auth-legal" type="button" data-legal="terms">${t("profileTermsLink")}</button> <span>${t("profileTermsAnd")}</span> <button class="profile-auth-legal" type="button" data-legal="privacy">${t("profilePrivacyLink")}</button></div>
         </div>
-        <div id="profileLegalPanel" class="profile-auth-legal-panel" aria-hidden="true">
+        <button id="profileAuthSubmit" class="profile-auth-submit" type="submit">${t("profileLoginNow")}</button>
+      </div>
+      <p id="profileAuthError" class="profile-auth-error" role="status" hidden></p>
+      <div id="profileLegalPanel" class="profile-auth-legal-panel" aria-hidden="true">
           <div class="profile-auth-legal-inner">
             <strong id="profileLegalTitle"></strong>
             <p id="profileLegalBody"></p>
@@ -35,8 +42,6 @@
             </div>
           </div>
         </div>
-        <button id="profileAuthSubmit" class="profile-auth-submit" type="submit">${t("profileLoginNow")}</button>
-      </div>
       <p class="profile-auth-switch is-login">${t("profileNoAccount")} <button id="profileSwitchRegister" type="button">${t("profileRegister")}</button></p>
       <p class="profile-auth-switch is-register">${t("profileHaveAccount")} <button id="profileSwitchLogin" type="button">${t("profileLogin")}</button></p>
     </div></form>`;
@@ -89,12 +94,23 @@
       SK.attach(dialog, { isOpen:() => dialog.open, close:() => dialog.close(), watch:dialog, get drag() { return PHONE.matches ? undefined : false; } });
     };
     const sync = () => {
+      if (!dialog.open) { dialog.style.removeProperty("display"); dialog.style.removeProperty("transition"); }
+      const form = dialog.querySelector("#profileAuthForm");
+      form?.classList.toggle("is-google-only", GOOGLE_ONLY);
+      const emailFields = form?.querySelector(".profile-auth-fields");
+      if (emailFields) emailFields.inert = GOOGLE_ONLY;
       dialog.classList.toggle("is-dark", !!opts.dark?.());
       dialog.classList.toggle("is-coarse", !!opts.coarse?.());
       kit();
     };
     // đóng: CSS tự trượt sheet xuống / mờ thẻ (như sheet Cài đặt) — không cần hẹn giờ
-    function close() { if (dialog.open) dialog.close(); }
+    function close({ immediate = false } = {}) {
+      if (immediate) {
+        dialog.style.setProperty("transition", "none", "important");
+        dialog.style.setProperty("display", "none", "important");
+      }
+      if (dialog.open) dialog.close();
+    }
     // bàn phím ảo (điện thoại): sheet nâng lên ngay trên bàn phím (CSS cho chuyển động), cao tối đa 96% phần còn thấy
     const vv = globalThis.visualViewport;
     const kb = () => {
@@ -120,5 +136,5 @@
     }
     return { sync, close, morph };
   }
-  globalThis.LHN_AUTH_POPUP = Object.freeze({ attach, check, markup, accountExists, validEmail, PHONE });
+  globalThis.LHN_AUTH_POPUP = Object.freeze({ attach, check, markup, accountExists, validEmail, PHONE, GOOGLE_ONLY });
 })();

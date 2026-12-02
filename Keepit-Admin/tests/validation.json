@@ -1,0 +1,328 @@
+{
+  "artifact": "Keepit Admin 0.2.1",
+  "engine": "PGlite PostgreSQL WASM",
+  "migration_sha256": {
+    "001": "88dd3695b1f0539caa93e20fa25b1cfba2e4ab027a8e81de7ee10184e6a6680b",
+    "002": "26a50de4e6206e9cd7bed0df2c4ac6d676d6903159d4127787a0b313add24e3b"
+  },
+  "pass": 77,
+  "fail": 0,
+  "tests": [
+    {
+      "name": "migration executes in isolated PostgreSQL WASM engine",
+      "pass": true
+    },
+    {
+      "name": "web migration002 executes after001",
+      "pass": true
+    },
+    {
+      "name": "003 adds guarded plan editor without modifying catalog",
+      "pass": true
+    },
+    {
+      "name": "SQL Editor owner bootstrap provisions exactly one verified owner",
+      "pass": true
+    },
+    {
+      "name": "anonymous cannot call account or admin RPC",
+      "pass": true
+    },
+    {
+      "name": "ordinary user cannot read admin directory",
+      "pass": true
+    },
+    {
+      "name": "private tables cannot be queried directly",
+      "pass": true
+    },
+    {
+      "name": "ordinary user cannot call internal helper",
+      "pass": true
+    },
+    {
+      "name": "ordinary user cannot assign own role",
+      "pass": true
+    },
+    {
+      "name": "Free account returns approved features and quotas",
+      "pass": true
+    },
+    {
+      "name": "unverified user account call rejected",
+      "pass": true
+    },
+    {
+      "name": "admin requires real aal2 session even with owner membership",
+      "pass": true
+    },
+    {
+      "name": "access gate returns membership before MFA but does not unlock admin data",
+      "pass": true
+    },
+    {
+      "name": "support can read directory",
+      "pass": true
+    },
+    {
+      "name": "support cannot grant or create campaigns",
+      "pass": true
+    },
+    {
+      "name": "pagination and filter bounded",
+      "pass": true
+    },
+    {
+      "name": "blank reason rejected",
+      "pass": true
+    },
+    {
+      "name": "expired grant and invalid plan rejected",
+      "pass": true
+    },
+    {
+      "name": "manager can grant Pro with request key",
+      "pass": true
+    },
+    {
+      "name": "grant retry returns same id and rejects changed payload",
+      "pass": true
+    },
+    {
+      "name": "manual Pro resolves data sync without originals",
+      "pass": true
+    },
+    {
+      "name": "revoke manual idempotent",
+      "pass": true
+    },
+    {
+      "name": "manual revoke falls back to Free",
+      "pass": true
+    },
+    {
+      "name": "campaign deduplicates target accounts",
+      "pass": true
+    },
+    {
+      "name": "campaign retry idempotent; changed target rejected",
+      "pass": true
+    },
+    {
+      "name": "invalid recipients and durations rejected",
+      "pass": true
+    },
+    {
+      "name": "send inserts verified gifts and skips unverified email",
+      "pass": true
+    },
+    {
+      "name": "campaign detail available only to admin and lists outcomes",
+      "pass": true
+    },
+    {
+      "name": "send retry creates no duplicates",
+      "pass": true
+    },
+    {
+      "name": "claim deadline exactly168hours from send",
+      "pass": true
+    },
+    {
+      "name": "ordinary user cannot inspect campaign membership",
+      "pass": true
+    },
+    {
+      "name": "another account cannot claim gift",
+      "pass": true
+    },
+    {
+      "name": "recipient explicitly claims and activates Ultra",
+      "pass": true
+    },
+    {
+      "name": "claim retry returns existing entitlement",
+      "pass": true
+    },
+    {
+      "name": "revoke only unclaimed, requires reason",
+      "pass": true
+    },
+    {
+      "name": "revoked pending gift cannot be claimed",
+      "pass": true
+    },
+    {
+      "name": "new send blocked for recently claimed but not revoked unclaimed account",
+      "pass": true
+    },
+    {
+      "name": "existing pending gift prevents overlapping campaigns",
+      "pass": true
+    },
+    {
+      "name": "gift grants cannot be revoked through manual RPC",
+      "pass": true
+    },
+    {
+      "name": "expired unclaimed offer cannot be activated",
+      "pass": true
+    },
+    {
+      "name": "claim cooldown uses claimed time rather than sent time",
+      "pass": true
+    },
+    {
+      "name": "cooldown expires after2160hours from claim",
+      "pass": true
+    },
+    {
+      "name": "expired unclaimed offer does not start90day cooldown",
+      "pass": true
+    },
+    {
+      "name": "paid Ultra gift queues after existing end",
+      "pass": true
+    },
+    {
+      "name": "unlimited Ultra skipped before sending",
+      "pass": true
+    },
+    {
+      "name": "audit actor and reason generated server side",
+      "pass": true
+    },
+    {
+      "name": "audit correction appends linked entry",
+      "pass": true
+    },
+    {
+      "name": "audit cursor is composite and excludes previous page",
+      "pass": true
+    },
+    {
+      "name": "ordinary admin cannot directly mutate or truncate audit",
+      "pass": true
+    },
+    {
+      "name": "audit update/delete/truncate trigger rejects trusted accidental modification",
+      "pass": true
+    },
+    {
+      "name": "disabled admin rejected even with same authenticated identity",
+      "pass": true
+    },
+    {
+      "name": "service_role has no accidental direct access to private admin tables",
+      "pass": true
+    },
+    {
+      "name": "server rich filters intersect plan/source/sync correctly",
+      "pass": true
+    },
+    {
+      "name": "expiry none and expired filters are safe to evaluate",
+      "pass": true
+    },
+    {
+      "name": "backend rejects fake Drive filters and reversed registration dates",
+      "pass": true
+    },
+    {
+      "name": "user detail returns entitlement history without credentials",
+      "pass": true
+    },
+    {
+      "name": "catalog and campaign list support real web pages",
+      "pass": true
+    },
+    {
+      "name": "gift preview is readonly and deduplicates UUIDs",
+      "pass": true
+    },
+    {
+      "name": "audit search filters action and reason on server",
+      "pass": true
+    },
+    {
+      "name": "normal account cannot use new admin read endpoints",
+      "pass": true
+    },
+    {
+      "name": "anonymous cannot inspect or change plan editor",
+      "pass": true
+    },
+    {
+      "name": "service role has no new plan editor permission",
+      "pass": true
+    },
+    {
+      "name": "ordinary account cannot inspect catalog editor",
+      "pass": true
+    },
+    {
+      "name": "manager can read capability but cannot write catalog",
+      "pass": true
+    },
+    {
+      "name": "support can read capability but cannot write catalog",
+      "pass": true
+    },
+    {
+      "name": "plan editor requires AAL2 even for owner",
+      "pass": true
+    },
+    {
+      "name": "owner editor capability is enabled",
+      "pass": true
+    },
+    {
+      "name": "plan editor validates exact keys, integers and ranges",
+      "pass": true
+    },
+    {
+      "name": "plan editor enforces five minute cap and day/month consistency",
+      "pass": true
+    },
+    {
+      "name": "plan editor requires reason and coherent sync rights",
+      "pass": true
+    },
+    {
+      "name": "owner saves real catalog values and before/after audit",
+      "pass": true
+    },
+    {
+      "name": "plan update retry is idempotent and changed retry is rejected",
+      "pass": true
+    },
+    {
+      "name": "stale catalog snapshot cannot overwrite a newer edit",
+      "pass": true
+    },
+    {
+      "name": "plan save updates effective account catalog without extending paid or gift grants",
+      "pass": true
+    },
+    {
+      "name": "catalog can be restored through the same audited owner path",
+      "pass": true
+    },
+    {
+      "name": "all private tables have RLS enabled",
+      "pass": true
+    },
+    {
+      "name": "public RPCs have fixed empty search_path",
+      "pass": true
+    }
+  ],
+  "notTested": [
+    "Hosted Supabase Auth/PostgREST",
+    "Independent database sessions / concurrent races",
+    "Production data/schema compatibility",
+    "Browser admin connected to backend",
+    "Extension integration",
+    "MFA/RLS deployed in hosted environment"
+  ]
+}

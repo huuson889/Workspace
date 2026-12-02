@@ -1,0 +1,1 @@
+<!doctype html><meta charset="UTF-8"><p>Clearing synthetic lifecycle fixtures before viewer integration…</p><script>(async()=>{sessionStorage.clear();for(const db of await indexedDB.databases())await new Promise((resolve,reject)=>{const r=indexedDB.deleteDatabase(db.name);r.onsuccess=resolve;r.onerror=reject;});location.href='/qa/modal.html';})();</script>

@@ -1,0 +1,18 @@
+KEEPIT ADMIN WEB 0.2.11
+
+UPGRADE FROM 0.2.10 (SQL005 already installed):
+Unzip this package and upload ALL SIX static files to the existing Cloudflare deployment.
+index.html must be at root. Verify UI version 0.2.11. No build/GitHub needed on Cloudflare.
+No NEW SQL, Edge deploy or extension update is needed for0.2.11. If005 has not been installed, follow the separate005 guide; do not rerun it if already installed.
+Do NOT upload SQL/source/tests. Do not reset or reinstall the database.
+Also keeps the approved account detail drawer: avatar, source and sync rights, grant history,
+inline manual grant form, disabled reference activity/usage. Real RPCs/ACL/audit/retry remain in use.
+0.2.11: Support mailbox huuson889@gmail.com explicitly chosen by the user. Gmail shortcut selects this account using authuser; Gmail login/access is still required. Adds scoped16px spacing above the Gmail button. No Gmail API/server/storage. Fixed Keepit connection and auth behavior unchanged.
+Keeps 0.2.7 in-place audit filters, responsive filter grid, compact sidebar identity, MFA back-to-login/autofocus, centered skeleton loading.
+
+Keeps the session key for the same project, theme and Google-first login. Old local connection settings are left untouched but no longer select the project. No forced logout.
+Public Project URL + publishable key match the existing Keepit extension and are bundled from web/deployment.js. These are public identifiers, not secrets. NEVER embed service_role/password/Google client secret. Future support email changes belong in deployment settings, not lower-role UI.
+Admin still requires verified enabled membership + real TOTP/AAL2. No Auth callback or credential changes. Use extension3.5.731 for automatic plan/toggle reconciliation.
+Plan editing requires owner and SQL 003. Without 003, reading remains available but save is disabled with an upgrade notice.
+Policy004 enforces service quotas; upgrade005 adds service admission rate limits. Deploy updated keepit-usage with this release for precise rate-limit errors. API gift budget editing remains disabled reference values.
+User screenshots confirm hosted manual grant/revoke and audit. Hosted gifts and independent ACL acceptance remain pending. Local QA uses mocked Auth + real SQL in PGlite, not hosted acceptance.

@@ -55,6 +55,8 @@
     let activeJob = null, pendingJob = null, lastRequestAt = 0, cooldownUntil = 0;
 
     async function requestTranslation(source, sourceLanguage, targetLanguage) {
+      const remote=await LHN_MESSAGING.sendMessage({type:'KEEPIT_ONLINE_TRANSLATE',text:source,targetLang:targetLanguage});
+      if(remote?.active){if(!remote.translated)throw Error('usageUnavailable');return remote.translated;}
       const googleParts = source.length > 450 ? myMemoryChunks(source, 450) : [source];
       const googleController = new AbortController();
       let googleTimeout, fallbackTimeout;

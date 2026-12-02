@@ -1,0 +1,62 @@
+(async()=>{
+'use strict';
+const legacy=new URLSearchParams(location.search).has('legacy'),manual=new URLSearchParams(location.search).has('manual'),tests=[],errors=[],evidence={upgrade:legacy?'687-cached-conflict':'688-layout-conflict',replay:manual?'manual-sync':'local-attach'},pending=new Map(),frames=[];
+addEventListener('error',e=>errors.push(e.message));addEventListener('unhandledrejection',e=>errors.push(String(e.reason)));
+const check=(name,pass)=>{tests.push({name,pass:!!pass});if(!pass)throw Error(name);},eq=(name,a,b)=>check(name,JSON.stringify(a)===JSON.stringify(b));
+const control=async params=>(await fetch('/qa/control',{method:'POST',body:JSON.stringify(params||{})})).json();
+addEventListener('message',event=>{if(event.data?.type!=='qa-result')return;const item=pending.get(event.data.nonce);if(!item||item.source!==event.source)return;pending.delete(event.data.nonce);clearTimeout(item.timer);event.data.error?item.reject(Error(event.data.error)):item.resolve(event.data.value);});
+const call=(frame,code)=>new Promise((resolve,reject)=>{const nonce=crypto.randomUUID(),timer=setTimeout(()=>{pending.delete(nonce);reject(Error('timeout '+code));},90000);pending.set(nonce,{resolve,reject,timer,source:frame.contentWindow});frame.contentWindow.postMessage({type:'qa-eval',nonce,code},'*');});
+const ready=(frame,url)=>new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('boot timeout')),60000),listener=e=>{if(e.source===frame.contentWindow&&e.data?.type==='qa-ready'){clearTimeout(timer);removeEventListener('message',listener);resolve(frame);}};addEventListener('message',listener);frame.src=url;});
+const boot=port=>{const f=document.createElement('iframe');f.width=900;f.height=400;frames.push(f);document.getElementById('peers').append(f);return ready(f,'http://localhost:'+port+'/qa/peer.html?build='+(legacy?'687':'688'));};
+const sync=async frame=>{const p=await call(frame,"QA.drive('PREPARE',{includeFiles:false})");check('manual metadata prepare '+tests.length,p.ok);const result=await call(frame,`QA.drive('RUN',{nonce:'${p.nonce}'})`);check('manual metadata run '+tests.length+' '+JSON.stringify(result),result.ok);return result;};
+const setupWord=async(frame,zoom)=>call(frame,`(async()=>{
+ const css=document.createElement('link');css.rel='stylesheet';css.href='/source/css/dashboard/documents.css';document.head.append(css);await new Promise((yes,no)=>{css.onload=yes;css.onerror=no;});
+ await new Promise((yes,no)=>{const s=document.createElement('script');s.src='/source/js/dashboard/documents-renderers.js';s.onload=yes;s.onerror=no;document.head.append(s);});
+ document.documentElement.style.zoom='${zoom}';
+ const blob=await(await fetch('/qa/weekly.docx')).blob(),engine=await KeepitDocumentRenderers.prepare(blob,'docx',{check(){}}),id=await KeepitDocumentsStore.fingerprint(blob),name='report_templates_Weekly Operations Report.docx';
+ const meta={id,name,title:name.replace(/\\.[^.]+$/,''),type:'docx',image:false,format:'DOCX',bytes:blob.size,pages:engine.pages.length,at:1,opened:Date.now(),imported:Date.now(),width:engine.pages[0].width,height:engine.pages[0].height,scan:!engine.pages.some(p=>p.texts.length),sourceKey:crypto.randomUUID()};
+ const anchor=engine.pages.flatMap((p,i)=>p.texts.map((text,index)=>({page:i+1,index,text,start:text.toLowerCase().indexOf('performance')}))).find(p=>p.start>=0);
+ await KeepitDocumentsStore.importFile(meta,blob);engine.dispose();document.documentElement.style.zoom='';return {meta,anchor};
+})()`);
+try{
+ await control({reset:true});const [a,b]=await Promise.all([boot(8199),boot(8200)]);
+ check('both fixture devices initially use exact old688 merge without new helper',await call(a,"!KeepitSyncMerge.documentImportResolution")&&await call(b,"!KeepitSyncMerge.documentImportResolution"));
+ const wa=await setupWord(a,1),wb=await setupWord(b,legacy?1:1.1),id=wa.meta.id;evidence.source=wa;evidence.receiver=wb;
+ eq('actual GitHub Weekly Word exact hash',id,'f00163c52c3db39e409fe8e72816e2ead565ab75f3b5366529e84f5389e6bbe4');eq('two independently rendered originals have identical bytes',id,wb.meta.id);
+ eq('actual Word renders expected three pages',wa.meta.pages,3);check('real Word contains the reported performance text',!!wa.anchor);
+ if(legacy)check('legacy cached case has identical measured layout',wa.meta.width===wb.meta.width&&wa.meta.height===wb.meta.height);else check('actual browser layout measurements differ across zoom',wa.meta.width!==wb.meta.width||wa.meta.height!==wb.meta.height);
+ const anchor=wa.anchor,sourceKey=wa.meta.sourceKey;
+ const note=await call(a,`LHN_ANNOTATIONS.addOne({url:browser.runtime.getURL('pages/dashboard.html')+'?document=${sourceKey}',title:${JSON.stringify(wa.meta.title)},quote:'performance',note:'hiệu suất',contextNote:${JSON.stringify(anchor.text)},documentAnchor:{documentId:'${id}',page:${anchor.page},segments:[{page:${anchor.page},index:${anchor.index},start:${anchor.start},end:${anchor.start+11},quote:'performance'}]}})`);
+ // Five genuinely absent other originals must remain pending, not be materialised by the fix.
+ await call(a,`(async()=>{for(let i=0;i<5;i++){const blob=new Blob(['%PDF unrelated missing '+i],{type:'application/pdf'}),id=await KeepitDocumentsStore.fingerprint(blob);await KeepitDocumentsStore.importFile({id,name:'Other'+i+'.pdf',title:'Other'+i,type:'pdf',format:'PDF',bytes:blob.size,pages:1,at:1,sourceKey:crypto.randomUUID()},blob);}})()`);
+ check('A connects through synthetic provider',(await call(a,"QA.auth('DRIVE_CONNECT')")).connected);check('B connects through synthetic provider',(await call(b,"QA.auth('DRIVE_CONNECT')")).connected);
+ await sync(a);const blocked=await sync(b);evidence.before=blocked;
+ eq('688 reproduces one document metadata conflict',blocked.conflicts,1);eq('688 blocks parent and its note exactly as reported',blocked.blocked,2);eq('unrelated missing originals count remains five',blocked.waiting,5);eq('688 receiver has no native document note',await call(b,`QA.note('${note.id}')`),undefined);
+ const old=await call(b,'QA.state()');const conflict=old.conflicts.find(c=>c.key[1]===id);check('old durable conflict is concurrent independent import',conflict?.reason==='concurrent-create');evidence.beforeHeads=conflict.heads;
+ const networkBefore=await call(b,'QA.network.length');await ready(b,'http://localhost:8200/qa/peer.html?resume=1');check('reload upgrades to689 helper',await call(b,"typeof KeepitSyncMerge.documentImportResolution==='function'"));
+ eq('upgrade does not delete durable conflict before authorized replay',(await call(b,'QA.state()')).conflicts.length,1);
+ const beforeAttachNetwork=await call(b,'QA.network.length');
+ const attached=manual?await sync(b):await call(b,`KeepitDriveSync.handle({type:'KEEPIT_DRIVE_ATTACH',documentId:'${id}'},{id:browser.runtime.id,url:browser.runtime.getURL('pages/documents.html')})`);evidence.attached=attached;
+ if(manual)check('manual replay needs neither reimport nor original upload',attached.includeFiles===false);else eq('upgrade replay attaches with no network requests',await call(b,'QA.network.length'),beforeAttachNetwork);
+ check('authorized replay succeeds',attached.ok&&!attached.blocked&&!attached.conflicts);
+ const received=await call(b,`QA.note('${note.id}')`);eq('reported performance note is now native on receiving device',received.note,'hiệu suất');eq('actual Word paragraph anchor survives',received.documentAnchor,note.documentAnchor);
+ check('received note uses receiving device local source reference',received.url.includes(wb.meta.sourceKey));
+ const stateAfter=await call(b,'QA.state()'),eventCount=stateAfter.eventCount;
+ check('old original history remains intact',stateAfter.eventCount>old.eventCount);eq('resolved Word no longer conflicts',stateAfter.conflicts.filter(c=>c.key[1]===id).length,0);
+ const after=await sync(b);evidence.after=after;eq('manual sync no longer reports conflict',after.conflicts,0);eq('document and note no longer blocked',after.blocked,0);eq('five absent originals stay pending',after.waiting,5);
+ const exported=await call(b,`(async()=>{const c=await KeepitSyncScope.capture(),l=await KeepitSyncLibrary.open(c);try{return (await l.export(c)).packet;}finally{await l.close();}})()`);
+ const resolution=exported.events.find(e=>e.intent===(legacy?'edit':'resolve')&&e.record.entityId===id&&e.parents.length===2);check('fix appends explicit causal resolution, not rewriting roots',!!resolution&&resolution.parents.length===2&&conflict.heads.every(h=>resolution.parents.includes(h)));
+ const resolutions=exported.events.filter(e=>e.intent==='resolve'&&e.record.entityId===id).length;
+ await ready(a,'http://localhost:8199/qa/peer.html?resume=1');const stillOld=await sync(a);eq('updated692 source verifies new causal resolution',stillOld.conflicts,0);eq('original source note not overwritten',(await call(a,`QA.note('${note.id}')`)).note,'hiệu suất');
+ await ready(a,'http://localhost:8199/qa/peer.html?resume=1');await call(b,`QA.edit('${note.id}','hiệu suất đã sửa ở B')`);await sync(b);await sync(a);eq('document note edits continue two-way after recovery',(await call(a,`QA.note('${note.id}')`)).note,'hiệu suất đã sửa ở B');
+ await sync(a);await sync(b);const outFinal=await call(b,`(async()=>{const c=await KeepitSyncScope.capture(),l=await KeepitSyncLibrary.open(c);try{return (await l.export(c)).packet;}finally{await l.close();}})()`);
+ eq('repeated manual sync does not create more auto-resolutions',outFinal.events.filter(e=>e.intent==='resolve'&&e.record.entityId===id).length,resolutions);
+ const hashes=await call(b,`(async()=>{const row=await KeepitDocumentsStore.get('files','${id}');return KeepitDocumentsStore.fingerprint(row.blob);})()`);eq('original Word bytes never changed during resolution',hashes,id);
+ await call(a,`QA.edit('${note.id}','A offline content branch')`);await call(b,`QA.edit('${note.id}','B offline content branch')`);await sync(a);const realConflict=await sync(b);
+ check('genuine Word note-content conflict remains blocked',realConflict.conflicts===1&&realConflict.blocked===2);eq('Word note conflict keeps receiving local content',(await call(b,`QA.note('${note.id}')`)).note,'B offline content branch');
+ await sync(a);eq('Word note conflict keeps sending local content',(await call(a,`QA.note('${note.id}')`)).note,'A offline content branch');
+ check('both Word note content candidates remain durable',(await call(b,'QA.state()')).conflicts.some(c=>c.key[1]===note.id&&c.candidates.length===2));
+ check('all originals-off envelopes omit binary bytes',(await control({})).summaries.every(s=>s.payloadBytes===0));eq('source device uncaught errors',await call(a,'QA.errors'),[]);eq('receiver device uncaught errors',await call(b,'QA.errors'),[]);
+}catch(e){tests.push({name:'unexpected',pass:false,error:e.stack});}
+const result={version:'3.5.689',scope:'Real GitHub Word and actual production DOCX renderer at CSS zoom1/1.1; old688 durable library upgrade to689; IDB/WebLocks real, OAuth/Drive REST/runtime synthetic, not native extension acceptance',pass:tests.filter(t=>t.pass).length,fail:tests.filter(t=>!t.pass).length,errors,evidence,tests};document.getElementById('status').textContent=`${result.pass} PASS / ${result.fail} FAIL`;document.getElementById('log').textContent=JSON.stringify(result,null,2);await fetch(legacy?'/qa/word-legacy-results':manual?'/qa/word-manual-results':'/qa/word-results',{method:'POST',body:JSON.stringify(result)});
+})();

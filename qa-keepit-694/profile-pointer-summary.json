@@ -1,0 +1,17 @@
+{
+  "version": "3.5.717",
+  "baseline716": "trusted mouse pointerdown closed menu before action; zero OPEN routes",
+  "trusted_actions_after": [
+    "account",
+    "appearance",
+    "shortcuts",
+    "backup",
+    "about",
+    "appearance",
+    "backup",
+    "logout",
+    "login"
+  ],
+  "native": "NOT RUN: HTTP full Home UI, mock runtime/auth. Real browser mouse events isTrusted true, not native extension or touch hardware.",
+  "errors": []
+}

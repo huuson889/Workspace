@@ -1,0 +1,198 @@
+{
+  "artifact": "Keepit-Feedback-demo-v10.html",
+  "sha256": "d4c37e39966ffaadbbc1c1b307fe567c5db14a02c6643384696f7cb4fd1aa39d",
+  "sourceFileUnchanged": true,
+  "referenceURL": "https://e.vnexpress.net/news/business/billionaires/our-family-lost-a-father-warren-buffett-s-life-with-his-wife-and-three-children-5151273.html",
+  "environment": {
+    "browser": "Workspace Chromium via browser tool",
+    "viewport": [
+      1280,
+      813
+    ],
+    "outerWindow": [
+      1280,
+      900
+    ],
+    "theme": "light",
+    "mode": "desktop popup",
+    "input": "browser.scroll_at(x=650,y=600,direction=down,amount=1); observed 2 wheel events, summed deltaY=240 each run",
+    "runs": 3,
+    "start": "Scroller reset to top each run; no bottom clamping in selected trials",
+    "devtools": "closed for selected trials"
+  },
+  "method": "Same passive capture wheel observer, scrollTop sampling via requestAnimationFrame, intervals collected from first wheel to 500ms after last wheel. FirstMovementMs is first nonzero scrollTop observed at rAF minus JS wheel callback timestamp, not end-to-end input latency. Probe output node detached from DOM for final trials; collector still updates detached text without rendering. Other observer code and page geometry unchanged. Temporary blur override affects .keepit-material::before only; verified computed backdropFilter none vs blur(24px) saturate(1.6).",
+  "results": {
+    "vnexpress_no_overlay": [
+      {
+        "run": 5,
+        "events": 2,
+        "deltaY": 240,
+        "cancelled": 0,
+        "scrollPx": 238,
+        "firstMovementMs": 14.7,
+        "rafSamples": 10,
+        "rafMedianMs": 16.7,
+        "rafP95Ms": 283.3,
+        "rafMaxMs": 283.3,
+        "rafOver33ms": 1,
+        "scrollMax": 7340
+      },
+      {
+        "run": 6,
+        "events": 2,
+        "deltaY": 240,
+        "cancelled": 0,
+        "scrollPx": 238,
+        "firstMovementMs": 14.3,
+        "rafSamples": 27,
+        "rafMedianMs": 16.7,
+        "rafP95Ms": 33.4,
+        "rafMaxMs": 50,
+        "rafOver33ms": 1,
+        "scrollMax": 7340
+      },
+      {
+        "run": 7,
+        "events": 2,
+        "deltaY": 240,
+        "cancelled": 0,
+        "scrollPx": 238,
+        "firstMovementMs": 14.9,
+        "rafSamples": 32,
+        "rafMedianMs": 16.7,
+        "rafP95Ms": 16.8,
+        "rafMaxMs": 16.8,
+        "rafOver33ms": 0,
+        "scrollMax": 7340
+      }
+    ],
+    "demo_v10_blur_on_no_overlay": [
+      {
+        "run": 10,
+        "events": 2,
+        "deltaY": 240,
+        "cancelled": 0,
+        "scrollPx": 238,
+        "firstMovementMs": 43.4,
+        "rafSamples": 20,
+        "rafMedianMs": 16.7,
+        "rafP95Ms": 100.1,
+        "rafMaxMs": 100.1,
+        "rafOver33ms": 5,
+        "scrollMax": 356
+      },
+      {
+        "run": 11,
+        "events": 2,
+        "deltaY": 240,
+        "cancelled": 0,
+        "scrollPx": 238,
+        "firstMovementMs": 49.2,
+        "rafSamples": 18,
+        "rafMedianMs": 16.7,
+        "rafP95Ms": 116.7,
+        "rafMaxMs": 116.7,
+        "rafOver33ms": 5,
+        "scrollMax": 356
+      },
+      {
+        "run": 12,
+        "events": 2,
+        "deltaY": 240,
+        "cancelled": 0,
+        "scrollPx": 238,
+        "firstMovementMs": 65.6,
+        "rafSamples": 17,
+        "rafMedianMs": 16.7,
+        "rafP95Ms": 66.7,
+        "rafMaxMs": 66.7,
+        "rafOver33ms": 6,
+        "scrollMax": 356
+      }
+    ],
+    "demo_v10_blur_off_no_overlay": [
+      {
+        "run": 13,
+        "events": 2,
+        "deltaY": 240,
+        "cancelled": 0,
+        "scrollPx": 238,
+        "firstMovementMs": 10.4,
+        "rafSamples": 32,
+        "rafMedianMs": 16.7,
+        "rafP95Ms": 16.7,
+        "rafMaxMs": 16.7,
+        "rafOver33ms": 0,
+        "scrollMax": 356
+      },
+      {
+        "run": 14,
+        "events": 2,
+        "deltaY": 240,
+        "cancelled": 0,
+        "scrollPx": 238,
+        "firstMovementMs": 15.8,
+        "rafSamples": 32,
+        "rafMedianMs": 16.7,
+        "rafP95Ms": 16.7,
+        "rafMaxMs": 16.8,
+        "rafOver33ms": 0,
+        "scrollMax": 356
+      },
+      {
+        "run": 15,
+        "events": 2,
+        "deltaY": 240,
+        "cancelled": 0,
+        "scrollPx": 238,
+        "firstMovementMs": 15.3,
+        "rafSamples": 32,
+        "rafMedianMs": 16.7,
+        "rafP95Ms": 16.7,
+        "rafMaxMs": 16.8,
+        "rafOver33ms": 0,
+        "scrollMax": 356
+      }
+    ]
+  },
+  "summary": {
+    "vnexpress_no_overlay": {
+      "medianFirstMovementMs": 14.7,
+      "medianScrollPx": 238,
+      "slowRafSamples": 2,
+      "totalRafSamples": 69,
+      "slowRafPercent": 2.9,
+      "medianOfPerRunP95Ms": 33.4
+    },
+    "demo_v10_blur_on_no_overlay": {
+      "medianFirstMovementMs": 49.2,
+      "medianScrollPx": 238,
+      "slowRafSamples": 16,
+      "totalRafSamples": 55,
+      "slowRafPercent": 29.1,
+      "medianOfPerRunP95Ms": 100.1
+    },
+    "demo_v10_blur_off_no_overlay": {
+      "medianFirstMovementMs": 15.3,
+      "medianScrollPx": 238,
+      "slowRafSamples": 0,
+      "totalRafSamples": 96,
+      "slowRafPercent": 0.0,
+      "medianOfPerRunP95Ms": 16.7
+    }
+  },
+  "diagnosticPreliminary": {
+    "visibleOverlay": "Initial visible diagnostic panel produced demo rAF medians ~50ms vs reference16.7ms. Detaching panel changed demo median to16.7ms but left substantial stalls; therefore those initial medians are NOT used as final FPS claims.",
+    "popup": "Reference ad recommendation popup caused runs with scrollPx0 and null latency; excluded as wrong scroll target. Popups closed, final selected reference runs all moved238px.",
+    "variation": "Reference itself showed one283.3ms interval in final first trial, retained rather than excluded."
+  },
+  "conclusion": "Reproduced delayed sampled movement and more long rAF intervals on demo. Nearly identical distance per wheel input. Disabling backdrop blur in runtime brought sampled movement/intervals close to reference, implicating rendering/compositing of glass rather than wheel multiplication. No permanent UI change made.",
+  "limits": [
+    "Small sequential diagnostic, not randomized benchmark; online ads and VM load vary.",
+    "rAF intervals are main-thread animation scheduling proxies, not GPU presented FPS or compositor trace.",
+    "FirstMovementMs excludes hardware/OS/compositor portion and can include JS scheduling delay; do not call it true end-to-end latency.",
+    "Selected samples include500ms post-wheel settling.",
+    "Native user Windows hardware/trackpad, phone touch, dark theme and extension not measured.",
+    "Temporary broad blur-off diagnostic includes settings window glass as well as feedback popup; does not isolate individual glass layers."
+  ]
+}

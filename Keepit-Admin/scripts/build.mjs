@@ -1,0 +1,38 @@
+import {build} from 'esbuild';
+import {mkdir,readFile,writeFile,copyFile,rm} from 'node:fs/promises';
+const root=new URL('../',import.meta.url),site=new URL('site/',root);
+const {version}=JSON.parse(await readFile(new URL('package.json',root),'utf8'));const js='app-'+version+'.js',css='styles-'+version+'.css';
+await rm(site,{recursive:true,force:true});await mkdir(site,{recursive:true});
+await build({entryPoints:[new URL('web/app.js',root).pathname],outfile:new URL(js,site).pathname,bundle:true,format:'esm',platform:'browser',target:['es2022'],minify:true,sourcemap:false,legalComments:'eof',define:{'process.env.NODE_ENV':'"production"'}});
+let html=await readFile(new URL('web/index.html',root),'utf8');html=html.replace('./app.js','./'+js).replace('./styles.css','./'+css);await writeFile(new URL('index.html',site),html);await copyFile(new URL('web/styles.css',root),new URL(css,site));
+await writeFile(new URL('_headers',site),`/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://*.supabase.co; font-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cache-Control: no-store
+`);
+await writeFile(new URL('DEPLOY.txt',site),`KEEPIT ADMIN WEB ${version}
+
+UPGRADE FROM 0.2.10 (SQL005 already installed):
+Unzip this package and upload ALL SIX static files to the existing Cloudflare deployment.
+index.html must be at root. Verify UI version ${version}. No build/GitHub needed on Cloudflare.
+No NEW SQL, Edge deploy or extension update is needed for0.2.11. If005 has not been installed, follow the separate005 guide; do not rerun it if already installed.
+Do NOT upload SQL/source/tests. Do not reset or reinstall the database.
+Also keeps the approved account detail drawer: avatar, source and sync rights, grant history,
+inline manual grant form, disabled reference activity/usage. Real RPCs/ACL/audit/retry remain in use.
+0.2.11: Support mailbox huuson889@gmail.com explicitly chosen by the user. Gmail shortcut selects this account using authuser; Gmail login/access is still required. Adds scoped16px spacing above the Gmail button. No Gmail API/server/storage. Fixed Keepit connection and auth behavior unchanged.
+Keeps 0.2.7 in-place audit filters, responsive filter grid, compact sidebar identity, MFA back-to-login/autofocus, centered skeleton loading.
+
+Keeps the session key for the same project, theme and Google-first login. Old local connection settings are left untouched but no longer select the project. No forced logout.
+Public Project URL + publishable key match the existing Keepit extension and are bundled from web/deployment.js. These are public identifiers, not secrets. NEVER embed service_role/password/Google client secret. Future support email changes belong in deployment settings, not lower-role UI.
+Admin still requires verified enabled membership + real TOTP/AAL2. No Auth callback or credential changes. Use extension3.5.731 for automatic plan/toggle reconciliation.
+Plan editing requires owner and SQL 003. Without 003, reading remains available but save is disabled with an upgrade notice.
+Policy004 enforces service quotas; upgrade005 adds service admission rate limits. Deploy updated keepit-usage with this release for precise rate-limit errors. API gift budget editing remains disabled reference values.
+User screenshots confirm hosted manual grant/revoke and audit. Hosted gifts and independent ACL acceptance remain pending. Local QA uses mocked Auth + real SQL in PGlite, not hosted acceptance.
+`);
+const lock=JSON.parse(await readFile(new URL('package-lock.json',root),'utf8'));let notices='Keepit Admin — bundled runtime dependencies\n\n';
+for(const [path,info]of Object.entries(lock.packages)){if(!path||info.dev)continue;notices+=path.replace('node_modules/','')+' '+info.version+' ('+info.license+')\n';for(const f of ['LICENSE','LICENSE.md','LICENSE.txt','CopyrightNotice.txt']){try{notices+=await readFile(new URL(path+'/'+f,root),'utf8')+'\n'}catch{}}notices+='\n'}
+await writeFile(new URL('THIRD-PARTY-NOTICES.txt',site),notices);
+const bytes=(await readFile(new URL(js,site))).length;console.log('Built site/ with root index.html; JS '+bytes+' bytes. No credential file.');

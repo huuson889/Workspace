@@ -1,0 +1,16 @@
+{
+  "artifact": "Keepit-Feedback-demo-v5.html",
+  "unit": 52,
+  "browser": 117,
+  "total": 169,
+  "fail": 0,
+  "errors": [],
+  "sha256": "84ed792bfe3552bb6460bf5afa0a9b0e690953b0d1f7e3bccc0d17013afa902b",
+  "changes": [
+    "Bug/suggestion/other templates with image/video/log link bullets",
+    "Protect edited draft on category/language change; confirm before replacement",
+    "Ignore bare outline and link-only content during required-description validation",
+    "Designed three-step email guide; unchanged Keepit modal/sheet/material/scrollbar and exact shared sheet-kit"
+  ],
+  "limitations": "Standalone HTML demo only. No extension/Admin/backend changes. No real email sent, logs accessed or files uploaded; native touch phone drag unverified."
+}
