@@ -38,7 +38,7 @@
     <span id="headerProfilePlan" class="kp-plan-badge kp-header-plan" data-plan="free"></span>
     <button id="dashboardHeaderProfileToggle" class="dashboard-header-profile-toggle" type="button" aria-haspopup="true" aria-controls="profileMenu" aria-expanded="false"><span id="dashboardHeaderProfileAvatar" class="profile-avatar profile-avatar-guest kp-account-avatar">${guest}</span></button>
     <section id="headerNotifications" class="kp-notifications" popover="auto" role="dialog" aria-labelledby="headerNotificationsTitle">
-      <div class="kp-notice-heading"><strong id="headerNotificationsTitle"></strong><button type="button" class="kp-header-icon" data-notice-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+      <div class="kp-notice-heading"><strong id="headerNotificationsTitle"></strong><button type="button" class="kp-header-icon" data-notice-settings>${globalThis.LHN_ICONS.render("settings")}</button></div>
       <div class="kp-notice-tools"><div role="group"><button type="button" data-notice-filter="all"></button><button type="button" data-notice-filter="unread"></button></div><button type="button" data-notice-readall></button></div>
       <div class="kp-notice-list"></div>
     </section></div>`;
@@ -85,7 +85,7 @@
   }
   // Demonstration only: read state stays in RAM, never in account, Drive or notification settings.
   const demoRead = new Set();
-  function attachHeader(root, {t, isDark, toggleTheme, beforeOpen = () => {}}) {
+  function attachHeader(root, {t, isDark, toggleTheme, openSettings, beforeOpen = () => {}}) {
     const button = root.querySelector('#headerNotificationsToggle'), panel = root.querySelector('#headerNotifications'), theme = root.querySelector('#headerThemeToggle');
     if (!button || !panel || !theme) return () => {};
     let filter = 'all', disposed = false;
@@ -101,7 +101,7 @@
       const count = button.querySelector('.kp-header-unread'); count.textContent = unread; count.hidden = unread === 0;
       panel.querySelector('#headerNotificationsTitle').textContent = t('notifications');
       for (const el of panel.querySelectorAll('[data-notice-text]')) el.textContent = t(el.dataset.noticeText);
-      const exit = panel.querySelector('[data-notice-close]'); exit.title = t('close'); exit.setAttribute('aria-label',t('close'));
+      const settings = panel.querySelector('[data-notice-settings]'), label = t('settings') + ': ' + t('notifications'); settings.title = label; settings.setAttribute('aria-label',label);
       for (const el of panel.querySelectorAll('[data-notice-filter]')) {
         el.textContent = t(el.dataset.noticeFilter === 'all' ? 'headerNoticeAll' : 'headerNoticeUnread');
         el.setAttribute('aria-pressed', String(el.dataset.noticeFilter === filter));
@@ -122,11 +122,11 @@
       beforeOpen(); paint(); panel.hidden = false;
       if (typeof panel.showPopover === 'function') panel.showPopover();
       place(); button.setAttribute('aria-expanded','true');
-      if (event.detail === 0) panel.querySelector('[data-notice-close]').focus({preventScroll:true});
+      if (event.detail === 0) panel.querySelector('[data-notice-settings]').focus({preventScroll:true});
     };
     const click = event => {
-      const target = event.target.closest('[data-notice-close],[data-notice-filter],[data-notice-readall],[data-notice-id]'); if (!target) return;
-      if (target.hasAttribute('data-notice-close')) { close(true); return; }
+      const target = event.target.closest('[data-notice-settings],[data-notice-filter],[data-notice-readall],[data-notice-id]'); if (!target) return;
+      if (target.hasAttribute('data-notice-settings')) { close(); openSettings(); return; }
       if (target.dataset.noticeFilter) filter = target.dataset.noticeFilter;
       if (target.hasAttribute('data-notice-readall')) samples.forEach(id => demoRead.add(id));
       if (target.dataset.noticeId) demoRead.add(target.dataset.noticeId);
@@ -162,7 +162,7 @@
     let revision = 0, disposed = false, refreshTimer=null;
     const close = (focus = false) => { clearTimeout(refreshTimer);refreshTimer=null;menu.hidden = true; button.setAttribute("aria-expanded", "false"); if (focus) button.focus(); };
     const badgeFor=id=>updatePlan(root,id,t);
-    const disposeHeader = attachHeader(root, { t, isDark:() => root.querySelector(".dev")?.classList.contains("dark"), toggleTheme:async () => { const saved = await LHN_SETTINGS.get(); await LHN_SETTINGS.save({ ...saved, sidebarTheme:root.querySelector(".dev")?.classList.contains("dark") ? "light" : "dark" }); }, beforeOpen:close });
+    const disposeHeader = attachHeader(root, { t, isDark:() => root.querySelector(".dev")?.classList.contains("dark"), toggleTheme:async () => { const saved = await LHN_SETTINGS.get(); await LHN_SETTINGS.save({ ...saved, sidebarTheme:root.querySelector(".dev")?.classList.contains("dark") ? "light" : "dark" }); }, openSettings:() => { void LHN_MESSAGING.sendMessage({type:"OPEN_DASHBOARD_SETTINGS",settingsTab:"notifications"}); }, beforeOpen:close });
     async function refresh() {
       const stamp = ++revision;
       try { const [r,usage] = await Promise.all([LHN_MESSAGING.sendMessage({type:"KEEPIT_AUTH_STATUS"}),LHN_MESSAGING.sendMessage({type:"USAGE_STATUS"}).catch(()=>null)]); if (!disposed && stamp === revision && r?.ok) { render(root,r.profile,t); badgeFor(r.profile ? (usage?.state==='ready'&&usage.accountId===r.profile.id ? usage.planId : "unknown") : "free"); clearTimeout(refreshTimer);if(r.profile&&!menu.hidden&&document.visibilityState==="visible"&&navigator.onLine!==false)refreshTimer=setTimeout(()=>void refresh(),Math.max(1000,Math.min(300000,Number.isFinite(usage?.refreshAfterMs)?usage.refreshAfterMs:300000))); } } catch { if(!disposed&&stamp===revision)badgeFor("unknown"); }

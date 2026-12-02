@@ -22,6 +22,8 @@ Auth notification676 dùng runtime `LHN_MESSAGING.onMessage`, giữ `googleAuthB
 
 741 shared account presentation: Cài đặt, menu, header và sidebar dùng `.kp-account-plan`/`.kp-account-avatar` + CSS badge/ring duy nhất trong shared profile-menu.css, không còn các bản màu/bóng riêng cho từng host. `updatePlan` truyền data-plan đến container, render truyền is-guest; không tạo nguồn entitlement mới. Kích thước/avatar ảnh/action giữ nguyên. Notification heading đổi header→div.kp-notice-heading để tránh global dark header!important; bỏ nhãn demo/đoạn giải thích dưới tiêu đề theo yêu cầu, sample labels mỗi item và RAM-only giữ. Dark accent dùng shared token; không đổi UI global. QA741:1370/1370 fullHTTP +460/460 account/login regression,224/224 material independent PASS;327static/118syntax. Chưa native/unpacked4×/provider.
 
+742 notifications: popup chia sẻ root material với avatar menu (cả dark), width276/padding8/radius14, heading14/hàngcompact. Settings gear thay X trong shared attachHeader; Dashboard callback mở notifications, Home gửi OPEN_DASHBOARD_SETTINGS settingsTab=notifications. Background allowlist notifications cho existing/new/fallback route; không mở account nhầm, không thêm auth/router mới. Esc/outside/bell vẫn đóng, demoRAM/filter/read giữ.1658HTTP+21routerVM+327static/118syntax PASS, chưa unpacked/native4×.
+
 ## 2. File chính và điểm vào
 
 | File | Điểm vào/symbol | Vai trò |

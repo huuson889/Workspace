@@ -4475,7 +4475,7 @@ async function toggleDashboardTheme() {
   try { await LHN_SETTINGS.save(dashboardSettings); }
   catch (error) { dashboardSettings = previous; syncDashboardTheme(); console.warn("Could not save dashboard theme", error); }
 }
-LHN_PROFILE_MENU.attachHeader(document, { t, isDark:() => document.documentElement.classList.contains("dark"), toggleTheme:toggleDashboardTheme, beforeOpen:closeMenus });
+LHN_PROFILE_MENU.attachHeader(document, { t, isDark:() => document.documentElement.classList.contains("dark"), toggleTheme:toggleDashboardTheme, openSettings:() => openDashboardSettings("notifications"), beforeOpen:closeMenus });
 // v3.5.557: mục "Cài đặt" ở sidebar (dưới nút đổi giao diện) mở đúng bảng cài đặt như mục cũ trong menu hồ sơ
 $("dashboardSidebarSettings")?.addEventListener("click", e => { e.preventDefault(); openDashboardSettings(lastDashboardSettingsTab); });
 browser.storage.onChanged.addListener((changes, area) => {

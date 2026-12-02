@@ -479,7 +479,7 @@ LHN_MESSAGING.onMessage.addListener(async (message, sender) => {
     return openDashboardDocuments(Number.isInteger(message.sourceTabId) ? message.sourceTabId : null, pdfUrl, message.fileAccessDenied === true);
   }
   if (message.type === "OPEN_DASHBOARD_SETTINGS") {
-    const direct = ["account","appearance","shortcuts","backup","about"].includes(message.settingsTab);
+    const direct = ["account","appearance","shortcuts","notifications","backup","about"].includes(message.settingsTab);
     return openDashboard(true, false, direct ? message.settingsTab : "account", false, direct);
   }
   if (message.type === "OPEN_DASHBOARD_ACCOUNT") return openDashboard(true, true);

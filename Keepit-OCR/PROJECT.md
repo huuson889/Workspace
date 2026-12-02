@@ -1,14 +1,14 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.741**: bỏ nhãn “Thông báo demo” và đoạn mô tả dưới tiêu đề theo ảnh142; giữ danh sách/thao tác/thông tin mẫu trong từng item. Phần đầu popup dùng `.kp-notice-heading` thay thẻ `header`, không còn bị CSS header/dark header toàn Dashboard tô nền riêng. Nền chung, chữ và accent sáng/tối dùng shared tokens.
-- Badge và vòng avatar nay thực sự dùng chung phần trình bày từ Cài đặt: `.kp-account-plan` + `.kp-account-avatar`, cùng dữ liệu gói của `updatePlan`/PLAN.set cũ. Chuyển badge/ring CSS đã duyệt từ Settings sang `css/shared/profile-menu.css`, gỡ bản sao ở sidebar/header. Settings/header/menu/sidebar (Home closed Shadow DOM và Dashboard) dùng cùng palette/ring/glow/typography; chỉ kích thước avatar theo host được giữ.
-- Giữ toolbar740 thứ tự bell/theme/plan/avatar, shared login739, tab guards738, fixed controls/gap737; không đổi provider/backend/permissions/Drive/data/vendor/nháp/Gmail. Popup vẫn là dữ liệu minh họa RAM-only, không phải notification feed thật.
-- QA741: 1370/1370 HTTP full + 460/460 account/login regression đạt, errors[]; kiểm HTTP full Dashboard/Home6size×sáng/tối, đối chiếu computed badge/ring với Cài đặt ở1512/390 và trạng thái guest/free/trial/pro/ultra/keyA/keyB/unknown; thêm kiểm không còn header band/description.327static/118syntax. Chưa có nghiệm thu unpacked/ảnhnative4×/Android/GPU/provider thật; HTTP không thay native acceptance.
+- **3.5.742**: popup thông báo dùng cùng owner nền/viền/bóng/bo14px với popup avatar ở sáng/tối; width276px, padding8px và hàng/heading gọn hơn. Bỏ nền kính/blur và màu popup riêng; không thay menu avatar đã duyệt hay badge/ring741.
+- Nút X đổi thành bánh răng Settings shared icon, nhãn settings+notifications dùng i18n en/vi/ko có sẵn. Dashboard mở trực tiếp notifications; Home đi OPEN_DASHBOARD_SETTINGS, background cho phép notifications rồi tái dùng/mở Dashboard theo tuyến cũ. Đóng popover trước khi mở Settings; Esc/outside/bell vẫn đóng như cũ.
+- Giữ filter/readall/readitem/RAM-only demo, login739/guards738/layout737 và toolbar740. Không notificationbackend/OS permission/entitlement/storage/provider mới. User đã xác nhận SQL005 cài thành công và Admin đổi gói hoạt động lại (ảnh146); không suy ra Edge đã deploy.
+- QA742: 1658/1658 HTTP full Dashboard/Home6size×sáng/tối (gồm224 material badge/ring741),21 router VM và327static/118syntax PASS. Đã nhìn HomeHTTP sáng/tối qua browser; chưa nghiệm thu unpacked1512/390+native4×/Android/provider thật. 460/460 account regression PASS; HTTP/APIshim không thay native acceptance.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
 ### Account / quyền / quota
-- User đã deploy/activate004 (ảnh105/106);731 cần chạy riêng005 mộtlần, deploychỉkeepit-usage mới và uploadAdmin009. Không rerun004/ACTIVATE/install/bootstrap. Agentchưa hostedwrite. Kiểm unpacked đổigói/expiry: badge cùngcontrols, forbiddensettingsOFF thật, upgradekhôngrestoreON.
+- User đã deploy/activate004 (ảnh105/106), cài005 thành công policy_active=true (ảnh146) và xác nhận Admin đổi gói hoạt động lại. Không rerun005/004/ACTIVATE/install/bootstrap. Còn cần xác nhận keepit-usage Edge mới đã deploy; agentchưa hostedwrite. Kiểm unpacked đổigói/expiry: badge cùngcontrols, forbiddensettingsOFF thật, upgradekhôngrestoreON.
 - Hosted Google/TTS/JWT/Free-Pro-Ultra/giftfinite/offline/logout/2profiles gầnquota và syncđangchạy chưa kiểm; HTTP/mock không chứng minh provider/chi phí/native. AI scoring cần endpoint/model/credential thật, hiện chưa có.
 ### Auth / Drive
 - Kiểm native Google cancel/retry/expiry/revoke/workerrestart/sleep/>50phút, 2thiết bị/sửa cùng lúc/conflict/Trash/Restore/Undo/originalsOFF và tokenrotation cùngID; không reinstall/reset/xóaDrive/push. Xuấtlog từ Giới thiệu khi lỗi, không clear.
@@ -35,6 +35,8 @@
 - Tuyệt đối không đặt ZIP, test, log, file tạm trong `Keep-it`; test chỉ chạy ngoài repo.
 
 ## 4. Cấu trúc và kiến trúc dự án
+
+Notifications742: phần material root của `#profileMenu.dashboard-avatar-popover` và `.kp-notifications` cùng một CSS rule; dark cũng chung, `--kp-menu-line/muted/strong/hover` sở hữu màu phần con. Không dùng glass popup tokens cho panel này nữa. `attachHeader({openSettings})` callback host-specific, chỉ xử lý đóng popover và gọi; Dashboard direct openDashboardSettings(notifications), Home message cũ. Background allowlist thêm notifications; existing/new/reload-fallback giữ route nhận diện, không auth/sender/permissions mới.
 
 Profile741: approved Settings badge/ring visual rules chuyển sang `css/shared/profile-menu.css` một owner. `.kp-account-plan` đánh dấu thẻ Settings/menu/header/sidebar, `.kp-account-avatar` chỉ avatar; `render` cập nhật is-guest, `updatePlan` truyền cùng data-plan vào mọi container (không thêm request/quyền); Settings refresh đồng bộ guest trên thẻ. Badge IDs giữ nguyên, icon/label formatter chung giữ nguyên; không di chuyển form/search/scroll DOM. Sidebar gỡ bản sao màu/badge/ring, Settings giữ layout/card tint, header giữ kích thước. Popup heading dùng div class riêng tránh generic `header`/`html.dark header!important` của Dashboard, không vá global header; hai node demo/disclaimer bị gỡ, item vẫn có sample label. Accent tối dùng token shared `account-accent-d`.
 
@@ -304,6 +306,12 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 `watchDashboardDocumentDropUi` trong dashboard.js chỉ observe trạng thái gốc, clone nội dung sang bản sao trình bày inert/pointer-events:none và đo header/sidebar/viewport. Không adopt/move/drop target gốc và không nhận drag/drop/FileList. documents.js cùng toàn bộ renderer/store/HTML/i18n giữ nguyên byte630. CSS chỉ ẩn paint gốc khi có mirror, giữ node/event path; trong fullscreen hiển thị gốc. Không đưa pipeline xử lý tệp631 vào bản632. Baseline/audit chi tiết ngoài app: `/home/user/qa-keepit-632/baseline630.json`.
 
 ## 5. Nhật ký
+
+**2026-11-26 | v3.5.742 | Arena sửa:**
+
+- Tóm tắt: theo ảnh147/148, đồng bộ popup thông báo với avatar popup bằng shared root material light/dark, width276/padding8/radius14/heading14 và hàng compact; không nền kính/blur riêng. X→Settings shared gear, nhãn en/vi/ko tái dùng; Home/Dashboard cùng thành phần, mở notifications có sẵn thay vì account. Giữ list/filter/read trạng thái RAM, Esc/outside/bell, badge/ring741 và login/layout đã duyệt.
+- File: css/shared/profile-menu.css, js/shared/profile-menu.js, js/dashboard/dashboard.js, js/background/background.js (chỉ whitelist notifications), manifest/PROJECT/docs dashboard. Không Admin/backend/SQL/Edge/permissions/data/vendor changes. Ghi nhận user cài005 và Admin đổi gói đã được xác nhận; không chạy SQL/deploy thay user.
+- Kiểm tra:1658fullHTTP PASS/0FAIL/errors[] Dashboard+closed-shadow Home6size×2theme,8 computed material properties bằng avatar popup, width276/viewport/scroll/Esc/settings route/read/locales/224badge-ring regression;21 real background router function+branch VM checks cho create/reuse/messagefail fallback và invalidtab.327static/118syntax PASS. Gear test đầu24fail do so raw SVG string với DOM serialization (self-closing tags), sửa QA so normalized DOM, không sửa icon để khớp test. Chưa unpacked1512/390+native4×/Android/Google/provider acceptance. 460/460 account/login regression PASS. ZIP kiểm khi đóng gói.
 
 **2026-11-26 | v3.5.741 | Arena sửa:**
 
