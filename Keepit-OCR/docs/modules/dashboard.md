@@ -12,7 +12,7 @@ Auth notification676 dùng runtime `LHN_MESSAGING.onMessage`, giữ `googleAuthB
 
 735 Feedback email: `buildEmail`/`buildRichBody` đánh số tiếp evidence theo số detail không rỗng, thêm `feedback_logReminder` dịch en/vi/ko cuối body. RichHTML dùng đỏđậm; URLGmail/plainpreview/manual/plainclipboard chứa nguyên văn, không HTML trong URL/không autoattach. Formactions DOMorder `copy`→`sendEmail`, justifyend scoped `#feedbackOverlay`; Previewactions không đổi.309HTTPPASS/328static118syntax, chưa nativeGmailpaste.
 
-736 popup Settings: landscape/minheight500, html:not(.kp-embed) mới bật blurbacking `search::after` khicontent.kp-scrolled (blur24/saturate1.6 +fade12); parent/inputkhôngfilter/mask, vịtrícũ. Profile sticky top12px/z25, filterkhi sidebar.kp-scrolled; language/menu vẫnscroll. `responsive-nav` dùngpassivelistener riêngtừngcột, không thayroute/state. Modalcover tắt cả2filter; sheetdọc/tabletdọc/ngangthấp/embedstyles giữ.608HTTPPASS/328static118syntax, chưaunpacked/native4×/FPS.
+737 popup Settings (thay736 bịbácbỏ): hoànnguyên735 rồi tách fixedcontrols ngoài scrollviewport nhưsheet. `placeSettingsSearch` tạo `.settings-window-column` (search+mainwidth100%) và `.settings-sidebar-scroll` (language/nav; profileởngoài), gap16px dưới cảinput/profile; clip+fade12chỉscroller khi cuộn. Khôngpseudo-blur/stickycard. Rờipopup thì tháowrapper, giữnode/value/listeners vàDOMsheetgốc; modechange riêng đảm bảo tabletrotate.312HTTPclip/hit/gap/width/resize+309feedback+51gesturePASS/328static118syntax; chưaunpacked/native4×/FPS. KhôngcoiCSSPASSlàchứngminhhiệuứngnative.
 
 ## 2. File chính và điểm vào
 

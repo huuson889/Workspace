@@ -1,11 +1,11 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.736**: popup Cài đặt (ngang cao≥500, không embed) có lớp blur riêng sau vùng tìm kiếm khi nội dung cuộn qua; mép dưới fade12px như sheet. Không filter/mask chính ô nhập, không đổi vị trí/size/layout.
-- Thẻ tài khoản sidebar popup sticky top12px, menu/ngôn ngữ bên dưới vẫn cuộn; blur thẻ chỉ khi sidebar cuộn. Hai cột theo dõi `kp-scrolled` độc lập; modal trên che thì dừng cả blur nền/search/profile.
-- Sheet dọc/ngang thấp, tablet dọc và embed giữ nguyên hình học/hành vi. Giữ native scroll, header/grip dismiss, các giới hạn popup/bar734. Phản hồi735/emailnumber/logreminder/copy→Gmail/lưu nháp không đổi.
-- QA736: **608PASS HTTP** (248 Settings6size×sáng/tối,309feedbackregression,51sheetgestures/embed); **328PASS static,118syntax**. Đã xemHTTP popup sáng/tối vàsheetdark;errors[]. Chưa unpacked/native4×/Androidwheel-fling/deviceFPS; HTTPcomputedCSS/geometry không thay compositor/thiết bị thật.
-- Không thay backend/Auth/Drive/quota/Admin/vendor/permissions/paid/gift/data/reset; nguồn+ZIP kiểm byte/hash trước phát hành, không đẩy QAraw/Uploads.
+- **3.5.737**: sửa lại vùng ghim popup Cài đặt theo sheet, sau khi người dùng bác bỏ736 vì chữlọt dưới search/trồi trên thẻtài khoản. Đã hoàn nguyên CSS/controller về735 trước khi triển khai lại; không vá chồng pseudo-blur/sticky736.
+- Popup dùng sibling cốđịnh và vùngcuộn cắt riêng: search ngoài `.settings-window-content`, profile ngoài `.settings-sidebar-scroll`; cảhai có khoảngtrống16px dưới controls. Nội dung không thể vẽ/nhận hit trong vùngghim/khoảngđệm, mép đầu scroller fade12px khi cuộn. Không backdrop giả trênsearch/profile, không stickyoverlay.
+- `responsive-nav` bọc/tháo2wrapper theo popupmedia hiệncó, giữ chính node/giátrị/listeners khi đổi dọc/ngang; sheetdọc/tabletdọc/ngangthấp/embed trả DOMgốc. Nội dung vẫn fullwidth sau khi đổi flexaxis. Feedback735/nháp733/bar734 vàdata/backend/permissions/vendor không đổi.
+- QA737:312HTTPchecks vùngghim/gap/nonoverlap/hittest/width/scroll/resize6size sángtối +309feedback +51sheetgestures đạt;328static/118syntax. Đã xemHTTP cuộn2cột sáng/tối. **Không** coi computedCSS là bằngchứnghiệuứngnative; unpacked1512/390+4×/Androidcompositor/deviceFPS/Gmailpaste còn chưa kiểm.
+- Nguồn/ZIP kiểmCRC/fullbytes/465files/221vendorhash; không đẩy rawQA/Uploads.736 là implementation bị bác bỏ dù bộ kiểmCSS cũ báoPASS; không tái dùng cấu trúc đó.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
 ### Account / quyền / quota
@@ -15,7 +15,7 @@
 - Kiểm native Google cancel/retry/expiry/revoke/workerrestart/sleep/>50phút, 2thiết bị/sửa cùng lúc/conflict/Trash/Restore/Undo/originalsOFF và tokenrotation cùngID; không reinstall/reset/xóaDrive/push. Xuấtlog từ Giới thiệu khi lỗi, không clear.
 - Giữ714 chỉ defaults phần gói cho phép khi login thật, passive refresh không bậtOFF; user xác nhận690/694/698/699/710/713/715/718/720/722 trong phạm vi đã ghi, không suy ra toàn bộnative.
 ### Giao diện / OCR / Documents
-- Cài đặt736: cần nghiệm thu unpacked1512/390 sáng/tối+4×, Chrome/Firefox/Android compositor, blur search qua text/sidebarghim lúcwheel/fling/zoom125–150%; HTTP608checks không thay deviceFPS/ảnhnative. Sheet/Feedback/735Gmailpaste acceptance bên dưới vẫn mở.
+- Cài đặt737: cần nghiệm thu unpacked1512/390 sáng/tối+4× vàAndroid wheel/fling/zoom125–150%; xácnhận chữkhônglọt search/card/gap16 khi cuộn2cột. HTTP không thay ảnhnative/compositor/deviceFPS; không dùng lại pseudo-blur/sticky736 đãbịbácbỏ.
 - Phản hồi735: kiểm nativeClipboard HTML→Gmail giữ mục5/dòngđỏđậm ở cuối; URLGmail chỉplain như cũ, không autoattach. Unpacked1512/390 sáng/tối+4× còn mở;309HTTPchecks không thay Gmail/provider/nativeproof.
 - Popup/Cài đặt734: nghiệm thu unpacked Chrome/Firefox và Android chạm/wheel/trackpad, fling ở biên popup, Reader/Notes/translation/dictionary + dialog app; cuộn trang/Reader/Documents thật vẫn nhận đúng. Cần1512/390 sáng/tối vàảnhnative4×; HTTP không thay nativecompositor/CSP/IME/scrollchain proof hoặc đoFPS. Embed chỉ kiểm hợp đồng class `kp-embed` + query `sheet=1`, không suy ra route browser thật.
 - Phản hồi733: nghiệm thu extension unpacked Chrome/Firefox từ Cài đặt→Giới thiệu,1512/390 sáng/tối+ảnh4×; clipboard permission thật/Gmail cá nhân/đính kèm log thủ công, mobiletouch/IME và nháp qua browserrestart. HTTP đã kiểm X/Esc/backdrop/headerswipe/reload/migration732/rapidreopen/storagefailure, không thay native/CSP/permissionproof.
@@ -37,7 +37,9 @@
 
 ## 4. Cấu trúc và kiến trúc dự án
 
-Settings736: `settings.css` popup-only media landscape/minheight500 + html:not(kp-embed): `.settings-window-content.kp-scrolled > .settings-search::after` làm backingblur24/saturate1.6 với maskfade12px, pointereventsnone/z-1; chínhsearch bỏ backgroundband/mask khi popupscrolled đểinputkhôngmờ. `.settings-window-profile` sticky top12/z25; filter chỉsidebar.kp-scrolled. Genericprofilepositionrelative/planpseudo/SVG/size giữ; không dùngfixed/đổiDOM/wrapper. `responsive-nav` passivescroll theo dõi riêng từngcột; modalcover selector tắt thêmsearch/profilefilters. Sharedsheetstyles/gestureAPI/Settingsstate không đổi.
+Settings737 (thay thế736): restored735 CSS/responsive controller trước triểnkhai. `placeSettingsSearch` cùngmodequery landscape/minheight500 bọc `.settings-window-column` chứa search+main và `.settings-sidebar-scroll` chứa language/nav, profile giữngoài. Fixedsiblings/gap16+scrollclip/fade12 thay cho sticky/pseudobackdrop; khôngcopytext/cloneform/state. Mainwidth100% vì rule gốc width0 dànhflexrow không cònphùhợpflexcolumn. Khi rờipopup tháowrappers, chuyển search theoPUSH cũ, giữidentity/value/listeners, thêmSETTINGS_POPUPchange xửlýtablet rotate khôngđổiPUSH. Contenttracker cũ giữ; sidebartracker nằmtrên scrollviewportmới; CSSchỉpopup cówrapper, khôngsửasheet/reducedmotion/sharedgestureAPI. Maskápdụngscrollerkhicuộn, không ápsearch/profile/header/gap.
+
+Settings736 (đã bị người dùng bác bỏ và gỡ ở737; không phải kiến trúc hiện tại): `settings.css` popup-only media landscape/minheight500 + html:not(kp-embed): `.settings-window-content.kp-scrolled > .settings-search::after` làm backingblur24/saturate1.6 với maskfade12px, pointereventsnone/z-1; chínhsearch bỏ backgroundband/mask khi popupscrolled đểinputkhôngmờ. `.settings-window-profile` sticky top12/z25; filter chỉsidebar.kp-scrolled. Genericprofilepositionrelative/planpseudo/SVG/size giữ; không dùngfixed/đổiDOM/wrapper. `responsive-nav` passivescroll theo dõi riêng từngcột; modalcover selector tắt thêmsearch/profilefilters. Sharedsheetstyles/gestureAPI/Settingsstate không đổi.
 
 Feedback735: chỉ `buildEmail`/`buildRichBody` thêm ordinal từ số mục đã có và `feedback_logReminder` (catalogue en/vi/ko). RichHTML inlinestyle đỏđậm cho dòngcuối, plainbody đồngnhất cho GmailURL/preview/plain/manual fallback; không encodeHTML vào GmailURL, không autoattach/loglink. `pages/dashboard.html` đổi DOMorder `#copy` trước `#sendEmail`, `feedback.css` chỉ `#feedbackOverlay .actions` justifyend; Previewactions không đổi. Các controller/storage/gesture khác giữ byte734.
 
@@ -295,6 +297,12 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 `watchDashboardDocumentDropUi` trong dashboard.js chỉ observe trạng thái gốc, clone nội dung sang bản sao trình bày inert/pointer-events:none và đo header/sidebar/viewport. Không adopt/move/drop target gốc và không nhận drag/drop/FileList. documents.js cùng toàn bộ renderer/store/HTML/i18n giữ nguyên byte630. CSS chỉ ẩn paint gốc khi có mirror, giữ node/event path; trong fullscreen hiển thị gốc. Không đưa pipeline xử lý tệp631 vào bản632. Baseline/audit chi tiết ngoài app: `/home/user/qa-keepit-632/baseline630.json`.
 
 ## 5. Nhật ký
+
+**2026-11-26 | v3.5.737 | Arena sửa:**
+
+- Tóm tắt: người dùng báo736 khôngđạt (ảnh136/137): searchvẫnlộchữ, navtrồilêntrênprofile; yêu cầu sidebarghim kèmkhoảngđệm nhưsearch. Hoànnguyên2file về735 rồi triểnkhai cấu trúcsheet: headercontrol ngoài scroller, profile ngoài listviewport; khoảngtrống16px dưới cảhai, clipvùngcuộn+fade12khiscrolled. Không pseudo-blur/stickyoverlay736. Giữmaterial/SVG/nodehandlers/nháp/email/data.
+- File: `css/dashboard/settings.css`, `js/dashboard/responsive-nav.js`, manifest/PROJECT/docsdashboard. Popupwrapper runtime bọc/tháo theo dáng; sheetDOMgốc khirời, `width:100%` maintrongflexcolumn. Khôngpermission/backend/vendor/UIlabelmới/QAraw/Uploads.
+- Kiểm tra:312HTTPbrowser checks6size×sáng/tối: input/profileY khôngđổi ởscroll12/60/240/600/0, gap16cảhai, hit-test cốđịnhkhôngtrúngscrollchildren, fullwidth/panelreadable, maskchỉviewport, wrapperskhônglọtsheet, resize390/900portrait/844shortlandscape/backgiữnode/value/singleprofile.309feedback735regression+51sheetgestures/embed đạt;328static/118syntax. Browser xemHTTPpopup cuộn2cột sáng/tối;errors[]. Khácbộtest736 chỉđofilter/geometry, lần nàythêmclip/hit/gap/width; vẫnkhôngthaynativeacceptance/unpacked4×/deviceFPS/Gmailpaste. ZIPCRC/fullbytes/vendorhash kiểm khiđónggói.
 
 **2026-11-26 | v3.5.736 | Arena sửa:**
 

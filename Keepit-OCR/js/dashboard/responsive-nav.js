@@ -158,6 +158,7 @@
   const settingsDialog = document.getElementById("dashboardSettingsDialog");
   // Settings inside the Keepit bar sheet (?openSettings=1&sheet=1): the outer sheet handles dragging
   const SHEET_EMBED = window.top !== window && new URLSearchParams(location.search).get("sheet") === "1";
+  const SETTINGS_POPUP = matchMedia("(orientation: landscape) and (min-height: 500px)");
   let wantSettingsPanel = /[?&]openSettingsTab=/.test(location.search) || /[?&]openAccount=1/.test(location.search);
   // Avatar shortcuts request a detail page before Dashboard opens the dialog.
   // Capture runs before its existing action handlers; generic Settings still opens the list.
@@ -199,11 +200,10 @@
     new MutationObserver(() => { if (isCoarse() !== wasCoarse) { wasCoarse = isCoarse(); defaultKeysMode(); } }).observe(document.documentElement, { attributes:true, attributeFilter:["class"] });
     nav?.addEventListener("click", event => { if (event.target.closest('[data-settings-tab="shortcuts"]')) defaultKeysMode(); });
     placeSettingsSearch();
-    // Track each column independently. Popup search backing / pinned profile blur
-    // only while content passes behind them; sheet appearance stays in its CSS.
-    for (const column of settingsDialog.querySelectorAll(".settings-window-content, .settings-window-sidebar")) {
-      column.addEventListener("scroll", () => column.classList.toggle("kp-scrolled", column.scrollTop > 2), { passive:true });
-    }
+    // 2 cột: ô tìm dính đầu cột nội dung; chỉ khi nội dung cuộn xuống dưới nó mới hiện nền (không lồng blur trong kính → không rung, trong sheet cũng đúng)
+    const settingsContent = settingsDialog.querySelector(".settings-window-content");
+    settingsContent?.addEventListener("scroll", () => settingsContent.classList.toggle("kp-scrolled", settingsContent.scrollTop > 2), { passive:true });
+    SETTINGS_POPUP.addEventListener?.("change", placeSettingsSearch);
     PUSH.addEventListener?.("change", () => { placeSettingsSearch(); if (!PUSH.matches) settingsDialog.classList.remove("rn-set-panel", "rn-set-searching"); else syncSettingsSearch(); });
     new MutationObserver(() => {
       // mở: focus vào chính hộp thoại (không phải nút ‹ / ✕ / phóng to → không hiện viền focus đen); Tab vẫn đi tiếp như thường
@@ -214,12 +214,28 @@
     globalThis.LHN_SHEET?.attach(settingsDialog, { isOpen:() => settingsDialog.open && SHEET.matches && !SHEET_EMBED, close:() => settingsDialog.close(), watch:settingsDialog,
       nativeScroll:true, dragHandles:() => [topbar, settingsDialog.querySelector(".settings-sheet-drag-zone")] });
   }
-  // điện thoại dọc (cả trong sheet của thanh Keepit): ô tìm ghim dưới tiêu đề (ngoài các cột); 2 cột (mọi nơi): đầu cột nội dung như máy tính
+  // Reuse the sheet's structure: fixed controls are siblings of, not overlays
+  // inside, the scrolling content. Unwrap on exit so sheet DOM stays unchanged.
   function placeSettingsSearch() {
     if (!settingsSearch) return;
     const win = settingsDialog.querySelector(".settings-window"), content = settingsDialog.querySelector(".settings-window-content");
+    const sidebar = settingsDialog.querySelector(".settings-window-sidebar"), profile = sidebar?.querySelector(".settings-window-profile");
+    let column = settingsDialog.querySelector(".settings-window-column"), list = sidebar?.querySelector(":scope > .settings-sidebar-scroll");
+    if (SETTINGS_POPUP.matches && !SHEET_EMBED && !document.documentElement.classList.contains("kp-embed")) {
+      if (!column) { column = document.createElement("div"); column.className = "settings-window-column"; content.before(column); column.append(content); }
+      if (settingsSearch.parentElement !== column) column.prepend(settingsSearch);
+      if (!list && sidebar && profile) {
+        list = document.createElement("div"); list.className = "settings-sidebar-scroll";
+        for (const child of [...sidebar.children]) if (child !== profile) list.append(child);
+        sidebar.append(list);
+        list.addEventListener("scroll", () => list.classList.toggle("kp-scrolled", list.scrollTop > 2), { passive:true });
+      }
+      return;
+    }
     if (PUSH.matches) { if (settingsSearch.parentElement !== win) settingsDialog.querySelector(".settings-window-topbar")?.after(settingsSearch); }
     else if (settingsSearch.parentElement !== content) content?.prepend(settingsSearch);
+    if (column) column.replaceWith(content);
+    if (list) list.replaceWith(...list.childNodes);
   }
   function syncSettingsSearch() {
     if (!settingsDialog) return;
