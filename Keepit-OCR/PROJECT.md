@@ -1,10 +1,10 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.742**: popup thông báo dùng cùng owner nền/viền/bóng/bo14px với popup avatar ở sáng/tối; width276px, padding8px và hàng/heading gọn hơn. Bỏ nền kính/blur và màu popup riêng; không thay menu avatar đã duyệt hay badge/ring741.
-- Nút X đổi thành bánh răng Settings shared icon, nhãn settings+notifications dùng i18n en/vi/ko có sẵn. Dashboard mở trực tiếp notifications; Home đi OPEN_DASHBOARD_SETTINGS, background cho phép notifications rồi tái dùng/mở Dashboard theo tuyến cũ. Đóng popover trước khi mở Settings; Esc/outside/bell vẫn đóng như cũ.
-- Giữ filter/readall/readitem/RAM-only demo, login739/guards738/layout737 và toolbar740. Không notificationbackend/OS permission/entitlement/storage/provider mới. User đã xác nhận SQL005 cài thành công và Admin đổi gói hoạt động lại (ảnh146); không suy ra Edge đã deploy.
-- QA742: 1658/1658 HTTP full Dashboard/Home6size×sáng/tối (gồm224 material badge/ring741),21 router VM và327static/118syntax PASS. Đã nhìn HomeHTTP sáng/tối qua browser; chưa nghiệm thu unpacked1512/390+native4×/Android/provider thật. 460/460 account regression PASS; HTTP/APIshim không thay native acceptance.
+- **3.5.743**: popup thông báo responsive theo dáng màn: ngang neo mép phải nút chuông, dọc căn giữa vùng nội dung (Dashboard trừ sidebar; Home toàn viewport). Giữ276px hoặc co theo vùng trống, lề12px và cách dưới header8px; giữ material/gear742, badge/ring741 và layout737.
+- Header/bộ lọc không cuộn; `.kp-notice-list` tự cuộn trong khoảng cao còn lại. Resize/đổi orientation/visualViewport/đổi bề ngang content tự tính vị trí, giữ cùng node/popover/filter/read/focus; không đóng popup chỉ vì resize. Home menu resize wrapper không truyền event thành focus=true để tránh giành focus khỏi notification.
+- Giữ filter/readall/RAM-only demo, settings route Home→existing/new Dashboard notifications742, avatar/login/tab guards cũ; không backend/permissions/provider/data/vendor mới. User đã xác nhận Admin đổi gói sau SQL005; chưa suy Edge mới đã deploy.
+- QA743:3992/3992HTTP PASS/0FAIL/errors[]; HTTP actual Home+Dashboard/closed-root/APIshim với8size×2theme, resize xuyên5size mỗi lượt, margins/anchor/center/scroll/focus/settings/filter và errors;118syntax PASS. Đã nhìn Dashboard402HTTP sáng/tối qua browser. Chưa unpacked1512/390+native4×/Android/realprovider. QA tạm ở .cache, không đưa raw QA/uploads vào GitHub; không tích lũy workspace.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
 ### Account / quyền / quota
@@ -35,6 +35,8 @@
 - Tuyệt đối không đặt ZIP, test, log, file tạm trong `Keep-it`; test chỉ chạy ngoài repo.
 
 ## 4. Cấu trúc và kiến trúc dự án
+
+Notifications743: `attachHeader` đo `#dashboardScroller` (Dashboard)/root.host (Home) + visualViewport; orientation dùng matchMedia, không breakpointthiếtbị. Geometry tính276/maxavailable,centerportrait/clampbelllandscape, headerbottom+8 và maxheightviewport−12. ResizeObserver(content+header), window/visualViewport resize/scroll coalesce rAF; cleanup disconnect/cancel/remove, không rerender/đổi state. CSS panel flexcolumn/overflowhidden, heading+tools flexnone, list minheight0/overflowauto. Home avatar resize wrapper giữ hành vi đóng menu nhưng không focus khi nhận event.
 
 Notifications742: phần material root của `#profileMenu.dashboard-avatar-popover` và `.kp-notifications` cùng một CSS rule; dark cũng chung, `--kp-menu-line/muted/strong/hover` sở hữu màu phần con. Không dùng glass popup tokens cho panel này nữa. `attachHeader({openSettings})` callback host-specific, chỉ xử lý đóng popover và gọi; Dashboard direct openDashboardSettings(notifications), Home message cũ. Background allowlist thêm notifications; existing/new/reload-fallback giữ route nhận diện, không auth/sender/permissions mới.
 
@@ -306,6 +308,12 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 `watchDashboardDocumentDropUi` trong dashboard.js chỉ observe trạng thái gốc, clone nội dung sang bản sao trình bày inert/pointer-events:none và đo header/sidebar/viewport. Không adopt/move/drop target gốc và không nhận drag/drop/FileList. documents.js cùng toàn bộ renderer/store/HTML/i18n giữ nguyên byte630. CSS chỉ ẩn paint gốc khi có mirror, giữ node/event path; trong fullscreen hiển thị gốc. Không đưa pipeline xử lý tệp631 vào bản632. Baseline/audit chi tiết ngoài app: `/home/user/qa-keepit-632/baseline630.json`.
 
 ## 5. Nhật ký
+
+**2026-11-26 | v3.5.743 | Arena sửa:**
+
+- Tóm tắt: user duyệt đề xuất responsive theo ảnh1–3 sau742: ngang neo chuông, dọc căn giữa content, lề12px/offset8px, clamp/width276 và cuộn list khi thiếu cao; giữ heading/gear/filter. Resize/xoay tựđặt lại không đóng/rerender/reset filter/read. Home avatar resize sửa truyền eventvào close(focus) để không cướp focus khỏi notification. Không đổi material/badge/login/layout/notifications demo RAM.
+- File: js/shared/profile-menu.js, css/shared/profile-menu.css, manifest/PROJECT/docs dashboard. Không background/Home renderer/entitlements/SQL/Edge/permissions/provider/vendor/storage thayđổi; callback settings742 nguyên. User đã xác nhận742hiểnthịtrênextension thật, không suy743native acceptance.
+- Kiểm tra:3992/3992 fullHTTP PASS/0FAIL/errors[] actual Home/Dashboard closed-shadow+APIshim8size×sángtối,5resizecycles/turn và scroll/settings/filter/focus/errors.118syntax PASS. First pass3914PASS/78FAIL tìm ra Home resize focus thật (không sửa QA để bỏ check). Chưa unpacked1512/390+native4×/Android/visualViewport pinch thật. ZIP/remote kiểm khi đónggói; QA tạm.cachekhôngcommit.
 
 **2026-11-26 | v3.5.742 | Arena sửa:**
 

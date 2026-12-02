@@ -93,10 +93,12 @@
 .kp-header-actions svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .kp-header-actions button:focus-visible{outline:2px solid var(--kp-avatar-bg);outline-offset:2px}
 .kp-header-unread{position:absolute;right:0;top:0;min-width:14px;height:14px;padding:0 3px;display:grid;place-items:center;border-radius:8px;background:var(--kp-avatar-bg);color:var(--kp-avatar-text);font:650 9px/1 system-ui}
-.kp-notifications{position:fixed;inset:auto;margin:0;width:min(276px,calc(100vw - 24px));z-index:1200;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;font:13px/1.4 var(--lhn-app-font-family,system-ui,-apple-system,"Segoe UI",sans-serif);text-align:left}
-.kp-notifications>.kp-notice-heading{display:flex;align-items:center;justify-content:space-between;flex-direction:row;min-height:0;padding:2px 6px 8px;gap:8px;background:transparent;border:0;box-shadow:none}
+.kp-notifications{position:fixed;inset:auto;margin:0;width:min(276px,calc(100vw - 24px));z-index:1200;overflow:hidden;overscroll-behavior:contain;font:13px/1.4 var(--lhn-app-font-family,system-ui,-apple-system,"Segoe UI",sans-serif);text-align:left}
+.kp-notifications:not([hidden]){display:flex;flex-direction:column}
+.kp-notice-list{min-height:0;overflow:auto;overscroll-behavior:contain}
+.kp-notifications>.kp-notice-heading{display:flex;flex:none;align-items:center;justify-content:space-between;flex-direction:row;min-height:0;padding:2px 6px 8px;gap:8px;background:transparent;border:0;box-shadow:none}
 .kp-notifications>.kp-notice-heading strong{display:block;font-size:14px;font-weight:600;color:var(--kp-menu-strong)}
-.kp-notice-tools{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:6px 0;border-top:1px solid var(--kp-menu-line);border-bottom:1px solid var(--kp-menu-line)}
+.kp-notice-tools{display:flex;flex:none;align-items:center;justify-content:space-between;gap:4px;padding:6px 0;border-top:1px solid var(--kp-menu-line);border-bottom:1px solid var(--kp-menu-line)}
 .kp-notice-tools>div{display:flex;gap:3px}
 .kp-notice-tools button{padding:6px;border:0;border-radius:8px;background:transparent;color:var(--kp-menu-muted);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap}
 .kp-notice-tools button[aria-pressed=true]{background:var(--kp-menu-hover);color:inherit}

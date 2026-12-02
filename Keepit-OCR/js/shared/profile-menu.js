@@ -88,9 +88,10 @@
   function attachHeader(root, {t, isDark, toggleTheme, openSettings, beforeOpen = () => {}}) {
     const button = root.querySelector('#headerNotificationsToggle'), panel = root.querySelector('#headerNotifications'), theme = root.querySelector('#headerThemeToggle');
     if (!button || !panel || !theme) return () => {};
-    let filter = 'all', disposed = false;
+    let filter = 'all', disposed = false, placeFrame = 0;
     const samples = ['Welcome','Tip','Update'];
     const close = (focus = false) => {
+      cancelAnimationFrame(placeFrame); placeFrame = 0;
       if (panel.matches(':popover-open')) panel.hidePopover();
       panel.hidden = true; button.setAttribute('aria-expanded','false');
       if (focus) button.focus({preventScroll:true});
@@ -111,12 +112,33 @@
       const visible = samples.filter(id => filter === 'all' || !demoRead.has(id));
       panel.querySelector('.kp-notice-list').innerHTML = visible.length ? visible.map(id => `<button type="button" class="kp-notice-item ${demoRead.has(id) ? '' : 'is-unread'}" data-notice-id="${id}"><span class="kp-notice-symbol" aria-hidden="true">${bell}</span><span><strong>${escape(t('headerNotice'+id))}</strong><span>${escape(t('headerNotice'+id+'Body'))}</span><small>${escape(t('headerNoticeTime'))}</small></span><i aria-hidden="true"></i></button>`).join('') : `<div class="kp-notice-empty" role="status">${bell}<strong>${escape(t('headerNoticeEmpty'))}</strong><span>${escape(t('headerNoticeEmptyHelp'))}</span></div>`;
     };
+    const content = root.querySelector('#dashboardScroller') || root.host || document.documentElement;
+    const anchor = button.closest('#dashboardSharedTopbar,.home-profile-row') || button;
+    const viewport = window.visualViewport;
     const place = () => {
-      const box = button.getBoundingClientRect(), width = panel.offsetWidth;
-      panel.style.left = Math.max(10, Math.min(box.right-width,innerWidth-width-10))+'px';
-      panel.style.top = Math.min(box.bottom+10,innerHeight-100)+'px';
-      panel.style.maxHeight = Math.max(80,innerHeight-parseFloat(panel.style.top)-12)+'px';
+      if (disposed || panel.hidden) return;
+      const gap = 12, box = button.getBoundingClientRect(), area = content.getBoundingClientRect();
+      const viewLeft = viewport?.offsetLeft || 0, viewTop = viewport?.offsetTop || 0;
+      const viewWidth = viewport?.width || document.documentElement.clientWidth, viewHeight = viewport?.height || innerHeight;
+      const left = Math.max(viewLeft, area.left), right = Math.min(viewLeft + viewWidth, area.right);
+      const width = Math.max(0, Math.min(276, right - left - gap * 2));
+      panel.style.width = width + 'px';
+      const x = matchMedia('(orientation: portrait)').matches ? (left + right - width) / 2 : box.right - width;
+      panel.style.left = Math.max(left + gap, Math.min(x, right - gap - width)) + 'px';
+      const css = getComputedStyle(panel);
+      const controlsHeight = panel.querySelector('.kp-notice-heading').offsetHeight + panel.querySelector('.kp-notice-tools').offsetHeight
+        + parseFloat(css.paddingTop) + parseFloat(css.paddingBottom) + parseFloat(css.borderTopWidth) + parseFloat(css.borderBottomWidth);
+      const top = Math.max(viewTop + gap, Math.min(anchor.getBoundingClientRect().bottom + 8,
+        viewTop + viewHeight - gap - Math.min(controlsHeight + 44, Math.max(0, viewHeight - gap * 2))));
+      panel.style.top = top + 'px';
+      panel.style.maxHeight = Math.max(0, viewTop + viewHeight - gap - top) + 'px';
     };
+    const resize = () => {
+      cancelAnimationFrame(placeFrame);
+      placeFrame = requestAnimationFrame(() => { placeFrame = 0; place(); });
+    };
+    const geometryObserver = new ResizeObserver(resize);
+    geometryObserver.observe(content); geometryObserver.observe(anchor);
     const open = event => {
       if (!panel.hidden) { close(); return; }
       beforeOpen(); paint(); panel.hidden = false;
@@ -152,10 +174,10 @@
     const profile = root.querySelector('#dashboardHeaderProfileToggle'); profile?.addEventListener('click',avatar);
     root.addEventListener('pointerdown',outside); root.addEventListener('keydown',key); root.addEventListener('scroll',scroll,true);
     if (root !== document) { document.addEventListener('pointerdown',outside); document.addEventListener('keydown',key); }
-    const resize = () => close();
     window.addEventListener('resize',resize);
+    viewport?.addEventListener('resize',resize); viewport?.addEventListener('scroll',resize);
     panel.hidden = true; syncHeaderTheme(root,isDark(),t); paint();
-    return () => { disposed = true;close();button.removeEventListener('click',open);panel.removeEventListener('click',click);panel.removeEventListener('toggle',toggle);theme.removeEventListener('click',themeClick);profile?.removeEventListener('click',avatar);root.removeEventListener('pointerdown',outside);root.removeEventListener('keydown',key);root.removeEventListener('scroll',scroll,true);if(root!==document){document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',key);}window.removeEventListener('resize',resize); };
+    return () => { disposed = true;close();geometryObserver.disconnect();viewport?.removeEventListener('resize',resize);viewport?.removeEventListener('scroll',resize);button.removeEventListener('click',open);panel.removeEventListener('click',click);panel.removeEventListener('toggle',toggle);theme.removeEventListener('click',themeClick);profile?.removeEventListener('click',avatar);root.removeEventListener('pointerdown',outside);root.removeEventListener('keydown',key);root.removeEventListener('scroll',scroll,true);if(root!==document){document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',key);}window.removeEventListener('resize',resize); };
   }
   function attachHome(root, {t, notify}) {
     const menu = root.querySelector("#profileMenu"), button = root.querySelector("#dashboardHeaderProfileToggle");
@@ -196,10 +218,11 @@
     const key = event => { if (event.key === "Escape" && !menu.hidden) { event.preventDefault(); close(true); } };
     const changed = (message,sender) => { if (message?.type === "KEEPIT_AUTH_CHANGED") { badgeFor("unknown");void refresh(); } else if(message?.type==='KEEPIT_PLAN_CHANGED'&&sender?.id===browser.runtime.id&&(!sender.url||sender.url===browser.runtime.getURL('js/background/background.js'))){void refresh();} };
     const visible = () => { clearTimeout(refreshTimer);refreshTimer=null;if (document.visibilityState === "visible") void refresh(); };
-    document.addEventListener("pointerdown",outside); root.addEventListener("pointerdown",outside); root.addEventListener("keydown",key); window.addEventListener("resize",close); window.addEventListener("scroll",close,{passive:true}); window.addEventListener("blur",close); document.addEventListener("visibilitychange",visible);
+    const resize = () => close();
+    document.addEventListener("pointerdown",outside); root.addEventListener("pointerdown",outside); root.addEventListener("keydown",key); window.addEventListener("resize",resize); window.addEventListener("scroll",close,{passive:true}); window.addEventListener("blur",close); document.addEventListener("visibilitychange",visible);
     LHN_MESSAGING.onMessage.addListener(changed);
     render(root,null,t); void refresh();
-    return () => { disposed = true;disposeHeader();clearTimeout(refreshTimer); ++revision; document.removeEventListener("pointerdown",outside); root.removeEventListener("pointerdown",outside); root.removeEventListener("keydown",key); window.removeEventListener("resize",close); window.removeEventListener("scroll",close); window.removeEventListener("blur",close); document.removeEventListener("visibilitychange",visible); LHN_MESSAGING.onMessage.removeListener(changed); };
+    return () => { disposed = true;disposeHeader();clearTimeout(refreshTimer); ++revision; document.removeEventListener("pointerdown",outside); root.removeEventListener("pointerdown",outside); root.removeEventListener("keydown",key); window.removeEventListener("resize",resize); window.removeEventListener("scroll",close); window.removeEventListener("blur",close); document.removeEventListener("visibilitychange",visible); LHN_MESSAGING.onMessage.removeListener(changed); };
   }
   globalThis.LHN_PROFILE_MENU = Object.freeze({markup,trigger,render,avatar,name,plan,updatePlan,syncHeaderTheme,attachHeader,attachHome});
   const mount = document.getElementById("profileMenuMount"); if (mount) mount.outerHTML = markup();

@@ -24,6 +24,8 @@ Auth notification676 dùng runtime `LHN_MESSAGING.onMessage`, giữ `googleAuthB
 
 742 notifications: popup chia sẻ root material với avatar menu (cả dark), width276/padding8/radius14, heading14/hàngcompact. Settings gear thay X trong shared attachHeader; Dashboard callback mở notifications, Home gửi OPEN_DASHBOARD_SETTINGS settingsTab=notifications. Background allowlist notifications cho existing/new/fallback route; không mở account nhầm, không thêm auth/router mới. Esc/outside/bell vẫn đóng, demoRAM/filter/read giữ.1658HTTP+21routerVM+327static/118syntax PASS, chưa unpacked/native4×.
 
+743 notification positioning: shared attachHeader đo content viewport, portraitcenter/landscapebellright,276px clamp/lề12/headergap8; visualViewport/window/ResizeObserver qua rAF và cleanup. Flexpanel cốđịnh heading+tools; list overflowauto/minheight0. Resize không close/reset/read/filter/focus; Home avatar resize callback wrapper bỏ focus từ event. Không đụng742settings route/material hay737layout. QA3992/3992HTTP PASS/0FAIL/errors[]/118syntax, đã nhìn Dashboard402HTTP sáng/tối; chưa native4×.
+
 ## 2. File chính và điểm vào
 
 | File | Điểm vào/symbol | Vai trò |
