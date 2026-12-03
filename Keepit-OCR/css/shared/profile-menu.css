@@ -36,6 +36,7 @@
 .dark #profileMenu .dashboard-avatar-logout .dashboard-avatar-guest-login svg { color:#a5a9ff; }
 .dashboard-header-profile-toggle { appearance:none;display:grid;place-items:center;flex:none;width:36px;height:36px;padding:2px;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer; }
 .dashboard-header-profile-toggle:hover { background:var(--lhn-ui-subtle,#f1f5f9);filter:none; }
+.kp-header-actions.is-guest .dashboard-header-profile-toggle { background:var(--kp-guest-surface); }
 .dashboard-header-profile-toggle:focus-visible { outline:2px solid var(--lhn-ui-accent,#7262df);outline-offset:2px; }
 #dashboardHeaderProfileAvatar { width:32px;height:32px;font-size:14px; }
 
@@ -60,15 +61,15 @@
   .kp-account-plan:is(:is([data-plan="keyA"],[data-plan="pro"]), [data-plan="trial"]) { --kp-plan: #d97706; --kp-plan-tint: rgba(245, 158, 11, .12); --kp-plan-line: rgba(217, 119, 6, .32); }
   .kp-account-plan:is([data-plan="keyB"],[data-plan="ultra"]) { --kp-plan: #7c3aed; --kp-plan-tint: rgba(124, 58, 237, .12); --kp-plan-line: rgba(124, 58, 237, .34); }
   .dark .kp-account-plan { --kp-plan: #a5a9ff; --kp-plan-tint: rgba(165, 169, 255, .1); --kp-plan-line: rgba(165, 169, 255, .3); }
-  .kp-account-plan.is-guest { --kp-plan: #a1a1aa; --kp-plan-tint: rgba(113, 113, 122, .07); --kp-plan-line: rgba(113, 113, 122, .22); }   /* chưa đăng nhập = xám */
-  .dark .kp-account-plan.is-guest { --kp-plan: #8a8a91; --kp-plan-tint: rgba(255, 255, 255, .04); --kp-plan-line: rgba(255, 255, 255, .14); }
+  .kp-account-plan.is-guest { --kp-guest-surface: #f1f5f9; --kp-plan: #a1a1aa; --kp-plan-tint: rgba(113, 113, 122, .07); --kp-plan-line: rgba(113, 113, 122, .22); }   /* chưa đăng nhập = xám */
+  .dark .kp-account-plan.is-guest { --kp-guest-surface: rgba(255, 255, 255, .06); --kp-plan: #8a8a91; --kp-plan-tint: rgba(255, 255, 255, .04); --kp-plan-line: rgba(255, 255, 255, .14); }
   .dark .kp-account-plan:is(:is([data-plan="keyA"],[data-plan="pro"]), [data-plan="trial"]) { --kp-plan: #fbbf24; --kp-plan-tint: rgba(251, 191, 36, .12); --kp-plan-line: rgba(251, 191, 36, .34); }
   .dark .kp-account-plan:is([data-plan="keyB"],[data-plan="ultra"]) { --kp-plan: #a78bfa; --kp-plan-tint: rgba(139, 92, 246, .18); --kp-plan-line: rgba(167, 139, 250, .4); }
   :is(#settingsProfilePlan,#profileMenuPlan,#headerProfilePlan,#profileMenuTogglePlan)[data-plan], .dark :is(#settingsProfilePlan,#profileMenuPlan,#headerProfilePlan,#profileMenuTogglePlan)[data-plan] { border-color: transparent; color: #fff !important; text-shadow: 0 1px 1px rgba(0, 0, 0, .12); }
   :is(#settingsProfilePlan,#profileMenuPlan,#headerProfilePlan,#profileMenuTogglePlan)[data-plan="free"] { border-color: #b9b3ff; background: #f2efff; color: #6b5ce0 !important; text-shadow: none; box-shadow: none; }   /* kiểu nền mờ , màu xanh dương */
   .dark :is(#settingsProfilePlan,#profileMenuPlan,#headerProfilePlan,#profileMenuTogglePlan)[data-plan="free"] { border-color: rgba(165, 169, 255, .6); background: rgba(165, 169, 255, .12); color: #b9b3ff !important; text-shadow: none; box-shadow: none; }
-  .kp-account-plan.is-guest > :is(#settingsProfilePlan,#profileMenuPlan,#headerProfilePlan,#profileMenuTogglePlan)[data-plan="free"] { border-color: #aab4c3; background: #f1f5f9; color: #475569 !important; }   /* chưa đăng nhập = nền nhãn Bảng quản lý, chữ + viền đậm hơn */
-  .dark .kp-account-plan.is-guest > :is(#settingsProfilePlan,#profileMenuPlan,#headerProfilePlan,#profileMenuTogglePlan)[data-plan="free"] { border-color: rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .06); color: #d0d0d4 !important; }
+  .kp-account-plan.is-guest > :is(#settingsProfilePlan,#profileMenuPlan,#headerProfilePlan,#profileMenuTogglePlan)[data-plan="free"] { border-color: #aab4c3; background: var(--kp-guest-surface); color: #475569 !important; }   /* chưa đăng nhập = nền nhãn Bảng quản lý, chữ + viền đậm hơn */
+  .dark .kp-account-plan.is-guest > :is(#settingsProfilePlan,#profileMenuPlan,#headerProfilePlan,#profileMenuTogglePlan)[data-plan="free"] { border-color: rgba(255, 255, 255, .28); background: var(--kp-guest-surface); color: #d0d0d4 !important; }
   :is(#settingsProfilePlan,#profileMenuPlan,#headerProfilePlan,#profileMenuTogglePlan):is(:is([data-plan="keyA"],[data-plan="pro"]), [data-plan="trial"]), .dark :is(#settingsProfilePlan,#profileMenuPlan,#headerProfilePlan,#profileMenuTogglePlan):is(:is([data-plan="keyA"],[data-plan="pro"]), [data-plan="trial"]) { background: linear-gradient(135deg, #f59e0b, #b45309); box-shadow: 0 2px 8px rgba(180, 83, 9, .3); }
   :is(#settingsProfilePlan,#profileMenuPlan,#headerProfilePlan,#profileMenuTogglePlan):is([data-plan="keyB"],[data-plan="ultra"]), .dark :is(#settingsProfilePlan,#profileMenuPlan,#headerProfilePlan,#profileMenuTogglePlan):is([data-plan="keyB"],[data-plan="ultra"]) { background: linear-gradient(135deg, #8b5cf6, #5b21b6); box-shadow: 0 2px 8px rgba(109, 40, 217, .35); }
 
@@ -86,8 +87,6 @@
 /* Shared header controls: Home shadow root and the Dashboard's single movable top bar. */
 .kp-header-actions{--kp-h-bg:var(--kp-pop-l);--kp-h-tx:var(--kp-tx-l);--kp-h-muted:var(--kp-tx2-l);--kp-h-line:var(--kp-line-l);--kp-h-tile:var(--kp-tile-l);--kp-h-hover:var(--kp-hover-l);--kp-h-accent:var(--kp-account-accent-l);display:flex;align-items:center;gap:7px;flex:none;color:var(--kp-h-tx);font-family:var(--lhn-app-font-family,system-ui,sans-serif)}
 .dark .kp-header-actions{--kp-h-bg:var(--kp-pop-d);--kp-h-tx:var(--kp-tx-d);--kp-h-muted:var(--kp-tx2-d);--kp-h-line:var(--kp-line-d);--kp-h-tile:var(--kp-tile-d);--kp-h-hover:var(--kp-hover-d);--kp-h-accent:var(--kp-account-accent-d)}
-.kp-header-actions .kp-account-avatar.profile-avatar-guest{background:var(--kp-avatar-guest-l)!important}
-.dark .kp-header-actions .kp-account-avatar.profile-avatar-guest{background:var(--kp-avatar-guest-d)!important}
 .kp-header-actions *{box-sizing:border-box}
 .kp-header-actions [hidden]{display:none!important}
 .kp-header-icon{position:relative;display:grid;place-items:center;width:34px;height:34px;flex:none;border:0;border-radius:50%;padding:7px;background:transparent;color:inherit;cursor:pointer;font:inherit}
