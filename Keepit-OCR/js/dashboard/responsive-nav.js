@@ -202,9 +202,9 @@
       if (settingsDialog.open) { if (settingsDialog.querySelector('[data-settings-tab="shortcuts"].is-active')) defaultKeysMode(); navigateSettings(); settingsDialog.tabIndex = -1; requestAnimationFrame(() => { if (settingsDialog.open && !settingsDialog.contains(document.activeElement) || document.activeElement?.closest?.(".settings-window-actions, .rn-set-back")) settingsDialog.focus({ preventScroll:true }); }); }
       else { settingsDialog.classList.remove("rn-set-panel", "rn-set-searching"); if (settingsPanelState) { settingsPanelState = false; ignorePop = true; try { history.back(); } catch { ignorePop = false; } } }
     }).observe(settingsDialog, { attributes:true, attributeFilter:["open"] });
-    // Như demo v16: vùng nội dung cuộn native; chỉ header/grip nhận cử chỉ kéo đóng.
+    // Nội dung cuộn native; kéo xuống ở mọi vị trí trong sheet để đóng như sheet chính (danh sách đang cuộn thì về đầu trước).
     globalThis.LHN_SHEET?.attach(settingsDialog, { isOpen:() => settingsDialog.open && SHEET.matches && !SHEET_EMBED, close:() => settingsDialog.close(), watch:settingsDialog,
-      nativeScroll:true, dragHandles:() => [topbar, settingsDialog.querySelector(".settings-sheet-drag-zone")] });
+      nativeScroll:true, dragHandles:() => [settingsDialog.querySelector(".settings-window")] });
     // A cold-start URL can finish Dashboard's async load before this script installs its observer.
     if (settingsDialog.open) navigateSettings();
   }

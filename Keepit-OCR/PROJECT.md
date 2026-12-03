@@ -1,9 +1,9 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.754**: sửa hồi quy752 — bấm avatar (topbar và sidebar) không mở menu hồ sơ vì `toggleDashboardProfileMenu` còn gọi `closeSharedTopbarExportMenu` đã xóa → ReferenceError. Bỏ lệnh gọi đó; menu mở lại bình thường.
-- 3.5.753: xóa `pages/highlights-notes.html` không dùng. 3.5.752: topbar Ghi chú bỏ “Xuất toàn bộ” + badge “DỮ LIỆU KEEPIT”.
-- Bài học: khi xóa hàm phải grep cả tên hàm, không chỉ id phần tử; QA phải bấm thử các nút cạnh vùng sửa.
+- **3.5.755**: sheet Cài đặt (Dashboard, dọc/ngang thấp) kéo xuống ở mọi vị trí trong sheet để đóng, cùng nguyên tắc sheet chính: danh sách đang cuộn thì cuộn về đầu trước; nội dung vẫn cuộn native. Chỉ đổi `dragHandles` sang `.settings-window`.
+- 3.5.754: sửa hồi quy752 avatar không mở menu hồ sơ. 3.5.753: xóa `pages/highlights-notes.html`. 3.5.752: bỏ “Xuất toàn bộ” + badge “DỮ LIỆU KEEPIT” ở topbar Ghi chú.
+- Bài học: xóa hàm phải grep cả tên hàm; QA bấm thử các nút cạnh vùng sửa.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
 ### Account / quyền / quota
@@ -321,6 +321,12 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 
 ## 5. Nhật ký
 
+**2026-12-03 | v3.5.755 | Arena sửa:**
+
+- Tóm tắt: theo user, sheet Cài đặt phải kéo xuống được ở mọi vị trí như sheet chính. Trước chỉ topbar + grip nhận kéo. Đổi `dragHandles` của `LHN_SHEET.attach(settingsDialog)` thành `.settings-window` (toàn bộ sheet, không gồm backdrop); giữ `nativeScroll` nên nội dung cuộn native, modal Feedback phía trên vẫn sở hữu cử chỉ. Không đổi sheet-kit/CSS/HTML.
+- File: `js/dashboard/responsive-nav.js`, `manifest.json`, `PROJECT.md`, `docs/changelog/v3.5.md`.
+- Kiểm tra: HTTP harness iframe 390×800 (portrait), TouchEvent tổng hợp: nội dung ở đầu kéo xuống → đóng; nội dung đang cuộn kéo xuống → không chặn (native), vẫn mở; kéo lên → vẫn mở; topbar kéo → đóng; sidebar kéo → đóng; kéo 40px → bật lại. 6/6 PASS, không lỗi JS. Chưa kiểm trên điện thoại/extension unpacked thật.
+
 **2026-12-03 | v3.5.754 | Arena sửa:**
 
 - Tóm tắt: user báo bấm avatar không mở popup sau752. Nguyên nhân: 752 xóa hàm `closeSharedTopbarExportMenu` nhưng `toggleDashboardProfileMenu` vẫn gọi → ReferenceError trước khi mở menu. Bỏ đúng lệnh gọi đó, không đổi gì khác.
@@ -500,9 +506,3 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 - Tóm tắt: user ảnh97–98 xác nhận Admin cấp Ultra nhận được nhưng badge chân sidebar xám, khác menu tím. Root CSS dashboard.css chân sidebar chỉ match trial/keyA/keyB, trong khi controller725 trả pro/ultra. Thêm alias pro/ultra vào6selector gốc (badge gradient/white/shadow, avatar outline/glow và dark), giữ style cũ/Free/trial; không nối khối vá. JS/quyền gói/Auth/RPC/backend/Drive/sync/usage/UIlayout không đổi.
 - File: css/dashboard/dashboard.css, manifest726, PROJECT và archivehistory; docs/modules/dashboard.md ghi invariant alias. User đã xác nhận cấp Ultra hosted trên725, không suy thành đã kiểm gift/revoke/expiry.
 - Kiểm tra: productionDashboardHTTP/syntheticaccount baseline72533PASS32FAIL/errors[] tái hiện paidbadge không gradient/white và avatarring;72665PASS0FAIL/errors[] tại1512/390×lightdark(appbutton)×Pro/Ultra/Free. So computed gradientmenu, textwhite, stylealias cũ, avataroutline/glow, labels/overflow/Free khôngpaidgradient. QAselector theme lầnđầu sai đã sửa harness trước baseline, không sửa app. Nativeunpacked1512/390+4× chưa kiểm được, không gọiHTTP lànativeproof. ZIPCRC/manifest/fullbytes và mọiJSgiữnguyên kiểm khi đóng gói. Không SQL/deploy/Admin/key/Git/push/reset/reinstall.
-
-**2026-11-26 | v3.5.725 | Arena sửa:**
-
-- Tóm tắt: theo user «ok làm», nối extension với RPC account/claim của backend Admin001–003 hiện có. Auth background fixed route + verified status/private bearer/15s/no-store/omit/no redirect/error allowlist; controller sanitize10quota+sync+source+expiry+gifts+gift_block, cacheRAM30s và identity/session fences/singleflight. Bỏ local trial/key entitlement authority; translate/googleTts compatibility unmetered/quotaEnforcedfalse. Không thay Auth/Drive success/callback/grant/connection/default714, sync toggles/gating hay server usage enforcement.
-- UI: Settings Upgrade dùng gói/catalog thật, source/expiry, refresh, explicitconfirmclaim/noauto/no doubleclaim/serverblock; textContent tránh giftmarkup, thông báo honest chưa enforcement. Badge sharedpro/ultra/unknown, Home đối chiếuaccountId; Dashboard clearoldaccount trước request và revisionguard. i18nen/vi/ko, reuseSettingsrows/material/sẵn breakpoint. File: auth.js,usage-limits.js,background.js,dashboard.js,profile-menu.js,languages.js,pages/dashboard.html,css/dashboard/settings.css,css/shared/profile-menu.css,manifest725 vàdocs.
-- Kiểm tra:20NodeVM productioncontroller +8productioncontroller↔actualSQL001–003/PGlite (Free/Pro/revoke/gift/claimretry/switch/expiry) +38ChromiumHTTP realDashboard/Auth/IDB với syntheticRPC +111Authaccount-firstdesktop +111mobile =288PASS0FAIL/errors[]. UI1512/390 sáng-tối kiểm DOM/overflow; manualHTTP390 xem catalog, không phải nativeảnh. Đã sửa one-shotguest→login badge, staleaccount catalog, unknownfallback, mutablecache return, claimidentitythrow vàfuturestart parser. Oldauth691 suite dừng1PASS2FAIL vì expectation accountsuccess đợiDrive đã bỏ từ722; dùng current split-auth111×2 xác minh contract hiện tại, không sửa production để khớp testcũ. SQLtest lầnđầu bị OS kill khi idleAdminpreview giữRAM; stoppreview và rerun thànhcông. QAviewroute TDZtestonly sửa rồi rerun. Syntax/ZIPCRC/manifest/fullsource-vendor bytes ghi ở QA releasevalidation. Không hosted authenticatedRPC/claim/nativeMV3/1512-390ảnh4×; cần user nghiệmthu, không coi mockHTTP haySQLWASM là hostedproof. Không Git/push/reset/reinstall/SQLdeploy/secrets hay thêmdemo.
