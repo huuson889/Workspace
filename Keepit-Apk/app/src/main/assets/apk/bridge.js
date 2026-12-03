@@ -34,6 +34,27 @@
       post({ i, o: op, a: a === undefined ? null : a });
     });
   }
+  // The page's video player (Keepit Overlay Rạp) on a phone: screen.orientation.lock like Chrome (WebView has none),
+  // and LHN_DEVICE = the phone's media volume / screen brightness for the overlay's swipe gestures.
+  if (!EXT && !BG && TOP) {
+    try {
+      const so = screen.orientation;
+      if (so) {
+        Object.defineProperty(so, "lock", { configurable: true, writable: true, value: o => call("dev.orient", { o: String(o || "any") }).then(() => undefined) });
+        Object.defineProperty(so, "unlock", { configurable: true, writable: true, value: () => { call("dev.orient", { o: "none" }).catch(() => {}); } });
+      }
+    } catch {}
+    const dev = { vol: 1, bri: -1, sys: 0.5 }, sent = { vol: null, bri: null };
+    const sync = () => call("dev.get").then(v => { if (v) { dev.vol = +v.vol; dev.bri = +v.bri; dev.sys = +v.sys; } }).catch(() => {});
+    const send = (k, op, v) => { const r = Math.round(v * 100) / 100; if (sent[k] === r) return; sent[k] = r; call(op, { v: r }).catch(() => {}); };
+    Object.defineProperty(globalThis, "LHN_DEVICE", { value: Object.freeze({
+      sync,
+      volume: () => dev.vol,                                    // 0..1
+      setVolume: v => { dev.vol = Math.max(0, Math.min(1, +v || 0)); send("vol", "dev.vol", dev.vol); },
+      brightness: () => (dev.bri >= 0 ? dev.bri : dev.sys),     // what the screen shows now, 0..1
+      setBrightness: v => { dev.bri = v < 0 ? -1 : Math.max(0.01, Math.min(1, +v || 0)); send("bri", "dev.bri", dev.bri); } // < 0 = the phone's own
+    }) });
+  }
   const parse = s => (s === undefined || s === null ? undefined : JSON.parse(s));
   const enc = v => (v === undefined ? undefined : JSON.stringify(v));
 
@@ -333,6 +354,7 @@
   }
 
   post({ o: "hello", a: { url: location.href, top: TOP, bg: BG } });
+  if (globalThis.LHN_DEVICE) globalThis.LHN_DEVICE.sync();
   addEventListener("pagehide", e => { if (!e.persisted) post({ o: "bye", a: null }); });
 
   // ---- background page: native fetch for cross-origin requests without CORS --------------------------

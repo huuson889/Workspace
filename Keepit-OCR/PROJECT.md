@@ -1,10 +1,10 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.758**: Khách (chưa đăng nhập) dùng 1/2 quota gói Free cho mọi tính năng (extension + APK), hết thì mở Login + «Đăng nhập để dùng tiếp»; đã đăng nhập mà proxy dịch/TTS lỗi thì tự dịch trực tiếp; APK hiện thanh Keepit trên YouTube (Trusted Types). Cần chạy SQL `Keepit-Admin/migrations/006_guest_quotas.sql`.
+- **3.5.759**: Overlay video: dọc luôn mở video to; vuốt lên vào Rạp ngang thật trong APK (toàn màn hình + xoay ngang); APK vuốt trái/phải đổi âm lượng/độ sáng của máy; popup chạm-dịch hiện cả trong Rạp.
+- 3.5.758: Khách (chưa đăng nhập) dùng 1/2 quota gói Free cho mọi tính năng (extension + APK), hết thì mở Login + «Đăng nhập để dùng tiếp»; đã đăng nhập mà proxy dịch/TTS lỗi thì tự dịch trực tiếp; APK hiện thanh Keepit trên YouTube (Trusted Types). Cần chạy SQL `Keepit-Admin/migrations/006_guest_quotas.sql`.
 - 3.5.757: Cài đặt mở ngay (chụp mặc định cho Reset khi rảnh sau khi tải / sau khi sheet hiện); APK: đổi sáng/tối cập nhật thanh Keepit ngay, đổi gói ở Admin hiện khi quay lại app (visibilitychange + sender background đúng như extension).
-- 3.5.756: APK Keepit mới (`Keepit-Apk/`, `com.keepit.app`) chạy đúng code extension; code chung chỉ thêm nhận diện origin của app.
-- 3.5.755: sheet Cài đặt kéo xuống để đóng. 3.5.754: sửa avatar. 3.5.753: xóa `pages/highlights-notes.html`.
+- 3.5.756: APK Keepit mới (`Keepit-Apk/`, `com.keepit.app`) chạy đúng code extension. 3.5.755: sheet Cài đặt kéo xuống để đóng.
 - Bài học: xóa hàm phải grep cả tên hàm; QA bấm thử các nút cạnh vùng sửa.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
@@ -324,6 +324,11 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 
 ## 5. Nhật ký
 
+**2026-12-03 | v3.5.759 | Arena sửa:**
+- Tóm tắt: Overlay dọc luôn mở video to (`S.mini.c=false` khi mở); popup chạm-dịch (content.js) được slot vào host khi Rạp toàn màn hình; APK: `onShowCustomView` (toàn màn hình + ẩn thanh hệ thống, Back thoát), `screen.orientation.lock/unlock` → `requestedOrientation`, `LHN_DEVICE` (âm lượng media / độ sáng màn hình) cho vuốt trong Rạp; extension giữ nguyên lọc sáng/âm lượng video.
+- File: `js/overlay/ui/overlay-ui.js`, `manifest.json`, `PROJECT.md`, `Keepit-Apk/app/src/main/assets/apk/bridge.js`, `Keepit-Apk/.../MainActivity.kt`, `Keepit-Apk/.../Hub.kt`.
+- Kiểm tra: harness 390 (cảm ứng giả): mở overlay → `player` 366x206 (không mini); vuốt lên → `view:theater`, gọi `requestFullscreen`; vuốt trái/phải → `dev.vol` 0.45→0.88, `dev.bri` 0.63→0.9, `--vfilter:none`; vuốt xuống thoát → `dev.bri -1`, `dev.orient none`; chạm từ trong Rạp → popup trong host, nhìn thấy, thoát Rạp trả về `<html>`; vuốt-dịch đoạn (vi) ra thẻ dịch. Chưa thử trên máy thật.
+
 **2026-12-03 | v3.5.758 | Arena sửa:**
 
 - Tóm tắt: khách chưa đăng nhập dùng 1/2 quota Free (policy trả `guest_quotas`, đếm trên máy theo ngày/tháng UTC); hết quota → mở popup Login kèm dòng «Đăng nhập để dùng tiếp». Đã đăng nhập: proxy `keepit-usage` lỗi (provider/mạng/phiên) thì dịch/TTS chạy đường trực tiếp, chỉ chặn khi hết quota thật. APK: policy Trusted Types mặc định cho trang web để thanh Keepit/selection hiện trên YouTube. Popup chọn chữ hiện lý do lỗi.
@@ -501,9 +506,3 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 - Tóm tắt: ưu tiên chi phí theo user: account/policy memorycache5phút+singleflight, expiry-aware/catalogfailurebackoff60s/manualforce. Dashboard bỏ poll30s, visible/expiryone-shot, coalesce có accountId/Upgrade/forcefollowup; totalsUpgradeonly. Home opentimer; Auto rights-paused persistedcooldown5phút, giữOFF. Actualsync freshaccount/reserve/proxy online, cachedinactive verifybeforebypass; samebadge/controlsnapshot729 giữ. Không SQL/deploy/Realtime/layout/ID/permission/datareset.
 - File: `js/background/{usage-limits,entitlements,background,drive-auto-sync}.js`, `js/dashboard/dashboard.js`, `js/shared/profile-menu.js`, `manifest.json`, README/PROJECT, docs modules background/dashboard/drive-sync/policy/pending/changelog. QA ngoài source.
 - Kiểm tra:712PASS0FAIL =cost27+account20+controller25+scheduler130+enforcementUI48+Homeprofile240+Authdesktop111+Authmobile111. Browsererrors[];117syntax. Syntheticclock100cachedreads zeroRPC, concurrentcold1account+1policy; operationsdenyoffline/downgrade. QAprofile cũ expectunknown→free lỗi thời và chưa chờ iframe resize, chỉ sửa fixture đúngunknown/awaitresize rồi chạy lại240PASS. Không hosted/nativeacceptance hay đo serverbill; ZIPCRC/manifest/fullbytes kiểm khi đónggói.
-
-**2026-11-26 | v3.5.729 | Arena sửa:**
-
-- Tóm tắt: ảnh107 AdmingrantPro badge tựnhận nhưng Auto vẫndisabled theoFreecũ. Rootcause badge poll/visibility/manual cậpnhật riêng, DriveUI chỉ refresh khi mở/renderSettings; nối cùngsnapshot serverAccount đối chiếuprofile + policyreadiness vào facade.updateDrivePolicy/controller.updatePolicy, unknown/error khóa, policyRevision chặn phản hồiDrivecũ ghiđè upgrade/downgrade. Không suy quyền từ textbadge, không bậtOFF/changeconfiguration, busy vẫn khóa; giữProturnofforiginalsONcũ. Poll30s/visibilitycũ, không thêmrealtime/websocket/SQL.
-- File: js/dashboard/dashboard.js, settings-ui.js, drive-sync.js; manifest729, PROJECT(snapshot/open/architecture/history), docs/modules/dashboard.md vàdocs/changelog/v3.5.md. Không Background/backend/provider/SQL/Drive dữliệu/CSS/layout/key/permissions/Adminweb/Gitpush/reset/reinstall.
-- Kiểm tra:268PASS0FAIL/errors[] =46ChromiumHTTPproductionDashboard/Documents/AuthrealIDB/mockserver-Tesseract (30hồiquy728 +16case mới:12livebadgePro-Ultra-Free×1512/390appLightDark đangởSync, giữOFF; cùngsnapshotcache/policytiming; staleFreekhôngđèUltra, staleUltrakhôngmởlạiFree; wrongaccountkhônggrant) +111Authdesktop +111Authmobile. Harness sửa waitđúngbadge/rights khi môphỏngAdminchứ không đợi nútSyncvốnđãenabled, chờ iframeDocuments load mới trước lấyAPI tránh giữcontextcũ gây importhang; không sửaimportproduction. 117JS/MJSsyntax vàZIPCRC/fullbytes/manifest kiểm khi đónggói. Native7291512/390sángtối+4×/actualAdmingrant-Pro-Auto/expiry/revoke chưa kiểm; ảnh107củauserlàbug728, không dùng làm bằngchứng729. Không cầnSQL/deployEdge lại.

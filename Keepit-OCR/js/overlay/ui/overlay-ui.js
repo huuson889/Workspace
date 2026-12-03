@@ -73,6 +73,7 @@ const LHN_UNIFIED_BRIDGE = Object.freeze({
   loadFavorite: async () => { await loadTouchFavorites(); const id = touchFavoriteKey(); return Boolean(id && touchFavoriteIds.has(id)); },
   setFavorite: (on) => setTouchFavorite(on).catch(() => false),
   popupOpen: () => Boolean(document.querySelector(APP_POPUP_SELECTOR)),
+  popups: () => [...document.querySelectorAll(APP_POPUP_SELECTOR)],
   setActivity: (activity) => { try { setOverlayStudyActivity(activity); } catch (_) {} },
   exportAs: (format, opts) => exportAs(format, opts),
   openNotes: () => document.dispatchEvent(new CustomEvent('lhn-toggle-notes-sidebar')), // the page notes sheet / panel (content.js), same as the Keepit bar
@@ -782,12 +783,14 @@ globalThis.LHN_UNIFIED_OVERLAY = (() => {
       const pl = $('#player'), ring = $('#ttring'), seekBox = $('#ttseek'), C = 2 * Math.PI * 36, BRI_MAX = 15, EDGE = 24;
       const IC = { vol: ic('vol'), volAuto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15 16.5 18 8.5l3 8M16.1 13.6h3.8" stroke-width="1.7"/></svg>', sun: ic('sun'), auto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/><path d="M10.5 13.5 12 9.5l1.5 4M10.9 12.4h2.2" stroke-width="1.4"/></svg>' };
       let g = null, ringT = 0;
+      const DEV = globalThis.LHN_DEVICE; // APK only: the swipes change the phone's own media volume / screen brightness
       const swallow = () => { S.swallow = true; setTimeout(() => (S.swallow = false), 400); };
-      const applyBri = () => ov.style.setProperty('--vfilter', S.bri < 1 ? 'none' : `brightness(${(0.35 + S.bri * 0.07).toFixed(3)})`);
-      const showRing = (zone) => {
+      const applyBri = () => ov.style.setProperty('--vfilter', DEV || S.bri < 1 ? 'none' : `brightness(${(0.35 + S.bri * 0.07).toFixed(3)})`);
+      const showRing = (zone, val) => {
         let frac, label, icon;
-        if (zone === 'vol') { const auto = S.vol < 100 / BRI_MAX; frac = S.vol / 100; label = auto ? T('auto') : `${Math.round(S.vol)}%`; icon = auto ? 'volAuto' : 'vol'; }
-        else { const auto = S.bri < 1; frac = S.bri / BRI_MAX; label = auto ? T('auto') : `${Math.round(S.bri / BRI_MAX * 100)}%`; icon = auto ? 'auto' : 'sun'; applyBri(); }
+        const vol = val ?? S.vol, bri = val ?? S.bri;
+        if (zone === 'vol') { const auto = !DEV && vol < 100 / BRI_MAX; frac = vol / 100; label = auto ? T('auto') : `${Math.round(vol)}%`; icon = auto ? 'volAuto' : 'vol'; }
+        else { const auto = bri < 1; frac = bri / BRI_MAX; label = auto ? T('auto') : `${Math.round(bri / BRI_MAX * 100)}%`; icon = auto ? 'auto' : 'sun'; applyBri(); }
         ring.querySelector('.arc').style.strokeDashoffset = (C * (1 - frac)).toFixed(2);
         ring.querySelector('b').textContent = label;
         ring.setAttribute('aria-label', `${T(zone === 'vol' ? 'volume' : 'brightness')} ${label === T('auto') ? T('auto') : label}`);
@@ -801,7 +804,7 @@ globalThis.LHN_UNIFIED_OVERLAY = (() => {
         seekBox.querySelector('small').textContent = cap ? cap.en : ''; seekBox.classList.add('show'); ov.classList.add('tt-ring-on');
       };
       const hideSeek = () => { seekBox.classList.remove('show'); ov.classList.remove('tt-ring-on'); };
-      ttReset = () => { S.bri = 0; applyBri(); };
+      ttReset = () => { S.bri = 0; applyBri(); DEV?.setBrightness(-1); };
       // like YouTube: while the finger drags, the video follows it (grows on the way into Rạp, shrinks on the way out) and
       // the rest of the screen fades; on release it carries on into the new layout, or springs back
       const rapDoc = () => curView() === 'theater' && !S.rot && sizeKey() !== 's' && wClass() === 'c';
@@ -837,6 +840,7 @@ globalThis.LHN_UNIFIED_OVERLAY = (() => {
         if (curView() === 'theater') { if (y > EDGE && y < H - EDGE && x > EDGE && x < W - EDGE) zone = x < W * 0.4 ? 'vol' : x > W * 0.6 ? 'bri' : 'mid'; }
         else zone = 'xem';
         g = { id: e.pointerId, x: e.clientX, y: e.clientY, y0: e.clientY, W: r.width, H: r.height, zone, mode: null, start: zone === 'vol' ? S.vol : S.bri };
+        if (DEV && (zone === 'vol' || zone === 'bri')) DEV.sync();
         if (e.pointerType === 'mouse') e.preventDefault();
       });
       pl.addEventListener('pointermove', (e) => {
@@ -848,7 +852,7 @@ globalThis.LHN_UNIFIED_OVERLAY = (() => {
           else if (!g.zone) g.mode = 'move';
           else if (Math.abs(dx) > Math.abs(dy)) Object.assign(g, { mode: 'seek', from: S.t, target: S.t, x: e.clientX, span: Math.min(DUR, 120) });
           else if (g.zone === 'mid') { g.both = rapDoc(); g.mode = dy < 0 || g.both ? 'exit' : 'move'; } // Rạp dọc: up or down = back
-          else { g.mode = 'swipe'; g.y = e.clientY; }
+          else { g.mode = 'swipe'; g.y = e.clientY; if (DEV) g.start = g.zone === 'vol' ? DEV.volume() * 100 : DEV.brightness() * BRI_MAX; }
           return;
         }
         if (g.mode === 'seek') { g.target = Math.min(DUR, Math.max(0, g.from + (e.clientX - g.x) / g.W * g.span)); showSeek(); return; }
@@ -856,6 +860,11 @@ globalThis.LHN_UNIFIED_OVERLAY = (() => {
         if (g.mode === 'exit') { const d = (e.clientY - g.y0) / S.scale; fxMove('exit', g.both ? d : Math.max(0, d)); return; }
         if (g.mode !== 'swipe') return;
         const span = g.H * 0.75;
+        if (DEV) {
+          const top = g.zone === 'vol' ? 100 : BRI_MAX, v = Math.min(top, Math.max(0, g.start + dy / span * top));
+          if (g.zone === 'vol') DEV.setVolume(v / 100); else DEV.setBrightness(v < 1 ? -1 : v / BRI_MAX);
+          showRing(g.zone, v); return;
+        }
         if (g.zone === 'vol') { S.vol = Math.min(100, Math.max(0, g.start + dy / span * 100)); S.muted = false; }
         else S.bri = Math.min(BRI_MAX, Math.max(0, g.start + dy / span * BRI_MAX));
         showRing(g.zone);
@@ -1235,6 +1244,18 @@ globalThis.LHN_UNIFIED_OVERLAY = (() => {
     // Xem (dọc, ngang, Rạp): Ghi chú = the Keepit notes sheet / panel of the page, the same one the Keepit bar opens.
     // In the fullscreen Rạp only the host is drawn, so the sheet is slotted into the host while it is open (and goes back after).
     let kpT = 0, kpHome = null, kpMo = null;
+    // The tap-translate popups of content.js go on <html>, which the fullscreen Rạp does not draw: slot them into the host meanwhile.
+    const popMo = new MutationObserver(() => popSync());
+    function popSync() {
+      const h = hostEl(); if (!h) return;
+      const fs = !ov.hidden && document.fullscreenElement === h;
+      B.popups().forEach((p) => {
+        if (fs && p.parentNode !== h) { p.slot = 'kpside'; h.appendChild(p); }
+        else if (!fs && p.parentNode === h) { p.removeAttribute('slot'); document.documentElement.appendChild(p); }
+      });
+      if (fs) popMo.observe(document.documentElement, { childList: true }); else popMo.disconnect();
+    }
+    document.addEventListener('fullscreenchange', popSync);
     function kpNotes() { closePanel(); B.openNotes(); let n = 0; clearInterval(kpT); kpT = setInterval(() => { kpSync(); if (++n > 40) clearInterval(kpT); }, 50); }
     function kpSync(leave) {
       const s = document.getElementById('lhn-sidebar'), h = hostEl(); if (!h) return;
@@ -2708,7 +2729,7 @@ globalThis.LHN_UNIFIED_OVERLAY = (() => {
       loadStudy();const ticket=++admission;try{await admitLesson(opts.tab);}catch(error){opts={...opts,tab:'view'};toast(error.message);}if(ticket!==admission)return;
       ov.hidden = false;
       S.input = matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse';
-      S.rot = null; S.sess = Date.now(); S.tabLand = null; S.kb = false;
+      S.rot = null; S.sess = Date.now(); S.tabLand = null; S.kb = false; S.mini.c = false; // portrait: the video always opens full size (shrinking is for this viewing only)
       closePanel(); hideCtl(); setChrome(true); hideStudyToast(true);
       Object.assign(applied, { speed: null, vol: null, muted: null }); lastVa = ''; ov.style.removeProperty('--va');
       pullSettings(); setTitle();

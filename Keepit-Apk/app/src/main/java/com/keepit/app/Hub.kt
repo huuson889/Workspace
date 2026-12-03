@@ -176,6 +176,11 @@ class Hub(private val act: MainActivity, val assets: ExtAssets, private val stor
             "tts.voices" -> ok(f, id, speech.voices())
             "tts.speak" -> if (speech.speak(f.token, a!!)) ok(f, id, true) else fail(f, id, "tts-unavailable")
             "tts.cancel" -> { speech.cancel(); ok(f, id, true) }
+            // the page's video player (Keepit Overlay Rạp): orientation lock, media volume, screen brightness
+            "dev.get" -> ok(f, id, act.deviceState())
+            "dev.vol" -> { act.setMediaVolume(a!!.optDouble("v", -1.0)); ok(f, id, null) }
+            "dev.bri" -> { act.setScreenBrightness(a!!.optDouble("v", -1.0)); ok(f, id, null) }
+            "dev.orient" -> { act.lockOrientation(a!!.optString("o")); ok(f, id, null) }
             "file.save" -> {
                 val bytes = try { Base64.decode(a!!.optString("b64"), Base64.DEFAULT) } catch (_: Exception) { null }
                 if (bytes == null) fail(f, id, "bad-data")

@@ -4,15 +4,22 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.media.AudioManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowInsets
+import android.view.WindowInsetsController
+import android.view.WindowManager
 import android.webkit.CookieManager
 import android.webkit.MimeTypeMap
 import android.webkit.RenderProcessGoneDetail
@@ -48,6 +55,9 @@ class MainActivity : Activity() {
     private val overlays = LinkedHashMap<Tab, View>()
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var pendingSave: Pair<ByteArray, (Boolean) -> Unit>? = null
+    // page fullscreen (Element.requestFullscreen → WebView custom view), like Chrome
+    private var fsView: View? = null
+    private var fsCallback: WebChromeClient.CustomViewCallback? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -152,6 +162,7 @@ class MainActivity : Activity() {
             override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean = navigate(tab, req.url, req.isForMainFrame)
 
             override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+                if (!tab.overlay) { setScreenBrightness(-1.0); lockOrientation("none") }
                 tab.url = url
                 tab.status = "loading"
                 hub.tabUpdated(tab, JSONObject().put("status", "loading").put("url", url))
@@ -185,6 +196,15 @@ class MainActivity : Activity() {
             }
 
             override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean = chooseFile(callback, params)
+
+            override fun onShowCustomView(view: View, callback: CustomViewCallback) {
+                if (fsView != null) { callback.onCustomViewHidden(); return }
+                fsView = view; fsCallback = callback
+                root.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                systemBars(false)
+            }
+
+            override fun onHideCustomView() { leaveFullscreen() }
         }
     }
 
@@ -239,6 +259,70 @@ class MainActivity : Activity() {
         val w = if (root.width > 0) root.width else resources.displayMetrics.widthPixels
         val h = if (root.height > 0) root.height else resources.displayMetrics.heightPixels
         return Pair((w / d).toInt(), (h / d).toInt())
+    }
+
+    // ---- page video player: fullscreen, orientation, media volume, screen brightness ---------------------------
+    private fun leaveFullscreen() {
+        val v = fsView ?: return
+        fsView = null
+        root.removeView(v)
+        fsCallback?.onCustomViewHidden(); fsCallback = null
+        systemBars(true)
+        lockOrientation("none") // as Chrome: leaving fullscreen ends the page's orientation lock
+    }
+
+    @Suppress("DEPRECATION")
+    private fun systemBars(show: Boolean) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val c = window.insetsController ?: return
+            if (show) c.show(WindowInsets.Type.systemBars())
+            else { c.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE; c.hide(WindowInsets.Type.systemBars()) }
+        } else {
+            window.decorView.systemUiVisibility = if (show) View.SYSTEM_UI_FLAG_VISIBLE else
+                (View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_LAYOUT_STABLE)
+        }
+    }
+
+    /** screen.orientation.lock(type) / unlock() ("none"). */
+    fun lockOrientation(type: String) {
+        requestedOrientation = when (type) {
+            "landscape" -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            "landscape-primary" -> ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            "landscape-secondary" -> ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE
+            "portrait" -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+            "portrait-primary" -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            "portrait-secondary" -> ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT
+            "natural" -> ActivityInfo.SCREEN_ORIENTATION_NOSENSOR
+            "any" -> ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
+            else -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        }
+    }
+
+    private val audio by lazy { getSystemService(AUDIO_SERVICE) as AudioManager }
+
+    /** vol = media volume 0..1; bri = this window's brightness 0..1 or -1 (the phone's own); sys = the phone's brightness 0..1. */
+    fun deviceState(): JSONObject {
+        val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+        val sys = try { Settings.System.getInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS) / 255.0 } catch (_: Exception) { 0.5 }
+        return JSONObject()
+            .put("vol", audio.getStreamVolume(AudioManager.STREAM_MUSIC).toDouble() / max)
+            .put("bri", window.attributes.screenBrightness.toDouble().let { if (it < 0) -1.0 else it })
+            .put("sys", sys.coerceIn(0.0, 1.0))
+    }
+
+    fun setMediaVolume(v: Double) {
+        if (v.isNaN() || v < 0) return
+        val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+        try { audio.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(v.coerceIn(0.0, 1.0) * max).toInt(), 0) } catch (_: SecurityException) {}
+    }
+
+    /** v in 0..1 sets the screen brightness while the app is open; v < 0 gives it back to the phone. */
+    fun setScreenBrightness(v: Double) {
+        val lp = window.attributes
+        val want = if (v.isNaN() || v < 0) WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE else v.coerceIn(0.01, 1.0).toFloat()
+        if (lp.screenBrightness == want) return
+        lp.screenBrightness = want
+        window.attributes = lp
     }
 
     // ---- popup layer (windows.create): shown over the single tab, closing returns to it ----------------------
@@ -305,6 +389,7 @@ class MainActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         if (!::mainTab.isInitialized) { super.onBackPressed(); return }
+        if (fsView != null) { leaveFullscreen(); return }
         topOverlay()?.let { closeOverlay(it); return }
         val web = mainTab.web
         web.evaluateJavascript("(function(){try{return !!(window.__keepitApkBack&&window.__keepitApkBack())}catch(e){return false}})()") { closed ->
