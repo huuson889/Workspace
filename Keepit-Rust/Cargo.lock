@@ -266,6 +266,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "keepit-image"
+version = "0.1.0"
+dependencies = [
+ "wasm-bindgen",
+]
+
+[[package]]
 name = "keepit-wasm"
 version = "0.1.0"
 dependencies = [

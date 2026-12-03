@@ -4,7 +4,7 @@
 - **3.5.750.3** (nhánh `rust/tauri-core`, gốc750 `7f0fa5b`): runtime extension trở lại đúng750 (sync payload/merge chạy JS); đã gỡ `core-engine.js` + `js/core/wasm/` (410KB) vì benchmark cho thấy Rust/WASM không nhanh hơn JS ở sync. Chỉ `manifest.json` khác main (version).
 - Gốc750: làm lại nguyên nguồn748 (`5510ac4`), không vá749. Runtime chỉ đổi shared profile-menu.css: nút avatar header khách luôn hiện nền như hover, dùng đúng nền nhãn Free ở light/dark; avatar con vẫn transparent, không fill trắng/đen đặc như749.
 - App Tauri 2 (desktop/Android) ở `Keepit-Rust/app/` dùng lại nguyên UI extension qua host `browser.*`; không fork codebase.
-- Nguyên tắc user duyệt: chỉ dùng Rust ở chỗ đo được nhanh hơn rõ rệt (tác vụ ≥50–100ms, nhanh ≥~2× tính cả chuyển dữ liệu, kết quả giống hệt JS); JS đủ nhanh thì giữ JS. Ứng viên tiếp theo: tiền xử lý ảnh OCR (đo trong `Keepit-Rust/`, chưa tích hợp).
+- Nguyên tắc user duyệt: chỉ dùng Rust ở chỗ đo được nhanh hơn rõ rệt (tác vụ ≥50–100ms, nhanh ≥~2× tính cả chuyển dữ liệu, kết quả giống hệt JS); JS đủ nhanh thì giữ JS. Đã đo tiền xử lý ảnh OCR bằng Rust: giống từng byte nhưng chỉ 0,9–1,2× và chiếm ~1–3% thời gian OCR ảnh (Tesseract ~3,5s/lần) → không tích hợp.
 - Kiểm thử: benchmark Node sync: Rust/WASM 0,04–0,8× JS (chỉ hash nhiều object nhỏ 1,65×), WASM O3 vẫn chậm hơn JS; `Keepit-Rust/` giữ crate + diff/bench/CI làm nền, không đóng vào extension.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
@@ -24,7 +24,7 @@
 - Nghiệm thu chính extensionunpacked1512/390 sáng-tối+ảnh4×/errors[] cho Home menu717/716, logout723, portrait detail711, filepopup724/708 và OCR660/676/678/685/686; chưa có bằng chứngnative đủ. PDF/Office/OSpicker/CSP/worker/TTS/dictionary thực còn mở.
 - Checklist đầy đủ điều kiện/lỗi cũ và tác vụ Speaking/Highlight/Reader/legal ở `docs/pending-notes.md`, gồm bản handoff trước730; chưa đánh dấu hoàn tất hay bỏ yêu cầu cũ.
 ### Lõi Rust / App (nhánh rust/tauri-core)
-- Sync: không còn việc mở về lõi Rust trong extension (đã gỡ ở750.3). OCR: đo từng bước (render/tiền xử lý/Tesseract/hậu xử lý) trên trình duyệt thật; chỉ tích hợp Rust cho bước đạt nguyên tắc và sau khi user duyệt sửa `vendor/ocr`.
+- OCR tốc độ (chờ user chọn): nút thắt là Tesseract (~3,5s/lần nhận dạng ảnh 1600×1200, OCR ảnh chạy 4 cách thử nối tiếp). Hướng cần đo trước: chạy song song nhiều worker/dừng sớm khi tin cậy cao (JS, sửa `ocr-controller.mjs`), hoặc OCR native Rust trong app Tauri. Không sửa `vendor/ocr` khi chưa duyệt.
 - App: đăng nhập Google desktop qua cửa sổ popup + redirect chromiumapp chưa thử với tài khoản thật; Android chưa có đường đăng nhập (cần deep link, phải duyệt đổi Supabase redirect). Chi tiết `Keepit-Rust/README.md`.
 
 ## 3. Ràng buộc & quyết định
@@ -329,7 +329,7 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 
 - Tóm tắt: theo user chọn A: gỡ lõi Rust/WASM khỏi extension vì đo được không nhanh hơn JS ở sync (kể cả build O3: tài liệu 300KB JS 3,2ms, Rust native 2,9ms, WASM O3 6,1ms + 1,2ms chuyển JSON). Trả `background.js`, `sync-payload.js`, `sync-merge.js`, `error-logger.js`, `docs/INDEX.md`, `docs/modules/core.md` về đúng byte750; xóa `js/core/core-engine.js`, `js/core/wasm/`. Từ nay chỉ dùng Rust ở chỗ đo được nhanh hơn rõ rệt.
 - File: `manifest.json` (3.5.750.3), các file trên (về750), `PROJECT.md`, `docs/changelog/v3.5.md` (lưu trữ724); ngoài nguồn: `Keepit-Rust/` test/bench gọi trực tiếp bindings, CI, README.
-- Kiểm tra: xem dòng Kiểm tra cuối phần này.
+- Kiểm tra: runtime JS/manifest/docs module so với main750 chỉ khác dòng version; `run-all.sh` (JS↔WASM bindings) PASS 0 lệch; bench sync 0,1–0,74× (hash 200 note 1,6×); replay backup giả lập PASS; cargo test keepit-core 8/8 + keepit-image 1/1. Thử nghiệm OCR (`Keepit-Rust/crates/keepit-image`, `experiments/ocr-preprocess`, Chromium153, trung vị 9 lần, ảnh ra giống từng byte): gray 1600×1200 JS 27,6/Rust 22,9ms, v6 99,9/85,6ms, A4 2480×3508 gray 120,0/124,4ms, v6 131,2/130,5ms; SIMD không hơn; Tesseract recognize cùng ảnh 3362–3716ms → không tích hợp. Chưa: extension unpacked thật, backup thật của user.
 
 **2026-12-03 | v3.5.750.2 | Arena sửa:**
 

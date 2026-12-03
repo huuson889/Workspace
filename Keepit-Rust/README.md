@@ -42,6 +42,23 @@ Measurements showed the Rust/WASM sync path is not faster than the JS (see the b
 
 **Rule (approved by the owner):** use Rust only where it is measurably faster — a task users can feel (≥50–100 ms), ≥~2× faster end-to-end including the JS↔WASM transfer, on real data, with byte-identical results. Where JS is fast enough, keep JS. The next candidate is OCR image pre-processing (`experiments/`).
 
+## Experiment: OCR image pre-processing (`crates/keepit-image`, `experiments/ocr-preprocess/`)
+
+`keepit-image` ports the pixel loops of `Keepit-OCR/vendor/ocr/image-preprocess.mjs` (`gray` variant and `preprocessV6`) 1:1; the canvas steps stay in JS. Build with `scripts/build-image-wasm.sh`, then open `experiments/ocr-preprocess/index.html?vendor=<url of Keepit-OCR/vendor/ocr/>` in a browser (the page checks every Rust output is byte-identical to the JS before timing).
+
+Chromium 153, 2-core sandbox, median of 9 runs (ms, whole function incl. canvas):
+
+| Image · step | JS | Rust | Rust SIMD | canvas only |
+|---|---:|---:|---:|---:|
+| photo 1600×1200 · gray | 27.6 | 22.9 | 26.3 | 8.2 |
+| photo 1600×1200 · v6 (→2400×1800) | 99.9 | 85.6 | 92.4 | 44.7 |
+| dark photo 1600×1200 · v6 | 100.8 | 93.5 | 93.4 | 44.3 |
+| scan A4 2480×3508 · gray | 120.0 | 124.4 | 129.9 | 36.1 |
+| scan A4 2480×3508 · v6 | 131.2 | 130.5 | 129.6 | 38.8 |
+| **Tesseract recognize, same 1600×1200 photo** | **3,362–3,716** | | | |
+
+Result: byte-identical output, but only 0.9–1.2× faster (V8 already JITs typed-array loops well, and the buffer is copied into and out of WASM). Pre-processing is ~1–3 % of an image OCR (4 attempts × ~3.5 s of Tesseract), so even an infinitely fast port would save < 3 %. **Not integrated** — it fails the rule. The real cost is Tesseract itself (already C++→WASM); worthwhile directions are running the attempts in parallel workers / stopping early on a confident result (JS), or native OCR in the Tauri app (Rust, multi-threaded) — both to be measured first.
+
 ## Testing
 
 | What | Command | Notes |

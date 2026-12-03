@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/keepit-core", "crates/keepit-wasm"]
+members = ["crates/keepit-core", "crates/keepit-wasm", "crates/keepit-image"]
 # The Tauri app is a separate workspace member only when its system
 # dependencies are present; build it from app/src-tauri (see README.md).
 exclude = ["app/src-tauri"]
@@ -22,3 +22,7 @@ lto = true
 codegen-units = 1
 panic = "abort"
 strip = "debuginfo"
+
+# Pixel loops: optimise for speed, not size.
+[profile.release.package.keepit-image]
+opt-level = 3

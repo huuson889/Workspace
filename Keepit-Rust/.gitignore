@@ -3,3 +3,5 @@ wasm-pkg/
 app/dist/
 app/src-tauri/gen/
 node_modules/
+experiments/ocr-preprocess/pkg/
+experiments/ocr-preprocess/pkg-simd/
