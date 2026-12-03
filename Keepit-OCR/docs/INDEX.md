@@ -40,6 +40,7 @@ Tên file là đường dẫn từ gốc repo. "(nền)" = chạy trong service 
 | Nhận vào kho nguồn, family Trash/Undo và chống echo | `js/background/sync-library.js`, `sync-sources.js`, `js/core/sync-native.js`; [contract](sync-library.md) |
 | Nhận gói, conflict và recovery ở replica riêng | `js/background/sync-inbox.js`, `js/core/sync-merge.js`, `js/core/sync-payload.js`; [contract](sync-inbox.md) |
 | Gói portable và xác nhận đúng revision | `js/core/sync-payload.js`, `js/background/sync-batch.js`, `js/core/local-outbox.js`; [contract](sync-batch.md) |
+| Lõi Rust/WASM cho payload/merge (chế độ js/shadow/rust) | `js/core/core-engine.js`, `js/core/wasm/` (sinh từ `Keepit-Rust/`); [core](modules/core.md) |
 | Hàng rào tài khoản/bộ dữ liệu nội bộ | `js/background/sync-scope.js`, `js/background/auth.js`; [contract](sync-scope.md) |
 | Đăng nhập Google / Supabase, phiên / đăng xuất | `js/background/auth.js` (nền), `js/dashboard/dashboard.js`; kiểm thử ở [Google Auth](google-auth-test.md) |
 | Thanh Keepit, ☰, cuộn ẩn/hiện, nút lên đầu trang | `js/content/keepit-bar.js`; giao diện (CSS) ở `js/content/keepit-bar-css.js` |

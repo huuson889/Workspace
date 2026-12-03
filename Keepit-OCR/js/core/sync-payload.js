@@ -135,5 +135,8 @@
     if (new TextEncoder().encode(canonical(record)).byteLength > 8 * 1024 * 1024) fail('payload-size');
     return structuredClone(expected);
   }
-  globalThis.KeepitSyncPayload = Object.freeze({ project, canonical, hash, digest, validate });
+  // JS stays the reference; core-engine.js may route each call to keepit-core (WASM).
+  const route = globalThis.KeepitCoreEngine?.route || ((_, fn) => fn);
+  globalThis.KeepitSyncPayload = Object.freeze({ project:route('payload.project', project), canonical:route('payload.canonical', canonical),
+    hash:route('payload.hash', hash), digest:route('payload.digest', digest), validate:route('payload.validate', validate) });
 })();

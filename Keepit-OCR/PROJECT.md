@@ -1,9 +1,10 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.748**, làm lại trực tiếp từ nguồn746 đã giao (`e8b9ce2`), không vá trên747. Chỉ đổi helper sidebar: cuộn tâm tab gần tâm viewport nhất trong giới hạn scrollTop tự nhiên, không thêm khoảng trống hai đầu.
-- Bỏ toàn bộ runtime747. Giữ nguyên CSS/HTML/layout737/profile-search ghim/icon17px745 và luồng targeted/generic/sheet746; không backend/quyền/vendor/dữ liệu mới.
-- Không chạy test theo yêu cầu. Chỉ xác minh tính toàn vẹn ZIP/source/remote và phạm vi khác biệt với746 khi giao; không lấy số746 làm kết quả748. Native/unpacked/ảnh4×/Android748 chưa kiểm.
+- **3.5.748.1** (nhánh `rust/tauri-core`, gốc748 `5510ac4`): payload/merge của sync có thể chạy bằng lõi Rust `Keepit-Rust/` biên dịch WASM, qua `js/core/core-engine.js`; mặc định `shadow` (trả JS, chỉ ghi lệch). UI/HTML/CSS/nhãn không đổi.
+- App Tauri 2 (desktop/Android) ở `Keepit-Rust/app/` dùng lại nguyên UI extension qua host `browser.*`; không fork codebase.
+- Rủi ro: chưa chạy extension unpacked thật với WASM (Chrome/Firefox/Edge Android); mới kiểm Node + trang Chromium HTTP + WebKitGTK app. Chuyển `rust` chỉ sau khi báo cáo shadow sạch trên máy thật.
+- Kiểm thử748.1: diff JS↔Rust PASS (payload 10613, merge 36698 lời gọi qua engine, 0 lệch); xem mục 5.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
 ### Account / quyền / quota
@@ -20,6 +21,9 @@
 - Phản hồi733: nghiệm thu extension unpacked Chrome/Firefox từ Cài đặt→Giới thiệu,1512/390 sáng/tối+ảnh4×; clipboard permission thật/Gmail cá nhân/đính kèm log thủ công, mobiletouch/IME và nháp qua browserrestart. HTTP đã kiểm X/Esc/backdrop/headerswipe/reload/migration732/rapidreopen/storagefailure, không thay native/CSP/permissionproof.
 - Nghiệm thu chính extensionunpacked1512/390 sáng-tối+ảnh4×/errors[] cho Home menu717/716, logout723, portrait detail711, filepopup724/708 và OCR660/676/678/685/686; chưa có bằng chứngnative đủ. PDF/Office/OSpicker/CSP/worker/TTS/dictionary thực còn mở.
 - Checklist đầy đủ điều kiện/lỗi cũ và tác vụ Speaking/Highlight/Reader/legal ở `docs/pending-notes.md`, gồm bản handoff trước730; chưa đánh dấu hoàn tất hay bỏ yêu cầu cũ.
+### Lõi Rust / App (nhánh rust/tauri-core)
+- Nạp748.1 unpacked Chrome + Firefox, chạy sync Drive thật ở `shadow`, đọc `keepitCoreEngineReport` (mismatches/rustErrors phải 0) trước khi đổi `keepitCoreEngine`='rust'. Outbox (`local-outbox.js`) vẫn JS.
+- App: đăng nhập Google desktop qua cửa sổ popup + redirect chromiumapp chưa thử với tài khoản thật; Android chưa có đường đăng nhập (cần deep link, phải duyệt đổi Supabase redirect). Chi tiết `Keepit-Rust/README.md`.
 
 ## 3. Ràng buộc & quyết định
 - **Phản hồi v16:** phải là hộp thoại trong app, không mở trang phản hồi ở tab riêng. Lỡ đóng/mở lại hoặc tải lại vẫn giữ nội dung đã nhập; không tự xoá nháp khi mở Gmail.
@@ -35,6 +39,8 @@
 - Tuyệt đối không đặt ZIP, test, log, file tạm trong `Keep-it`; test chỉ chạy ngoài repo.
 
 ## 4. Cấu trúc và kiến trúc dự án
+
+CoreEngine748.1: background nạp `js/core/wasm/keepit_wasm.js` → `wasm/keepit-core.js` (`KeepitCoreRust`) → `core-engine.js` (`KeepitCoreEngine`) trước `sync-payload.js`; payload/merge export qua `route`/`routeEvaluator` (gọi lồng chạy JS). WASM nạp bất đồng bộ bằng `runtime.getURL`; trước khi sẵn sàng hoặc khi `js` → JS. Nguồn Rust và test ở `Keepit-Rust/` (cùng repo, ngoài thư mục nguồn), app Tauri ở `Keepit-Rust/app/`.
 
 Settings748: khôi phục nguyên nguồn746 rồi chỉ thay công thức nearest-edge của revealSettingsTab bằng center target, clamp0…scrollHeight−clientHeight. Không tạo spacer/padding/DOM mới; giữ nguyên placeSettingsSearch và luồng sheet746. Bản747 thêm khoảng trống bị user bác bỏ. Không chạy test theo yêu cầu.
 
@@ -315,6 +321,12 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 
 ## 5. Nhật ký
 
+**2026-12-03 | v3.5.748.1 | Arena sửa:**
+
+- Tóm tắt: nhánh `rust/tauri-core` (merge main748): thêm lõi Rust/WASM cho `KeepitSyncPayload` (project/canonical/hash/digest/validate) và `KeepitSyncMerge` (evaluator/documentImportResolution/documentPositionResolution) qua `KeepitCoreEngine`, mặc định `shadow`, JS luôn dự phòng; version 4 số để không trùng số main.
+- File: `js/core/core-engine.js` (mới), `js/core/wasm/{keepit_wasm.js,keepit_wasm_bg.wasm,keepit-core.js}` (sinh), `js/core/sync-payload.js`, `js/core/sync-merge.js` (chỉ dòng export), `js/background/background.js`, `manifest.json` (background.scripts + version), `PROJECT.md`, `docs/modules/core.md`, `docs/INDEX.md`, `docs/changelog/v3.5.md`.
+- Kiểm tra: `Keepit-Rust/tests/diff/run-all.sh` PASS: trực tiếp project 4000, validate 2204, canonical+hash 4409, merge 56/56 + 36646, outbox 5001; qua engine `rust` và `shadow` cùng bộ đó 0 lệch/0 lỗi WASM. Đối chứng: Rust bị làm sai → shadow ghi lệch và trả JS; WASM trap → về JS và tắt. Chromium (trang app HTTP): background nạp WASM qua fetch, 7 lời gọi 0 lệch. App Tauri desktop (WebKitGTK): Dashboard/Documents hiển thị, mở PDF có chữ và PDF scan OK, OCR trong app dừng ở `usageSignIn` (đúng chính sách entitlements khi chưa đăng nhập); Tesseract vendor (eng+vie) chạy trên WebKitGTK conf 95. Chưa chạy: extension unpacked thật, sync Drive thật, đăng nhập Google thật, APK trên máy thật, Firefox/Edge Android.
+
 **2026-11-26 | v3.5.748 | Arena sửa:**
 
 - Tóm tắt: theo user, phải làm lại từ3.5.746, không vá trên747. Khôi phục toàn bộ nguồn746 từ commit `e8b9ce283265d8c6cbdf5402ecb24a1ef50e1e36`, chỉ thay công thức cuộn tab sidebar: tâm item gần tâm client viewport nhất, clamp trong giới hạn cuộn tự nhiên. Không thêm khoảng trống/spacer/padding/DOM; giữ nguyên bố cục/profile-search ghim, CSS/HTML/icon17px và sheet746. Runtime747 bị loại; nhật ký747 giữ nguyên để truy vết, không coi là hướng đã duyệt.
@@ -491,23 +503,3 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 - Tóm tắt: user xác nhận SQL xong, secrets xong, deploy drive-connection và tắt/lưu legacy JWT (ảnh43); bật CLOUD_DRIVE_CONNECTION=true, giữ nguyên source719 ngoài activation/comment. Không đổi SQL/Edge, scopes/key/owner/data/CSS/UI/714 defaults. Login dùng server grant hợp lệ không ép consent, logout giữ grant, disconnect xóa/revoke; lần chuyển đổi đầu có thể consent nếu thiếu token. Xác nhận cấu hình của user không phải agent nghiệm thu Google/hosted.
 - File: js/background/auth.js; manifest.json720; README.md; docs/{INDEX.md,drive-sync.md,google-auth-test.md,modules/background.md,supabase/DRIVE_CONNECTION.md,supabase/DRIVE_REFRESH.md,supabase/SUPABASE_SYNC.md}; PROJECT snapshot/open/architecture/history30, archive690 nguyên văn. QA reuse suite: bỏ activation override, cloud fixture cho cross-origin UI bridge và chặn HTTPS chưa mock; không chỉnh production để chữa fixture.
 - Kiểm tra: **562PASS/0FAIL/errors[]** = source-enabled desktop80+Android-tab80+Edge/WebCrypto67+PostgreSQL WASM ACL/CAS28+Edge↔SQL/WebCrypto27+loginDefaults149+AuthUI65+accountEntry66. UI full1512/390 sáng-tối HTTP, server grant đã cấp cho routine relogin/one chooser; thiếu grant/retry/logout/account đổi/expiry/network/config/disconnect giữ guards. Hai lượt UI đầu cần cập nhật cloud mock/cross-origin hub, final149/65 đều0error; app runtime không đổi ngoài cờ. Syntax auth/twoEdge PASS; ZIP fullCRC/fullbytes239source+221vendor, manifest-version-only, SQL/Edge giữ nguyên. Chưa Google OAuth/hosted Supabase/Deno/native unpacked/Edge phone/ảnh4×; không authenticated cloud ops/secret/Git/push/reset. Sau cập nhật cùngID cần user kiểm logout/relogin, sync >50phút và Google Production.
-
-**2026-11-26 | v3.5.719 | Arena:**
-
-- Tóm tắt: user chốt grant Drive lâu dài ở Supabase. Thêm encrypted vault AES-256-GCM/AAD owner+Google sub, RLS/table/RPC service-only, UUID CAS/tombstone, verify same-project Auth + Google sub/Drive email/appData; store/access không trả refresh. Đăng nhập thường select_account, ưu tiên server grant hợp lệ, migrate token707 nếu server thiếu, chỉ428 grant_required retry consent tối đa một lần cùng account. Mạng/config/404/429/5xx không ép consent; timer/status không OAuth. Logout giữ server grant; disconnect clear local/Auto trước network rồi server tombstone+revoke, báo revoke/network failure đúng; không xóa learning data. **Staged: CLOUD_DRIVE_CONNECTION=false, chưa deploy; cần user chạy SQL/Edge/secrets rồi bật cờ+bump bản tiếp.**
-- File: js/background/auth.js; docs/supabase/{drive-connection.sql,drive-connection.ts,DRIVE_CONNECTION.md,DRIVE_REFRESH.md,SUPABASE_SYNC.md}; manifest.json719; README.md; docs/{INDEX.md,drive-sync.md,google-auth-test.md,modules/background.md}; PROJECT snapshot/open/architecture/history30; archive689 nguyên văn.
-- Kiểm tra: **798PASS/0FAIL/errors[]** = enabled desktop80+Android-tab mock80+Edge/WebCrypto67+PostgreSQL WASM migration/ACL/CAS28+Edge↔SQL/WebCrypto integration27+staged auth68+refresh82+mobile38+safeLog48+loginDefaults149+authUI65+accountEntry66. Node syntax auth + hai Edge entries PASS. Exact migration/RPC execute trên PGlite, không chỉ grep SQL; native/platform/Google vẫn mock. Chưa hosted Supabase/PostgREST/Deno/Google/native unpacked/Edge phone/ảnh1512/390+4×, worker lifetime/rate/rotation thực. Không cloud/Git/push/reset. Giữ718 user xác nhận và714defaults/717pointer; manifest chỉ version; ZIP fullCRC/fullbytes/vendor giữ nguyên.
-
-Nhật ký cũ: `docs/changelog/ocr-clean-base-history.md`.
-
-**2026-11-26 | v3.5.718 | Arena sửa:**
-
-- Tóm tắt: sửa avatar Thêm signed nhưng bật Login khi Dashboard chưa restore phiên; guest chỉ mở Auth, không mở Settings phía sau. Account entry chờ verified STATUS, shared flight/epoch-fence chống stale response và duplicate; lỗi không đoán guest. Giữ portrait Account detail, Generic Settings, afterLogin714.
-- File: js/dashboard/dashboard.js, js/background/background.js (fresh/fallback URL auth-entry), manifest.json; README, docs/modules/dashboard, docs/google-auth-test, docs/INDEX, PROJECT/history. Không CSS/label/Authbackend/scopes/sync/history/data.
-- Kiểm tra: **1064PASS/0FAIL/errors[]** = accountEntry66+profileUI236+routerVM30+loginDefaults149+authUI65+avatarEntry496+profileAuth22; syntax2JS PASS. Delayed-status1512/390 sáng-tối: chưa xác minh không popup; signed Account-only/portrait detail, guest Auth-only/đóngAuth khôngSettings, legacyURL/reused/staleavatar/duplicate/error/logout fences. Router fresh/reused/fallback auth-entry query không openSettings; Browser view guest chỉ Auth trên nền app HTTP. ZIPCRC/fullbytes236source+221vendor/manifestversiononly/history30/archive688 nguyênvăn xác minh trướcgiao. Chưa native extension/Edge mobile/Google/ảnh4×; không cộng QA717 thành718.
-
-**2026-11-26 | v3.5.717 | Arena sửa:**
-
-- Tóm tắt: sửa Home avatar menu bấm không phản hồi. Outside-pointer handler nhầm event trong closed ShadowRoot là ngoài menu, hide ở pointerdown nên mục không nhận click. Classify nội bộ tại root; document skip host path, click ngoài vẫn đóng; dispose đầy đủ listeners.
-- File: js/shared/profile-menu.js, manifest.json; README, docs/INDEX, docs/modules/shared, PROJECT/history. Không đổi CSS/UI/action/Auth/router/Drive/data/schema.
-- Kiểm tra: **778PASS/0FAIL/errors[]** = profileUI236+routerVM24+profileAuth22+avatarEntry496, syntax module PASS.152pointerchecks thêm cho mouse/touch sequences1512/390 sáng-tối: không đóng trước click, đúng1route/mục, identity trong menu không đóng, ngoài menu trong root/ngoài host đóng, avatar toggle, listenercleanup. Trusted mouse716 tái hiện zeroOPEN;7179actions (5desktoplight+appearancedesktopdark+backupportraitlight+logout/loginportraitdark) nhận click isTrusted và đúngmessage, mock auth/runtime. ZIPCRC/fullbytes236source+221vendor/manifestversiononly/history30/archive687 nguyênvăn kiểm trướcgiao. Không native extension/mobile touch/Google/ảnh4×; không cộng QA716 thành717.

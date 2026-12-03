@@ -16,7 +16,7 @@ Core cung cấp polyfill, defaults/config, settings, messaging, ngôn ngữ, cac
 | `js/core/messaging.js`, `local-data.js` | `LHN_MESSAGING`, `LHN_LOCAL_DATA` | Runtime wrapper và explicit learning-data client; [owner](storage-data.md). |
 | `js/core/languages.js` | `LHN_LANGUAGES` | UI labels en/vi/ko và fallback. |
 | `js/core/local-outbox.js` | `KeepitLocalOutbox` | Atomic pending/revision/offer/ACK, dirty wake sau commit698; [contract](local-outbox.md). |
-| `js/core/sync-payload.js` | `KeepitSyncPayload` | Portable allowlist/canonical/hash680, exact incoming validate681; [batch](../sync-batch.md). |
+| `js/core/sync-payload.js`, `core-engine.js`, `wasm/` | `KeepitSyncPayload`, `KeepitCoreEngine` | Portable allowlist/canonical/hash680, exact incoming validate681; [batch](../sync-batch.md). Engine định tuyến payload/merge sang lõi Rust (WASM) với JS dự phòng. |
 | `js/core/sync-merge.js`, `sync-native.js` | `KeepitSyncMerge.evaluator`, `KeepitSyncNative` | Common-base/conflict và native mappings/owned Trash marker683; [library](../sync-library.md), không clock winner/IO. |
 | `js/core/cache.js` | `LHN_CACHE` | Dịch, transcript/cue và TTS cache. |
 | `js/core/shortcuts.js`, `error-logger.js` | `LHN_SHORTCUTS`, `LHN_ERROR_LOGGER` | Phím; diagnostics append/exportData/summarizeReview, cùng sanitizer. |
@@ -37,6 +37,7 @@ Diagnostics693/712: Drive PREPARE/RUN ghi ring200 `lhnDiagnosticErrorLogV1`. Log
 
 ## 4. Hợp đồng và quy tắc cần giữ
 
+- `KeepitCoreEngine` (chỉ background): chế độ `storage.local.keepitCoreEngine` = `shadow` (mặc định: chạy cả hai, trả kết quả JS, ghi lệch vào `keepitCoreEngineReport` chỉ gồm tên hàm/mã lỗi) · `rust` (trả Rust; lỗi WASM không phải lỗi miền → về JS vĩnh viễn trong phiên) · `js`. JS `sync-payload`/`sync-merge` vẫn là chuẩn; chỉ gọi cấp ngoài cùng được định tuyến. `js/core/wasm/*` là file sinh từ `Keepit-Rust/scripts/sync-extension.sh`, không sửa tay; kiểm bằng `Keepit-Rust/tests/diff/run-all.sh`.
 - Giữ defaults là nguồn duy nhất. `LHN_DEFAULTS.youtube` khác settings popup/video. Ask AI `chatGPTAutoSend:false`; prompt summary/ask và localized EN/VI/KO thuộc `chatGPTPrompts`/`LHN_CHATGPT_PROMPTS`, không thay custom prompt của user.
 - Config storage/database keys và thứ tự nạp là contract; đổi phải kiểm manifest, importScripts, HTML entry, migration và mọi consumer. Polyfill không bảo đảm mọi browser/context giống nhau.
 - Outbox nạp trước annotations/Documents; annotations2/Documents6/storage1 giữ source+marker atomic từng DB. Seed không rewrite source; saga liên DB không thành transaction chung. Offer/ACK exact revision/hash/scope, tombstone còn lại; không tự upload.
