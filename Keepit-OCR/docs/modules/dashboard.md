@@ -32,6 +32,8 @@ Auth notification676 dùng runtime `LHN_MESSAGING.onMessage`, giữ `googleAuthB
 
 746 Settings targeted navigation: `LHN_CONFIG.DASHBOARD_SETTINGS_TABS` dùng chung background/Dashboard (mọi tab hợp lệ; generic/invalid giữ account/list). `openDashboardSettings(panel,singlePage,targeted)` phát `keepit:settings-navigate` trên dialog sau mở, kể cả đã mở; settings-ui reset search/cancel debounce, responsive-nav đọc data-settings-targeted để mở detail hoặc list thay heuristic avatar/URL. rAF reveal chỉ cuộn `.settings-sidebar-scroll` hoặc sidebar thực, bù scale+margin8, không focus/scroll trang hoặc profile/search ghim. Tabclick/resize wrapper cũng reveal. Bỏ simulated-click Documents/Backup; singlePage/guest guards/Back cũ giữ nguyên. CSS/HTML/gear17px745 không đổi. Cold-start dialog đãopen trước observer cũng khởi tạo navigation từ data attribute. QA7464534/4534HTTP +70routerVM/118syntax PASS/errors[]; geometry chờ animation kết thúc. Chưa native/unpacked/ảnh4×/provider/tệp thật.
 
+747: user yêu cầu tab sidebar ở chính giữa thay vì vừa hiện ra. `revealSettingsTab` đổi nearest-edge sang tâm item/tâm client viewport (bù scale), thêm spacer aria-hidden đầu/cuối trong chính scroller để tab sát biên cũng canh giữa; `placeSettingsSearch` gỡ spacer trước wrap/unwrap để không mang khoảng trống sang sheet phone. Không đổi CSS/HTML/profile-search ghim/icon17px/targeted navigation746. Không chạy test theo user; chỉ xác minh tính toàn vẹn đóng gói/source/remote.
+
 ## 2. File chính và điểm vào
 
 | File | Điểm vào/symbol | Vai trò |

@@ -1,9 +1,9 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.746**: mọi lối mở Cài đặt có tab đích dùng cùng tín hiệu điều hướng; sidebar cuộn riêng để hiện mục được chọn, sheet hẹp vào thẳng trang con. Mở Cài đặt chung vẫn vào danh sách trên điện thoại.
-- Giữ nguyên layout737, notification responsive743, gear17px745, avatar/login/guest guards; không đổi CSS/HTML/backend/quyền/vendor/dữ liệu. Danh sách tab hợp lệ dùng chung giữa Dashboard và background.
-- Kiểm tra746: 4.324/4.324 HTTP/shim (32 variants: 8 cỡ1512/1243/703/508/402/390/844/900 ×guest/signed ×sáng/tối; 19tab, gear/avatar/runtime, search đanglọc+debouncechờ, genericlist/detail/Back, URL mới56cases incl sheet=1/singlePage), 210/210 bổ sung Documentsbutton→postMessage thật và resize/sidebarreveal/profile-searchghim/pageổnđịnh, errors[]. 70/70 routerVM existing/new/fallback +allowlist chung; 118JS/MJS syntax PASS. Chưa nghiệm thu extension unpacked/native1512/390 sáng/tối+ảnh4×, Android/provider thật; HTTP không thay native proof.
+- **3.5.747**: theo user, tab Settings được nhắm tới phải nằm chính giữa vùng cuộn sidebar, không chỉ vừa hiện ở mép như746. Chừa khoảng cuộn đầu/cuối để cả tab sát biên cũng canh giữa được.
+- Chỉ sửa helper sidebar trong `responsive-nav.js`; không đổi CSS/HTML/layout737/profile-search ghim/icon17px745, luồng targeted/generic/sheet746/backend/quyền/vendor/dữ liệu. Khoảng cuộn phụ được gỡ trước khi chuyển cấu trúc responsive, không mang sang phone list/detail.
+- Không chạy test theo yêu cầu. Chỉ xác minh tính toàn vẹn ZIP/source/remote khi giao; không lấy kết quả746 làm kết quả747. Native/unpacked/ảnh4×/Android747 chưa kiểm.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
 ### Account / quyền / quota
@@ -13,7 +13,7 @@
 - Kiểm native Google cancel/retry/expiry/revoke/workerrestart/sleep/>50phút, 2thiết bị/sửa cùng lúc/conflict/Trash/Restore/Undo/originalsOFF và tokenrotation cùngID; không reinstall/reset/xóaDrive/push. Xuấtlog từ Giới thiệu khi lỗi, không clear.
 - Giữ714 chỉ defaults phần gói cho phép khi login thật, passive refresh không bậtOFF; user xác nhận690/694/698/699/710/713/715/718/720/722 trong phạm vi đã ghi, không suy ra toàn bộnative.
 ### Giao diện / OCR / Documents
-- Settings746: nghiệm thu extension thật các lối Home/Keepit bar/Reader/Documents → tabđích, Dashboard mới/đãmở, desktop sidebarreveal và phonesheetdetail/Back; HTTP/shim không thay native1512/390 sángtối+4×.
+- Settings747: canh giữa sidebar (cả tab đầu/cuối); chưa test theo user. Giữ yêu cầu nghiệm thu extension thật các lối Home/Keepit bar/Reader/Documents → tabđích, Dashboard mới/đãmở, desktop sidebarreveal và phonesheetdetail/Back; HTTP/shim không thay native1512/390 sángtối+4×.
 - Cài đặt737: người dùng đã xác nhận đúng vùng ghim/khoảng đệm; còn thiếu bộ ảnh đo unpacked1512/390 sáng/tối+4× và Android wheel/fling/zoom125–150%/deviceFPS của agent.740 cần nghiệm thu header controls/notification demo/sáng-tối và menu Home/Dashboard/login routing/ẩn Đồng bộ trên extension thật; HTTP không thay provider/native proof. Không tái dùng pseudo-blur/sticky736.
 - Phản hồi735: kiểm nativeClipboard HTML→Gmail giữ mục5/dòngđỏđậm ở cuối; URLGmail chỉplain như cũ, không autoattach. Unpacked1512/390 sáng/tối+4× còn mở;309HTTPchecks không thay Gmail/provider/nativeproof.
 - Popup/Cài đặt734: nghiệm thu unpacked Chrome/Firefox và Android chạm/wheel/trackpad, fling ở biên popup, Reader/Notes/translation/dictionary + dialog app; cuộn trang/Reader/Documents thật vẫn nhận đúng. Cần1512/390 sáng/tối vàảnhnative4×; HTTP không thay nativecompositor/CSP/IME/scrollchain proof hoặc đoFPS. Embed chỉ kiểm hợp đồng class `kp-embed` + query `sheet=1`, không suy ra route browser thật.
@@ -35,6 +35,8 @@
 - Tuyệt đối không đặt ZIP, test, log, file tạm trong `Keep-it`; test chỉ chạy ngoài repo.
 
 ## 4. Cấu trúc và kiến trúc dự án
+
+Settings747: helper reveal canh tâm item trùng tâm client viewport của sidebar, bù scale; thêm hai spacer aria-hidden trong đúng scroller để tab đầu/cuối không bị giới hạn scrollTop. Gỡ spacer trước mỗi lần placeSettingsSearch chuyển/wrap/unwrap cấu trúc, không tác động profile/search ghim hoặc sheet phone. Không chạy test theo user.
 
 Settings746: `LHN_CONFIG.DASHBOARD_SETTINGS_TABS` là allowlist chung background/Dashboard. `openDashboardSettings(panel,singlePage,targeted)` ghi ý định vào dialog rồi phát `keepit:settings-navigate` sau showModal (hoặc khi đã mở); settings-ui hủy debounce/xóa bộ lọc, responsive-nav vào detail theo đích hoặc list khi generic. Reveal sau rAF chỉ đổi scrollTop của `.settings-sidebar-scroll`/sidebar hiện hành, có tính scale/margin; không scrollIntoView toàn trang, không đụng profile/search ghim. Observer mở dialog đọc cùng ý định, không đoán theo avatar/URL. URL có tab hợp lệ/runtime có đích/Documents/Backup vào chung luồng; generic sidebar/avatar/message giữ list. Bỏ simulated-click workaround Documents/Backup, giữ whitelist/guest fallback/tab nodes và lịch sử Back cũ.
 
@@ -312,6 +314,12 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 `watchDashboardDocumentDropUi` trong dashboard.js chỉ observe trạng thái gốc, clone nội dung sang bản sao trình bày inert/pointer-events:none và đo header/sidebar/viewport. Không adopt/move/drop target gốc và không nhận drag/drop/FileList. documents.js cùng toàn bộ renderer/store/HTML/i18n giữ nguyên byte630. CSS chỉ ẩn paint gốc khi có mirror, giữ node/event path; trong fullscreen hiển thị gốc. Không đưa pipeline xử lý tệp631 vào bản632. Baseline/audit chi tiết ngoài app: `/home/user/qa-keepit-632/baseline630.json`.
 
 ## 5. Nhật ký
+
+**2026-11-26 | v3.5.747 | Arena sửa:**
+
+- Tóm tắt: user sửa yêu cầu746: khi vào tab Settings, sidebar phải đưa tab tới chính giữa, không chỉ reveal ở mép. Thay thuật toán nearest-edge bằng center; hai spacer trong scroller cấp đủ khoảng cuộn cho tab đầu/cuối. Spacer được gỡ khi chuyển cấu trúc responsive; giữ profile/search ghim737, CSS/HTML/icon17px và luồng phone sheet746.
+- File: `js/dashboard/responsive-nav.js`, `manifest.json`, `PROJECT.md`, `docs/modules/dashboard.md`.
+- Kiểm tra: Không chạy test theo yêu cầu; chỉ kiểm tính toàn vẹn đóng gói/source/remote. Không tuyên bố HTTP/native747 PASS hoặc dùng lại số746.
 
 **2026-11-26 | v3.5.746 | Arena sửa:**
 
