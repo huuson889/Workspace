@@ -34,6 +34,8 @@ Auth notification676 dùng runtime `LHN_MESSAGING.onMessage`, giữ `googleAuthB
 
 748: làm lại từ nguồn746 (`e8b9ce2`), không vá747. Chỉ đổi công thức cuộn trong revealSettingsTab sang tâm item/tâm client viewport, bù scale và clamp0…scrollHeight−clientHeight để gần giữa nhất có thể theo nội dung tự nhiên. Không spacer/padding/DOM mới; placeSettingsSearch/luồng sheet/CSS/HTML/profile-search ghim/icon17px của746 giữ nguyên. 747 thêm khoảng trống bị user bác bỏ. Không chạy test theo yêu cầu; chỉ kiểm tính toàn vẹn source/ZIP/remote.
 
+750: làm lại nguyên nguồn748, loại runtime749. Chỉ profile-menu.css thêm nền thường trực cho .kp-header-actions.is-guest .dashboard-header-profile-toggle, dùng chung --kp-guest-surface với nhãn Free guest; light#f1f5f9/darkrgba255/255/255/.06 là màu badge748, không đổi palette. Rule guest thắng :hover; button36px giống hover, avatar con32px vẫn transparent, không tô alpha hai lần. Signed/viền/ring/size/auth/Settings/sidebar guest và toàn bộ JS/theme-tokens/HTML748 không đổi. QA138/138CSS HTTP fixture PASS/0FAIL/errors[],16casesopen/closedroot×theme×guest/free/pro/ultra so748 và hover chuột thật2theme. Chưa kiểm trang tích hợp Home/Dashboard/native/unpacked4×/provider.
+
 ## 2. File chính và điểm vào
 
 | File | Điểm vào/symbol | Vai trò |
