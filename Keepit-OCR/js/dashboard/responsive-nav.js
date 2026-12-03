@@ -214,7 +214,6 @@
     if (!settingsSearch) return;
     const win = settingsDialog.querySelector(".settings-window"), content = settingsDialog.querySelector(".settings-window-content");
     const sidebar = settingsDialog.querySelector(".settings-window-sidebar"), profile = sidebar?.querySelector(".settings-window-profile");
-    sidebar?.querySelectorAll(".settings-nav-scroll-spacer").forEach(space => space.remove());
     let column = settingsDialog.querySelector(".settings-window-column"), list = sidebar?.querySelector(":scope > .settings-sidebar-scroll");
     if (SETTINGS_POPUP.matches && !SHEET_EMBED && !document.documentElement.classList.contains("kp-embed")) {
       if (!column) { column = document.createElement("div"); column.className = "settings-window-column"; content.before(column); column.append(content); }
@@ -234,7 +233,7 @@
     if (list) list.replaceWith(...list.childNodes);
     revealSettingsTab();
   }
-  // Center only the navigation scroller; profile/search and the page never move.
+  // Reveal only the navigation scroller: never scroll the page or pinned profile/search.
   function revealSettingsTab() {
     requestAnimationFrame(() => {
       if (!settingsDialog?.open || PUSH.matches) return;
@@ -242,23 +241,11 @@
       const sidebar = settingsDialog.querySelector(".settings-window-sidebar");
       const list = sidebar?.querySelector(":scope > .settings-sidebar-scroll") || sidebar;
       if (!item || !list || !item.getClientRects().length || !list.clientHeight) return;
-      // Scroll room at both ends lets even the first/last tab reach the center.
-      const room = Math.max(0, (list.clientHeight - item.offsetHeight) / 2);
-      for (const edge of ["start", "end"]) {
-        let space = list.querySelector(`:scope > .settings-nav-scroll-spacer[data-edge="${edge}"]`);
-        if (!space) {
-          space = document.createElement("div");
-          space.className = "settings-nav-scroll-spacer";
-          space.dataset.edge = edge;
-          space.setAttribute("aria-hidden", "true");
-          if (edge === "start") list.prepend(space); else list.append(space);
-        }
-        space.style.height = `${room}px`;
-      }
       const bounds = list.getBoundingClientRect(), rect = item.getBoundingClientRect();
       const scale = bounds.height / list.offsetHeight || 1;
       const center = bounds.top + (list.clientTop + list.clientHeight / 2) * scale;
-      list.scrollTop += ((rect.top + rect.bottom) / 2 - center) / scale;
+      const target = list.scrollTop + ((rect.top + rect.bottom) / 2 - center) / scale;
+      list.scrollTop = Math.max(0, Math.min(target, list.scrollHeight - list.clientHeight));
     });
   }
   function navigateSettings() {
