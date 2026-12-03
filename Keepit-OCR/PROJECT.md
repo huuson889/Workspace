@@ -1,9 +1,9 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.753**: xóa `pages/highlights-notes.html` (bản HTML độc lập cũ của Ghi chú); không manifest/JS/HTML/test nào tham chiếu. Ghi chú vẫn chạy nhúng trong `pages/dashboard.html` + `js/dashboard/highlights-notes.js`.
-- 3.5.752: topbar Ghi chú bỏ nút “Xuất toàn bộ” + menu và badge “DỮ LIỆU KEEPIT”; giữ “Xuất trang” và xuất ở menu hồ sơ.
-- Trước đó 3.5.751: comparator chung cho “Mở gần đây” trong Documents.
+- **3.5.754**: sửa hồi quy752 — bấm avatar (topbar và sidebar) không mở menu hồ sơ vì `toggleDashboardProfileMenu` còn gọi `closeSharedTopbarExportMenu` đã xóa → ReferenceError. Bỏ lệnh gọi đó; menu mở lại bình thường.
+- 3.5.753: xóa `pages/highlights-notes.html` không dùng. 3.5.752: topbar Ghi chú bỏ “Xuất toàn bộ” + badge “DỮ LIỆU KEEPIT”.
+- Bài học: khi xóa hàm phải grep cả tên hàm, không chỉ id phần tử; QA phải bấm thử các nút cạnh vùng sửa.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
 ### Account / quyền / quota
@@ -321,6 +321,12 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 
 ## 5. Nhật ký
 
+**2026-12-03 | v3.5.754 | Arena sửa:**
+
+- Tóm tắt: user báo bấm avatar không mở popup sau752. Nguyên nhân: 752 xóa hàm `closeSharedTopbarExportMenu` nhưng `toggleDashboardProfileMenu` vẫn gọi → ReferenceError trước khi mở menu. Bỏ đúng lệnh gọi đó, không đổi gì khác.
+- File: `js/dashboard/dashboard.js`, `manifest.json`, `PROJECT.md`, `docs/changelog/v3.5.md`.
+- Kiểm tra: grep không còn tham chiếu hàm/id đã xóa; `node --check` PASS; HTTP harness 1280: avatar topbar ở Ghi chú và Tổng quan + avatar sidebar đều mở menu hồ sơ, không lỗi JS. Chưa kiểm extension unpacked thật.
+
 **2026-12-03 | v3.5.753 | Arena sửa:**
 
 - Tóm tắt: theo user, xóa trang không dùng `pages/highlights-notes.html` (còn bản sao nút “Xuất toàn bộ”/badge cũ). Grep toàn repo: không manifest, `web_accessible_resources`, JS/MJS, HTML hay script nào mở trang này; chỉ còn nhắc trong changelog lịch sử. Bỏ dòng cây thư mục ở §4.
@@ -500,9 +506,3 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 - Tóm tắt: theo user «ok làm», nối extension với RPC account/claim của backend Admin001–003 hiện có. Auth background fixed route + verified status/private bearer/15s/no-store/omit/no redirect/error allowlist; controller sanitize10quota+sync+source+expiry+gifts+gift_block, cacheRAM30s và identity/session fences/singleflight. Bỏ local trial/key entitlement authority; translate/googleTts compatibility unmetered/quotaEnforcedfalse. Không thay Auth/Drive success/callback/grant/connection/default714, sync toggles/gating hay server usage enforcement.
 - UI: Settings Upgrade dùng gói/catalog thật, source/expiry, refresh, explicitconfirmclaim/noauto/no doubleclaim/serverblock; textContent tránh giftmarkup, thông báo honest chưa enforcement. Badge sharedpro/ultra/unknown, Home đối chiếuaccountId; Dashboard clearoldaccount trước request và revisionguard. i18nen/vi/ko, reuseSettingsrows/material/sẵn breakpoint. File: auth.js,usage-limits.js,background.js,dashboard.js,profile-menu.js,languages.js,pages/dashboard.html,css/dashboard/settings.css,css/shared/profile-menu.css,manifest725 vàdocs.
 - Kiểm tra:20NodeVM productioncontroller +8productioncontroller↔actualSQL001–003/PGlite (Free/Pro/revoke/gift/claimretry/switch/expiry) +38ChromiumHTTP realDashboard/Auth/IDB với syntheticRPC +111Authaccount-firstdesktop +111mobile =288PASS0FAIL/errors[]. UI1512/390 sáng-tối kiểm DOM/overflow; manualHTTP390 xem catalog, không phải nativeảnh. Đã sửa one-shotguest→login badge, staleaccount catalog, unknownfallback, mutablecache return, claimidentitythrow vàfuturestart parser. Oldauth691 suite dừng1PASS2FAIL vì expectation accountsuccess đợiDrive đã bỏ từ722; dùng current split-auth111×2 xác minh contract hiện tại, không sửa production để khớp testcũ. SQLtest lầnđầu bị OS kill khi idleAdminpreview giữRAM; stoppreview và rerun thànhcông. QAviewroute TDZtestonly sửa rồi rerun. Syntax/ZIPCRC/manifest/fullsource-vendor bytes ghi ở QA releasevalidation. Không hosted authenticatedRPC/claim/nativeMV3/1512-390ảnh4×; cần user nghiệmthu, không coi mockHTTP haySQLWASM là hostedproof. Không Git/push/reset/reinstall/SQLdeploy/secrets hay thêmdemo.
-
-**2026-11-26 | v3.5.724 | Arena sửa:**
-
-- Tóm tắt: user ảnh46 báo popup lỗi bị toolbar che/khác Login và xử lý file. Root #errWrap là modalWrap local trong iframe thư viện cao theo nội dung. Chuyển chính node thành native .profile-auth-dialog.document-error-dialog, adopt vào Dashboard host đúng identity như progress/Login; standalone local. Generalize lifecycle progress/error với home/context maps, close/show/overflow priorities/focus/sheet cleanup. Password vẫn local, suspend/resume đúng ưu tiên; giữ retained error selectors khi adopt. Escape/pagehide/dismiss dừng permission watcher và invalidate async result cũ. Locale/theme cập nhật node adopted và CTA PDF theo mode.
-- File: js/dashboard/documents.js, pages/documents.html, css/dashboard/settings.css (host error material/actions/PDF guidance, singlecolumn), css/dashboard/documents.css (bỏ error CSS local cũ), manifest724; README/INDEX/documents/PROJECT/history. Reuse Login glass/card/desktopcenter+phone portrait-landscape sheets; không breakpoint mới/iframezindex. Không đổi file import/renderer/store/schema/data, Auth/Drive/grants/backend/714 defaults/723logout/722accountfirst. Archive694 nguyên văn, giữ30mục.
-- Kiểm tra:740PASS/0FAIL/errors[] =401error +290opening +49restore, browserHTTP production nested Dashboard/real importer/IDB với synthetic runtime. Error1512×900/390×844/844×390 sáng-tối/cuộn so Login bounds/material/toplayer, focus/overflow/wheel/returnnode; locale/theme/resize, standalone PDF permission polling/actions và stale dismiss cleanup. Opening picker/drop/API/batch/password/cancel/error và restore hồi quy. Fixture localhost cũ có unknown type,127 origin clean dùng real image; rerun seed bị duplicate ID, sửa chỉ QA để reuse seed. Landscape assertion ban đầu nhầm centered thay vì shared bottomsheet, sửa theo media Login; không sửa Login. Bổ sung body singlecolumn để không kế thừa 3cột Auth landscape. Native unpacked1512/390 light-dark+4×/PDF-Office/thiết bị thật chưa kiểm, HTTP không thay nghiệm thuảnh. Syntax/ZIP CRC/fullbytes/manifest kiểm khi đóng gói; các kiểm723 là lịch sử không cộng lại.

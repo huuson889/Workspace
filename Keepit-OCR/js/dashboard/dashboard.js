@@ -3884,7 +3884,6 @@ function toggleDashboardProfileMenu(event, fromHeader) {
   const menu = $("profileMenu"), trigger = event.currentTarget;
   const open = menu.hidden || menu.dataset.trigger !== trigger.id;
   closeMenus();
-  closeSharedTopbarExportMenu();
   if (!open) return;
   menu.dataset.trigger = trigger.id;
   menu.classList.toggle("is-header-menu", fromHeader);
