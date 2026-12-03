@@ -30,6 +30,8 @@ Auth notification676 dùng runtime `LHN_MESSAGING.onMessage`, giữ `googleAuthB
 
 745: user xác nhận744, chỉ đổi SVG bánh răng thông báo lên17×17px; title14/gap10/tap32–34/responsive/actions giữ nguyên. Không chạy test theo yêu cầu.
 
+746 Settings targeted navigation: `LHN_CONFIG.DASHBOARD_SETTINGS_TABS` dùng chung background/Dashboard (mọi tab hợp lệ; generic/invalid giữ account/list). `openDashboardSettings(panel,singlePage,targeted)` phát `keepit:settings-navigate` trên dialog sau mở, kể cả đã mở; settings-ui reset search/cancel debounce, responsive-nav đọc data-settings-targeted để mở detail hoặc list thay heuristic avatar/URL. rAF reveal chỉ cuộn `.settings-sidebar-scroll` hoặc sidebar thực, bù scale+margin8, không focus/scroll trang hoặc profile/search ghim. Tabclick/resize wrapper cũng reveal. Bỏ simulated-click Documents/Backup; singlePage/guest guards/Back cũ giữ nguyên. CSS/HTML/gear17px745 không đổi. Cold-start dialog đãopen trước observer cũng khởi tạo navigation từ data attribute. QA7464534/4534HTTP +70routerVM/118syntax PASS/errors[]; geometry chờ animation kết thúc. Chưa native/unpacked/ảnh4×/provider/tệp thật.
+
 ## 2. File chính và điểm vào
 
 | File | Điểm vào/symbol | Vai trò |
