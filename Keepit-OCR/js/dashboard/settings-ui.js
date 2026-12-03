@@ -162,6 +162,7 @@
       input.addEventListener("keydown", event => { if (event.key === "Escape" && input.value) { event.preventDefault(); event.stopPropagation(); reset(); } });
       dialog.querySelectorAll("[data-settings-tab]").forEach(button => button.addEventListener("click", reset));
       dialog.addEventListener("close", reset);
+      dialog.addEventListener("keepit:settings-navigate", reset);
     }
     return Object.freeze({ initLanguagePicker, syncLanguagePicker, closeLanguagePicker, renderLanguageOptions, renderWebsiteList, syncReaderControls, initSettingsSearch });
   }

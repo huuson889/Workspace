@@ -10,7 +10,7 @@ let annotations = [], favorites = [], favoriteVideos = [], favoriteNoteIds = new
 const DEMO_PROFILE_KEY = LHN_ACCOUNT.KEY;
 const BILINGUAL_READER_SETTINGS_KEY = "lhnBilingualReaderSettings";
 const LAST_DASHBOARD_SETTINGS_TAB_KEY = "lhnDashboardLastSettingsTab";
-const DASHBOARD_SETTINGS_TAB_NAMES = new Set(["account", "documents", "notes", "translate", "dictionary", "wordClass", "iconDisplay", "askAI", "speech", "bilingualReader", "disableWeb", "appearance", "keepitBar", "shortcuts", "notifications", "backup", "upgrade", "reset", "about"]);
+const DASHBOARD_SETTINGS_TAB_NAMES = new Set(CONFIG.DASHBOARD_SETTINGS_TABS);
 let lastDashboardSettingsTab = "account";
 const DEFAULT_BILINGUAL_READER_SETTINGS = globalThis.LHN_DEFAULTS.reader;
 let bilingualReaderSettings = { ...DEFAULT_BILINGUAL_READER_SETTINGS };
@@ -168,9 +168,8 @@ globalThis.LHN_SETTINGS_PREVIEWS?.init({ undo:SETTINGS_KIT.undo, drive:{
   finishAuth:() => {},
   clearSession() { previewIdentityOverride = true; drivePreviewSession = false; demoProfile = null; renderProfileMenu(); if ($("dashboardSettingsDialog").open) refreshDashboardSettings(); },
   openBackup() {
-    if (!$("dashboardSettingsDialog").open) openDashboardSettings("backup");
-    // Use native tab navigation after the open observer: portrait must enter the Backup detail, too.
-    return new Promise(resolve => requestAnimationFrame(() => { document.querySelector('[data-settings-tab="backup"]').click(); resolve(); }));
+    openDashboardSettings("backup");
+    return new Promise(resolve => requestAnimationFrame(resolve));
   }
 } });
 const AUTH_POPUP = LHN_AUTH_POPUP.attach($("profileAuthDialog"), { dark:() => document.documentElement.classList.contains("dark"), coarse:() => document.documentElement.classList.contains("kp-coarse") });
@@ -507,7 +506,7 @@ async function saveDashboardSettings(nextValues) {
   catch (error) { dashboardSettings = previous; dashboardSettingsChangedWhileOpen = previousToastState; syncDashboardTheme(); refreshDashboardSettings(); console.warn("Could not save dashboard settings", error); return false; }
 }
 let documentSettingsSinglePage = false;
-function openDashboardSettings(panel = "account", singlePage = false) {
+function openDashboardSettings(panel = "account", singlePage = false, targeted = true) {
   documentSettingsSinglePage = singlePage;
   void syncDocumentPreferences();
   closeMenus();
@@ -515,8 +514,12 @@ function openDashboardSettings(panel = "account", singlePage = false) {
   if (!settingsDefaultsCaptured) captureSettingsDefaults();
   refreshDashboardSettings();
   showDashboardSettingsPanel(panel);
-  $("dashboardSettingsDialog").classList.remove("is-maximized");
-  $("dashboardSettingsDialog").showModal();
+  const dialog = $("dashboardSettingsDialog");
+  dialog.dataset.settingsTargeted = String(targeted);
+  dialog.classList.remove("is-maximized");
+  if (!dialog.open) dialog.showModal();
+  // One navigation signal for direct calls, runtime messages, URLs and embedded readers.
+  dialog.dispatchEvent(new CustomEvent("keepit:settings-navigate"));
   void refreshUsageLimitSettings();
 }
 // Reset at the end of each panel compares the controls with how they look on default settings:
@@ -3725,7 +3728,7 @@ LHN_MESSAGING.onMessage.addListener(message=>{
 });
 window.addEventListener("message", event => {
   if (event.origin !== location.origin || event.source !== dashboardDocumentsFrame.contentWindow) return;
-  if(event.data?.type==="KEEPIT_DOCUMENTS_SETTINGS"&&activeDashboardView==="documents"){const tab=event.data.tab==="documents"?"documents":"bilingualReader";openDashboardSettings(tab,event.data.singlePage===true);if(tab==="documents"&&matchMedia("(orientation: portrait)").matches)requestAnimationFrame(()=>document.querySelector('[data-settings-tab="documents"]')?.click());return;}
+  if(event.data?.type==="KEEPIT_DOCUMENTS_SETTINGS"&&activeDashboardView==="documents"){const tab=event.data.tab==="documents"?"documents":"bilingualReader";openDashboardSettings(tab,event.data.singlePage===true);return;}
   if(event.data?.type==="KEEPIT_DOCUMENTS_TOAST"){
     const message=String(event.data.message||"");
     if(!message)return;
@@ -3926,7 +3929,7 @@ $("profileMenu").addEventListener("click", async event => {
   if (!action) return;
   event.preventDefault();
   if (action === "account") openDashboardSettings("account");
-  else if (action === "settings") openDashboardSettings(lastDashboardSettingsTab);
+  else if (action === "settings") openDashboardSettings(lastDashboardSettingsTab, false, false);
   else if (action === "appearance") openDashboardSettings("appearance");
   else if (action === "shortcuts") openDashboardSettings("shortcuts");
   else if (action === "backup") openDashboardSettings("backup");
@@ -4477,7 +4480,7 @@ async function toggleDashboardTheme() {
 }
 LHN_PROFILE_MENU.attachHeader(document, { t, isDark:() => document.documentElement.classList.contains("dark"), toggleTheme:toggleDashboardTheme, openSettings:() => openDashboardSettings("notifications"), beforeOpen:closeMenus });
 // v3.5.557: mục "Cài đặt" ở sidebar (dưới nút đổi giao diện) mở đúng bảng cài đặt như mục cũ trong menu hồ sơ
-$("dashboardSidebarSettings")?.addEventListener("click", e => { e.preventDefault(); openDashboardSettings(lastDashboardSettingsTab); });
+$("dashboardSidebarSettings")?.addEventListener("click", e => { e.preventDefault(); openDashboardSettings(lastDashboardSettingsTab, false, false); });
 browser.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
   if (changes.lhnUsageLimitState && $("dashboardSettingsDialog")?.open) refreshUsageLimitSettings();
@@ -4564,7 +4567,7 @@ LHN_MESSAGING.onMessage.addListener((message,sender) => {
   if (message?.type === "OPEN_DASHBOARD_FAVORITES") { openFavoriteVideos(); return; }
   if (message?.type === "OPEN_DASHBOARD_SETTINGS") {
     const shortcut = message.settingsShortcut && ["account","appearance","shortcuts","backup","about"].includes(message.settingsTab) && $("profileMenu").querySelector(`[data-profile-menu-action="${message.settingsTab}"]`);
-    if (shortcut) shortcut.click(); else openDashboardSettings(DASHBOARD_SETTINGS_TAB_NAMES.has(message.settingsTab) ? message.settingsTab : "account");
+    if (shortcut) shortcut.click(); else openDashboardSettings(DASHBOARD_SETTINGS_TAB_NAMES.has(message.settingsTab) ? message.settingsTab : "account", false, message.settingsShortcut !== false && DASHBOARD_SETTINGS_TAB_NAMES.has(message.settingsTab));
     return;
   }
   if (message?.type === "OPEN_DASHBOARD_ACCOUNT") return openAccountEntry();
@@ -4616,6 +4619,6 @@ load().then(async () => {
   }, 500);
   if (new URLSearchParams(location.search).get("openFavorites") === "1") openFavoriteVideos(0, false);
   if (new URLSearchParams(location.search).get("openAccount") === "1") await openAccountEntry();
-  else if (new URLSearchParams(location.search).get("openSettings") === "1") { const params = new URLSearchParams(location.search); openDashboardSettings(params.get("openSettingsTab") || "account",params.get("singlePage")==="1"); if(params.get("openSettingsTab")==="documents"&&matchMedia("(orientation: portrait)").matches)requestAnimationFrame(()=>document.querySelector('[data-settings-tab="documents"]')?.click()); }
+  else if (new URLSearchParams(location.search).get("openSettings") === "1") { const params = new URLSearchParams(location.search); openDashboardSettings(params.get("openSettingsTab") || "account", params.get("singlePage") === "1", DASHBOARD_SETTINGS_TAB_NAMES.has(params.get("openSettingsTab"))); }
 });
 

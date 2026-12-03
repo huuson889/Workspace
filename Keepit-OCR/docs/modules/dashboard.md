@@ -26,6 +26,14 @@ Auth notification676 dùng runtime `LHN_MESSAGING.onMessage`, giữ `googleAuthB
 
 743 notification positioning: shared attachHeader đo content viewport, portraitcenter/landscapebellright,276px clamp/lề12/headergap8; visualViewport/window/ResizeObserver qua rAF và cleanup. Flexpanel cốđịnh heading+tools; list overflowauto/minheight0. Resize không close/reset/read/filter/focus; Home avatar resize callback wrapper bỏ focus từ event. Không đụng742settings route/material hay737layout. QA3992/3992HTTP PASS/0FAIL/errors[]/118syntax, đã nhìn Dashboard402HTTP sáng/tối; chưa native4×.
 
+744 header whitespace: root `--kp-menu-heading-pad:10px` dùng cho cả avataridentity và noticeheading. Gear1em theo headingfont14px (74319px), button32/34 absolutecenter/right6 để không đội gap trên/dưới text; reserve46px bên phải heading. Không đổiJS743/resize/focus/material/settings; A/B2560/2560HTTP PASS/0FAIL/errors[],118syntax; gapthật10/10px =avatar ở64variants, gear19→14, avatarbaseline/taptargetunchanged. Chưa native4×.
+
+745: user xác nhận744, chỉ đổi SVG bánh răng thông báo lên17×17px; title14/gap10/tap32–34/responsive/actions giữ nguyên. Không chạy test theo yêu cầu.
+
+746 Settings targeted navigation: `LHN_CONFIG.DASHBOARD_SETTINGS_TABS` dùng chung background/Dashboard (mọi tab hợp lệ; generic/invalid giữ account/list). `openDashboardSettings(panel,singlePage,targeted)` phát `keepit:settings-navigate` trên dialog sau mở, kể cả đã mở; settings-ui reset search/cancel debounce, responsive-nav đọc data-settings-targeted để mở detail hoặc list thay heuristic avatar/URL. rAF reveal chỉ cuộn `.settings-sidebar-scroll` hoặc sidebar thực, bù scale+margin8, không focus/scroll trang hoặc profile/search ghim. Tabclick/resize wrapper cũng reveal. Bỏ simulated-click Documents/Backup; singlePage/guest guards/Back cũ giữ nguyên. CSS/HTML/gear17px745 không đổi. Cold-start dialog đãopen trước observer cũng khởi tạo navigation từ data attribute. QA7464534/4534HTTP +70routerVM/118syntax PASS/errors[]; geometry chờ animation kết thúc. Chưa native/unpacked/ảnh4×/provider/tệp thật.
+
+748: làm lại từ nguồn746 (`e8b9ce2`), không vá747. Chỉ đổi công thức cuộn trong revealSettingsTab sang tâm item/tâm client viewport, bù scale và clamp0…scrollHeight−clientHeight để gần giữa nhất có thể theo nội dung tự nhiên. Không spacer/padding/DOM mới; placeSettingsSearch/luồng sheet/CSS/HTML/profile-search ghim/icon17px của746 giữ nguyên. 747 thêm khoảng trống bị user bác bỏ. Không chạy test theo yêu cầu; chỉ kiểm tính toàn vẹn source/ZIP/remote.
+
 ## 2. File chính và điểm vào
 
 | File | Điểm vào/symbol | Vai trò |

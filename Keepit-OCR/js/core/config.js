@@ -29,6 +29,7 @@
       FAVORITE_VIDEOS: "lhnFavoriteVideos"
     }),
     DEFAULT_SETTINGS,
+    DASHBOARD_SETTINGS_TABS: Object.freeze(["account", "documents", "notes", "translate", "dictionary", "wordClass", "iconDisplay", "askAI", "speech", "bilingualReader", "disableWeb", "appearance", "keepitBar", "shortcuts", "notifications", "backup", "upgrade", "reset", "about"]),
     DEFAULT_READER_DISABLED_WEBSITES,
     DEFAULT_BAR_HIDDEN_WEBSITES,
     DATABASE: Object.freeze({
