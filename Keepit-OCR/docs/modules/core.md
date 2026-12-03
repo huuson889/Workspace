@@ -19,7 +19,7 @@ Core cung cấp polyfill, defaults/config, settings, messaging, ngôn ngữ, cac
 | `js/core/sync-payload.js`, `core-engine.js`, `wasm/` | `KeepitSyncPayload`, `KeepitCoreEngine` | Portable allowlist/canonical/hash680, exact incoming validate681; [batch](../sync-batch.md). Engine định tuyến payload/merge sang lõi Rust (WASM) với JS dự phòng. |
 | `js/core/sync-merge.js`, `sync-native.js` | `KeepitSyncMerge.evaluator`, `KeepitSyncNative` | Common-base/conflict và native mappings/owned Trash marker683; [library](../sync-library.md), không clock winner/IO. |
 | `js/core/cache.js` | `LHN_CACHE` | Dịch, transcript/cue và TTS cache. |
-| `js/core/shortcuts.js`, `error-logger.js` | `LHN_SHORTCUTS`, `LHN_ERROR_LOGGER` | Phím; diagnostics append/exportData/summarizeReview, cùng sanitizer. |
+| `js/core/shortcuts.js`, `error-logger.js` | `LHN_SHORTCUTS`, `LHN_ERROR_LOGGER` | Phím; diagnostics append/exportData/summarizeReview, cùng sanitizer; `core.engine` (lệch/lỗi lõi Rust) và `exportData().coreEngine` (đếm + jsMs/rustMs) chỉ giữ tên hàm/số/mã lỗi. |
 
 ## 3. Luồng chính
 

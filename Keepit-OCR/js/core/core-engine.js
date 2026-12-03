@@ -5,6 +5,9 @@
 //                        storage.local `keepitCoreEngineReport`;
 //   'rust'             — return Rust; a non-domain WASM failure falls back to JS for good;
 //   'js'               — never load the WASM.
+// The report also keeps per-function timings in shadow mode (jsMs/rustMs summed over `timed` sync calls) and each
+// mismatch/rustError is written to LHN_ERROR_LOGGER as `core.engine` (1st, 10th, 100th… per
+// function), so Settings › About › Export log carries it. Never any user data.
 // Only top-level calls are routed: a call made inside a routed call (e.g. the JS
 // evaluator's own P.canonical) runs JS directly, so shadow mode compares whole results.
 (() => {
@@ -16,15 +19,27 @@
   const report = { version: '', calls: 0, mismatches: 0, rustErrors: 0, byFunction: {}, last: null };
 
   const note = (path, kind, detail) => {
-    const entry = report.byFunction[path] || (report.byFunction[path] = { calls: 0, mismatches: 0, rustErrors: 0 });
+    const entry = report.byFunction[path] || (report.byFunction[path] = { calls: 0, mismatches: 0, rustErrors: 0, timed: 0, jsMs: 0, rustMs: 0 });
     if (kind === 'call') { report.calls++; entry.calls++; }
+    else if (kind === 'time') { entry.timed++; entry.jsMs += detail.jsMs; entry.rustMs += detail.rustMs; }
     else {
       report[kind]++; entry[kind]++;
       report.last = { path, kind, at: Date.now(), ...detail };
       if (entry[kind] === 1) console.warn('[Keepit core]', kind, path, detail);
+      if (/^10*$/.test(String(entry[kind]))) logDiagnostic(path, kind, entry[kind], detail);
     }
     if (!flush) flush = setTimeout(() => { flush = 0; api?.storage?.local.set({ [REPORT]: { ...report, mode } }).catch(() => {}); }, 5000);
   };
+
+  function logDiagnostic(path, kind, count, detail) {
+    try {
+      globalThis.LHN_ERROR_LOGGER?.append?.({
+        component: typeof document === 'undefined' ? 'background' : 'dashboard', severity: 'warning', code: 'core.engine',
+        diagnostic: { kind, path, count, mode, jsCode: detail?.jsCode || null, rustCode: detail?.rustCode || null, version: report.version },
+      });
+    } catch { /* logging must never break sync */ }
+  }
+  const now = () => globalThis.performance?.now?.() ?? Date.now();
 
   function load() {
     if (loading || broken || mode === 'js') return loading;
@@ -61,7 +76,7 @@
     if (!same) note(path, 'mismatches', { jsCode: js.error?.code || null, rustCode: rust.error?.code || null });
     if (rust.error && !domain(rust.error)) disable(path, rust.error);
   }
-  const run = (fn, args) => { try { return { value: fn(...args) }; } catch (error) { return { error }; } };
+  const run = (fn, args) => { const t = now(); try { return { value: fn(...args), ms: now() - t }; } catch (error) { return { error, ms: now() - t }; } };
   const settle = promise => promise.then(value => ({ value }), error => ({ error }));
 
   function call(path, jsFn, rustFn, args) {
@@ -80,6 +95,7 @@
       Promise.all([settle(jsP), settle(rustP)]).then(([a, b]) => compare(path, a, b));
       return jsP;
     }
+    note(path, 'time', { jsMs: js.ms, rustMs: rust.ms });
     compare(path, js, rust);
     if (js.error) throw js.error;
     return js.value;

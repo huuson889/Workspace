@@ -12,4 +12,5 @@ for t in payload merge outbox; do node "$t.cjs" || status=1; done
 for mode in rust shadow; do
   for t in payload merge; do ENGINE=$mode node "$t.cjs" | grep -E '^(PASS|FAIL)' || status=1; done
 done
+node diagnostics.cjs | grep -E '^(PASS|FAIL)' || status=1
 exit $status

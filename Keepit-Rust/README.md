@@ -52,6 +52,33 @@ Errors use the JS error codes as `.code` (WASM) or the rejected string (Tauri).
   Switch to `rust` only after real devices report zero mismatches in `shadow`. Example, from the background console: `browser.storage.local.set({keepitCoreEngine:'rust'})`.
 - Only top-level calls are routed: a call made inside a routed call runs the JS directly.
 - The outbox (IndexedDB transactions) still runs in JS. Its Rust decisions are tested and available to hosts.
+- Diagnostics: in `shadow` the report also sums per-function timings (`timed`, `jsMs`, `rustMs`). Each mismatch or WASM error is appended to the existing diagnostic log (`LHN_ERROR_LOGGER`, code `core.engine`) on the 1st, 10th, 100th… occurrence per function. **Settings › About › Export log** includes the sanitised report as `coreEngine`. Nothing from user data is logged.
+
+## Testing
+
+| What | Command | Notes |
+|---|---|---|
+| Rust unit tests | `cargo test -p keepit-core` | |
+| Differential suite | `tests/diff/run-all.sh` | needs `scripts/build-wasm.sh` and `FAKE_IDB=<node_modules>/fake-indexeddb` |
+| Diagnostics / no user data in the export | `node tests/diff/diagnostics.cjs` | |
+| Benchmark JS vs Rust (extension `rust` path) | `node tests/bench/bench.cjs [--quick] [--json out.json]` | outputs are checked identical first |
+| Replay a real backup | `node tests/replay/replay-backup.cjs <highlight-notes-*.json>` | prints counts/function names only; keep backups outside the repo |
+| CI | `.github/workflows/keepit-rust.yml` | runs all of the above on changes to `Keepit-Rust/**` or `Keepit-OCR/js/core/**` |
+
+### Benchmark (Node 20, 2-core sandbox, median after warm-up)
+
+| Case | JS ms | Rust ms | JS/Rust |
+|---|---:|---:|---:|
+| canonical · 200 small notes | 0.49 | 1.84 | 0.27× |
+| canonical · 1 large document (~300 KB) | 3.24 | 11.04 | 0.29× |
+| hash · 200 small notes | 4.52 | 2.75 | **1.65×** |
+| hash · 1 large document | 4.84 | 12.55 | 0.39× |
+| project · 200 annotations | 0.31 | 2.93 | 0.11× |
+| validate · 200 records | 4.43 | 5.55 | 0.80× |
+| merge · frontier, 32 concurrent heads | 0.03 | 0.73 | 0.04× |
+| merge · positionResolution, 32 heads | 0.62 | 0.99 | 0.63× |
+
+Today the Rust path is **slower** in most cases: every call serialises to JSON, crosses into WASM, parses, and serialises back, and V8 is already fast at these small object operations. The release profile also optimises for size (`opt-level = "z"`). The value of the core today is one shared, verified implementation for the extension and the app, not speed. Levers if speed matters: `opt-level = 3`, fewer boundary crossings (batch APIs, passing strings), or keeping JS for the hot small calls.
 
 ### The app (Tauri 2)
 
@@ -145,6 +172,9 @@ On a 2 GB machine, `CARGO_BUILD_JOBS=1 CARGO_PROFILE_RELEASE_LTO=false` and `org
 | Differential suite (payload, merge 56 scenarios, outbox) | ✅ byte-identical |
 | App frontend + host (browser preview: dashboard, documents, storage persistence) | ✅ |
 | Extension routing (`ENGINE=rust` / `ENGINE=shadow` in `run-all.sh`), 0 mismatches | ✅ |
+| Diagnostics (timings, `core.engine` log, sanitised `coreEngine` export) | ✅ |
+| CI workflow | ⏳ added; first GitHub run pending |
+| Replay of a real user backup | ⏳ script ready (synthetic 300 items: 0 mismatches); waiting for a real backup |
 | `src-tauri`: `cargo build` + unit tests (store, popup), app launched (WebKitGTK), storage written by Rust | ✅ |
 | Android APK (arm64, release, debug-signed for testing) | ✅ built; ❌ not run on a device or emulator |
 | Desktop installers (.deb/.AppImage/.msi/.dmg) | ❌ not built |

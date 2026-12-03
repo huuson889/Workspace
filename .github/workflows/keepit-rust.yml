@@ -1,0 +1,87 @@
+# Keepit Rust core: unit tests + JS↔Rust differential suite + diagnostics + benchmark.
+# Runs when the Rust core or the JS it mirrors changes. Read-only: never pushes, never needs secrets.
+name: keepit-rust-core
+
+on:
+  push:
+    paths:
+      - "Keepit-Rust/**"
+      - "Keepit-OCR/js/core/**"
+      - ".github/workflows/keepit-rust.yml"
+  pull_request:
+    paths:
+      - "Keepit-Rust/**"
+      - "Keepit-OCR/js/core/**"
+      - ".github/workflows/keepit-rust.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keepit-rust-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: Keepit-Rust
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Only what the suite needs (no vendor / ZIP folders).
+          sparse-checkout: |
+            Keepit-Rust
+            Keepit-OCR/js
+            .github
+          sparse-checkout-cone-mode: true
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Keepit-Rust
+
+      - name: Install wasm-bindgen-cli (must match Cargo.lock)
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@0.2.130
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Test deps (outside the repo)
+        working-directory: ${{ runner.temp }}
+        run: npm install --no-save --no-audit --no-fund fake-indexeddb@6
+
+      - name: Rust unit tests
+        run: cargo test -p keepit-core --locked
+
+      - name: Build WASM (wasm-pkg/web + wasm-pkg/node)
+        run: scripts/build-wasm.sh
+
+      - name: Differential suite (direct + extension engine rust/shadow)
+        env:
+          FAKE_IDB: ${{ runner.temp }}/node_modules/fake-indexeddb
+        run: tests/diff/run-all.sh
+
+      - name: Diagnostics (export log / no user data)
+        run: node tests/diff/diagnostics.cjs
+
+      - name: Benchmark JS vs Rust (informational)
+        run: |
+          node tests/bench/bench.cjs --quick --json "$RUNNER_TEMP/bench.json" | tee "$RUNNER_TEMP/bench.txt"
+          { echo '### Keepit core benchmark (quick)'; echo '```'; cat "$RUNNER_TEMP/bench.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: keepit-core-bench
+          path: ${{ runner.temp }}/bench.*
+          if-no-files-found: ignore
