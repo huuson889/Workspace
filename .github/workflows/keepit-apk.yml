@@ -72,16 +72,17 @@ jobs:
       - name: Install
         run: npm ci --no-audit --no-fund
 
+      - name: Android NDK (runner image)
+        run: |
+          test -d "$ANDROID_NDK_LATEST_HOME" || { echo "::error::ANDROID_NDK_LATEST_HOME missing"; exit 1; }
+          echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+
       - name: Android project + icons (src-tauri/gen is generated, git-ignored)
-        env:
-          NDK_HOME: ${{ env.ANDROID_NDK_LATEST_HOME }}
         run: |
           npx tauri android init --ci --skip-targets-install
           npx tauri icon ../../Keepit-OCR/assets/icons/icon.svg
 
       - name: Build APK (arm64, release)
-        env:
-          NDK_HOME: ${{ env.ANDROID_NDK_LATEST_HOME }}
         run: npx tauri android build --ci --apk --target aarch64 --config '${{ steps.v.outputs.config }}'
 
       - name: Check sign-in deep link in the manifest
