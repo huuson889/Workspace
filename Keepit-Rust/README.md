@@ -184,7 +184,7 @@ On a 2 GB machine, `CARGO_BUILD_JOBS=1 CARGO_PROFILE_RELEASE_LTO=false` and `org
 | CI workflow (GitHub Actions) | ✅ first run green (run 47015030875) |
 | Replay of a real user backup | ⏳ script ready (synthetic 300 items: 0 mismatches); waiting for a real backup |
 | `src-tauri`: `cargo build` + unit tests (store, popup), app launched (WebKitGTK), storage written by Rust | ✅ |
-| Android APK (arm64, release) | ✅ built locally (release arm64, deep link in manifest); CI `keepit-apk.yml`; ❌ not run on a device or emulator |
+| Android APK (arm64, release) | ✅ built locally and in CI (`keepit-apk.yml`, first green run 47022977015, artifact 24.4 MB incl. OCR models, unsigned until the secrets exist); ❌ not run on a device or emulator |
 | Android sign-in (Custom Tab + deep link) | ✅ URL rewrite/mapping unit-tested, intent filter checked in the APK; ⏳ needs the Supabase Redirect URL and a real device |
 | Desktop installers (.deb/.AppImage/.msi/.dmg) | ❌ not built |
 | Sign-in with a real Google account (desktop) | ❌ not tried; only the popup and redirect interception were tested |
