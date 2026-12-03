@@ -2,7 +2,8 @@
 # Output: the artifact "keepit-apk-v<manifest version>" (Actions → this run → Artifacts).
 # Signing uses the repository secrets ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD /
 # ANDROID_KEY_ALIAS; without them the APK is uploaded unsigned (not installable).
-# Read-only: never pushes, never creates tags or releases.
+# A signed build is also published as the GitHub Release "keepit-apk-v<version>" (pre-release,
+# APK attached; a rebuild of the same version replaces the APK). Never pushes commits.
 name: keepit-apk
 
 on:
@@ -16,7 +17,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # GitHub Release only
 
 concurrency:
   group: keepit-apk-${{ github.ref }}
@@ -116,11 +117,43 @@ jobs:
             --ks-pass env:KS_PASS --key-pass env:KS_PASS \
             --out "$RUNNER_TEMP/out/Keepit-v$VERSION.apk" "$RUNNER_TEMP/aligned.apk"
           rm -f "$RUNNER_TEMP/keepit.jks"
-          "$BT/apksigner" verify --print-certs "$RUNNER_TEMP/out/Keepit-v$VERSION.apk" | grep -E 'Signer #1 certificate (DN|SHA-256)'
+          "$BT/apksigner" verify --print-certs "$RUNNER_TEMP/out/Keepit-v$VERSION.apk" | tee "$RUNNER_TEMP/certs.txt" | grep -E 'Signer #1 certificate (DN|SHA-256)'
+          echo "SIGNED=1" >> "$GITHUB_ENV"
 
       - name: Summary
         run: |
           { echo "### Keepit APK ${{ steps.v.outputs.version }}"; echo '```'; ls -l "$RUNNER_TEMP/out"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: GitHub Release (signed builds)
+        if: env.SIGNED == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+          CODE_CONFIG: ${{ steps.v.outputs.config }}
+        run: |
+          TAG="keepit-apk-v$VERSION"
+          FILE="$RUNNER_TEMP/out/Keepit-v$VERSION.apk"
+          SIZE=$(du -m "$FILE" | cut -f1)
+          SHA=$(sha256sum "$FILE" | cut -d' ' -f1)
+          CERT=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/certs.txt")
+          CODE=$(node -p "JSON.parse(process.env.CODE_CONFIG).bundle.android.versionCode")
+          cat > "$RUNNER_TEMP/notes.md" <<EOF
+          - **Keepit $VERSION** cho Android (arm64, Android 7.0+), versionCode $CODE, khoảng ${SIZE} MB.
+          - Cùng giao diện và tính năng với extension Keepit-OCR $VERSION; OCR, PDF, Office chạy ngay trên máy (đã kèm model OCR).
+          - Đăng nhập Google mở trình duyệt của điện thoại rồi tự quay lại app (\`app.keepit.reader://auth-callback\`, cần có trong Supabase Redirect URLs).
+          - Cài: tải \`Keepit-v$VERSION.apk\` bên dưới, mở trên điện thoại, cho phép "Cài ứng dụng không rõ nguồn gốc". Bản sau ký cùng khóa nên cài đè được.
+          - Bản thử nghiệm (pre-release): chưa kiểm trên điện thoại thật; lỗi thì gửi log từ Cài đặt → Giới thiệu → Xuất log.
+          - Commit \`${GITHUB_SHA::7}\` (nhánh \`${GITHUB_REF_NAME}\`) · SHA-256 APK \`$SHA\` · chứng chỉ ký \`${CERT:0:16}…\`
+          EOF
+          sed -i 's/^          //' "$RUNNER_TEMP/notes.md"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$FILE" --clobber
+            gh release edit "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+          else
+            gh release create "$TAG" "$FILE" --target "$GITHUB_SHA" --prerelease \
+              --title "Keepit APK $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
+          echo "Release: $(gh release view "$TAG" --json url -q .url)" >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
         with:
