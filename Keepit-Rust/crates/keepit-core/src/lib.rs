@@ -5,6 +5,7 @@
 //! Every function here is a byte-exact port of the corresponding JS module in
 //! `Keepit-OCR/js/`, verified by the differential test-suite in `tests/diff/`.
 
+pub mod api;
 pub mod error;
 pub mod merge;
 pub mod outbox;
