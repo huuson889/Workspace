@@ -11,7 +11,8 @@
     "build": "tauri build",
     "android:init": "tauri android init",
     "android:dev": "tauri android dev",
-    "android:build": "tauri android build --apk"
+    "android:build": "tauri android build --apk",
+    "icons": "tauri icon ../../Keepit-OCR/assets/icons/icon.svg"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2"

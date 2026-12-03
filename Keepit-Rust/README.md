@@ -5,7 +5,7 @@ A shared Rust core for Keepit's heavy, data-critical logic. The same code serves
 - **the browser extension** (`Keepit-OCR`), through WebAssembly (`crates/keepit-wasm`),
 - **the desktop and Android app** (`app/`, Tauri 2), natively over Tauri IPC.
 
-The extension in `Keepit-OCR/` has **not** been modified. Its JavaScript implementation is still the reference. A differential test suite checks that the Rust core produces the same bytes as the JS.
+The JavaScript in `Keepit-OCR/js/core` is still the reference. A differential test suite checks that the Rust core produces the same bytes as the JS. Since Keepit-OCR v3.5.748.1, the extension can route sync calls to the WASM build (see *Using it in the extension*).
 
 ```
 Keepit-Rust/
@@ -16,6 +16,7 @@ Keepit-Rust/
 │   └── keepit-wasm/      wasm-bindgen wrapper over keepit_core::api (+ stateful Evaluator)
 ├── js/keepit-core.js     UMD adapter: KeepitCoreRust.install(wasmBindings) → {payload, merge, outbox}
 ├── scripts/build-wasm.sh builds wasm-pkg/web (classic scripts / MV3 worker) and wasm-pkg/node (tests)
+├── scripts/sync-extension.sh  build + install the WASM into Keepit-OCR/js/core/wasm/
 ├── tests/diff/           differential tests: production JS vs Rust (seeded, with negative controls)
 └── app/                  Tauri 2 app (desktop + Android)
     ├── host/keepit-host.js   browser.* / chrome.* for the unchanged extension pages
@@ -36,11 +37,21 @@ Keepit-Rust/
 
 Errors use the JS error codes as `.code` (WASM) or the rejected string (Tauri).
 
-### Using it in the extension (planned rollout)
+### Using it in the extension
 
-1. `scripts/build-wasm.sh` produces `wasm-pkg/web/keepit_wasm.js`, `keepit_wasm_bg.wasm` and `keepit-core.js`.
-2. Load `wasm_bindgen` lazily and then call `KeepitCoreRust.install(wasm_bindgen)`. The extension CSP must allow `'wasm-unsafe-eval'`.
-3. Put it behind a flag with the JS fallback. Keep the differential suite in CI until the JS can be retired.
+- `scripts/sync-extension.sh` copies `keepit_wasm.js`, `keepit_wasm_bg.wasm` (~410 KB after `wasm-opt`) and `keepit-core.js` into `Keepit-OCR/js/core/wasm/`. These files are generated; do not edit them by hand.
+- The background loads them before `sync-payload.js`, followed by `js/core/core-engine.js` (`KeepitCoreEngine`). `KeepitSyncPayload` and `KeepitSyncMerge` export routed functions. The CSP already allows `'wasm-unsafe-eval'`.
+- The mode is stored in `storage.local.keepitCoreEngine`:
+
+  | Mode | Behaviour |
+  |---|---|
+  | `shadow` (default) | Runs both and returns the JS result. Differences are counted in `keepitCoreEngineReport`, which holds function names and error codes only, never user data. |
+  | `rust` | Returns the Rust result. A WASM trap falls back to JS and disables Rust for the session. Domain errors such as `payload-*` are thrown like JS. |
+  | `js` | Never loads the WASM. |
+
+  Switch to `rust` only after real devices report zero mismatches in `shadow`. Example, from the background console: `browser.storage.local.set({keepitCoreEngine:'rust'})`.
+- Only top-level calls are routed: a call made inside a routed call runs the JS directly.
+- The outbox (IndexedDB transactions) still runs in JS. Its Rust decisions are tested and available to hosts.
 
 ### The app (Tauri 2)
 
@@ -60,9 +71,18 @@ The app reuses the **unchanged extension UI**. `build-frontend.mjs` copies `mani
 
 Without Tauri (`npm run preview`), the host falls back to `localStorage`, so pages can be tested in any browser.
 
+Data reaches each context as a copy made **in that context's realm** (storage results, messages, responses, ports, `onChanged`, and `fetch` Responses rebuilt in the caller's realm). The extension relies on `Object.getPrototypeOf(v) === Object.prototype` checks, which would fail on objects from another frame.
+
+**Sign-in (desktop):**
+
+- `runtime.id` is the extension's own ID, derived from `manifest.key` at build time (`llccaghalhdccagffjggkjjfghjcphbm`). `identity.getRedirectURL()` therefore returns the redirect that Supabase already allows, with no server change.
+- `windows.create({type:'popup'})` and `identity.launchWebAuthFlow` open a real app window (`src-tauri/src/popup.rs`).
+- Rust blocks navigation to `*.chromiumapp.org` and reports it as `tabs.onUpdated` / `webNavigation.onBeforeNavigate`, which is exactly what `auth.js` waits for.
+- The popup has no IPC capability.
+
 **Known gaps in the app:**
 
-- Google sign-in and Drive sync need an OAuth flow for the app: a desktop loopback redirect and an Android custom scheme. `identity.*` currently throws a clear error.
+- **Android sign-in:** Tauri mobile has a single webview, and Google blocks OAuth inside Android WebView. Android needs the system browser plus a deep link (`app.keepit.reader://…`), which means adding a Supabase redirect URL. The project rules forbid changing the Supabase callback without approval, so this is not done. On Android, `popup_open` returns `popup-unsupported` and `auth.js` reports its normal sign-in error.
 - Content scripts on web pages do not apply; this is a reader app, not a browser.
 - On Android, OCR, PDF and Office run through the bundled JS/WASM libraries in the WebView. A native engine (libtesseract, pdfium) can be added later behind the same API.
 
@@ -81,6 +101,8 @@ scripts/build-wasm.sh
 npm install --prefix /tmp/qa-deps fake-indexeddb@6
 FAKE_IDB=/tmp/qa-deps/node_modules/fake-indexeddb tests/diff/run-all.sh
 ```
+
+`run-all.sh` also runs payload and merge with `ENGINE=rust` and `ENGINE=shadow`. In those runs, the Rust side is the extension's own routed globals: `core-engine.js` plus `js/core/wasm/*`, using the optimised `.wasm`. The runs require 0 mismatches and 0 WASM errors.
 
 The differential tests load `../Keepit-OCR/js` directly (same realm, `require`) and compare outputs byte-for-byte across seeded random inputs and near-miss families. Each suite includes a negative control that must fail. Never put test outputs inside `Keepit-OCR`.
 
@@ -107,8 +129,12 @@ rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-andro
 cd app
 npm run android:init        # generates src-tauri/gen/android (git-ignored)
 npm run android:dev         # emulator or device
-npm run android:build       # signed with your keystore → .apk
+npm run icons               # Android/iOS/desktop icons from the extension SVG
+npm run android:build       # → gen/android/app/build/outputs/apk/universal/release/*-unsigned.apk
+# sign: zipalign -p 4 in.apk aligned.apk && apksigner sign --ks your.jks --out Keepit.apk aligned.apk
 ```
+
+On a 2 GB machine, `CARGO_BUILD_JOBS=1 CARGO_PROFILE_RELEASE_LTO=false` and `org.gradle.jvmargs=-Xmx1536m` in `gen/android/gradle.properties` are enough. `--target aarch64` builds only arm64. AGP downloads platform 37 and build-tools 36 itself once the licenses are accepted.
 
 ## Status
 
@@ -118,5 +144,8 @@ npm run android:build       # signed with your keystore → .apk
 | WASM build | ✅ (~700 KB before `wasm-opt`) |
 | Differential suite (payload, merge 56 scenarios, outbox) | ✅ byte-identical |
 | App frontend + host (browser preview: dashboard, documents, storage persistence) | ✅ |
-| `src-tauri`: `cargo build` + store unit test (Linux), app launched (WebKitGTK) showing the dashboard, storage written by Rust | ✅ |
-| Desktop bundle, Android APK | ❌ not built yet (needs the full toolchain or Android SDK/NDK) |
+| Extension routing (`ENGINE=rust` / `ENGINE=shadow` in `run-all.sh`), 0 mismatches | ✅ |
+| `src-tauri`: `cargo build` + unit tests (store, popup), app launched (WebKitGTK), storage written by Rust | ✅ |
+| Android APK (arm64, release, debug-signed for testing) | ✅ built; ❌ not run on a device or emulator |
+| Desktop installers (.deb/.AppImage/.msi/.dmg) | ❌ not built |
+| Sign-in with a real Google account (desktop) | ❌ not tried; only the popup and redirect interception were tested |

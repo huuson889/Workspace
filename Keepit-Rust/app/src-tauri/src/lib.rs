@@ -4,10 +4,12 @@
 //!   `app/scripts/build-frontend.mjs`), hosted by `host/keepit-host.js` (injected first into every page), which provides
 //!   the `browser.*` / `chrome.*` APIs the pages expect.
 //! * `browser.storage.*` persists through [`store`] (a JSON file in the app data dir).
+//! * Sign-in popups (desktop) reproduce the extension identity redirect: [`popup`].
 //! * The heavy shared logic runs natively through [`core_cmds`] → `keepit_core::api`,
 //!   the same façade the extension uses through WebAssembly.
 
 mod core_cmds;
+mod popup;
 mod store;
 
 use tauri::Manager;
@@ -40,6 +42,9 @@ pub fn run() {
             core_cmds::outbox_mark,
             core_cmds::outbox_settle,
             core_cmds::outbox_receive,
+            popup::popup_open,
+            popup::popup_navigate,
+            popup::popup_close,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Keepit");

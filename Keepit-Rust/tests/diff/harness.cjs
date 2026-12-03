@@ -12,7 +12,43 @@ function loadReference() {
   return { P: globalThis.KeepitSyncPayload, M: globalThis.KeepitSyncMerge };
 }
 
+// ENGINE=shadow|rust: the "Rust" side becomes the extension's own routed globals
+// (core-engine.js + js/core/wasm glue/adapter/optimised .wasm), exactly as the background loads them.
+let engine = null;
+function loadRouted(mode) {
+  const fs = require('fs'), vm = require('vm');
+  for (const file of ['js/core/sync-payload.js', 'js/core/sync-merge.js']) delete require.cache[require.resolve(path.join(OCR, file))];
+  const saved = { P: globalThis.KeepitSyncPayload, M: globalThis.KeepitSyncMerge };
+  const listeners = [];
+  globalThis.browser = {
+    runtime: { getURL: p => path.join(OCR, p) },
+    storage: { local: { get: async () => ({ keepitCoreEngine: mode }), set: async () => {} }, onChanged: { addListener: fn => listeners.push(fn) } },
+  };
+  for (const file of ['js/core/wasm/keepit_wasm.js', 'js/core/wasm/keepit-core.js']) vm.runInThisContext(fs.readFileSync(path.join(OCR, file), 'utf8'), { filename: file });
+  vm.runInThisContext('wasm_bindgen.initSync({ module: require("fs").readFileSync(' + JSON.stringify(path.join(OCR, 'js/core/wasm/keepit_wasm_bg.wasm')) + ') })')
+  vm.runInThisContext(fs.readFileSync(path.join(OCR, 'js/core/core-engine.js'), 'utf8'), { filename: 'core-engine.js' });
+  for (const fn of listeners) fn({ keepitCoreEngine: { newValue: mode } }, 'local');
+  engine = globalThis.KeepitCoreEngine;
+  if (!engine.status().loaded) throw new Error('core-engine did not load the WASM');
+  for (const file of ['js/core/sync-payload.js', 'js/core/sync-merge.js']) require(path.join(OCR, file));
+  const routed = { payload: globalThis.KeepitSyncPayload, merge: globalThis.KeepitSyncMerge };
+  globalThis.KeepitSyncPayload = saved.P; globalThis.KeepitSyncMerge = saved.M;
+  process.on('exit', code => {
+    const s = engine.status();
+    const ok = s.mode === mode && s.loaded && s.mismatches === 0 && s.rustErrors === 0 && s.calls > 0;
+    console.log(`${ok ? 'PASS' : 'FAIL'} core-engine[${mode}]: ${s.calls} routed calls, ${s.mismatches} mismatches, ${s.rustErrors} WASM errors`);
+    if (!ok) { console.log(JSON.stringify(s.last)); process.exitCode = 1; }
+  });
+  return routed;
+}
+
 function loadRust() {
+  if (process.env.ENGINE) {
+    globalThis.require = require;
+    const routed = loadRouted(process.env.ENGINE);
+    const direct = require(path.join(ROOT, 'js/keepit-core.js')).install(require(path.join(ROOT, 'wasm-pkg/node/keepit_wasm.js')));
+    return { version: direct.version, payload: routed.payload, merge: routed.merge, outbox: direct.outbox };
+  }
   const bindings = require(path.join(ROOT, 'wasm-pkg/node/keepit_wasm.js'));
   return require(path.join(ROOT, 'js/keepit-core.js')).install(bindings);
 }

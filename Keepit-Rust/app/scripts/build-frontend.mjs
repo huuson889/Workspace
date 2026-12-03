@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const APP = path.resolve(here, '..');
@@ -23,7 +24,9 @@ for (const item of ['manifest.json', 'pages', 'js', 'css', 'assets', 'licenses',
   else if (item === 'vendor') console.warn('! Keepit-OCR/vendor is missing (sparse checkout?). PDF/Office/OCR will not work. Run: python tools/workspace.py hydrate ocr-assets');
 }
 fs.mkdirSync(path.join(DIST, 'host'), { recursive: true });
-fs.copyFileSync(path.join(APP, 'host/keepit-host.js'), path.join(DIST, 'host/keepit-host.js'));
+// Chromium extension ID derived from manifest.key (same ID as the unpacked extension).
+const extensionId = manifest.key ? [...createHash('sha256').update(Buffer.from(manifest.key, 'base64')).digest('hex').slice(0, 32)].map(c => String.fromCharCode(97 + parseInt(c, 16))).join('') : '';
+fs.writeFileSync(path.join(DIST, 'host/keepit-host.js'), fs.readFileSync(path.join(APP, 'host/keepit-host.js'), 'utf8').replaceAll('__KEEPIT_EXTENSION_ID__', extensionId));
 
 const HOST_TAG = '<script src="/host/keepit-host.js"></script>';
 let pages = 0;
@@ -67,4 +70,4 @@ for (const [rel, from, to] of patches) {
   fs.writeFileSync(file, next);
 }
 
-console.log(`Keepit app frontend ${manifest.version}: ${pages} pages, ${scripts.length} background scripts → ${path.relative(process.cwd(), DIST)}`);
+console.log(`Keepit app frontend ${manifest.version} (id ${extensionId || 'none'}): ${pages} pages, ${scripts.length} background scripts → ${path.relative(process.cwd(), DIST)}`);

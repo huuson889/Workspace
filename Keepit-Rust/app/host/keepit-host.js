@@ -29,10 +29,15 @@
     const tauri = () => window.__TAURI_INTERNALS__ || null;
     const invoke = (cmd, args) => tauri().invoke(cmd, args);
     const ORIGIN = location.origin;
-    const ID = 'keepitapp';
+    // The extension's own ID (from manifest.key, injected by build-frontend.mjs): Supabase
+    // already allows its identity redirect, and every sender check compares against it.
+    const ID = /^[a-p]{32}$/.test('__KEEPIT_EXTENSION_ID__') ? '__KEEPIT_EXTENSION_ID__' : 'keepitapp';
     const BG_PATH = '/host/background.html';
     const BG_URL = ORIGIN + '/js/background/background.js'; // sender.url of the "service worker"
     const clone = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
+    // Like the browser, data reaches each context as a copy made IN THAT CONTEXT'S realm, so
+    // `Object.getPrototypeOf(v) === Object.prototype` checks (sync-payload.js) keep working.
+    const cloneIn = (w, v) => { if (v === undefined) return undefined; const text = JSON.stringify(v); try { return w.JSON.parse(text); } catch { return JSON.parse(text); } };
     const log = (...a) => { try { console.debug('[keepit-host]', ...a); } catch { /* ignore */ } };
 
     // ------------------------------------------------------------ manifest (sync, small)
@@ -58,7 +63,7 @@
       return list.filter(r => r.owner !== exceptOwner);
     }
     function emit(name, ...args) {
-      for (const r of listeners(name)) { try { r.fn(...args); } catch (e) { console.error(e); } }
+      for (const r of listeners(name)) { try { r.fn(...args.map(a => cloneIn(r.owner, a))); } catch (e) { console.error(e); } }
     }
 
     // ------------------------------------------------------------ storage
@@ -84,18 +89,19 @@
     function storageArea(area, owner) {
       const changed = (changes) => {
         if (!Object.keys(changes).length) return;
-        emit('storage.onChanged', clone(changes), area);
-        emit('storage.' + area + '.onChanged', clone(changes));
+        emit('storage.onChanged', changes, area);
+        emit('storage.' + area + '.onChanged', changes);
       };
       return {
         async get(keys) {
           await ready;
           const data = mirror[area];
-          if (keys == null) return clone(data);
-          if (typeof keys === 'string') return keys in data ? { [keys]: clone(data[keys]) } : {};
-          if (Array.isArray(keys)) { const out = {}; for (const k of keys) if (k in data) out[k] = clone(data[k]); return out; }
-          if (typeof keys === 'object') { const out = {}; for (const [k, d] of Object.entries(keys)) out[k] = k in data ? clone(data[k]) : clone(d); return out; }
-          return {};
+          let out = {};
+          if (keys == null) out = data;
+          else if (typeof keys === 'string') { if (keys in data) out[keys] = data[keys]; }
+          else if (Array.isArray(keys)) { for (const k of keys) if (k in data) out[k] = data[k]; }
+          else if (typeof keys === 'object') { for (const [k, d] of Object.entries(keys)) out[k] = k in data ? data[k] : d; }
+          return cloneIn(owner, out);
         },
         async set(items) {
           await ready;
@@ -150,7 +156,7 @@
       const sender = senderFor(fromWindow), msg = clone(message);
       return new Promise((resolve) => {
         let settled = false, pending = 0;
-        const answer = v => { if (!settled) { settled = true; resolve(clone(v)); } };
+        const answer = v => { if (!settled) { settled = true; resolve(cloneIn(fromWindow, v)); } };
         const done = () => { if (--pending <= 0 && !settled) { settled = true; resolve(undefined); } };
         const targets = listeners(name, fromWindow);
         if (!targets.length) return resolve(undefined);
@@ -159,7 +165,7 @@
           let async = false, responded = false;
           const sendResponse = v => { if (responded) return; responded = true; answer(v); if (async) done(); };
           let out;
-          try { out = r.fn(clone(msg), sender, sendResponse); } catch (e) { console.error(e); done(); continue; }
+          try { out = r.fn(cloneIn(r.owner, msg), cloneIn(r.owner, sender), sendResponse); } catch (e) { console.error(e); done(); continue; }
           if (out && typeof out.then === 'function') out.then(v => { if (v !== undefined) answer(v); done(); }, e => { console.error(e); done(); });
           else if (out === true) { async = true; if (responded) done(); }
           else done();
@@ -175,9 +181,9 @@
           name, sender: senderFor(peer),
           onMessage: { addListener: f => msgL.push(f), removeListener: f => { const i = msgL.indexOf(f); if (i >= 0) msgL.splice(i, 1); }, hasListener: f => msgL.includes(f) },
           onDisconnect: { addListener: f => discL.push(f), removeListener: f => { const i = discL.indexOf(f); if (i >= 0) discL.splice(i, 1); }, hasListener: f => discL.includes(f) },
-          postMessage: m => queueMicrotask(() => port._peer && port._peer._deliver(clone(m))),
+          postMessage: m => { const text = JSON.stringify(m); queueMicrotask(() => port._peer && port._peer._deliver(text)); },
           disconnect: () => { const p = port._peer; port._peer = null; if (p) { p._peer = null; queueMicrotask(() => p._disc()); } },
-          _deliver: m => { for (const f of [...msgL]) try { f(m, port._peer || port); } catch (e) { console.error(e); } },
+          _deliver: text => { const m = text === undefined ? undefined : owner.JSON.parse(text); for (const f of [...msgL]) try { f(m, port._peer || port); } catch (e) { console.error(e); } },
           _disc: () => { for (const f of [...discL]) try { f(port); } catch (e) { console.error(e); } },
           _owner: owner,
         };
@@ -218,6 +224,48 @@
     }
     const currentTab = () => ({ id: 1, index: 0, windowId: 1, active: true, highlighted: true, url: window.location.href, title: document.title, status: 'complete', incognito: false, pinned: false });
 
+    // ------------------------------------------------------------ sign-in popups (desktop)
+    // windows.create({type:'popup'}) / identity.launchWebAuthFlow open a real app window
+    // (src-tauri/src/popup.rs). Rust blocks navigations to *.chromiumapp.org, the
+    // extension identity redirect, and reports them here as tabs.onUpdated/webNavigation,
+    // exactly what the extension's auth.js listens for. The popup gets no IPC access.
+    const popups = new Map(); // tabId → popup
+    let popupSeq = 0, popupEvents = null;
+    const popupTab = p => ({ id: p.tabId, index: 0, windowId: p.windowId, active: true, highlighted: true, url: p.url, title: 'Keepit', status: 'complete', incognito: false, pinned: false });
+    const popupWindow = p => ({ id: p.windowId, focused: true, type: 'popup', state: 'normal', width: p.width, height: p.height, tabs: [popupTab(p)] });
+    const findPopup = ({ tabId, windowId }) => [...popups.values()].find(p => !p.closed && (p.tabId === tabId || p.windowId === windowId));
+    function listenPopups() {
+      if (popupEvents || !window.__TAURI__?.event) return popupEvents;
+      const byLabel = label => [...popups.values()].find(p => p.label === label);
+      popupEvents = Promise.all([
+        window.__TAURI__.event.listen('keepit-popup-navigation', ({ payload }) => {
+          const p = byLabel(payload.label); if (!p || p.closed) return;
+          p.url = payload.url;
+          if (p.onCallback) { p.onCallback(payload.url); return; }
+          emit('webNavigation.onBeforeNavigate', { tabId: p.tabId, frameId: 0, url: payload.url, timeStamp: Date.now() });
+          emit('tabs.onUpdated', p.tabId, { url: payload.url }, popupTab(p));
+        }),
+        window.__TAURI__.event.listen('keepit-popup-closed', ({ payload }) => {
+          const p = byLabel(payload.label); if (!p || p.closed) return;
+          p.closed = true; popups.delete(p.tabId);
+          if (p.onClosed) p.onClosed();
+          emit('tabs.onRemoved', p.tabId, { windowId: p.windowId, isWindowClosing: true });
+          emit('windows.onRemoved', p.windowId);
+        }),
+      ]);
+      return popupEvents;
+    }
+    async function openPopup(url, { width = 520, height = 680 } = {}) {
+      if (!tauri()) throw new Error('Sign-in windows need the Keepit app.');
+      await listenPopups();
+      const n = ++popupSeq, p = { label: 'popup-' + n, tabId: 1000 + n, windowId: 100 + n, url: url || 'about:blank', width, height, closed: false };
+      popups.set(p.tabId, p);
+      try { await invoke('popup_open', { label: p.label, url: p.url, width, height }); }
+      catch (error) { popups.delete(p.tabId); throw new Error(String(error)); }
+      return p;
+    }
+    function closePopup(p) { if (p && !p.closed) invoke('popup_close', { label: p.label }).catch(() => {}); }
+
     // ------------------------------------------------------------ native core (Rust, async)
     const native = {
       available: () => !!tauri(),
@@ -238,7 +286,7 @@
       const runtime = {
         id: ID,
         getURL: path => ORIGIN + '/' + String(path || '').replace(/^\/+/, ''),
-        getManifest: () => clone(manifest),
+        getManifest: () => cloneIn(owner, manifest),
         getPlatformInfo: async () => ({ os: /android/i.test(navigator.userAgent) ? 'android' : /mac/i.test(navigator.platform) ? 'mac' : /win/i.test(navigator.platform) ? 'win' : 'linux', arch: 'x86-64', nacl_arch: 'x86-64' }),
         sendMessage(...args) {
           const cb = typeof args[args.length - 1] === 'function' ? args.pop() : null;
@@ -275,11 +323,20 @@
       const tabs = {
         TAB_ID_NONE: -1,
         query: async (q = {}) => (q.url && ![].concat(q.url).some(u => window.location.href.startsWith(String(u).replace(/\*.*$/, '')))) ? [] : [currentTab()],
-        get: async id => { if (id === 1) return currentTab(); throw new Error('No tab with id: ' + id); },
+        get: async id => { if (id === 1) return currentTab(); const p = findPopup({ tabId: id }); if (p) return popupTab(p); throw new Error('No tab with id: ' + id); },
         getCurrent: async () => currentTab(),
         create: async (props = {}) => props.url ? openUrl(props.url, owner) : currentTab(),
-        update: async (id, props = {}) => { if (typeof id === 'object') props = id; if (props.url) return openUrl(props.url, owner); return currentTab(); },
-        remove: noop, reload: async () => window.location.reload(),
+        update: async (id, props = {}) => {
+          if (typeof id === 'object') props = id;
+          const p = typeof id === 'number' && findPopup({ tabId: id });
+          if (p) { // a sign-in popup: external pages load in it; extension pages (auth-completing) are not needed there
+            if (props.url && !internal(props.url)) { p.url = props.url; await invoke('popup_navigate', { label: p.label, url: props.url }); }
+            return popupTab(p);
+          }
+          if (props.url) return openUrl(props.url, owner);
+          return currentTab();
+        },
+        remove: async ids => { for (const id of [].concat(ids)) closePopup(findPopup({ tabId: id })); }, reload: async () => window.location.reload(),
         sendMessage: async () => undefined, // no content scripts inside the app
         getZoom: async () => 1, setZoom: noop,
         onUpdated: ev('tabs.onUpdated'), onRemoved: ev('tabs.onRemoved'), onActivated: ev('tabs.onActivated'), onCreated: ev('tabs.onCreated'),
@@ -287,9 +344,16 @@
       const win = { id: 1, focused: true, type: 'normal', state: 'normal', top: 0, left: 0, width: innerWidth, height: innerHeight, tabs: [currentTab()] };
       const windows = {
         WINDOW_ID_CURRENT: -2, WINDOW_ID_NONE: -1,
-        getCurrent: async () => ({ ...win }), getLastFocused: async () => ({ ...win }), get: async () => ({ ...win }), getAll: async () => [{ ...win }],
-        create: async (props = {}) => { if (props.url) openUrl([].concat(props.url)[0], owner); return { ...win }; },
-        update: async () => ({ ...win }), remove: noop,
+        getCurrent: async () => ({ ...win }), getLastFocused: async () => ({ ...win }), getAll: async () => [{ ...win }],
+        get: async id => { if (id === 1 || id === -2 || id == null) return { ...win }; const p = findPopup({ windowId: id }); if (p) return popupWindow(p); throw new Error('No window with id: ' + id); },
+        create: async (props = {}) => {
+          const url = [].concat(props.url || 'about:blank')[0];
+          if (props.type === 'popup' && tauri() && !internal(url)) return popupWindow(await openPopup(url, props));
+          if (props.url) openUrl(url, owner);
+          return { ...win };
+        },
+        update: async id => { const p = findPopup({ windowId: id }); return p ? popupWindow(p) : { ...win }; },
+        remove: async id => closePopup(findPopup({ windowId: id })),
         onFocusChanged: ev('windows.onFocusChanged'), onRemoved: ev('windows.onRemoved'),
       };
       const alarmsApi = {
@@ -313,9 +377,15 @@
         declarativeNetRequest: { updateDynamicRules: noop, updateSessionRules: noop, getDynamicRules: async () => [], getSessionRules: async () => [] },
         offscreen: { createDocument: async ({ url } = {}) => { if (document.getElementById('keepit-offscreen')) return; const f = document.createElement('iframe'); f.id = 'keepit-offscreen'; f.hidden = true; f.src = runtime.getURL(url); document.documentElement.appendChild(f); }, closeDocument: async () => document.getElementById('keepit-offscreen')?.remove(), hasDocument: async () => !!document.getElementById('keepit-offscreen') },
         identity: {
-          getRedirectURL: (path = '') => ORIGIN + '/auth/' + path,
-          launchWebAuthFlow: async () => { throw new Error('Google sign-in is not available in the Keepit app yet.'); },
-          getAuthToken: async () => { throw new Error('Google sign-in is not available in the Keepit app yet.'); },
+          getRedirectURL: (path = '') => `https://${ID}.chromiumapp.org/` + String(path).replace(/^\/+/, ''),
+          launchWebAuthFlow: async ({ url } = {}) => {
+            const p = await openPopup(url);
+            return new Promise((resolve, reject) => {
+              p.onCallback = callback => { p.onClosed = null; closePopup(p); resolve(callback); };
+              p.onClosed = () => reject(new Error('The user did not approve access.'));
+            });
+          },
+          getAuthToken: async () => { throw new Error('identity.getAuthToken is not available in the Keepit app; use launchWebAuthFlow.'); },
           removeCachedAuthToken: noop, clearAllCachedAuthTokens: noop,
         },
         webNavigation: { onBeforeNavigate: ev('webNavigation.onBeforeNavigate'), onCommitted: ev('webNavigation.onCommitted'), onCompleted: ev('webNavigation.onCompleted'), onErrorOccurred: ev('webNavigation.onErrorOccurred'), getFrame: async () => null, getAllFrames: async () => [] },
@@ -338,7 +408,10 @@
         let url;
         try { url = new URL(typeof input === 'string' ? input : input.url, w.location.href); } catch { return original(input, init); }
         if (!http || url.origin === ORIGIN || !/^https?:$/.test(url.protocol)) return original(input, init);
-        return http.fetch(input, init);
+        // Rebuild the Response in the caller's realm (background iframe), like a native fetch,
+        // so `await res.json()` yields objects that pass Object.prototype checks.
+        return http.fetch(input, init).then(async res => w === window ? res
+          : new w.Response([101, 204, 205, 304].includes(res.status) ? null : await res.arrayBuffer(), { status: res.status, statusText: res.statusText, headers: [...res.headers] }));
       };
     }
 
