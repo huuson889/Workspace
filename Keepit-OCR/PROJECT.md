@@ -1,9 +1,9 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.752**: Ghi chú (Dashboard) bỏ nút “Xuất toàn bộ” + menu và badge “DỮ LIỆU KEEPIT” khỏi topbar theo yêu cầu user; topbar chỉ còn crumb/thông báo/giao diện/gói/avatar như các view khác.
-- Xóa HTML nguồn, slot portal, JS tham chiếu (label/menu/listener) và CSS liên quan. Giữ nguyên “Xuất trang” (`exportPageBtn`) và xuất ở menu hồ sơ (`exportAllBtn`).
-- Trước đó 3.5.751: comparator chung cho “Mở gần đây” trong Documents (không đổi ở 752).
+- **3.5.753**: xóa `pages/highlights-notes.html` (bản HTML độc lập cũ của Ghi chú); không manifest/JS/HTML/test nào tham chiếu. Ghi chú vẫn chạy nhúng trong `pages/dashboard.html` + `js/dashboard/highlights-notes.js`.
+- 3.5.752: topbar Ghi chú bỏ nút “Xuất toàn bộ” + menu và badge “DỮ LIỆU KEEPIT”; giữ “Xuất trang” và xuất ở menu hồ sơ.
+- Trước đó 3.5.751: comparator chung cho “Mở gần đây” trong Documents.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
 ### Account / quyền / quota
@@ -186,7 +186,6 @@ Keepit - Test/
 │   ├── ai-panel.html               # AI panel chung (Chromium side panel + Firefox sidebar): toolbar + provider iframe + lớp phủ đăng nhập
 │   ├── auth-completing.html       # Trạng thái hoàn tất Google cục bộ, không nhận callback/credential
 │   ├── dashboard.html             # Giao diện Dashboard (Overview/Dictation/Highlights & Notes, sidebar và ô tìm Settings)
-│   ├── highlights-notes.html      # Bản HTML độc lập của giao diện Highlights & Notes
 │   ├── dictation-stats-popup.html # Popup thống kê Dictation trong iframe cục bộ
 │   └── popup.html                 # Popup toolbar
 ├── js/
@@ -321,6 +320,12 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 `watchDashboardDocumentDropUi` trong dashboard.js chỉ observe trạng thái gốc, clone nội dung sang bản sao trình bày inert/pointer-events:none và đo header/sidebar/viewport. Không adopt/move/drop target gốc và không nhận drag/drop/FileList. documents.js cùng toàn bộ renderer/store/HTML/i18n giữ nguyên byte630. CSS chỉ ẩn paint gốc khi có mirror, giữ node/event path; trong fullscreen hiển thị gốc. Không đưa pipeline xử lý tệp631 vào bản632. Baseline/audit chi tiết ngoài app: `/home/user/qa-keepit-632/baseline630.json`.
 
 ## 5. Nhật ký
+
+**2026-12-03 | v3.5.753 | Arena sửa:**
+
+- Tóm tắt: theo user, xóa trang không dùng `pages/highlights-notes.html` (còn bản sao nút “Xuất toàn bộ”/badge cũ). Grep toàn repo: không manifest, `web_accessible_resources`, JS/MJS, HTML hay script nào mở trang này; chỉ còn nhắc trong changelog lịch sử. Bỏ dòng cây thư mục ở §4.
+- File: `pages/highlights-notes.html` (xóa), `manifest.json`, `PROJECT.md`, `docs/changelog/v3.5.md`.
+- Kiểm tra: grep không còn tham chiếu runtime; log server HTTP harness khi QA752 (Tổng quan → Ghi chú, 1280/390 sáng/tối) không có request nào tới trang này. Chưa kiểm lại extension unpacked thật sau khi xóa.
 
 **2026-12-03 | v3.5.752 | Arena sửa:**
 
@@ -501,9 +506,3 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 - Tóm tắt: user ảnh46 báo popup lỗi bị toolbar che/khác Login và xử lý file. Root #errWrap là modalWrap local trong iframe thư viện cao theo nội dung. Chuyển chính node thành native .profile-auth-dialog.document-error-dialog, adopt vào Dashboard host đúng identity như progress/Login; standalone local. Generalize lifecycle progress/error với home/context maps, close/show/overflow priorities/focus/sheet cleanup. Password vẫn local, suspend/resume đúng ưu tiên; giữ retained error selectors khi adopt. Escape/pagehide/dismiss dừng permission watcher và invalidate async result cũ. Locale/theme cập nhật node adopted và CTA PDF theo mode.
 - File: js/dashboard/documents.js, pages/documents.html, css/dashboard/settings.css (host error material/actions/PDF guidance, singlecolumn), css/dashboard/documents.css (bỏ error CSS local cũ), manifest724; README/INDEX/documents/PROJECT/history. Reuse Login glass/card/desktopcenter+phone portrait-landscape sheets; không breakpoint mới/iframezindex. Không đổi file import/renderer/store/schema/data, Auth/Drive/grants/backend/714 defaults/723logout/722accountfirst. Archive694 nguyên văn, giữ30mục.
 - Kiểm tra:740PASS/0FAIL/errors[] =401error +290opening +49restore, browserHTTP production nested Dashboard/real importer/IDB với synthetic runtime. Error1512×900/390×844/844×390 sáng-tối/cuộn so Login bounds/material/toplayer, focus/overflow/wheel/returnnode; locale/theme/resize, standalone PDF permission polling/actions và stale dismiss cleanup. Opening picker/drop/API/batch/password/cancel/error và restore hồi quy. Fixture localhost cũ có unknown type,127 origin clean dùng real image; rerun seed bị duplicate ID, sửa chỉ QA để reuse seed. Landscape assertion ban đầu nhầm centered thay vì shared bottomsheet, sửa theo media Login; không sửa Login. Bổ sung body singlecolumn để không kế thừa 3cột Auth landscape. Native unpacked1512/390 light-dark+4×/PDF-Office/thiết bị thật chưa kiểm, HTTP không thay nghiệm thuảnh. Syntax/ZIP CRC/fullbytes/manifest kiểm khi đóng gói; các kiểm723 là lịch sử không cộng lại.
-
-**2026-11-26 | v3.5.723 | Arena sửa:**
-
-- Tóm tắt: user ảnh45 yêu cầu bấm Đăng xuất đóng menu Cài đặt & Tài khoản, không tự hiện menu khách. Root Dashboard chỉ closeMenus sau await SIGN_OUT nhưng Background write(null)/notify guest trước remote logout; menu còn mở khi mạng chờ. Thêm đúng closeMenus ngay sau delete guard/trước cancel defaults+message await; giữ close cuối success. Sidebar/header/Settings dùng cùng helper, Home đã close trước await nên không sửa. Không thay identity-first/photo722 user đã xác nhận, Auth/Drive/grants/Auto/backend hay CSS/markup/labels.
-- File: js/dashboard/dashboard.js (1lệnh thêm), manifest723; README/INDEX/modules/dashboard/google-auth-test/PROJECT/history. Chuyển nguyên văn693 sang archive giữ30mục. Không secrets/SQL/deploy/quyền/key/Git/push/reset/reinstall/fixture người dùng.
-- Kiểm tra:1003PASS0FAIL/errors[] =691logout (1512×900/390×844/844×390×app light-dark×2triggers×success/localrevokefalse/error/throw, heldSIGN_OUT+AUTH_CHANGED guest trước response, immediatehidden/2ariafalse/noLogin/manualreopen/Escape, Settings và Home) +97AuthUI account-first/photo/Driveerror/About export +149loginDefaults +66accountEntry. Baseline722 cùng harness trước sửa133PASS/36expectedFAIL/errors[]:12states guest menu vẫn displayblock khi response held; sau sửa hidden. Harness staleiframe storage subscriptions gâymatchesnull lần đầu, đã sửa dispose subscriptions trong QA rồi baseline rerun errors[]; không vá source ngoài phạm vi. HTTP production UI/synthetic runtime/Auth/Google/Drive, không native unpacked/ảnh1512/390+4×/thiết bị/Google thật. Pointer thật browserHTTP trusted=true, immediateHidden=true, guest=true/responseheld=true mà hidden=true/ariafalse/errors[]; syntax/ZIP CRC/manifest/fullbytes kiểm riêng khi đóng gói; QA722680 là lịch sử, không gọi mới chạy723.
