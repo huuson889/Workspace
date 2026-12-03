@@ -329,7 +329,7 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 
 - Tóm tắt: theo user chọn «Log + CI + benchmark», không đổi UI/nhãn: core-engine ghi thời gian JS/Rust mỗi hàm ở shadow; lệch/lỗi WASM ghi vào logger sẵn có (mã `core.engine`, chỉ tên hàm/số đếm/mã lỗi) và Xuất log kèm `coreEngine`. Thêm CI GitHub Actions, benchmark và script replay backup thật (ngoài thư mục nguồn).
 - File: `js/core/core-engine.js`, `js/core/error-logger.js` (whitelist `core.engine` + lọc báo cáo), `manifest.json`, `PROJECT.md`, `docs/changelog/v3.5.md` (lưu trữ723); ngoài nguồn: `.github/workflows/keepit-rust.yml`, `Keepit-Rust/tests/{diff/diagnostics.cjs,diff/run-all.sh,bench/bench.cjs,replay/replay-backup.cjs}`, `Keepit-Rust/README.md`.
-- Kiểm tra: diagnostics 10/10 PASS (timing, log lần 1/10, Xuất log có coreEngine, chuỗi user/khóa lạ bị loại); run-all diff PASS 0 lệch; cargo test keepit-core 8/8; replay backup giả lập 300 mục 2701 lời gọi 0 lệch; bench Node20 (JS ms/Rust ms): canonical 200 note 0,49/1,84, tài liệu 300KB 3,24/11,04, hash 200 note 4,52/2,75, project 200 0,31/2,93, validate 200 4,43/5,55, merge 32 head 0,03/0,73. CI chưa chạy trên GitHub tại thời điểm ghi; chưa có backup thật.
+- Kiểm tra: diagnostics 10/10 PASS (timing, log lần 1/10, Xuất log có coreEngine, chuỗi user/khóa lạ bị loại); run-all diff PASS 0 lệch; cargo test keepit-core 8/8; replay backup giả lập 300 mục 2701 lời gọi 0 lệch; bench Node20 (JS ms/Rust ms): canonical 200 note 0,49/1,84, tài liệu 300KB 3,24/11,04, hash 200 note 4,52/2,75, project 200 0,31/2,93, validate 200 4,43/5,55, merge 32 head 0,03/0,73. CI GitHub Actions run 47015030875 xanh toàn bộ bước (unit, build WASM, diff, diagnostics, bench); chưa có backup thật.
 
 **2026-12-03 | v3.5.750.1 | Arena sửa:**
 

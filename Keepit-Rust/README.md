@@ -173,7 +173,7 @@ On a 2 GB machine, `CARGO_BUILD_JOBS=1 CARGO_PROFILE_RELEASE_LTO=false` and `org
 | App frontend + host (browser preview: dashboard, documents, storage persistence) | ✅ |
 | Extension routing (`ENGINE=rust` / `ENGINE=shadow` in `run-all.sh`), 0 mismatches | ✅ |
 | Diagnostics (timings, `core.engine` log, sanitised `coreEngine` export) | ✅ |
-| CI workflow | ⏳ added; first GitHub run pending |
+| CI workflow (GitHub Actions) | ✅ first run green (run 47015030875) |
 | Replay of a real user backup | ⏳ script ready (synthetic 300 items: 0 mismatches); waiting for a real backup |
 | `src-tauri`: `cargo build` + unit tests (store, popup), app launched (WebKitGTK), storage written by Rust | ✅ |
 | Android APK (arm64, release, debug-signed for testing) | ✅ built; ❌ not run on a device or emulator |
