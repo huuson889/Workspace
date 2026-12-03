@@ -709,7 +709,7 @@ function refreshSignedInProfile() {
   void promise.finally(() => { if (signedInProfileFlight?.promise === promise) signedInProfileFlight = null; }).catch(() => {});
   return promise;
 }
-function openAccountEntry() {
+function openAccountEntry(signInToContinue = false) {
   if (accountEntryFlight) return accountEntryFlight;
   if (googleAuthBusy) return Promise.resolve();
   const promise = (async () => {
@@ -725,6 +725,8 @@ function openAccountEntry() {
       // An account shortcut is not an instruction to open Settings underneath Login.
       if ($("dashboardSettingsDialog").open) $("dashboardSettingsDialog").close();
       openProfileAuth();
+      // A guest allowance ran out: say why Login opened (inside the popup; a page toast sits under the modal).
+      if (signInToContinue) showProfileAuthError(t("usageGuestLimit"));
     }
   })();
   accountEntryFlight = promise;
@@ -4556,7 +4558,7 @@ LHN_MESSAGING.onMessage.addListener((message,sender) => {
     if (shortcut) shortcut.click(); else openDashboardSettings(DASHBOARD_SETTINGS_TAB_NAMES.has(message.settingsTab) ? message.settingsTab : "account", false, message.settingsShortcut !== false && DASHBOARD_SETTINGS_TAB_NAMES.has(message.settingsTab));
     return;
   }
-  if (message?.type === "OPEN_DASHBOARD_ACCOUNT") return openAccountEntry();
+  if (message?.type === "OPEN_DASHBOARD_ACCOUNT") return openAccountEntry(message.signInToContinue === true);
   if (message?.type === "OPEN_DASHBOARD_BILINGUAL_SETTINGS") { openDashboardSettings("bilingualReader"); return; }
   if (message?.type !== "ANNOTATIONS_CHANGED") return;
   if (message.change?.origin === DASHBOARD_INSTANCE_ID) return;
@@ -4607,7 +4609,7 @@ load().then(async () => {
   const captureSettingsWhenIdle = () => { if (!settingsDefaultsCaptured && !$("dashboardSettingsDialog").open) captureSettingsDefaults(); };
   if (window.requestIdleCallback) window.requestIdleCallback(captureSettingsWhenIdle, { timeout:4000 }); else window.setTimeout(captureSettingsWhenIdle, 1500);
   if (new URLSearchParams(location.search).get("openFavorites") === "1") openFavoriteVideos(0, false);
-  if (new URLSearchParams(location.search).get("openAccount") === "1") await openAccountEntry();
+  if (new URLSearchParams(location.search).get("openAccount") === "1") await openAccountEntry(new URLSearchParams(location.search).get("signInToContinue") === "1");
   else if (new URLSearchParams(location.search).get("openSettings") === "1") { const params = new URLSearchParams(location.search); openDashboardSettings(params.get("openSettingsTab") || "account", params.get("singlePage") === "1", DASHBOARD_SETTINGS_TAB_NAMES.has(params.get("openSettingsTab"))); }
 });
 

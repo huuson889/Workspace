@@ -699,7 +699,7 @@
     const options = translationOptionsFrom(data);
     if (sourceLanguage) options.sourceLanguage = sourceLanguage;
     const translation = await noteTranslator.translate(text, options);
-    return { translation, targetLanguage:options.targetLanguage };
+    return { translation, targetLanguage:options.targetLanguage, error:translation ? "" : noteTranslator.lastError?.() || "" };
   }
   // Settings → Notes / Translate / Ask AI: a tool that is off has no toolbar button; all 3 off = no Keepit icon (translateIconEnabled itself is kept)
   const enabledToolbarActions = (cfg = settings) => [cfg.notesEnabled !== false && "highlight", cfg.translateEnabled !== false && "translate", cfg.askAIEnabled !== false && "ai"].filter(Boolean);
@@ -781,7 +781,7 @@
     for (const [property, value] of Object.entries({ position:"fixed", display:"flex", visibility:"visible", opacity:"1", transform:"none", pointerEvents:"auto", padding:"var(--lhn-popup-padding)", boxShadow:"var(--lhn-popup-shadow)" })) popup.style.setProperty(property.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`), value, "important");
     positionPopupAtAnchor(popup, range);
     requestAnimationFrame(() => popup.isConnected && popup.classList.add("lhn-visible"));
-    return { popup, text, speak, setResult(value) { text.textContent = value || t("translationUnavailable"); text.removeAttribute("aria-label"); positionPopupAtAnchor(popup, range); } };
+    return { popup, text, speak, setResult(value, _language, error = "") { const reason = /^(usage|auth)[A-Z]/.test(error) && t(error) !== error ? t(error) : ""; text.textContent = value || reason || t("translationUnavailable"); text.removeAttribute("aria-label"); positionPopupAtAnchor(popup, range); } };
   }
   async function translateSelectedRange(range, { keepIcon = false, forcePopup = false, forceSpeak = false, textOverride = null, sourceLanguage = null, speakOnOpen = null, allowDictionary = false } = {}) {
     if (isVideoInterfaceRange(range) && !isPrimaryVideoTranscriptRange(range) && !isDictationTextRange(range)) return;
@@ -813,7 +813,7 @@
     try {
       const result = await translateUsingExistingCache(selectedText, sourceLanguage);
       if (requestId !== translationRequestId || !ui || translationPopup !== ui.popup) return;
-      ui.setResult(result.translation, result.targetLanguage);
+      ui.setResult(result.translation, result.targetLanguage, result.error);
     } catch (error) { console.warn("Could not translate selected text", error); if (requestId === translationRequestId && ui && translationPopup === ui.popup) ui.setResult(null); }
   }
   function makeButton(label, cls, fn) {

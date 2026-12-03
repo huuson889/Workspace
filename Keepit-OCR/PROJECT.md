@@ -1,13 +1,15 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.757**: Cài đặt mở ngay (chụp mặc định cho Reset khi rảnh sau khi tải / sau khi sheet hiện); APK: đổi sáng/tối cập nhật thanh Keepit ngay, đổi gói ở Admin hiện khi quay lại app (visibilitychange + sender background đúng như extension).
+- **3.5.758**: Khách (chưa đăng nhập) dùng 1/2 quota gói Free cho mọi tính năng (extension + APK), hết thì mở Login + «Đăng nhập để dùng tiếp»; đã đăng nhập mà proxy dịch/TTS lỗi thì tự dịch trực tiếp; APK hiện thanh Keepit trên YouTube (Trusted Types). Cần chạy SQL `Keepit-Admin/migrations/006_guest_quotas.sql`.
+- 3.5.757: Cài đặt mở ngay (chụp mặc định cho Reset khi rảnh sau khi tải / sau khi sheet hiện); APK: đổi sáng/tối cập nhật thanh Keepit ngay, đổi gói ở Admin hiện khi quay lại app (visibilitychange + sender background đúng như extension).
 - 3.5.756: APK Keepit mới (`Keepit-Apk/`, `com.keepit.app`) chạy đúng code extension; code chung chỉ thêm nhận diện origin của app.
 - 3.5.755: sheet Cài đặt kéo xuống để đóng. 3.5.754: sửa avatar. 3.5.753: xóa `pages/highlights-notes.html`.
 - Bài học: xóa hàm phải grep cả tên hàm; QA bấm thử các nút cạnh vùng sửa.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
 ### Account / quyền / quota
+- 758: user chạy `Keepit-Admin/migrations/006_guest_quotas.sql` (chưa chạy thì khách bị chặn ngay, mở Login). Nghiệm thu APK thật: dịch khi đã login, khách hết quota, thanh/selection YouTube.
 - User đã deploy/activate004 (ảnh105/106), cài005 thành công policy_active=true (ảnh146) và xác nhận Admin đổi gói hoạt động lại. Không rerun005/004/ACTIVATE/install/bootstrap. Còn cần xác nhận keepit-usage Edge mới đã deploy; agentchưa hostedwrite. Kiểm unpacked đổigói/expiry: badge cùngcontrols, forbiddensettingsOFF thật, upgradekhôngrestoreON.
 - Hosted Google/TTS/JWT/Free-Pro-Ultra/giftfinite/offline/logout/2profiles gầnquota và syncđangchạy chưa kiểm; HTTP/mock không chứng minh provider/chi phí/native. AI scoring cần endpoint/model/credential thật, hiện chưa có.
 ### Auth / Drive
@@ -322,6 +324,12 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 
 ## 5. Nhật ký
 
+**2026-12-03 | v3.5.758 | Arena sửa:**
+
+- Tóm tắt: khách chưa đăng nhập dùng 1/2 quota Free (policy trả `guest_quotas`, đếm trên máy theo ngày/tháng UTC); hết quota → mở popup Login kèm dòng «Đăng nhập để dùng tiếp». Đã đăng nhập: proxy `keepit-usage` lỗi (provider/mạng/phiên) thì dịch/TTS chạy đường trực tiếp, chỉ chặn khi hết quota thật. APK: policy Trusted Types mặc định cho trang web để thanh Keepit/selection hiện trên YouTube. Popup chọn chữ hiện lý do lỗi.
+- File: js/background/entitlements.js, background.js, js/dashboard/dashboard.js, js/core/languages.js, js/translate/study-translation.js, js/content/content.js, Keepit-Apk/.../apk/bridge.js, Keepit-Admin/migrations/006_guest_quotas.sql, manifest.
+- Kiểm tra: harness APK: khách dịch 2 câu OK, đếm 52 ký tự; vượt hạn → usageGuestLimit, mở Login có dòng nhắc; trang TT không còn lỗi TrustedHTML; node test online(): provider/unavailable/signIn → null (đi trực tiếp), quotaDaily → chặn. Chưa kiểm: login thật trên APK, YouTube thật, SQL trên Supabase.
+
 **2026-12-03 | v3.5.757 | Arena sửa:**
 - Tóm tắt: `openDashboardSettings` không còn render 2 lần trước `showModal` — mặc định cho Reset được chụp khi rảnh sau `load()` (hoặc ngay sau khi sheet hiện nếu chưa chụp). APK: `bridge.js` đọc đúng `storage.onChanged` (native gửi mảng args) nên đổi theme cập nhật thanh Keepit ngay; `MainActivity` gọi `WebView.onPause/onResume` để trang nhận `visibilitychange`; `Hub.kt` gửi `sender.url` của background = `js/background/background.js` như service worker, nên `KEEPIT_PLAN_CHANGED` không bị bỏ qua.
 - File: `js/dashboard/dashboard.js`, `manifest.json`; APK: `Keepit-Apk/app/src/main/assets/apk/bridge.js`, `MainActivity.kt`, `Hub.kt`.
@@ -499,9 +507,3 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 - Tóm tắt: ảnh107 AdmingrantPro badge tựnhận nhưng Auto vẫndisabled theoFreecũ. Rootcause badge poll/visibility/manual cậpnhật riêng, DriveUI chỉ refresh khi mở/renderSettings; nối cùngsnapshot serverAccount đối chiếuprofile + policyreadiness vào facade.updateDrivePolicy/controller.updatePolicy, unknown/error khóa, policyRevision chặn phản hồiDrivecũ ghiđè upgrade/downgrade. Không suy quyền từ textbadge, không bậtOFF/changeconfiguration, busy vẫn khóa; giữProturnofforiginalsONcũ. Poll30s/visibilitycũ, không thêmrealtime/websocket/SQL.
 - File: js/dashboard/dashboard.js, settings-ui.js, drive-sync.js; manifest729, PROJECT(snapshot/open/architecture/history), docs/modules/dashboard.md vàdocs/changelog/v3.5.md. Không Background/backend/provider/SQL/Drive dữliệu/CSS/layout/key/permissions/Adminweb/Gitpush/reset/reinstall.
 - Kiểm tra:268PASS0FAIL/errors[] =46ChromiumHTTPproductionDashboard/Documents/AuthrealIDB/mockserver-Tesseract (30hồiquy728 +16case mới:12livebadgePro-Ultra-Free×1512/390appLightDark đangởSync, giữOFF; cùngsnapshotcache/policytiming; staleFreekhôngđèUltra, staleUltrakhôngmởlạiFree; wrongaccountkhônggrant) +111Authdesktop +111Authmobile. Harness sửa waitđúngbadge/rights khi môphỏngAdminchứ không đợi nútSyncvốnđãenabled, chờ iframeDocuments load mới trước lấyAPI tránh giữcontextcũ gây importhang; không sửaimportproduction. 117JS/MJSsyntax vàZIPCRC/fullbytes/manifest kiểm khi đónggói. Native7291512/390sángtối+4×/actualAdmingrant-Pro-Auto/expiry/revoke chưa kiểm; ảnh107củauserlàbug728, không dùng làm bằngchứng729. Không cầnSQL/deployEdge lại.
-
-**2026-11-26 | v3.5.728 | Arena sửa:**
-
-- Tóm tắt: user ảnh105–106 xác nhận policyactive/Freepause và yêu cầu disable cả các tùy chọn phía dưới. Sửa Free Auto/originals luôn disabled kể cả đãON, làm mờ bằng settings-preference-row.is-disabled sẵn có, chặn handlerchange của inputdisabled và render lại trạng thái đã lưu. Không đổi preference/data/transport/SQL/provider. Pro vẫn được tắt originalsON cũ để tránh kẹt data-only; Ultra không thay. QueryRun đã persistDB, Save chỉ lưu textquery, không cần lưu/chạy lại để backend tiếp tục hoạt động.
-- File: js/dashboard/drive-sync.js, manifest728, PROJECT.md/docsmodulesDashboard và policyguide; không deploy backend/SQL, không đổiAdmin/key/quyền/ID/CSS/layout hay Gitpush/reset/reinstall. User tự cài004/deployFunction/activation, cóảnhactive:true vàFreepause; chưa kiểm actualhostedprovider.
-- Kiểm tra:30PASS0FAIL/errors[] bằng ChromiumHTTP Dashboard/Documents/AuthrealIDB với server/Tesseractgiả, gồm22casehồiquy727 và8case mới FreeONdisabled+dimmed, click/change khôngđổi setting/send,1512/390light-darkappbutton nooverflow+muted, Procho tắtoriginalsONcũ. Native7281512/390sángtối+4× chưa kiểm; ảnhuserlà727 xác nhận Freepause, không thay native728. Syntax117JS/MJS/ZIPCRC/fullbytes/manifest chỉ đổi version kiểm khi đónggói. Không cần SQL mới/deployfunction lại.

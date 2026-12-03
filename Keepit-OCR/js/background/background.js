@@ -4,7 +4,7 @@ if (typeof importScripts === "function") {
 const CONFIG = globalThis.LHN_CONFIG;
 const USAGE_LIMITS = globalThis.LHN_USAGE_LIMITS.create({ browser });
 globalThis.KeepitAccount=USAGE_LIMITS;
-const ENTITLEMENTS=globalThis.KeepitEntitlements=globalThis.LHN_ENTITLEMENTS.create({browser});
+const ENTITLEMENTS=globalThis.KeepitEntitlements=globalThis.LHN_ENTITLEMENTS.create({browser,signIn:()=>promptSignIn()});
 const KEEPIT_ACTION = browser.action || browser.browserAction;
 function isPdfTabUrl(value, depth = 0) {
   try {
@@ -236,10 +236,17 @@ async function fetchTtsAudio(message) {
   finally { if (ttsAudioRequests.get(key) === request) ttsAudioRequests.delete(key); }
 }
 // v3.5.281: favorites = Keepit bar "Yêu thích" (YouTube) → Highlights & Notes, quick filter "Yêu thích" (hearted videos)
-async function openDashboard(openSettings = false, openAccount = false, settingsTab = "account", favorites = false, settingsShortcut = false) {
+// Guest allowance used up: open the Login popup (once per burst of requests) with "Sign in to continue".
+let signInPromptAt = 0;
+function promptSignIn() {
+  if (Date.now() - signInPromptAt < 15000) return;
+  signInPromptAt = Date.now();
+  void openDashboard(true, true, "account", false, false, true).catch(() => {});
+}
+async function openDashboard(openSettings = false, openAccount = false, settingsTab = "account", favorites = false, settingsShortcut = false, signInToContinue = false) {
   const dashboardUrl = browser.runtime.getURL("pages/dashboard.html");
   const favoritesUrl = `${dashboardUrl}?openFavorites=1`;
-  const settingsUrl = openAccount ? `${dashboardUrl}?openAccount=1` : `${dashboardUrl}?openSettings=1${settingsTab !== "account" || settingsShortcut ? `&openSettingsTab=${encodeURIComponent(settingsTab)}` : ""}`;
+  const settingsUrl = openAccount ? `${dashboardUrl}?openAccount=1${signInToContinue ? "&signInToContinue=1" : ""}` : `${dashboardUrl}?openSettings=1${settingsTab !== "account" || settingsShortcut ? `&openSettingsTab=${encodeURIComponent(settingsTab)}` : ""}`;
   const [tabs, activeTabs] = await Promise.all([
     browser.tabs.query({}),
     browser.tabs.query({ active: true, currentWindow: true })
@@ -254,7 +261,7 @@ async function openDashboard(openSettings = false, openAccount = false, settings
     await browser.windows.update(existing.windowId, { focused: true });
   }
   if (openSettings) {
-    try { await browser.tabs.sendMessage(existing.id, { type: settingsTab === "bilingualReader" ? "OPEN_DASHBOARD_BILINGUAL_SETTINGS" : openAccount ? "OPEN_DASHBOARD_ACCOUNT" : "OPEN_DASHBOARD_SETTINGS", settingsTab, settingsShortcut }); }
+    try { await browser.tabs.sendMessage(existing.id, { type: settingsTab === "bilingualReader" ? "OPEN_DASHBOARD_BILINGUAL_SETTINGS" : openAccount ? "OPEN_DASHBOARD_ACCOUNT" : "OPEN_DASHBOARD_SETTINGS", settingsTab, settingsShortcut, signInToContinue }); }
     catch { return browser.tabs.update(existing.id, { url: settingsUrl, active: true }); }
   }
   if (favorites) {

@@ -52,7 +52,7 @@
     const memoryCache = new Map();
     const inFlight = new Map();
     const failedUntil = new Map();
-    let activeJob = null, pendingJob = null, lastRequestAt = 0, cooldownUntil = 0;
+    let activeJob = null, pendingJob = null, lastRequestAt = 0, cooldownUntil = 0, lastError = "";
 
     async function requestTranslation(source, sourceLanguage, targetLanguage) {
       const remote=await LHN_MESSAGING.sendMessage({type:'KEEPIT_ONLINE_TRANSLATE',text:source,targetLang:targetLanguage});
@@ -118,11 +118,13 @@
           if (Date.now() < cooldownUntil) return;
           lastRequestAt = Date.now();
           result = await requestTranslation(job.source, job.sourceLanguage, job.targetLanguage);
+          lastError = "";
           memoryCache.set(job.key, result);
           try { await browser.storage.local.set({ [job.key]: { source: job.source, translation: result, sourceLanguage: job.sourceLanguage, target: job.targetLanguage, savedAt: Date.now() } }); }
           catch (error) { console.warn("Could not persist sentence translation", error); }
         } catch (error) {
           failedUntil.set(job.key, Date.now() + FAILURE_RETRY_MS);
+          lastError = String(error?.message || "");
           console.warn("Could not translate flashcard sentence note", error);
         } finally {
           job.resolve(result);
@@ -166,7 +168,8 @@
 
     function translate(source, options) { return enqueue(source, options, false); }
     function prefetch(source, options) { return enqueue(source, options, true); }
-    return Object.freeze({ translate, prefetch });
+    // Why the last translation failed (e.g. usageGuestLimit), so the popup can say it.
+    return Object.freeze({ translate, prefetch, lastError:() => lastError });
   }
 
   globalThis.LHN_STUDY_TRANSLATION = Object.freeze({ create });

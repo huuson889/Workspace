@@ -12,6 +12,15 @@
   const BASE = CFG.base, ORIGIN = BASE.slice(0, -1), ID = CFG.id, BG = !!CFG.bg;
   const EXT = location.origin === ORIGIN;
   const TOP = window.top === window;
+  // Sites with Trusted Types (YouTube: require-trusted-types-for 'script') block innerHTML for page scripts.
+  // In the browser the extension's content scripts run in their own world and are not affected; here they share the page,
+  // so give them the same freedom with a pass-through default policy, created before any page script runs.
+  if (!EXT && !BG) {
+    try {
+      const tt = globalThis.trustedTypes;
+      if (tt && typeof tt.createPolicy === "function" && !tt.defaultPolicy) tt.createPolicy("default", { createHTML: s => s, createScript: s => s, createScriptURL: s => s });
+    } catch {}
+  }
   const FT = Math.random().toString(36).slice(2) + Date.now().toString(36);
   const pend = new Map();
   let seq = 0;
