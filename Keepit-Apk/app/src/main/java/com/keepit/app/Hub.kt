@@ -199,7 +199,10 @@ class Hub(private val act: MainActivity, val assets: ExtAssets, private val stor
 
     private fun sender(f: Frame, url: String?): JSONObject {
         if (url != null && sameOrigin(url, f.origin)) f.url = url
-        val s = JSONObject().put("id", ExtAssets.ID).put("url", f.url).put("origin", f.origin).put("documentId", f.token)
+        // like the extension's service worker: messages from the background carry the background script URL
+        val sw = assets.manifest.optJSONObject("background")?.optString("service_worker", "") ?: ""
+        val senderUrl = if (f.web === bgWeb && sw.isNotEmpty()) ExtAssets.BASE + sw.removePrefix("/") else f.url
+        val s = JSONObject().put("id", ExtAssets.ID).put("url", senderUrl).put("origin", f.origin).put("documentId", f.token)
         tabOf(f.web)?.let { s.put("tab", tabJson(it)).put("frameId", f.frameId) }
         return s
     }

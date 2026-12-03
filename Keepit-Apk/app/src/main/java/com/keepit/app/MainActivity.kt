@@ -98,6 +98,17 @@ class MainActivity : Activity() {
         if ((url.startsWith("http://") || url.startsWith("https://")) && ::mainTab.isInitialized) load(mainTab, url)
     }
 
+    // The pages learn when the app is left / opened again (visibilitychange), like switching tabs in a browser.
+    override fun onPause() {
+        super.onPause()
+        if (::mainTab.isInitialized) { mainTab.web.onPause(); overlays.keys.forEach { it.web.onPause() } }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::mainTab.isInitialized) { mainTab.web.onResume(); overlays.keys.forEach { it.web.onResume() } }
+    }
+
     override fun onDestroy() {
         if (::hub.isInitialized) hub.speech.shutdown()
         super.onDestroy()

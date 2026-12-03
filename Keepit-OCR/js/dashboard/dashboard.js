@@ -511,7 +511,6 @@ function openDashboardSettings(panel = "account", singlePage = false, targeted =
   void syncDocumentPreferences();
   closeMenus();
   dashboardSettingsChangedWhileOpen = false;
-  if (!settingsDefaultsCaptured) captureSettingsDefaults();
   refreshDashboardSettings();
   showDashboardSettingsPanel(panel);
   const dialog = $("dashboardSettingsDialog");
@@ -521,6 +520,8 @@ function openDashboardSettings(panel = "account", singlePage = false, targeted =
   // One navigation signal for direct calls, runtime messages, URLs and embedded readers.
   dialog.dispatchEvent(new CustomEvent("keepit:settings-navigate"));
   void refreshUsageLimitSettings();
+  // Show the sheet first; the Reset defaults are taken right after it is painted (usually already done when idle after load).
+  if (!settingsDefaultsCaptured) requestAnimationFrame(() => setTimeout(() => { if (!settingsDefaultsCaptured) captureSettingsDefaults(); }, 0));
 }
 // Reset at the end of each panel compares the controls with how they look on default settings:
 // render once with the defaults (lists / pronunciation / shortcuts are parts with their own defaults), remember, render the real values again.
@@ -4602,6 +4603,9 @@ load().then(async () => {
       dashboardDocumentsFrame.src = dashboardDocumentsFrame.dataset.src;
     } catch { /* khung chưa sẵn sàng */ }
   }, 500);
+  // Take the Settings Reset defaults while idle, so opening Settings later only renders once.
+  const captureSettingsWhenIdle = () => { if (!settingsDefaultsCaptured && !$("dashboardSettingsDialog").open) captureSettingsDefaults(); };
+  if (window.requestIdleCallback) window.requestIdleCallback(captureSettingsWhenIdle, { timeout:4000 }); else window.setTimeout(captureSettingsWhenIdle, 1500);
   if (new URLSearchParams(location.search).get("openFavorites") === "1") openFavoriteVideos(0, false);
   if (new URLSearchParams(location.search).get("openAccount") === "1") await openAccountEntry();
   else if (new URLSearchParams(location.search).get("openSettings") === "1") { const params = new URLSearchParams(location.search); openDashboardSettings(params.get("openSettingsTab") || "account", params.get("singlePage") === "1", DASHBOARD_SETTINGS_TAB_NAMES.has(params.get("openSettingsTab"))); }

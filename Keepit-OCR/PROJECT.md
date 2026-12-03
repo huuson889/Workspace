@@ -1,8 +1,9 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.756**: APK Keepit mới (`Keepit-Apk/`, `com.keepit.app`) chạy đúng code extension này; code chung chỉ thêm nhận diện trang Keepit chạy ở origin của app (`keepit-bar.js` HOMEPAGE/DASHBOARD, `documents-context.js`). Extension không đổi hành vi.
-- 3.5.755: sheet Cài đặt kéo xuống ở mọi vị trí để đóng. 3.5.754: sửa hồi quy avatar. 3.5.753: xóa `pages/highlights-notes.html`. 3.5.752: bỏ “Xuất toàn bộ” ở topbar Ghi chú.
+- **3.5.757**: Cài đặt mở ngay (chụp mặc định cho Reset khi rảnh sau khi tải / sau khi sheet hiện); APK: đổi sáng/tối cập nhật thanh Keepit ngay, đổi gói ở Admin hiện khi quay lại app (visibilitychange + sender background đúng như extension).
+- 3.5.756: APK Keepit mới (`Keepit-Apk/`, `com.keepit.app`) chạy đúng code extension; code chung chỉ thêm nhận diện origin của app.
+- 3.5.755: sheet Cài đặt kéo xuống để đóng. 3.5.754: sửa avatar. 3.5.753: xóa `pages/highlights-notes.html`.
 - Bài học: xóa hàm phải grep cả tên hàm; QA bấm thử các nút cạnh vùng sửa.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
@@ -321,6 +322,11 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 
 ## 5. Nhật ký
 
+**2026-12-03 | v3.5.757 | Arena sửa:**
+- Tóm tắt: `openDashboardSettings` không còn render 2 lần trước `showModal` — mặc định cho Reset được chụp khi rảnh sau `load()` (hoặc ngay sau khi sheet hiện nếu chưa chụp). APK: `bridge.js` đọc đúng `storage.onChanged` (native gửi mảng args) nên đổi theme cập nhật thanh Keepit ngay; `MainActivity` gọi `WebView.onPause/onResume` để trang nhận `visibilitychange`; `Hub.kt` gửi `sender.url` của background = `js/background/background.js` như service worker, nên `KEEPIT_PLAN_CHANGED` không bị bỏ qua.
+- File: `js/dashboard/dashboard.js`, `manifest.json`; APK: `Keepit-Apk/app/src/main/assets/apk/bridge.js`, `MainActivity.kt`, `Hub.kt`.
+- Kiểm tra: `node --check`; harness bridge APK (390 px, sáng/tối): đổi theme → thanh dưới đổi ngay, More → Cài đặt mở, Reset trong panel Ghi chú đúng, 0 lỗi console; build release ký `CN=Keepit`. Chưa test trên máy Android thật (visibility/gói).
+
 **2026-12-03 | v3.5.756 | Arena sửa:**
 - Tóm tắt: APK mới dùng chung code extension; trang Keepit trong APK chạy ở origin `https://appassets.androidplatform.net` nên thêm điều kiện `location.origin + "/" === browser.runtime.getURL("")` cạnh kiểm tra `chrome-extension:`/`moz-extension:`. Trên extension điều kiện mới luôn trùng kết quả cũ.
 - File: `js/content/keepit-bar.js`, `js/dashboard/documents-context.js`, `manifest.json`; APK ở `Keepit-Apk/` (ngoài thư mục extension).
@@ -499,10 +505,3 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 - Tóm tắt: user ảnh105–106 xác nhận policyactive/Freepause và yêu cầu disable cả các tùy chọn phía dưới. Sửa Free Auto/originals luôn disabled kể cả đãON, làm mờ bằng settings-preference-row.is-disabled sẵn có, chặn handlerchange của inputdisabled và render lại trạng thái đã lưu. Không đổi preference/data/transport/SQL/provider. Pro vẫn được tắt originalsON cũ để tránh kẹt data-only; Ultra không thay. QueryRun đã persistDB, Save chỉ lưu textquery, không cần lưu/chạy lại để backend tiếp tục hoạt động.
 - File: js/dashboard/drive-sync.js, manifest728, PROJECT.md/docsmodulesDashboard và policyguide; không deploy backend/SQL, không đổiAdmin/key/quyền/ID/CSS/layout hay Gitpush/reset/reinstall. User tự cài004/deployFunction/activation, cóảnhactive:true vàFreepause; chưa kiểm actualhostedprovider.
 - Kiểm tra:30PASS0FAIL/errors[] bằng ChromiumHTTP Dashboard/Documents/AuthrealIDB với server/Tesseractgiả, gồm22casehồiquy727 và8case mới FreeONdisabled+dimmed, click/change khôngđổi setting/send,1512/390light-darkappbutton nooverflow+muted, Procho tắtoriginalsONcũ. Native7281512/390sángtối+4× chưa kiểm; ảnhuserlà727 xác nhận Freepause, không thay native728. Syntax117JS/MJS/ZIPCRC/fullbytes/manifest chỉ đổi version kiểm khi đónggói. Không cần SQL mới/deployfunction lại.
-
-**2026-11-26 | v3.5.727 | Arena sửa:**
-
-- Tóm tắt: user «làm hết đi» và chọn quota phải login/offline dừng. Thêm policy/usage ledger SQL004 additive mặc địnhfalse (sourceAdminmigrations), Edgekeepit-usage fixedGoogletranslate/TTS verifiedJWT+servermeasuredUnicode+serviceonlysettle/replay; accountlock/UTCdaymonth/held+committed/15mlease/idempotency/cancel/giftbudget. Local admission không phải DRM, không chứng minh actualCPU hay khóa client cũ. AI scoring chưa tồn tại, không tự tạo paidAI hay gán nhầm browserrecognition/HỏiAI thành phút AI.
-- File: mới js/background/entitlements.js, docs/supabase/usage-service.ts vàUSAGE_ENFORCEMENT.md; Auth fixedquotaRequest/privatebearer, sharedmessagingLHN_QUOTA, Backgroundrouter/imports/Firefoxmanifest, translate Bilingual/Study/Dictionary activeproxy vàTTSproxy/cache; Drive manual/auto gates/foregroundresumeenabledonly, Dashboardcontrols/defaultsallowed/catalogvsactive/serverusedheld/giftremaining; OCRpage/region/PDF vàOverlayPDF/lessonadmission/authchangedstopstudy. i18nen-vi-ko; manifest727, README/INDEX/module/PROJECT/history/privacy/data-inventory. Backendzipmigration004/function/activation/rollback/cleanup/guide; source changes only, không hostedSQL/deploy/secret/Adminweb/Git/push/reset/reinstall.
-- Kiểm tra:309PASS0FAIL/errors[] mới =28actualSQLWASM migrations001–004 (roles/activation/quota5PDF30OCR/daymonth/holds/expiry/idempotency/giftfinite/lessonlimits/resume) +12productionEdgefactoryJWT/RPC/providerinjected +25productioncontroller/helper/actualadmitLessonVM +22ChromiumHTTP productionDashboard/Auth/Documents/realIDB/realimage-PDFimport vàrealPDFexporter với mockTesseract (FreeProUltra controls,1512/390app lightdark, deniedOCRengine0/noresult, successcommitthenstore, enginefailurecancel,offlineblock, PDFdeny0download/success1commit1download/privacy) +111accountfirstAuthdesktop +111Authmobile. QA sửa sender bị ghi đè bởi rootshim, theme/DOMboot timing, oldusageDailyLimit nhãn collision (đổi key mới usageQuotaDaily trongsource), crossrealmPDFarray vàstaleerrorwaitonlytest; giftSQLfixture dùng realcampaign thay invaliddirectinsert. Nativeunpacked1512/390+4×/hostedJWT/Deno/providerIP/2profilethật chưa kiểm, activationchưa chạy; không cam kết API thật chỉ từmock. Kiểm thêm giftremaining trong UI và SQL activation/rollback giao kèm giữledger. Thêm6regression VM: landscape resume phảiquaadmission, xoay trong lúcpending không vào study; đóng popupPDF trước commit khôngtrừ, successrender→commit→print1lần; nhiềuvùngcùngtrang1lượt, denied khôngengine/merge. Syntax/ZIPCRC/fullbytes/runtimepermissions/manifest checked separately. Keep catalog/grants/Drivecallbacks và dữ liệu; thay đổi defaults714 chỉ phần đượcgóicho phép theo scopeuserduyệt.
-

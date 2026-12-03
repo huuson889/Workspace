@@ -102,15 +102,16 @@
       if (d.ok) p.resolve(d.v); else p.reject(err(d.e));
     } else if (d.t === "ev") {
       if (d.n === "storage.onChanged") {
+        const p = (Array.isArray(d.a) ? d.a[0] : d.a) || {};
         const changes = {};
-        for (const [key, c] of Object.entries(d.a.c || {})) {
+        for (const [key, c] of Object.entries(p.c || {})) {
           const x = {};
           if (c.o !== undefined && c.o !== null) x.oldValue = JSON.parse(c.o);
           if (c.n !== undefined && c.n !== null) x.newValue = JSON.parse(c.n);
           changes[key] = x;
         }
-        fire("storage.onChanged", [changes, d.a.a]);
-        fire("storage." + d.a.a + ".onChanged", [changes]);
+        fire("storage.onChanged", [changes, p.a]);
+        fire("storage." + p.a + ".onChanged", [changes]);
       } else fire(d.n, d.a || []);
     } else if (d.t === "msg") {
       deliver(d.k, parse(d.m), d.s);
