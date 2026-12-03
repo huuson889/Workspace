@@ -464,7 +464,6 @@ html.dark #dashboardDictationView .ov-demo{border-color:#413e6b;background:#2524
   #dashboardDictationView .ov-topbar.is-compact { height: 42px; min-height: 42px; margin-bottom: 26px; }
 }
 #dashboardSharedTopbar .dashboard-shared-topbar-right{min-width:0;display:flex;align-items:center;gap:9px}
-#dashboardSharedTopbarActionsSlot:not([hidden]){min-width:0;display:flex;align-items:center}
 
 /* Reference-matched glass surfaces, staggered reveals, and scroll-activated charts. */
 #dashboardOverviewView .ov-panel:not(.ov-mode-shadow),
@@ -630,19 +629,9 @@ html.dark #dashboardScroller { background:var(--lhn-ui-page,#000000);color:var(-
 #dashboardSharedTopbar .dashboard-shared-topbar-right { min-width:0;flex-shrink:0;margin-left:auto;display:flex;align-items:center;gap:10px; }
 
 
-#dashboardSharedTopbarActionsSlot:not([hidden]) { min-width:0;display:flex;align-items:center; }
-#dashboardSharedTopbarActionsSlot .demo-topbar-actions { display:flex;align-items:center;gap:9px; }
-#dashboardSharedTopbarActionsSlot .demo-badge { display:flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #eee9ff;border-radius:24px;background:#faf8ff;color:#7566bf;font-size:11px;font-weight:800;letter-spacing:.25px;white-space:nowrap; }
-#dashboardSharedTopbarActionsSlot .demo-badge i { width:7px;height:7px;border-radius:50%;background:#927fe9;box-shadow:0 0 0 3px #eeeaff; }
-#dashboardSharedTopbarActionsSlot .demo-export-all { display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid #e5e2fa;border-radius:22px;background:#fff;color:#665ac9;font-size:11px;font-weight:750; }
-#dashboardSharedTopbarActionsSlot .demo-export-all .lucide { width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round; }
-#dashboardSharedTopbarActionsSlot .demo-export-all:hover { background:#f8f6ff;filter:none; }
 html.dark #dashboardScroller > #dashboardSharedTopbarPortal > #dashboardSharedTopbar { border-color:var(--lhn-ui-border,#2b2b30);background:var(--lhn-ui-surface,#0d0d0f);box-shadow:0 9px 25px rgba(0,0,0,.2); }
 html.dark #dashboardSharedTopbar .ov-brand { color:var(--lhn-ui-text,#e0e0e4); }
 html.dark #dashboardSharedTopbar .ov-crumb { color:var(--lhn-ui-muted,#8a8a91); }
-html.dark #dashboardSharedTopbarActionsSlot .demo-badge { border-color:#39365e;background:#252443;color:#c0c2ff; }
-html.dark #dashboardSharedTopbarActionsSlot .demo-export-all { border-color:#39365e;background:#252443;color:#c0c2ff; }
-html.dark #dashboardSharedTopbarActionsSlot .demo-export-all:hover { background:#302d54; }
 
 /* Overview's established reveal cadence now uses the common scroller as its observer root. */
 #dashboardScroller > #dashboardSharedTopbarPortal > #dashboardSharedTopbar.ov-reveal {
@@ -664,11 +653,6 @@ html.dark #dashboardSharedTopbarActionsSlot .demo-export-all:hover { background:
   #dashboardScroller > main .dashboard-reveal.dashboard-revealed { transition:none!important;will-change:auto;transform:none!important;opacity:1!important; }
 }
 @media(max-width:760px) {
-  /* Keep every header control available when Notes also supplies its library/export actions. */
-  #dashboardScroller > #dashboardSharedTopbarPortal > #dashboardSharedTopbar:has(#dashboardSharedTopbarActionsSlot:not([hidden])) { flex-wrap:wrap;height:auto;padding-top:8px;padding-bottom:8px;border-radius:22px; }
-  #dashboardSharedTopbar:has(#dashboardSharedTopbarActionsSlot:not([hidden])) .dashboard-shared-topbar-right { display:contents; }
-  #dashboardSharedTopbar:has(#dashboardSharedTopbarActionsSlot:not([hidden])) .ov-crumb { flex:1; }
-  #dashboardSharedTopbar:has(#dashboardSharedTopbarActionsSlot:not([hidden])) #dashboardSharedTopbarActionsSlot { order:3;flex-basis:100%;justify-content:flex-end; }
   #dashboardScroller > #dashboardOverviewView { padding:0 16px 30px!important; }
   #dashboardScroller > #dashboardDictationView { padding:0 16px 28px!important; }
 }
@@ -678,29 +662,6 @@ html.dark #dashboardSharedTopbarActionsSlot .demo-export-all:hover { background:
   #dashboardScroller > #dashboardSharedTopbarPortal > #dashboardSharedTopbar { height:48px;min-height:48px;margin:10px 0 14px;padding-left:12px;padding-right:12px;border:1px solid #eeedf5;border-radius:999px; }
   #dashboardSharedTopbar .ov-crumb { font-size:16px;font-weight:600;color:#252640; }
   #dashboardSharedTopbar .ov-brand span { font-size:15px; }
-  #dashboardSharedTopbarActionsSlot .demo-badge { padding:6px 8px;font-size:9px; }
-  #dashboardSharedTopbarActionsSlot .demo-topbar-actions { gap:5px; }
-  #dashboardSharedTopbarActionsSlot .demo-export-all { padding:7px; }
-  #dashboardSharedTopbarActionsSlot .demo-export-all span { display:none; }
 }
 @media(max-width:480px) { #dashboardScroller > #dashboardOverviewView { padding:0 16px 30px!important; } }
-@media(max-width:360px) { #dashboardSharedTopbarActionsSlot .demo-badge { display:none; } }
 
-
-/* H&N export controls are portaled into the shared topbar, outside the route-local stylesheet scope. */
-#dashboardSharedTopbarActionsSlot .demo-topbar-actions .menu-wrap { position:relative; }
-#dashboardSharedTopbarActionsSlot .export-menu { position:absolute;z-index:1000;top:calc(100% + 7px);left:auto;right:0;min-width:190px;padding:5px;border:1px solid var(--lhn-ui-border,#e2e8f0);border-radius:10px;background:var(--lhn-ui-surface,#fff);color:var(--lhn-ui-text,#334155);box-shadow:0 12px 32px rgba(26,43,69,.12); }
-#dashboardSharedTopbarActionsSlot .export-menu[hidden] { display:none!important; }
-#dashboardSharedTopbarActionsSlot .export-option { display:flex;width:100%;align-items:center;gap:10px;padding:9px 10px;border:0;border-radius:7px;background:transparent;color:var(--lhn-ui-text,#334155);text-align:left;font-size:13px;font-weight:400;cursor:pointer; }
-#dashboardSharedTopbarActionsSlot .export-option:hover { background:var(--lhn-ui-subtle,#f1f5f9);filter:none; }
-#dashboardSharedTopbarActionsSlot .file-icon { width:29px;height:32px;flex:0 0 29px;display:grid;place-items:center;border:1px solid var(--lhn-ui-border,#dce3ed);border-radius:6px;background:var(--lhn-ui-raised,#f8fafc);color:var(--lhn-ui-text,#42516a);font-size:10px;font-weight:800; }
-#dashboardSharedTopbarActionsSlot .file-icon.txt { color:#3972c6; }
-#dashboardSharedTopbarActionsSlot .file-icon.csv { color:#16845c; }
-#dashboardSharedTopbarActionsSlot .file-icon.md { color:#7757b7; }
-#dashboardSharedTopbarActionsSlot .file-icon.json { color:#b17b19; }
-#dashboardSharedTopbarActionsSlot .export-option > span:last-child { flex:1 1 auto;min-width:0;text-align:left; }
-#dashboardSharedTopbarActionsSlot .demo-export-all { box-shadow:none;cursor:pointer;white-space:nowrap; }
-html.dark #dashboardSharedTopbarActionsSlot .export-menu { border-color:var(--lhn-ui-border,#2b2b30);background:var(--lhn-ui-surface,#0d0d0f);color:var(--lhn-ui-text,#c8c8cc);box-shadow:0 12px 32px rgba(0,0,0,.38); }
-html.dark #dashboardSharedTopbarActionsSlot .export-option { color:var(--lhn-ui-text,#c8c8cc); }
-html.dark #dashboardSharedTopbarActionsSlot .export-option:hover { background:var(--lhn-ui-subtle,#1a1a1d); }
-html.dark #dashboardSharedTopbarActionsSlot .file-icon { border-color:var(--lhn-ui-border,#2b2b30);background:var(--lhn-ui-raised,#151517);color:var(--lhn-ui-text,#c8c8cc); }

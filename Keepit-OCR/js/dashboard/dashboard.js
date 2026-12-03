@@ -3386,7 +3386,7 @@ dashboardDictationView.addEventListener("scroll", scheduleDashboardScrollPositio
 window.addEventListener("pagehide", saveDashboardScrollState);
 window.addEventListener("beforeunload", saveDashboardScrollState);
 const dashboardSharedTopbar = $("dashboardSharedTopbar"), dashboardSharedTopbarPortal = $("dashboardSharedTopbarPortal");
-const dashboardSharedTopbarLabel = $("dashboardSharedTopbarLabel"), dashboardSharedTopbarActionsSlot = $("dashboardSharedTopbarActionsSlot");
+const dashboardSharedTopbarLabel = $("dashboardSharedTopbarLabel");
 let activeDashboardView = null;
 function updateSharedTopbarContent(view) {
   const fallbackKey = view === "dictation" ? "ovMenuDictation" : view === "highlights-notes" ? "ovMenuHighlightsNotes" : view === "trash" ? "ovMenuTrash" : "ovNavOverview";
@@ -3394,22 +3394,9 @@ function updateSharedTopbarContent(view) {
   const sidebarLabel = sidebarItem?.dataset.i18n || sidebarItem?.querySelector("[data-i18n]")?.dataset.i18n;
   const labelKey = sidebarLabel || fallbackKey;
   if (dashboardSharedTopbarLabel) dashboardSharedTopbarLabel.textContent = t(labelKey);
-  const inHighlightsNotes = view === "highlights-notes";
-  if (dashboardSharedTopbarActionsSlot) dashboardSharedTopbarActionsSlot.hidden = !inHighlightsNotes;
-  if (inHighlightsNotes && dashboardSharedTopbarActionsSlot) {
-    const actions = dashboardHighlightsNotesView.querySelector("#dashboardSharedTopbarActions");
-    if (actions && actions.parentElement !== dashboardSharedTopbarActionsSlot) dashboardSharedTopbarActionsSlot.append(actions);
-  }
-}
-function closeSharedTopbarExportMenu() {
-  const menu = dashboardSharedTopbar?.querySelector("#exportAllDemoMenu");
-  const button = dashboardSharedTopbar?.querySelector("#exportAllDemoBtn");
-  if (menu) menu.hidden = true;
-  if (button) button.setAttribute("aria-expanded", "false");
 }
 function mountSharedTopbarInParent(view) {
   closeMenus();
-  closeSharedTopbarExportMenu();
   updateSharedTopbarContent(view);
   if (dashboardSharedTopbar && dashboardSharedTopbar.parentElement !== dashboardSharedTopbarPortal) dashboardSharedTopbarPortal?.append(dashboardSharedTopbar);
 }
@@ -3921,7 +3908,6 @@ function closeHeaderProfileMenu() {
   if (!$("profileMenu").hidden && $("profileMenu").classList.contains("is-header-menu")) closeMenus();
 }
 for (const target of [dashboardScroller, dashboardOverviewView, dashboardDictationView]) target.addEventListener("scroll", closeHeaderProfileMenu, { passive:true });
-$("exportAllDemoBtn").addEventListener("click", closeHeaderProfileMenu);
 window.addEventListener("resize", closeHeaderProfileMenu);
 window.addEventListener("blur", closeHeaderProfileMenu);
 $("profileMenu").addEventListener("click", async event => {

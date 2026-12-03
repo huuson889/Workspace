@@ -2235,12 +2235,6 @@ html.dark #dashboardHighlightsNotesView .sources-panel > .panel-heading .study-m
 #dashboardHighlightsNotesView .demo-crumb { display:flex;align-items:center;gap:10px;color:#8d93a6;font-size:13px }
 #dashboardHighlightsNotesView .demo-crumb strong { color:#695bd6;font-size:14px }
 #dashboardHighlightsNotesView .demo-slash { color:#c3c6d2 }
-#dashboardHighlightsNotesView .demo-badge { display:flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #eee9ff;border-radius:24px;background:#faf8ff;color:#7566bf;font-size:11px;font-weight:800;letter-spacing:.25px;white-space:nowrap }
-#dashboardHighlightsNotesView .demo-badge i { width:7px;height:7px;border-radius:50%;background:#927fe9;box-shadow:0 0 0 3px #eeeaff }
-#dashboardHighlightsNotesView .demo-topbar-actions { display:flex;align-items:center;gap:9px }
-#dashboardHighlightsNotesView .demo-export-all { display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid #e5e2fa;border-radius:22px;background:#fff;color:#665ac9;font-size:11px;font-weight:750 }
-#dashboardHighlightsNotesView .demo-export-all .lucide { width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round }
-#dashboardHighlightsNotesView .demo-export-all:hover { background:#f8f6ff;filter:none }
 #dashboardHighlightsNotesView .demo-hero { position:relative;overflow:hidden;min-height:144px;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:22px 30px;border:1px solid #e3dcff;border-radius:24px;background:linear-gradient(112deg,#a999fa 0%,#8d7aee 47%,#7563e4 100%);color:#fff;box-shadow:0 13px 30px rgba(118,100,220,.18) }
 #dashboardHighlightsNotesView .demo-hero:before,
 #dashboardHighlightsNotesView .demo-hero:after { content:"";position:absolute;border:1px solid rgba(255,255,255,.16);border-radius:50%;pointer-events:none }
@@ -2340,10 +2334,6 @@ html.dark #dashboardHighlightsNotesView .sources-panel > .panel-heading .study-m
 #dashboardHighlightsNotesView .demo-topbar { height:48px;padding:0 12px }
 #dashboardHighlightsNotesView .demo-crumb { font-size:11px }
 #dashboardHighlightsNotesView .demo-crumb strong { font-size:12px }
-#dashboardHighlightsNotesView .demo-badge { padding:6px 8px;font-size:9px }
-#dashboardHighlightsNotesView .demo-topbar-actions { gap:5px }
-#dashboardHighlightsNotesView .demo-export-all { padding:7px }
-#dashboardHighlightsNotesView .demo-export-all span { display:none }
 #dashboardHighlightsNotesView .demo-hero { align-items:flex-start }
 #dashboardHighlightsNotesView .demo-hero-icon { display:none }
 #dashboardHighlightsNotesView .demo-hero h1 { font-size:23px }
@@ -2541,11 +2531,6 @@ html.dark #dashboardHighlightsNotesView .old-stats-section { background:#0d0d0f!
 html.dark #dashboardHighlightsNotesView .demo-crumb { color:#95959c!important; }
 html.dark #dashboardHighlightsNotesView .demo-crumb strong { color:#a5a9ff!important; }
 html.dark #dashboardHighlightsNotesView .demo-slash { color:#8a8a91!important; }
-html.dark #dashboardHighlightsNotesView .demo-badge { background:#252443!important;
-  border-color:#39365e!important;
-  color:#c0c2ff!important; }
-html.dark #dashboardHighlightsNotesView .demo-export-all { background:#252443!important; border-color:#39365e!important; color:#c0c2ff!important; }
-html.dark #dashboardHighlightsNotesView .demo-export-all:hover { background:#302d54!important; }
 html.dark #dashboardHighlightsNotesView .old-stats-header,
 html.dark #dashboardHighlightsNotesView .old-activity-totals { border-color:#2b2b30!important; }
 html.dark #dashboardHighlightsNotesView .old-stats-close { color:#95959c!important; }
@@ -2639,7 +2624,6 @@ html.dark #dashboardHighlightsNotesView .demo-quick-filters button.active { back
 #dashboardHighlightsNotesView #dashboardSharedTopbar .ov-crumb strong { color:#695bd6;font-size:14px;font-weight:800 }
 #dashboardHighlightsNotesView #dashboardSharedTopbar .ov-crumb span { padding:0 8px;color:#c3c6d2 }
 #dashboardHighlightsNotesView #dashboardSharedTopbar .dashboard-shared-topbar-right { min-width:0;display:flex;align-items:center;gap:9px }
-#dashboardHighlightsNotesView #dashboardSharedTopbarActionsSlot:not([hidden]) { min-width:0;display:flex;align-items:center }
 #dashboardHighlightsNotesView #dashboardSharedTopbar.is-compact { height:46px;min-height:46px;padding-left:14px;padding-right:14px;border-radius:24px;margin-bottom:10px;box-shadow:0 7px 18px rgba(49,43,92,.10) }
 html.dark #dashboardHighlightsNotesView #dashboardSharedTopbar.ov-topbar { border-color:#2b2b30;background:#0d0d0f;color:#c8c8cc;box-shadow:0 4px 14px rgba(0,0,0,.18) }
 html.dark #dashboardHighlightsNotesView #dashboardSharedTopbar .ov-crumb { color:#95959c }
