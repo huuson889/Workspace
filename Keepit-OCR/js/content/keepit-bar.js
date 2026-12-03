@@ -9,9 +9,11 @@
   "use strict";
   // v3.5.180: also on the Keepit home page (pages/home.html, js/home/home-ui.js), where page commands wait for a web page
   const DOCUMENTS_HOST = !!document.documentElement?.hasAttribute("data-keepit-documents");
-  const HOMEPAGE = /^(chrome|moz)-extension:$/.test(location.protocol) && /\/pages\/home\.html$/.test(location.pathname);
+  // v3.5.756: APK = trang Keepit chạy ở origin riêng của app (runtime.getURL), không phải chrome-extension:
+  const EXT_PAGE = /^(chrome|moz)-extension:$/.test(location.protocol) || location.origin + "/" === globalThis.browser?.runtime?.getURL?.("");
+  const HOMEPAGE = EXT_PAGE && /\/pages\/home\.html$/.test(location.pathname);
   // v3.5.542: thanh Keepit cũng là lối vào nhanh các tab của Dashboard
-  const DASHBOARD = /^(chrome|moz)-extension:$/.test(location.protocol) && /\/pages\/dashboard\.html$/.test(location.pathname);
+  const DASHBOARD = EXT_PAGE && /\/pages\/dashboard\.html$/.test(location.pathname);
   const EXT = HOMEPAGE || DASHBOARD;
   if (!document.documentElement || (window.top !== window && !DOCUMENTS_HOST) || (!HOMEPAGE && !DASHBOARD && !DOCUMENTS_HOST && !/^https?:$/.test(location.protocol))) return;
   // v3.5.221: Keepit's own bars, sheets and panels keep their size at every page zoom (Cỡ chữ trang, Ctrl +/-), like the

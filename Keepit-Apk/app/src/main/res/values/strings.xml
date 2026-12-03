@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Keepit</string>
+    <string name="close">Close</string>
+    <string name="webview_too_old">Keepit needs a newer Android System WebView. Please update it from Google Play, then open Keepit again.</string>
+</resources>

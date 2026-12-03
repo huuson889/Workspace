@@ -1,8 +1,8 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.755**: sheet Cài đặt (Dashboard, dọc/ngang thấp) kéo xuống ở mọi vị trí trong sheet để đóng, cùng nguyên tắc sheet chính: danh sách đang cuộn thì cuộn về đầu trước; nội dung vẫn cuộn native. Chỉ đổi `dragHandles` sang `.settings-window`.
-- 3.5.754: sửa hồi quy752 avatar không mở menu hồ sơ. 3.5.753: xóa `pages/highlights-notes.html`. 3.5.752: bỏ “Xuất toàn bộ” + badge “DỮ LIỆU KEEPIT” ở topbar Ghi chú.
+- **3.5.756**: APK Keepit mới (`Keepit-Apk/`, `com.keepit.app`) chạy đúng code extension này; code chung chỉ thêm nhận diện trang Keepit chạy ở origin của app (`keepit-bar.js` HOMEPAGE/DASHBOARD, `documents-context.js`). Extension không đổi hành vi.
+- 3.5.755: sheet Cài đặt kéo xuống ở mọi vị trí để đóng. 3.5.754: sửa hồi quy avatar. 3.5.753: xóa `pages/highlights-notes.html`. 3.5.752: bỏ “Xuất toàn bộ” ở topbar Ghi chú.
 - Bài học: xóa hàm phải grep cả tên hàm; QA bấm thử các nút cạnh vùng sửa.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
@@ -321,6 +321,11 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 
 ## 5. Nhật ký
 
+**2026-12-03 | v3.5.756 | Arena sửa:**
+- Tóm tắt: APK mới dùng chung code extension; trang Keepit trong APK chạy ở origin `https://appassets.androidplatform.net` nên thêm điều kiện `location.origin + "/" === browser.runtime.getURL("")` cạnh kiểm tra `chrome-extension:`/`moz-extension:`. Trên extension điều kiện mới luôn trùng kết quả cũ.
+- File: `js/content/keepit-bar.js`, `js/dashboard/documents-context.js`, `manifest.json`; APK ở `Keepit-Apk/` (ngoài thư mục extension).
+- Kiểm tra: `node --check`; chạy home/dashboard qua bridge APK trong Chromium (390 px): 0 lỗi console, Settings/More/đăng nhập (popup → callback chromiumapp → auth-completing) đúng. Chưa test trên máy Android thật.
+
 **2026-12-03 | v3.5.755 | Arena sửa:**
 
 - Tóm tắt: theo user, sheet Cài đặt phải kéo xuống được ở mọi vị trí như sheet chính. Trước chỉ topbar + grip nhận kéo. Đổi `dragHandles` của `LHN_SHEET.attach(settingsDialog)` thành `.settings-window` (toàn bộ sheet, không gồm backdrop); giữ `nativeScroll` nên nội dung cuộn native, modal Feedback phía trên vẫn sở hữu cử chỉ. Không đổi sheet-kit/CSS/HTML.
@@ -501,8 +506,3 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 - File: mới js/background/entitlements.js, docs/supabase/usage-service.ts vàUSAGE_ENFORCEMENT.md; Auth fixedquotaRequest/privatebearer, sharedmessagingLHN_QUOTA, Backgroundrouter/imports/Firefoxmanifest, translate Bilingual/Study/Dictionary activeproxy vàTTSproxy/cache; Drive manual/auto gates/foregroundresumeenabledonly, Dashboardcontrols/defaultsallowed/catalogvsactive/serverusedheld/giftremaining; OCRpage/region/PDF vàOverlayPDF/lessonadmission/authchangedstopstudy. i18nen-vi-ko; manifest727, README/INDEX/module/PROJECT/history/privacy/data-inventory. Backendzipmigration004/function/activation/rollback/cleanup/guide; source changes only, không hostedSQL/deploy/secret/Adminweb/Git/push/reset/reinstall.
 - Kiểm tra:309PASS0FAIL/errors[] mới =28actualSQLWASM migrations001–004 (roles/activation/quota5PDF30OCR/daymonth/holds/expiry/idempotency/giftfinite/lessonlimits/resume) +12productionEdgefactoryJWT/RPC/providerinjected +25productioncontroller/helper/actualadmitLessonVM +22ChromiumHTTP productionDashboard/Auth/Documents/realIDB/realimage-PDFimport vàrealPDFexporter với mockTesseract (FreeProUltra controls,1512/390app lightdark, deniedOCRengine0/noresult, successcommitthenstore, enginefailurecancel,offlineblock, PDFdeny0download/success1commit1download/privacy) +111accountfirstAuthdesktop +111Authmobile. QA sửa sender bị ghi đè bởi rootshim, theme/DOMboot timing, oldusageDailyLimit nhãn collision (đổi key mới usageQuotaDaily trongsource), crossrealmPDFarray vàstaleerrorwaitonlytest; giftSQLfixture dùng realcampaign thay invaliddirectinsert. Nativeunpacked1512/390+4×/hostedJWT/Deno/providerIP/2profilethật chưa kiểm, activationchưa chạy; không cam kết API thật chỉ từmock. Kiểm thêm giftremaining trong UI và SQL activation/rollback giao kèm giữledger. Thêm6regression VM: landscape resume phảiquaadmission, xoay trong lúcpending không vào study; đóng popupPDF trước commit khôngtrừ, successrender→commit→print1lần; nhiềuvùngcùngtrang1lượt, denied khôngengine/merge. Syntax/ZIPCRC/fullbytes/runtimepermissions/manifest checked separately. Keep catalog/grants/Drivecallbacks và dữ liệu; thay đổi defaults714 chỉ phần đượcgóicho phép theo scopeuserduyệt.
 
-**2026-11-26 | v3.5.726 | Arena sửa:**
-
-- Tóm tắt: user ảnh97–98 xác nhận Admin cấp Ultra nhận được nhưng badge chân sidebar xám, khác menu tím. Root CSS dashboard.css chân sidebar chỉ match trial/keyA/keyB, trong khi controller725 trả pro/ultra. Thêm alias pro/ultra vào6selector gốc (badge gradient/white/shadow, avatar outline/glow và dark), giữ style cũ/Free/trial; không nối khối vá. JS/quyền gói/Auth/RPC/backend/Drive/sync/usage/UIlayout không đổi.
-- File: css/dashboard/dashboard.css, manifest726, PROJECT và archivehistory; docs/modules/dashboard.md ghi invariant alias. User đã xác nhận cấp Ultra hosted trên725, không suy thành đã kiểm gift/revoke/expiry.
-- Kiểm tra: productionDashboardHTTP/syntheticaccount baseline72533PASS32FAIL/errors[] tái hiện paidbadge không gradient/white và avatarring;72665PASS0FAIL/errors[] tại1512/390×lightdark(appbutton)×Pro/Ultra/Free. So computed gradientmenu, textwhite, stylealias cũ, avataroutline/glow, labels/overflow/Free khôngpaidgradient. QAselector theme lầnđầu sai đã sửa harness trước baseline, không sửa app. Nativeunpacked1512/390+4× chưa kiểm được, không gọiHTTP lànativeproof. ZIPCRC/manifest/fullbytes và mọiJSgiữnguyên kiểm khi đóng gói. Không SQL/deploy/Admin/key/Git/push/reset/reinstall.

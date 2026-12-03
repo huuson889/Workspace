@@ -1,0 +1,79 @@
+name: Keepit APK
+
+# Builds the Keepit APK (Keepit-Apk + the Keepit-OCR extension) and publishes it as a GitHub Release.
+# Run it from the Actions tab (Run workflow) or by pushing a tag keepit-apk-v<version>.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["keepit-apk-v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Keepit-OCR
+            Keepit-Apk
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Version
+        id: v
+        run: |
+          VERSION=$(python3 -c "import json;print(json.load(open('Keepit-OCR/manifest.json'))['version'])")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=keepit-apk-v$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEEPIT_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "::error::Secret KEEPIT_KEYSTORE_B64 is missing"; exit 1; fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/keepit-release.jks"
+          echo "KEEPIT_KEYSTORE_FILE=$RUNNER_TEMP/keepit-release.jks" >> "$GITHUB_ENV"
+
+      - name: Build release APK
+        working-directory: Keepit-Apk
+        env:
+          KEEPIT_KEYSTORE_PASSWORD: ${{ secrets.KEEPIT_KEYSTORE_PASSWORD }}
+          KEEPIT_KEY_ALIAS: ${{ secrets.KEEPIT_KEY_ALIAS }}
+          KEEPIT_KEY_PASSWORD: ${{ secrets.KEEPIT_KEY_PASSWORD }}
+        run: gradle --no-daemon assembleRelease
+
+      - name: Check and name the APK
+        run: |
+          APK=Keepit-Apk/app/build/outputs/apk/release/app-release.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs "$APK" | tee signer.txt
+          grep -q "CN=Keepit" signer.txt
+          OUT="Keepit-v${{ steps.v.outputs.version }}.apk"
+          cp "$APK" "$OUT"
+          sha256sum "$OUT" > "$OUT.sha256"
+          cat "$OUT.sha256"
+          rm -f "$RUNNER_TEMP/keepit-release.jks"
+
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          OUT="Keepit-v${{ steps.v.outputs.version }}.apk"
+          TAG="${{ steps.v.outputs.tag }}"
+          NOTES="Keepit APK ${{ steps.v.outputs.version }} (com.keepit.app), built from Keepit-OCR ${{ steps.v.outputs.version }}.
+          SHA-256: $(cut -d' ' -f1 "$OUT.sha256")"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$OUT" "$OUT.sha256" --clobber
+          else
+            gh release create "$TAG" "$OUT" "$OUT.sha256" --target "$GITHUB_SHA" --title "Keepit APK ${{ steps.v.outputs.version }}" --notes "$NOTES"
+          fi

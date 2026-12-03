@@ -2,7 +2,7 @@
 // No Reader, selection toolbar, note composer, sidebar or AI UI is built here.
 (() => {
   'use strict';
-  if (location.protocol !== 'chrome-extension:' && location.protocol !== 'moz-extension:') return;
+  if (location.protocol !== 'chrome-extension:' && location.protocol !== 'moz-extension:' && location.origin + '/' !== globalThis.browser?.runtime?.getURL?.('')) return;
   if (!location.pathname.endsWith('/pages/documents.html')) return;
   let host = null;
   const context = { active:() => !!host?.active?.() };
