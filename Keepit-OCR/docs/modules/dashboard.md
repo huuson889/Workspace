@@ -34,6 +34,8 @@ Auth notification676 dùng runtime `LHN_MESSAGING.onMessage`, giữ `googleAuthB
 
 748: làm lại từ nguồn746 (`e8b9ce2`), không vá747. Chỉ đổi công thức cuộn trong revealSettingsTab sang tâm item/tâm client viewport, bù scale và clamp0…scrollHeight−clientHeight để gần giữa nhất có thể theo nội dung tự nhiên. Không spacer/padding/DOM mới; placeSettingsSearch/luồng sheet/CSS/HTML/profile-search ghim/icon17px của746 giữ nguyên. 747 thêm khoảng trống bị user bác bỏ. Không chạy test theo yêu cầu; chỉ kiểm tính toàn vẹn source/ZIP/remote.
 
+749 guest header avatar: cặp token avatar-guest-l/d (#fff/#0d0d0f) trong theme-tokens; shared profile-menu.css thêm hai selector `.kp-header-actions .kp-account-avatar.profile-avatar-guest`/dark, nền đặc thay transparent ở header Home (closed ShadowRoot) và Dashboard. Không host-specific override/controller; LHN_THEME.css trong trigger đã cung cấp token. Guest card Settings/sidebar và signed/ring/avatar dimensions/glyph/login giữ nguyên. User xác nhận748 đúng, không đổi byte responsive-nav.js. QA749184/184HTTP PASS ở16cases Home/Dashboard1512/390 light/dark guest/signed/errors[], token syntax PASS; đã nhìn HomeHTTP1280 sáng/tối. Chưa native/unpacked4×/provider.
+
 ## 2. File chính và điểm vào
 
 | File | Điểm vào/symbol | Vai trò |

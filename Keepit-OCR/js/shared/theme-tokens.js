@@ -4,6 +4,7 @@
 (() => {
   const TOKENS = Object.freeze({
     "avatar-bg":"#7262df", "avatar-text":"#fff",
+    "avatar-guest-l":"#fff", "avatar-guest-d":"#0d0d0f",
     "account-accent-l":"#7262df", "account-accent-d":"#a5a9ff",
     "drive-neutral-l":"#9294a0", "drive-neutral-d":"#a1a1aa",
     "drive-ok-l":"#3a9b72", "drive-ok-d":"#4ade80",

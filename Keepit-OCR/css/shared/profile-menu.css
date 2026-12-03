@@ -86,6 +86,8 @@
 /* Shared header controls: Home shadow root and the Dashboard's single movable top bar. */
 .kp-header-actions{--kp-h-bg:var(--kp-pop-l);--kp-h-tx:var(--kp-tx-l);--kp-h-muted:var(--kp-tx2-l);--kp-h-line:var(--kp-line-l);--kp-h-tile:var(--kp-tile-l);--kp-h-hover:var(--kp-hover-l);--kp-h-accent:var(--kp-account-accent-l);display:flex;align-items:center;gap:7px;flex:none;color:var(--kp-h-tx);font-family:var(--lhn-app-font-family,system-ui,sans-serif)}
 .dark .kp-header-actions{--kp-h-bg:var(--kp-pop-d);--kp-h-tx:var(--kp-tx-d);--kp-h-muted:var(--kp-tx2-d);--kp-h-line:var(--kp-line-d);--kp-h-tile:var(--kp-tile-d);--kp-h-hover:var(--kp-hover-d);--kp-h-accent:var(--kp-account-accent-d)}
+.kp-header-actions .kp-account-avatar.profile-avatar-guest{background:var(--kp-avatar-guest-l)!important}
+.dark .kp-header-actions .kp-account-avatar.profile-avatar-guest{background:var(--kp-avatar-guest-d)!important}
 .kp-header-actions *{box-sizing:border-box}
 .kp-header-actions [hidden]{display:none!important}
 .kp-header-icon{position:relative;display:grid;place-items:center;width:34px;height:34px;flex:none;border:0;border-radius:50%;padding:7px;background:transparent;color:inherit;cursor:pointer;font:inherit}

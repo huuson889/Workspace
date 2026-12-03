@@ -1,9 +1,9 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.748**, làm lại trực tiếp từ nguồn746 đã giao (`e8b9ce2`), không vá trên747. Chỉ đổi helper sidebar: cuộn tâm tab gần tâm viewport nhất trong giới hạn scrollTop tự nhiên, không thêm khoảng trống hai đầu.
-- Bỏ toàn bộ runtime747. Giữ nguyên CSS/HTML/layout737/profile-search ghim/icon17px745 và luồng targeted/generic/sheet746; không backend/quyền/vendor/dữ liệu mới.
-- Không chạy test theo yêu cầu. Chỉ xác minh tính toàn vẹn ZIP/source/remote và phạm vi khác biệt với746 khi giao; không lấy số746 làm kết quả748. Native/unpacked/ảnh4×/Android748 chưa kiểm.
+- **3.5.749**: header avatar khách ở Home/Dashboard có nền đặc trắng light và đen đặc (#0d0d0f) dark; hai rule guest-only trong shared profile-menu.css dùng màu từ theme-tokens. Không còn lộ nền tím Home qua vòng avatar khách.
+- Giữ border/icon/kích thước32px/login/action/badge/ring; avatar đăng nhập và guest card Settings/sidebar không đổi. Không đổi controller/backend/quyền/vendor/data. User đã xác nhận cách cuộn748 đúng; giữ nguyên byte responsive-nav.js748, không spacer.
+- QA749: 184/184 HTTP/shim PASS, 16cases Home/Dashboard ×1512/390 ×light/dark ×guest/signed, errors[]; đã nhìn Home HTTP1280 light/dark qua nút theme thật. Màu guest RGB255/255/255 và13/13/15, signed114/98/223; avatar32×32, menu/login routing giữ. Syntax theme-tokens PASS. Chưa unpacked/native/ảnh4×/Android/provider thật; HTTP không thay native proof.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
 ### Account / quyền / quota
@@ -13,7 +13,8 @@
 - Kiểm native Google cancel/retry/expiry/revoke/workerrestart/sleep/>50phút, 2thiết bị/sửa cùng lúc/conflict/Trash/Restore/Undo/originalsOFF và tokenrotation cùngID; không reinstall/reset/xóaDrive/push. Xuấtlog từ Giới thiệu khi lỗi, không clear.
 - Giữ714 chỉ defaults phần gói cho phép khi login thật, passive refresh không bậtOFF; user xác nhận690/694/698/699/710/713/715/718/720/722 trong phạm vi đã ghi, không suy ra toàn bộnative.
 ### Giao diện / OCR / Documents
-- Settings748 (gốc746): canh giữa trong giới hạn cuộn tự nhiên, không spacer; không test theo user. Còn nghiệm thu extension thật các lối Home/Keepit bar/Reader/Documents → tabđích, Dashboard mới/đãmở, desktop sidebarreveal và phonesheetdetail/Back; HTTP/shim không thay native1512/390 sángtối+4×.
+- Avatar749: nghiệm thu extension thật Home/Dashboard guest sáng/tối nềnđặc, signed/ring/avatar/login không đổi; HTTP/shim không thay unpacked1512/390+4×/provider.
+- Settings748 (gốc746): user đã xác nhận canh giữa tự nhiên, không spacer đúng; giữ nguyên. Agent chưa nghiệm thu extension thật các lối Home/Keepit bar/Reader/Documents → tabđích, Dashboard mới/đãmở, desktop sidebarreveal và phonesheetdetail/Back; HTTP/shim không thay native1512/390 sángtối+4×.
 - Cài đặt737: người dùng đã xác nhận đúng vùng ghim/khoảng đệm; còn thiếu bộ ảnh đo unpacked1512/390 sáng/tối+4× và Android wheel/fling/zoom125–150%/deviceFPS của agent.740 cần nghiệm thu header controls/notification demo/sáng-tối và menu Home/Dashboard/login routing/ẩn Đồng bộ trên extension thật; HTTP không thay provider/native proof. Không tái dùng pseudo-blur/sticky736.
 - Phản hồi735: kiểm nativeClipboard HTML→Gmail giữ mục5/dòngđỏđậm ở cuối; URLGmail chỉplain như cũ, không autoattach. Unpacked1512/390 sáng/tối+4× còn mở;309HTTPchecks không thay Gmail/provider/nativeproof.
 - Popup/Cài đặt734: nghiệm thu unpacked Chrome/Firefox và Android chạm/wheel/trackpad, fling ở biên popup, Reader/Notes/translation/dictionary + dialog app; cuộn trang/Reader/Documents thật vẫn nhận đúng. Cần1512/390 sáng/tối vàảnhnative4×; HTTP không thay nativecompositor/CSP/IME/scrollchain proof hoặc đoFPS. Embed chỉ kiểm hợp đồng class `kp-embed` + query `sheet=1`, không suy ra route browser thật.
@@ -35,6 +36,8 @@
 - Tuyệt đối không đặt ZIP, test, log, file tạm trong `Keep-it`; test chỉ chạy ngoài repo.
 
 ## 4. Cấu trúc và kiến trúc dự án
+
+Guest header avatar749: theme-tokens sở hữu avatar-guest-l=#fff/avatar-guest-d=#0d0d0f. Hai rule shared profile-menu.css chỉ khớp `.kp-header-actions .kp-account-avatar.profile-avatar-guest` (dark qua ancestor.dark), thắng background transparent!important cũ. Header trigger đã inject toàn bộ LHN_THEME.css cho Home closed shadow root và Dashboard, không thêm host override/JS controller. Guest Settings/sidebar vẫn transparent, signed/ring không khớp selector mới.
 
 Settings748: khôi phục nguyên nguồn746 rồi chỉ thay công thức nearest-edge của revealSettingsTab bằng center target, clamp0…scrollHeight−clientHeight. Không tạo spacer/padding/DOM mới; giữ nguyên placeSettingsSearch và luồng sheet746. Bản747 thêm khoảng trống bị user bác bỏ. Không chạy test theo yêu cầu.
 
@@ -315,6 +318,13 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 
 ## 5. Nhật ký
 
+**2026-11-26 | v3.5.749 | Arena sửa:**
+
+- Tóm tắt: theo user, avatar header Home khi chưa login cần nền đặc trắng/đen như Dashboard, không để lộ nền tím. Dùng hai rule guest-only ở shared header CSS Home/Dashboard với cặp màu avatar-guest-l/d trong theme-tokens; giữ glyph/viền/size/actions/login/avatar đã đăng nhập/ring và guest card Settings/sidebar. User đã xác nhận748 đúng; giữ nguyên nguồn cuộn748, không spacer. Chuyển nguyên văn3 nhật ký719–717 sang archive để giữ30 bản mới nhất, không xóa lịch sử.
+- File: `css/shared/profile-menu.css`, `js/shared/theme-tokens.js`, `manifest.json`, `PROJECT.md`, `docs/modules/dashboard.md`, `docs/changelog/v3.5.md`.
+- Kiểm tra: 184/184 HTTP/shim PASS/0FAIL/errors[] ở16cases Home/Dashboard ×1512/390 ×light/dark ×guest/signed; màu guest RGB255/255/255(light),13/13/15(dark), signed114/98/223 không đổi; avatar32×32/viền2px/glyph/no-shadow khách, menu open-close/geometry và Home guest→OPEN_DASHBOARD_ACCOUNT đúng. Đã nhìn HomeHTTP1280 sáng/tối qua nút theme thật. Syntax theme-tokens PASS. Chưa unpacked/native/ảnh4×/Android/provider; không coi HTTP là native proof. Xác minh ZIP CRC/fullbytes/vendor/source/remote khi giao.
+
+
 **2026-11-26 | v3.5.748 | Arena sửa:**
 
 - Tóm tắt: theo user, phải làm lại từ3.5.746, không vá trên747. Khôi phục toàn bộ nguồn746 từ commit `e8b9ce283265d8c6cbdf5402ecb24a1ef50e1e36`, chỉ thay công thức cuộn tab sidebar: tâm item gần tâm client viewport nhất, clamp trong giới hạn cuộn tự nhiên. Không thêm khoảng trống/spacer/padding/DOM; giữ nguyên bố cục/profile-search ghim, CSS/HTML/icon17px và sheet746. Runtime747 bị loại; nhật ký747 giữ nguyên để truy vết, không coi là hướng đã duyệt.
@@ -491,23 +501,3 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 - Tóm tắt: user xác nhận SQL xong, secrets xong, deploy drive-connection và tắt/lưu legacy JWT (ảnh43); bật CLOUD_DRIVE_CONNECTION=true, giữ nguyên source719 ngoài activation/comment. Không đổi SQL/Edge, scopes/key/owner/data/CSS/UI/714 defaults. Login dùng server grant hợp lệ không ép consent, logout giữ grant, disconnect xóa/revoke; lần chuyển đổi đầu có thể consent nếu thiếu token. Xác nhận cấu hình của user không phải agent nghiệm thu Google/hosted.
 - File: js/background/auth.js; manifest.json720; README.md; docs/{INDEX.md,drive-sync.md,google-auth-test.md,modules/background.md,supabase/DRIVE_CONNECTION.md,supabase/DRIVE_REFRESH.md,supabase/SUPABASE_SYNC.md}; PROJECT snapshot/open/architecture/history30, archive690 nguyên văn. QA reuse suite: bỏ activation override, cloud fixture cho cross-origin UI bridge và chặn HTTPS chưa mock; không chỉnh production để chữa fixture.
 - Kiểm tra: **562PASS/0FAIL/errors[]** = source-enabled desktop80+Android-tab80+Edge/WebCrypto67+PostgreSQL WASM ACL/CAS28+Edge↔SQL/WebCrypto27+loginDefaults149+AuthUI65+accountEntry66. UI full1512/390 sáng-tối HTTP, server grant đã cấp cho routine relogin/one chooser; thiếu grant/retry/logout/account đổi/expiry/network/config/disconnect giữ guards. Hai lượt UI đầu cần cập nhật cloud mock/cross-origin hub, final149/65 đều0error; app runtime không đổi ngoài cờ. Syntax auth/twoEdge PASS; ZIP fullCRC/fullbytes239source+221vendor, manifest-version-only, SQL/Edge giữ nguyên. Chưa Google OAuth/hosted Supabase/Deno/native unpacked/Edge phone/ảnh4×; không authenticated cloud ops/secret/Git/push/reset. Sau cập nhật cùngID cần user kiểm logout/relogin, sync >50phút và Google Production.
-
-**2026-11-26 | v3.5.719 | Arena:**
-
-- Tóm tắt: user chốt grant Drive lâu dài ở Supabase. Thêm encrypted vault AES-256-GCM/AAD owner+Google sub, RLS/table/RPC service-only, UUID CAS/tombstone, verify same-project Auth + Google sub/Drive email/appData; store/access không trả refresh. Đăng nhập thường select_account, ưu tiên server grant hợp lệ, migrate token707 nếu server thiếu, chỉ428 grant_required retry consent tối đa một lần cùng account. Mạng/config/404/429/5xx không ép consent; timer/status không OAuth. Logout giữ server grant; disconnect clear local/Auto trước network rồi server tombstone+revoke, báo revoke/network failure đúng; không xóa learning data. **Staged: CLOUD_DRIVE_CONNECTION=false, chưa deploy; cần user chạy SQL/Edge/secrets rồi bật cờ+bump bản tiếp.**
-- File: js/background/auth.js; docs/supabase/{drive-connection.sql,drive-connection.ts,DRIVE_CONNECTION.md,DRIVE_REFRESH.md,SUPABASE_SYNC.md}; manifest.json719; README.md; docs/{INDEX.md,drive-sync.md,google-auth-test.md,modules/background.md}; PROJECT snapshot/open/architecture/history30; archive689 nguyên văn.
-- Kiểm tra: **798PASS/0FAIL/errors[]** = enabled desktop80+Android-tab mock80+Edge/WebCrypto67+PostgreSQL WASM migration/ACL/CAS28+Edge↔SQL/WebCrypto integration27+staged auth68+refresh82+mobile38+safeLog48+loginDefaults149+authUI65+accountEntry66. Node syntax auth + hai Edge entries PASS. Exact migration/RPC execute trên PGlite, không chỉ grep SQL; native/platform/Google vẫn mock. Chưa hosted Supabase/PostgREST/Deno/Google/native unpacked/Edge phone/ảnh1512/390+4×, worker lifetime/rate/rotation thực. Không cloud/Git/push/reset. Giữ718 user xác nhận và714defaults/717pointer; manifest chỉ version; ZIP fullCRC/fullbytes/vendor giữ nguyên.
-
-Nhật ký cũ: `docs/changelog/ocr-clean-base-history.md`.
-
-**2026-11-26 | v3.5.718 | Arena sửa:**
-
-- Tóm tắt: sửa avatar Thêm signed nhưng bật Login khi Dashboard chưa restore phiên; guest chỉ mở Auth, không mở Settings phía sau. Account entry chờ verified STATUS, shared flight/epoch-fence chống stale response và duplicate; lỗi không đoán guest. Giữ portrait Account detail, Generic Settings, afterLogin714.
-- File: js/dashboard/dashboard.js, js/background/background.js (fresh/fallback URL auth-entry), manifest.json; README, docs/modules/dashboard, docs/google-auth-test, docs/INDEX, PROJECT/history. Không CSS/label/Authbackend/scopes/sync/history/data.
-- Kiểm tra: **1064PASS/0FAIL/errors[]** = accountEntry66+profileUI236+routerVM30+loginDefaults149+authUI65+avatarEntry496+profileAuth22; syntax2JS PASS. Delayed-status1512/390 sáng-tối: chưa xác minh không popup; signed Account-only/portrait detail, guest Auth-only/đóngAuth khôngSettings, legacyURL/reused/staleavatar/duplicate/error/logout fences. Router fresh/reused/fallback auth-entry query không openSettings; Browser view guest chỉ Auth trên nền app HTTP. ZIPCRC/fullbytes236source+221vendor/manifestversiononly/history30/archive688 nguyênvăn xác minh trướcgiao. Chưa native extension/Edge mobile/Google/ảnh4×; không cộng QA717 thành718.
-
-**2026-11-26 | v3.5.717 | Arena sửa:**
-
-- Tóm tắt: sửa Home avatar menu bấm không phản hồi. Outside-pointer handler nhầm event trong closed ShadowRoot là ngoài menu, hide ở pointerdown nên mục không nhận click. Classify nội bộ tại root; document skip host path, click ngoài vẫn đóng; dispose đầy đủ listeners.
-- File: js/shared/profile-menu.js, manifest.json; README, docs/INDEX, docs/modules/shared, PROJECT/history. Không đổi CSS/UI/action/Auth/router/Drive/data/schema.
-- Kiểm tra: **778PASS/0FAIL/errors[]** = profileUI236+routerVM24+profileAuth22+avatarEntry496, syntax module PASS.152pointerchecks thêm cho mouse/touch sequences1512/390 sáng-tối: không đóng trước click, đúng1route/mục, identity trong menu không đóng, ngoài menu trong root/ngoài host đóng, avatar toggle, listenercleanup. Trusted mouse716 tái hiện zeroOPEN;7179actions (5desktoplight+appearancedesktopdark+backupportraitlight+logout/loginportraitdark) nhận click isTrusted và đúngmessage, mock auth/runtime. ZIPCRC/fullbytes236source+221vendor/manifestversiononly/history30/archive687 nguyênvăn kiểm trướcgiao. Không native extension/mobile touch/Google/ảnh4×; không cộng QA716 thành717.
