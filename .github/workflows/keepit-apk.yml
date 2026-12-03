@@ -111,13 +111,26 @@ jobs:
             cp "$APK" "$RUNNER_TEMP/out/Keepit-v$VERSION-unsigned.apk"
             exit 0
           fi
-          printf '%s' "$KS_BASE64" | base64 -d > "$RUNNER_TEMP/keepit.jks"
-          "$BT/zipalign" -p -f 4 "$APK" "$RUNNER_TEMP/aligned.apk"
+          # Tolerate whitespace/newlines pasted into the secrets; report the failing stage (no secret values).
+          KS_PASS=$(printf '%s' "$KS_PASS" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+          KS_ALIAS=$(printf '%s' "$KS_ALIAS" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+          export KS_PASS
+          printf '%s' "$KS_BASE64" | tr -d ' \r\n\t' | base64 -d > "$RUNNER_TEMP/keepit.jks" 2>/dev/null \
+            || { echo "::error::ANDROID_KEYSTORE_BASE64 is not valid base64 (paste only the long line under it)"; exit 1; }
+          echo "keystore: $(stat -c %s "$RUNNER_TEMP/keepit.jks") bytes, sha256 $(sha256sum "$RUNNER_TEMP/keepit.jks" | cut -c1-12), password length ${#KS_PASS}, alias length ${#KS_ALIAS}"
+          keytool -list -keystore "$RUNNER_TEMP/keepit.jks" -storetype PKCS12 -storepass:env KS_PASS > /dev/null 2>&1 \
+            || { echo "::error::Keystore cannot be opened: ANDROID_KEYSTORE_BASE64 or ANDROID_KEYSTORE_PASSWORD is wrong (keystore $(stat -c %s "$RUNNER_TEMP/keepit.jks") bytes, password length ${#KS_PASS})"; exit 1; }
+          keytool -list -keystore "$RUNNER_TEMP/keepit.jks" -storetype PKCS12 -storepass:env KS_PASS -alias "$KS_ALIAS" > /dev/null 2>&1 \
+            || { echo "::error::ANDROID_KEY_ALIAS not found in the keystore (alias length ${#KS_ALIAS})"; exit 1; }
+          "$BT/zipalign" -p -f 4 "$APK" "$RUNNER_TEMP/aligned.apk" || { echo "::error::zipalign failed"; exit 1; }
           "$BT/apksigner" sign --ks "$RUNNER_TEMP/keepit.jks" --ks-key-alias "$KS_ALIAS" \
             --ks-pass env:KS_PASS --key-pass env:KS_PASS \
-            --out "$RUNNER_TEMP/out/Keepit-v$VERSION.apk" "$RUNNER_TEMP/aligned.apk"
+            --out "$RUNNER_TEMP/out/Keepit-v$VERSION.apk" "$RUNNER_TEMP/aligned.apk" 2> "$RUNNER_TEMP/sign.err" \
+            || { echo "::error::apksigner sign failed: $(head -c 300 "$RUNNER_TEMP/sign.err" | tr '\n' ' ')"; exit 1; }
           rm -f "$RUNNER_TEMP/keepit.jks"
-          "$BT/apksigner" verify --print-certs "$RUNNER_TEMP/out/Keepit-v$VERSION.apk" | tee "$RUNNER_TEMP/certs.txt" | grep -E 'Signer #1 certificate (DN|SHA-256)'
+          "$BT/apksigner" verify --print-certs "$RUNNER_TEMP/out/Keepit-v$VERSION.apk" > "$RUNNER_TEMP/certs.txt" 2>&1 \
+            || { echo "::error::apksigner verify failed: $(head -c 300 "$RUNNER_TEMP/certs.txt" | tr '\n' ' ')"; exit 1; }
+          grep -E 'Signer #1 certificate (DN|SHA-256)' "$RUNNER_TEMP/certs.txt" || true
           echo "SIGNED=1" >> "$GITHUB_ENV"
 
       - name: Summary
