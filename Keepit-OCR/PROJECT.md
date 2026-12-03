@@ -1,7 +1,7 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.750.3** (nhánh `rust/tauri-core`, gốc750 `7f0fa5b`): runtime extension trở lại đúng750 (sync payload/merge chạy JS); đã gỡ `core-engine.js` + `js/core/wasm/` (410KB) vì benchmark cho thấy Rust/WASM không nhanh hơn JS ở sync. Chỉ `manifest.json` khác main (version).
+- **3.5.750.4** (nhánh `rust/tauri-core`, gốc750 `7f0fa5b`): extension không đổi so với750.3 (chỉ version); thêm đăng nhập Google cho APK (Custom Tab + deep link `app.keepit.reader://auth-callback`) và CI build APK ký sẵn. 750.3: runtime extension trở lại đúng750 (sync payload/merge chạy JS); đã gỡ `core-engine.js` + `js/core/wasm/` (410KB) vì benchmark cho thấy Rust/WASM không nhanh hơn JS ở sync. Chỉ `manifest.json` khác main (version).
 - Gốc750: làm lại nguyên nguồn748 (`5510ac4`), không vá749. Runtime chỉ đổi shared profile-menu.css: nút avatar header khách luôn hiện nền như hover, dùng đúng nền nhãn Free ở light/dark; avatar con vẫn transparent, không fill trắng/đen đặc như749.
 - App Tauri 2 (desktop/Android) ở `Keepit-Rust/app/` dùng lại nguyên UI extension qua host `browser.*`; không fork codebase.
 - Nguyên tắc user duyệt: chỉ dùng Rust ở chỗ đo được nhanh hơn rõ rệt (tác vụ ≥50–100ms, nhanh ≥~2× tính cả chuyển dữ liệu, kết quả giống hệt JS); JS đủ nhanh thì giữ JS. Đã đo tiền xử lý ảnh OCR bằng Rust: giống từng byte nhưng chỉ 0,9–1,2× và chiếm ~1–3% thời gian OCR ảnh (Tesseract ~3,5s/lần) → không tích hợp.
@@ -24,8 +24,8 @@
 - Nghiệm thu chính extensionunpacked1512/390 sáng-tối+ảnh4×/errors[] cho Home menu717/716, logout723, portrait detail711, filepopup724/708 và OCR660/676/678/685/686; chưa có bằng chứngnative đủ. PDF/Office/OSpicker/CSP/worker/TTS/dictionary thực còn mở.
 - Checklist đầy đủ điều kiện/lỗi cũ và tác vụ Speaking/Highlight/Reader/legal ở `docs/pending-notes.md`, gồm bản handoff trước730; chưa đánh dấu hoàn tất hay bỏ yêu cầu cũ.
 ### Lõi Rust / App (nhánh rust/tauri-core)
-- OCR tốc độ (chờ user chọn): nút thắt là Tesseract (~3,5s/lần nhận dạng ảnh 1600×1200, OCR ảnh chạy 4 cách thử nối tiếp). Hướng cần đo trước: chạy song song nhiều worker/dừng sớm khi tin cậy cao (JS, sửa `ocr-controller.mjs`), hoặc OCR native Rust trong app Tauri. Không sửa `vendor/ocr` khi chưa duyệt.
-- App: đăng nhập Google desktop qua cửa sổ popup + redirect chromiumapp chưa thử với tài khoản thật; Android chưa có đường đăng nhập (cần deep link, phải duyệt đổi Supabase redirect). Chi tiết `Keepit-Rust/README.md`.
+- OCR tốc độ (chờ user duyệt): đo cùng ảnh: Tesseract WASM ~3,5s/lần, native ~1,8s; 2 worker song song 2 lần 3,7s thay vì 7,0s. Đề xuất: hướng 1 song song (JS `ocr-controller.mjs`, kết quả giữ nguyên), sau đó OCR native cho APK. Không sửa `vendor/ocr` khi chưa duyệt.
+- APK: user tự thêm `app.keepit.reader://auth-callback` vào Supabase Redirect URLs và thêm 3 secret ký (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`); sau đó kiểm trên điện thoại thật: đăng nhập/hủy/quay lại, OCR. Desktop popup chưa thử tài khoản thật. Chi tiết `Keepit-Rust/README.md`.
 
 ## 3. Ràng buộc & quyết định
 - **Phản hồi v16:** phải là hộp thoại trong app, không mở trang phản hồi ở tab riêng. Lỡ đóng/mở lại hoặc tải lại vẫn giữ nội dung đã nhập; không tự xoá nháp khi mở Gmail.
@@ -324,6 +324,12 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 `watchDashboardDocumentDropUi` trong dashboard.js chỉ observe trạng thái gốc, clone nội dung sang bản sao trình bày inert/pointer-events:none và đo header/sidebar/viewport. Không adopt/move/drop target gốc và không nhận drag/drop/FileList. documents.js cùng toàn bộ renderer/store/HTML/i18n giữ nguyên byte630. CSS chỉ ẩn paint gốc khi có mirror, giữ node/event path; trong fullscreen hiển thị gốc. Không đưa pipeline xử lý tệp631 vào bản632. Baseline/audit chi tiết ngoài app: `/home/user/qa-keepit-632/baseline630.json`.
 
 ## 5. Nhật ký
+
+**2026-12-03 | v3.5.750.4 | Arena sửa:**
+
+- Tóm tắt: APK Android (Tauri) đăng nhập Google được bằng trình duyệt hệ thống: Rust đổi `redirect_to` của URL authorize Supabase sang `app.keepit.reader://auth-callback`, mở Custom Tab, nhận deep link rồi trả về dạng `https://<id>.chromiumapp.org/?code=…` như desktop; `auth.js`/host giữ nguyên; quay lại app không có callback → hủy. Thêm CI build APK arm64 release, kiểm deep link trong manifest, ký bằng secret. Extension không đổi ngoài version.
+- File: `manifest.json` (3.5.750.4), `PROJECT.md`; ngoài nguồn: `Keepit-Rust/app/src-tauri/{src/popup.rs,src/lib.rs,Cargo.toml,Cargo.lock,tauri.conf.json}`, `Keepit-Rust/README.md`, `Keepit-Rust/.gitignore`, `.github/workflows/keepit-apk.yml`.
+- Kiểm tra: cargo test app 3/3 (gồm đổi URL authorize/ánh xạ callback, từ chối redirect lạ/http/trùng); `cargo check` aarch64-linux-android sạch; `tauri android build` release arm64 cục bộ (versionCode 305075004, versionName 3.5.750) có intent-filter `app.keepit.reader`/`auth-callback` trong AndroidManifest; khóa ký PKCS12 tạo ngoài repo, không commit. Chưa: Supabase Redirect URL (user thêm), chạy trên điện thoại thật.
 
 **2026-12-03 | v3.5.750.3 | Arena sửa:**
 

@@ -4,7 +4,8 @@
 //!   `app/scripts/build-frontend.mjs`), hosted by `host/keepit-host.js` (injected first into every page), which provides
 //!   the `browser.*` / `chrome.*` APIs the pages expect.
 //! * `browser.storage.*` persists through [`store`] (a JSON file in the app data dir).
-//! * Sign-in popups (desktop) reproduce the extension identity redirect: [`popup`].
+//! * Sign-in popups reproduce the extension identity redirect: [`popup`] (desktop: an app
+//!   window; mobile: system browser + `app.keepit.reader://auth-callback` deep link).
 //! * The heavy shared logic runs natively through [`core_cmds`] → `keepit_core::api`,
 //!   the same façade the extension uses through WebAssembly.
 
@@ -16,12 +17,22 @@ use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default()
         .plugin(tauri_plugin_http::init())
-        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_opener::init());
+    #[cfg(mobile)]
+    let builder = builder.plugin(tauri_plugin_deep_link::init());
+    builder
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             app.manage(store::Store::open(dir.join("keepit-storage.json"))?);
+            #[cfg(mobile)]
+            {
+                use tauri_plugin_deep_link::DeepLinkExt;
+                let handle = app.handle().clone();
+                app.deep_link().on_open_url(move |event| popup::on_auth_links(&handle, event.urls()));
+                popup::watch_app_focus(app.handle());
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

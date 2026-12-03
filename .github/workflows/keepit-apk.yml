@@ -1,0 +1,129 @@
+# Keepit Android APK (Tauri 2 app in Keepit-Rust/app, UI = Keepit-OCR).
+# Output: the artifact "keepit-apk-v<manifest version>" (Actions → this run → Artifacts).
+# Signing uses the repository secrets ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD /
+# ANDROID_KEY_ALIAS; without them the APK is uploaded unsigned (not installable).
+# Read-only: never pushes, never creates tags or releases.
+name: keepit-apk
+
+on:
+  push:
+    branches: [rust/tauri-core]
+    paths:
+      - "Keepit-Rust/app/**"
+      - "Keepit-Rust/crates/keepit-core/**"
+      - "Keepit-OCR/**"
+      - ".github/workflows/keepit-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keepit-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: Keepit-Rust/app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The app bundles the whole extension (incl. local OCR models in vendor/).
+          sparse-checkout: |
+            Keepit-Rust
+            Keepit-OCR
+            .github
+          sparse-checkout-cone-mode: true
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Keepit-Rust/app/src-tauri
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: Keepit-Rust/app/package-lock.json
+
+      - name: Version from Keepit-OCR/manifest.json
+        id: v
+        run: |
+          VERSION=$(node -p "require('../../Keepit-OCR/manifest.json').version")
+          IFS=. read -r A B C D <<< "$VERSION"
+          # Tauri needs semver (versionName A.B.C); versionCode keeps all 4 parts and only grows.
+          CODE=$(( A * 100000000 + B * 1000000 + C * 100 + ${D:-0} ))
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "config={\"version\":\"$A.$B.$C\",\"bundle\":{\"android\":{\"versionCode\":$CODE}}}" >> "$GITHUB_OUTPUT"
+          echo "Keepit $VERSION → versionName $A.$B.$C, versionCode $CODE"
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Android project + icons (src-tauri/gen is generated, git-ignored)
+        env:
+          NDK_HOME: ${{ env.ANDROID_NDK_LATEST_HOME }}
+        run: |
+          npx tauri android init --ci --skip-targets-install
+          npx tauri icon ../../Keepit-OCR/assets/icons/icon.svg
+
+      - name: Build APK (arm64, release)
+        env:
+          NDK_HOME: ${{ env.ANDROID_NDK_LATEST_HOME }}
+        run: npx tauri android build --ci --apk --target aarch64 --config '${{ steps.v.outputs.config }}'
+
+      - name: Check sign-in deep link in the manifest
+        run: |
+          APK=$(find src-tauri/gen/android/app/build/outputs/apk -name '*-release-unsigned.apk' | head -1)
+          test -n "$APK" || { echo "::error::unsigned release APK not found"; exit 1; }
+          echo "APK=$APK" >> "$GITHUB_ENV"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          echo "BT=$BT" >> "$GITHUB_ENV"
+          "$BT/aapt2" dump xmltree --file AndroidManifest.xml "$APK" > "$RUNNER_TEMP/manifest.txt"
+          grep -q 'app.keepit.reader' "$RUNNER_TEMP/manifest.txt" && grep -q 'auth-callback' "$RUNNER_TEMP/manifest.txt" \
+            || { echo "::error::deep link app.keepit.reader://auth-callback missing from AndroidManifest"; exit 1; }
+          "$BT/aapt2" dump badging "$APK" | head -1
+
+      - name: Sign
+        env:
+          KS_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          if [ -z "$KS_BASE64" ] || [ -z "$KS_PASS" ] || [ -z "$KS_ALIAS" ]; then
+            echo "::warning::Signing secrets are missing: uploading an UNSIGNED APK (cannot be installed)."
+            cp "$APK" "$RUNNER_TEMP/out/Keepit-v$VERSION-unsigned.apk"
+            exit 0
+          fi
+          printf '%s' "$KS_BASE64" | base64 -d > "$RUNNER_TEMP/keepit.jks"
+          "$BT/zipalign" -p -f 4 "$APK" "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/keepit.jks" --ks-key-alias "$KS_ALIAS" \
+            --ks-pass env:KS_PASS --key-pass env:KS_PASS \
+            --out "$RUNNER_TEMP/out/Keepit-v$VERSION.apk" "$RUNNER_TEMP/aligned.apk"
+          rm -f "$RUNNER_TEMP/keepit.jks"
+          "$BT/apksigner" verify --print-certs "$RUNNER_TEMP/out/Keepit-v$VERSION.apk" | grep -E 'Signer #1 certificate (DN|SHA-256)'
+
+      - name: Summary
+        run: |
+          { echo "### Keepit APK ${{ steps.v.outputs.version }}"; echo '```'; ls -l "$RUNNER_TEMP/out"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: keepit-apk-v${{ steps.v.outputs.version }}
+          path: ${{ runner.temp }}/out/*.apk
+          if-no-files-found: error
+          retention-days: 30

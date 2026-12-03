@@ -39,5 +39,18 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ]
+  },
+  "plugins": {
+    "deep-link": {
+      "mobile": [
+        {
+          "scheme": [
+            "app.keepit.reader"
+          ],
+          "host": "auth-callback",
+          "appLink": false
+        }
+      ]
+    }
   }
 }

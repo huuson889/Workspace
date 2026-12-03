@@ -111,9 +111,14 @@ Data reaches each context as a copy made **in that context's realm** (storage re
 - Rust blocks navigation to `*.chromiumapp.org` and reports it as `tabs.onUpdated` / `webNavigation.onBeforeNavigate`, which is exactly what `auth.js` waits for.
 - The popup has no IPC capability.
 
-**Known gaps in the app:**
+**Sign-in (Android):** Google blocks OAuth inside an embedded WebView, so the popup is virtual (`popup.rs`, `mod mobile`); `auth.js` and the host are unchanged.
 
-- **Android sign-in:** Tauri mobile has a single webview, and Google blocks OAuth inside Android WebView. Android needs the system browser plus a deep link (`app.keepit.reader://…`), which means adding a Supabase redirect URL. The project rules forbid changing the Supabase callback without approval, so this is not done. On Android, `popup_open` returns `popup-unsupported` and `auth.js` reports its normal sign-in error.
+- `tabs.update(popup, authorize URL)` → Rust checks it is the Supabase `/auth/v1/authorize` URL whose `redirect_to` is the extension identity redirect, replaces `redirect_to` with `app.keepit.reader://auth-callback` and opens it in a Custom Tab (system browser).
+- The deep link (`tauri-plugin-deep-link`, intent filter `app.keepit.reader://auth-callback`) is mapped back to `https://<extension-id>.chromiumapp.org/?code=…` (query only, fragments dropped) and reported as `keepit-popup-navigation`, the same event as on desktop. The PKCE code exchange in `auth.js` is unchanged.
+- Back in the app without a callback (5 s after resume) → `keepit-popup-closed` → `authCancelled`.
+- **Supabase → Authentication → URL Configuration → Redirect URLs must contain `app.keepit.reader://auth-callback`** (added by the owner). Without it Supabase falls back to the Site URL and the app never receives the code.
+
+**Known gaps in the app:**
 - Content scripts on web pages do not apply; this is a reader app, not a browser.
 - On Android, OCR, PDF and Office run through the bundled JS/WASM libraries in the WebView. A native engine (libtesseract, pdfium) can be added later behind the same API.
 
@@ -163,6 +168,8 @@ npm run android:build       # → gen/android/app/build/outputs/apk/universal/re
 # sign: zipalign -p 4 in.apk aligned.apk && apksigner sign --ks your.jks --out Keepit.apk aligned.apk
 ```
 
+**CI (`.github/workflows/keepit-apk.yml`):** every push to `rust/tauri-core` that touches the app, `keepit-core` or `Keepit-OCR` builds a release arm64 APK, checks the deep link in its manifest, signs it and uploads the artifact `keepit-apk-v<version>`. `versionName` = first 3 parts of `Keepit-OCR/manifest.json`, `versionCode` = `A·10⁸ + B·10⁶ + C·10² + D` (3.5.750.4 → 305075004). Signing secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` (store = key password, PKCS12), `ANDROID_KEY_ALIAS`; without them the artifact is unsigned. The keystore is never committed; keep a backup, since updates must be signed with the same key.
+
 On a 2 GB machine, `CARGO_BUILD_JOBS=1 CARGO_PROFILE_RELEASE_LTO=false` and `org.gradle.jvmargs=-Xmx1536m` in `gen/android/gradle.properties` are enough. `--target aarch64` builds only arm64. AGP downloads platform 37 and build-tools 36 itself once the licenses are accepted.
 
 ## Status
@@ -177,6 +184,7 @@ On a 2 GB machine, `CARGO_BUILD_JOBS=1 CARGO_PROFILE_RELEASE_LTO=false` and `org
 | CI workflow (GitHub Actions) | ✅ first run green (run 47015030875) |
 | Replay of a real user backup | ⏳ script ready (synthetic 300 items: 0 mismatches); waiting for a real backup |
 | `src-tauri`: `cargo build` + unit tests (store, popup), app launched (WebKitGTK), storage written by Rust | ✅ |
-| Android APK (arm64, release, debug-signed for testing) | ✅ built; ❌ not run on a device or emulator |
+| Android APK (arm64, release) | ✅ built locally (release arm64, deep link in manifest); CI `keepit-apk.yml`; ❌ not run on a device or emulator |
+| Android sign-in (Custom Tab + deep link) | ✅ URL rewrite/mapping unit-tested, intent filter checked in the APK; ⏳ needs the Supabase Redirect URL and a real device |
 | Desktop installers (.deb/.AppImage/.msi/.dmg) | ❌ not built |
 | Sign-in with a real Google account (desktop) | ❌ not tried; only the popup and redirect interception were tested |
