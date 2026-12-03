@@ -147,9 +147,5 @@
     if (joined.conflict || !joined.record) return null;
     try { return { record:P.validate(structuredClone(joined.record)), intent:'resolve' }; } catch { return null; }
   }
-  const E = globalThis.KeepitCoreEngine;
-  globalThis.KeepitSyncMerge = Object.freeze(E ? { evaluator:E.routeEvaluator(evaluator),
-    documentImportResolution:E.route('merge.documentImportResolution', documentImportResolution),
-    documentPositionResolution:E.route('merge.documentPositionResolution', documentPositionResolution) }
-    : { evaluator, documentImportResolution, documentPositionResolution });
+  globalThis.KeepitSyncMerge = Object.freeze({ evaluator, documentImportResolution, documentPositionResolution });
 })();

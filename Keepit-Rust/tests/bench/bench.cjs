@@ -1,31 +1,18 @@
-// Benchmark: production JS (Keepit-OCR/js/core/sync-*.js) vs the Rust core exactly as the
-// extension calls it in `rust` mode (core-engine.js → js/core/wasm adapter → optimised .wasm),
-// so the JS↔WASM transport (JSON in/out) is included. Outputs are checked equal first.
+// Benchmark: production JS (Keepit-OCR/js/core/sync-*.js) vs keepit-core WASM through the
+// js/keepit-core.js adapter (wasm-pkg/node from scripts/build-wasm.sh), so the JS↔WASM
+// transport (JSON in/out) is included. Outputs are checked equal first.
 // Run: node tests/bench/bench.cjs [--quick] [--json out.json]
 'use strict';
 const path = require('path');
-process.env.ENGINE = '';
 const H = require('../diff/harness.cjs');
 globalThis.require = require;
 
 const quick = process.argv.includes('--quick');
 const jsonOut = process.argv.includes('--json') ? process.argv[process.argv.indexOf('--json') + 1] : null;
 const { P, M } = H.loadReference();
-// Routed `rust` mode (same code path the background uses); silence its exit report.
-const fs = require('fs'), vm = require('vm');
-const OCR = H.OCR;
-for (const f of ['js/core/sync-payload.js', 'js/core/sync-merge.js']) delete require.cache[require.resolve(path.join(OCR, f))];
-const saved = { P: globalThis.KeepitSyncPayload, M: globalThis.KeepitSyncMerge };
-const listeners = [];
-globalThis.browser = { runtime: { getURL: p => path.join(OCR, p) }, storage: { local: { get: async () => ({ keepitCoreEngine: 'rust' }), set: async () => {} }, onChanged: { addListener: f => listeners.push(f) } } };
-for (const f of ['js/core/wasm/keepit_wasm.js', 'js/core/wasm/keepit-core.js']) vm.runInThisContext(fs.readFileSync(path.join(OCR, f), 'utf8'), { filename: f });
-vm.runInThisContext('wasm_bindgen.initSync({ module: require("fs").readFileSync(' + JSON.stringify(path.join(OCR, 'js/core/wasm/keepit_wasm_bg.wasm')) + ') })');
-vm.runInThisContext(fs.readFileSync(path.join(OCR, 'js/core/core-engine.js'), 'utf8'), { filename: 'core-engine.js' });
-listeners.forEach(f => f({ keepitCoreEngine: { newValue: 'rust' } }, 'local'));
-for (const f of ['js/core/sync-payload.js', 'js/core/sync-merge.js']) require(path.join(OCR, f));
-const RP = globalThis.KeepitSyncPayload, RM = globalThis.KeepitSyncMerge;
-globalThis.KeepitSyncPayload = saved.P; globalThis.KeepitSyncMerge = saved.M;
-if (!KeepitCoreEngine.status().loaded) throw new Error('WASM not loaded');
+const fs = require('fs');
+const R = H.loadRust(); // wasm-pkg/node bindings through js/keepit-core.js (JSON transport)
+const RP = R.payload, RM = R.merge;
 
 // ---------------------------------------------------------------- datasets
 const r = H.rng(7);
@@ -75,7 +62,7 @@ async function time(fn, minMs) {
     rows.push({ case: c.name, jsMs: +js.median.toFixed(3), rustMs: +rs.median.toFixed(3), ratio: +(js.median / rs.median).toFixed(2), samples: [js.n, rs.n] });
   }
   const pad = (s, n) => String(s).padEnd(n), lpad = (s, n) => String(s).padStart(n);
-  console.log(`Keepit core benchmark — node ${process.version}, core ${KeepitCoreEngine.status().version}, median of ≥5 runs after warm-up`);
+  console.log(`Keepit core benchmark — node ${process.version}, core ${R.version}, median of ≥5 runs after warm-up`);
   console.log(pad('case', 50) + lpad('JS ms', 10) + lpad('Rust ms', 10) + lpad('JS/Rust', 9));
   for (const x of rows) console.log(pad(x.case, 50) + lpad(x.jsMs, 10) + lpad(x.rustMs, 10) + lpad(x.ratio + '×', 9));
   console.log('(JS/Rust > 1 ⇒ Rust faster; < 1 ⇒ JS faster)');

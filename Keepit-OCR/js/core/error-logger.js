@@ -131,45 +131,15 @@
     return clean;
   }
 
-  // Rust/WASM core engine (core-engine.js): function names, counters and error codes only.
-  function safeCoreDiagnostic(value) {
-    if (!value || typeof value !== "object" || !["mismatches", "rustErrors"].includes(value.kind)) return null;
-    const token = (v, re) => typeof v === "string" && re.test(v) ? v : null;
-    const path = token(value.path, /^[a-z]{1,16}(?:\.[A-Za-z]{1,40})?$/);
-    if (!path) return null;
-    return { kind:value.kind, path, count:Number.isSafeInteger(value.count) && value.count > 0 ? value.count : 1,
-      mode:token(value.mode, /^(?:js|shadow|rust)$/), jsCode:token(value.jsCode, /^[A-Za-z0-9_.-]{1,64}$/),
-      rustCode:token(value.rustCode, /^[A-Za-z0-9_.-]{1,64}$/), version:token(value.version, /^\d{1,5}(?:\.\d{1,5}){1,3}$/) };
-  }
-
-  function safeCoreReport(value) {
-    if (!value || typeof value !== "object") return null;
-    const n = v => Number.isFinite(v) && v >= 0 ? Math.round(v * 1000) / 1000 : 0;
-    const byFunction = {};
-    for (const [path, f] of Object.entries(value.byFunction || {}).slice(0, 32)) {
-      if (!/^[a-z]{1,16}(?:\.[A-Za-z]{1,40})?$/.test(path) || !f || typeof f !== "object") continue;
-      byFunction[path] = { calls:n(f.calls), mismatches:n(f.mismatches), rustErrors:n(f.rustErrors), timed:n(f.timed), jsMs:n(f.jsMs), rustMs:n(f.rustMs) };
-    }
-    return { version:/^\d{1,5}(?:\.\d{1,5}){1,3}$/.test(value.version) ? value.version : null,
-      mode:["js", "shadow", "rust"].includes(value.mode) ? value.mode : null,
-      calls:n(value.calls), mismatches:n(value.mismatches), rustErrors:n(value.rustErrors), byFunction };
-  }
-
   function safeEntry(entry) {
     const allowedComponents = new Set(["background", "content", "dashboard", "popup"]);
     const allowedSeverities = new Set(["error", "warning", "info"]);
-    const allowedCodes = new Set(["translation.mymemory", "translation.google", "translation", "speech", "storage", "notes", "app.error", "app.warning", "sync.drive", "auth.google", "core.engine"]);
+    const allowedCodes = new Set(["translation.mymemory", "translation.google", "translation", "speech", "storage", "notes", "app.error", "app.warning", "sync.drive", "auth.google"]);
     if (!entry || !allowedComponents.has(entry.component) || !allowedSeverities.has(entry.severity) || !allowedCodes.has(entry.code)) return null;
     if (entry.severity === "info" && !["sync.drive", "auth.google"].includes(entry.code)) return null;
     const timestamp = typeof entry.timestamp === "string" && Number.isFinite(Date.parse(entry.timestamp)) ? new Date(entry.timestamp).toISOString() : new Date().toISOString();
     const clean = { timestamp, component: entry.component, severity: entry.severity, code: entry.code };
     if (typeof entry.appVersion === "string" && /^\d{1,5}(?:\.\d{1,5}){1,3}$/.test(entry.appVersion)) clean.appVersion = entry.appVersion;
-    if (entry.code === "core.engine") {
-      const diagnostic = safeCoreDiagnostic(entry.diagnostic);
-      if (!diagnostic) return null;
-      clean.diagnostic = diagnostic;
-      return clean;
-    }
     if (entry.code === "sync.drive") {
       const diagnostic = safeDiagnostic(entry.diagnostic);
       if (!diagnostic) return null;
@@ -185,12 +155,9 @@
 
   async function exportData() {
     await writeQueue;
-    const stored = await browser.storage.local.get([STORAGE_KEY, "keepitCoreEngineReport"]);
+    const stored = await browser.storage.local.get(STORAGE_KEY);
     const entries = Array.isArray(stored[STORAGE_KEY]) ? stored[STORAGE_KEY].slice(-MAX_ENTRIES).map(safeEntry).filter(Boolean) : [];
-    const data = { formatVersion:2, appVersion:appVersion(), exportedAt:new Date().toISOString(), entries };
-    const coreEngine = safeCoreReport(stored.keepitCoreEngineReport);
-    if (coreEngine) data.coreEngine = coreEngine;
-    return data;
+    return { formatVersion:2, appVersion:appVersion(), exportedAt:new Date().toISOString(), entries };
   }
 
   function append(entry) {

@@ -1,11 +1,11 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.750.2** (nhánh `rust/tauri-core`, gốc750 `7f0fa5b`): payload/merge của sync có thể chạy bằng lõi Rust `Keepit-Rust/` biên dịch WASM, qua `js/core/core-engine.js`; mặc định `shadow` (trả JS, chỉ ghi lệch). UI/HTML/CSS/nhãn giữ nguyên750.
+- **3.5.750.3** (nhánh `rust/tauri-core`, gốc750 `7f0fa5b`): runtime extension trở lại đúng750 (sync payload/merge chạy JS); đã gỡ `core-engine.js` + `js/core/wasm/` (410KB) vì benchmark cho thấy Rust/WASM không nhanh hơn JS ở sync. Chỉ `manifest.json` khác main (version).
 - Gốc750: làm lại nguyên nguồn748 (`5510ac4`), không vá749. Runtime chỉ đổi shared profile-menu.css: nút avatar header khách luôn hiện nền như hover, dùng đúng nền nhãn Free ở light/dark; avatar con vẫn transparent, không fill trắng/đen đặc như749.
 - App Tauri 2 (desktop/Android) ở `Keepit-Rust/app/` dùng lại nguyên UI extension qua host `browser.*`; không fork codebase.
-- Rủi ro: chưa chạy extension unpacked thật với WASM (Chrome/Firefox/Edge Android); mới kiểm Node + trang Chromium HTTP + WebKitGTK app. Chuyển `rust` chỉ sau khi báo cáo shadow sạch trên máy thật.
-- Kiểm thử: diff JS↔Rust PASS (0 lệch), CI `.github/workflows/keepit-rust.yml`; benchmark Node: Rust/WASM chậm hơn JS ở đa số ca (0,04–0,8×, chỉ hash nhiều object nhỏ nhanh hơn 1,65×) do chi phí chuyển JSON qua biên WASM → lợi ích hiện là lõi dùng chung, chưa phải tốc độ.
+- Nguyên tắc user duyệt: chỉ dùng Rust ở chỗ đo được nhanh hơn rõ rệt (tác vụ ≥50–100ms, nhanh ≥~2× tính cả chuyển dữ liệu, kết quả giống hệt JS); JS đủ nhanh thì giữ JS. Ứng viên tiếp theo: tiền xử lý ảnh OCR (đo trong `Keepit-Rust/`, chưa tích hợp).
+- Kiểm thử: benchmark Node sync: Rust/WASM 0,04–0,8× JS (chỉ hash nhiều object nhỏ 1,65×), WASM O3 vẫn chậm hơn JS; `Keepit-Rust/` giữ crate + diff/bench/CI làm nền, không đóng vào extension.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
 ### Account / quyền / quota
@@ -24,7 +24,7 @@
 - Nghiệm thu chính extensionunpacked1512/390 sáng-tối+ảnh4×/errors[] cho Home menu717/716, logout723, portrait detail711, filepopup724/708 và OCR660/676/678/685/686; chưa có bằng chứngnative đủ. PDF/Office/OSpicker/CSP/worker/TTS/dictionary thực còn mở.
 - Checklist đầy đủ điều kiện/lỗi cũ và tác vụ Speaking/Highlight/Reader/legal ở `docs/pending-notes.md`, gồm bản handoff trước730; chưa đánh dấu hoàn tất hay bỏ yêu cầu cũ.
 ### Lõi Rust / App (nhánh rust/tauri-core)
-- Nạp750.2 unpacked Chrome + Firefox, chạy sync Drive thật ở `shadow`, rồi Cài đặt › Giới thiệu › Xuất log: `coreEngine` (mismatches/rustErrors phải 0, jsMs/rustMs) và mục `core.engine`; chạy `Keepit-Rust/tests/replay/replay-backup.cjs` trên backup thật của user trước khi đổi `keepitCoreEngine`='rust'. Outbox (`local-outbox.js`) vẫn JS.
+- Sync: không còn việc mở về lõi Rust trong extension (đã gỡ ở750.3). OCR: đo từng bước (render/tiền xử lý/Tesseract/hậu xử lý) trên trình duyệt thật; chỉ tích hợp Rust cho bước đạt nguyên tắc và sau khi user duyệt sửa `vendor/ocr`.
 - App: đăng nhập Google desktop qua cửa sổ popup + redirect chromiumapp chưa thử với tài khoản thật; Android chưa có đường đăng nhập (cần deep link, phải duyệt đổi Supabase redirect). Chi tiết `Keepit-Rust/README.md`.
 
 ## 3. Ràng buộc & quyết định
@@ -42,7 +42,7 @@
 
 ## 4. Cấu trúc và kiến trúc dự án
 
-CoreEngine748.1 (+chẩn đoán750.2: đo jsMs/rustMs ở shadow, lệch/lỗi → `LHN_ERROR_LOGGER` mã `core.engine` lần 1/10/100…, `exportData()` thêm `coreEngine` đã lọc, không dữ liệu user): background nạp `js/core/wasm/keepit_wasm.js` → `wasm/keepit-core.js` (`KeepitCoreRust`) → `core-engine.js` (`KeepitCoreEngine`) trước `sync-payload.js`; payload/merge export qua `route`/`routeEvaluator` (gọi lồng chạy JS). WASM nạp bất đồng bộ bằng `runtime.getURL`; trước khi sẵn sàng hoặc khi `js` → JS. Nguồn Rust và test ở `Keepit-Rust/` (cùng repo, ngoài thư mục nguồn), app Tauri ở `Keepit-Rust/app/`.
+Lõi Rust (nhánh `rust/tauri-core`): `Keepit-Rust/` (crate keepit-core/keepit-wasm, test diff/bench, CI `.github/workflows/keepit-rust.yml`) nằm ngoài thư mục nguồn và KHÔNG được nạp vào extension từ750.3; sync dùng `sync-payload.js`/`sync-merge.js` JS nguyên bản750. App Tauri ở `Keepit-Rust/app/` chạy lại nguyên JS extension.
 
 Guest header750 (gốc748): profile-menu.css sở hữu --kp-guest-surface trong .kp-account-plan.is-guest/light-dark, lấy nguyên nền badge Free748. Badge Free và nút .kp-header-actions.is-guest .dashboard-header-profile-toggle dùng cùng biến; rule guest mạnh hơn :hover nên normal/hover cùng nền. Chỉ fill nút36px như hover, avatar con32px transparent giữ nguyên, dark alpha không bị tô hai lần. Không controller/HTML/theme-token mới; loại runtime749, giữ nguồn748 còn lại nguyên byte.
 
@@ -325,6 +325,12 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 
 ## 5. Nhật ký
 
+**2026-12-03 | v3.5.750.3 | Arena sửa:**
+
+- Tóm tắt: theo user chọn A: gỡ lõi Rust/WASM khỏi extension vì đo được không nhanh hơn JS ở sync (kể cả build O3: tài liệu 300KB JS 3,2ms, Rust native 2,9ms, WASM O3 6,1ms + 1,2ms chuyển JSON). Trả `background.js`, `sync-payload.js`, `sync-merge.js`, `error-logger.js`, `docs/INDEX.md`, `docs/modules/core.md` về đúng byte750; xóa `js/core/core-engine.js`, `js/core/wasm/`. Từ nay chỉ dùng Rust ở chỗ đo được nhanh hơn rõ rệt.
+- File: `manifest.json` (3.5.750.3), các file trên (về750), `PROJECT.md`, `docs/changelog/v3.5.md` (lưu trữ724); ngoài nguồn: `Keepit-Rust/` test/bench gọi trực tiếp bindings, CI, README.
+- Kiểm tra: xem dòng Kiểm tra cuối phần này.
+
 **2026-12-03 | v3.5.750.2 | Arena sửa:**
 
 - Tóm tắt: theo user chọn «Log + CI + benchmark», không đổi UI/nhãn: core-engine ghi thời gian JS/Rust mỗi hàm ở shadow; lệch/lỗi WASM ghi vào logger sẵn có (mã `core.engine`, chỉ tên hàm/số đếm/mã lỗi) và Xuất log kèm `coreEngine`. Thêm CI GitHub Actions, benchmark và script replay backup thật (ngoài thư mục nguồn).
@@ -503,9 +509,3 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 - Tóm tắt: theo user «ok làm», nối extension với RPC account/claim của backend Admin001–003 hiện có. Auth background fixed route + verified status/private bearer/15s/no-store/omit/no redirect/error allowlist; controller sanitize10quota+sync+source+expiry+gifts+gift_block, cacheRAM30s và identity/session fences/singleflight. Bỏ local trial/key entitlement authority; translate/googleTts compatibility unmetered/quotaEnforcedfalse. Không thay Auth/Drive success/callback/grant/connection/default714, sync toggles/gating hay server usage enforcement.
 - UI: Settings Upgrade dùng gói/catalog thật, source/expiry, refresh, explicitconfirmclaim/noauto/no doubleclaim/serverblock; textContent tránh giftmarkup, thông báo honest chưa enforcement. Badge sharedpro/ultra/unknown, Home đối chiếuaccountId; Dashboard clearoldaccount trước request và revisionguard. i18nen/vi/ko, reuseSettingsrows/material/sẵn breakpoint. File: auth.js,usage-limits.js,background.js,dashboard.js,profile-menu.js,languages.js,pages/dashboard.html,css/dashboard/settings.css,css/shared/profile-menu.css,manifest725 vàdocs.
 - Kiểm tra:20NodeVM productioncontroller +8productioncontroller↔actualSQL001–003/PGlite (Free/Pro/revoke/gift/claimretry/switch/expiry) +38ChromiumHTTP realDashboard/Auth/IDB với syntheticRPC +111Authaccount-firstdesktop +111mobile =288PASS0FAIL/errors[]. UI1512/390 sáng-tối kiểm DOM/overflow; manualHTTP390 xem catalog, không phải nativeảnh. Đã sửa one-shotguest→login badge, staleaccount catalog, unknownfallback, mutablecache return, claimidentitythrow vàfuturestart parser. Oldauth691 suite dừng1PASS2FAIL vì expectation accountsuccess đợiDrive đã bỏ từ722; dùng current split-auth111×2 xác minh contract hiện tại, không sửa production để khớp testcũ. SQLtest lầnđầu bị OS kill khi idleAdminpreview giữRAM; stoppreview và rerun thànhcông. QAviewroute TDZtestonly sửa rồi rerun. Syntax/ZIPCRC/manifest/fullsource-vendor bytes ghi ở QA releasevalidation. Không hosted authenticatedRPC/claim/nativeMV3/1512-390ảnh4×; cần user nghiệmthu, không coi mockHTTP haySQLWASM là hostedproof. Không Git/push/reset/reinstall/SQLdeploy/secrets hay thêmdemo.
-
-**2026-11-26 | v3.5.724 | Arena sửa:**
-
-- Tóm tắt: user ảnh46 báo popup lỗi bị toolbar che/khác Login và xử lý file. Root #errWrap là modalWrap local trong iframe thư viện cao theo nội dung. Chuyển chính node thành native .profile-auth-dialog.document-error-dialog, adopt vào Dashboard host đúng identity như progress/Login; standalone local. Generalize lifecycle progress/error với home/context maps, close/show/overflow priorities/focus/sheet cleanup. Password vẫn local, suspend/resume đúng ưu tiên; giữ retained error selectors khi adopt. Escape/pagehide/dismiss dừng permission watcher và invalidate async result cũ. Locale/theme cập nhật node adopted và CTA PDF theo mode.
-- File: js/dashboard/documents.js, pages/documents.html, css/dashboard/settings.css (host error material/actions/PDF guidance, singlecolumn), css/dashboard/documents.css (bỏ error CSS local cũ), manifest724; README/INDEX/documents/PROJECT/history. Reuse Login glass/card/desktopcenter+phone portrait-landscape sheets; không breakpoint mới/iframezindex. Không đổi file import/renderer/store/schema/data, Auth/Drive/grants/backend/714 defaults/723logout/722accountfirst. Archive694 nguyên văn, giữ30mục.
-- Kiểm tra:740PASS/0FAIL/errors[] =401error +290opening +49restore, browserHTTP production nested Dashboard/real importer/IDB với synthetic runtime. Error1512×900/390×844/844×390 sáng-tối/cuộn so Login bounds/material/toplayer, focus/overflow/wheel/returnnode; locale/theme/resize, standalone PDF permission polling/actions và stale dismiss cleanup. Opening picker/drop/API/batch/password/cancel/error và restore hồi quy. Fixture localhost cũ có unknown type,127 origin clean dùng real image; rerun seed bị duplicate ID, sửa chỉ QA để reuse seed. Landscape assertion ban đầu nhầm centered thay vì shared bottomsheet, sửa theo media Login; không sửa Login. Bổ sung body singlecolumn để không kế thừa 3cột Auth landscape. Native unpacked1512/390 light-dark+4×/PDF-Office/thiết bị thật chưa kiểm, HTTP không thay nghiệm thuảnh. Syntax/ZIP CRC/fullbytes/manifest kiểm khi đóng gói; các kiểm723 là lịch sử không cộng lại.

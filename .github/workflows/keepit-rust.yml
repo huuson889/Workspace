@@ -1,4 +1,5 @@
-# Keepit Rust core: unit tests + JS↔Rust differential suite + diagnostics + benchmark.
+# Keepit Rust core: unit tests + JS↔Rust differential suite + benchmark.
+# The core is NOT shipped in the extension (removed in 3.5.750.3); this keeps it verified as a base.
 # Runs when the Rust core or the JS it mirrors changes. Read-only: never pushes, never needs secrets.
 name: keepit-rust-core
 
@@ -66,13 +67,10 @@ jobs:
       - name: Build WASM (wasm-pkg/web + wasm-pkg/node)
         run: scripts/build-wasm.sh
 
-      - name: Differential suite (direct + extension engine rust/shadow)
+      - name: Differential suite (JS vs WASM bindings)
         env:
           FAKE_IDB: ${{ runner.temp }}/node_modules/fake-indexeddb
         run: tests/diff/run-all.sh
-
-      - name: Diagnostics (export log / no user data)
-        run: node tests/diff/diagnostics.cjs
 
       - name: Benchmark JS vs Rust (informational)
         run: |

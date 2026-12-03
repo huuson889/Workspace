@@ -16,7 +16,6 @@ Keepit-Rust/
 │   └── keepit-wasm/      wasm-bindgen wrapper over keepit_core::api (+ stateful Evaluator)
 ├── js/keepit-core.js     UMD adapter: KeepitCoreRust.install(wasmBindings) → {payload, merge, outbox}
 ├── scripts/build-wasm.sh builds wasm-pkg/web (classic scripts / MV3 worker) and wasm-pkg/node (tests)
-├── scripts/sync-extension.sh  build + install the WASM into Keepit-OCR/js/core/wasm/
 ├── tests/diff/           differential tests: production JS vs Rust (seeded, with negative controls)
 └── app/                  Tauri 2 app (desktop + Android)
     ├── host/keepit-host.js   browser.* / chrome.* for the unchanged extension pages
@@ -37,22 +36,11 @@ Keepit-Rust/
 
 Errors use the JS error codes as `.code` (WASM) or the rejected string (Tauri).
 
-### Using it in the extension
+### Not shipped in the extension (since Keepit 3.5.750.3)
 
-- `scripts/sync-extension.sh` copies `keepit_wasm.js`, `keepit_wasm_bg.wasm` (~410 KB after `wasm-opt`) and `keepit-core.js` into `Keepit-OCR/js/core/wasm/`. These files are generated; do not edit them by hand.
-- The background loads them before `sync-payload.js`, followed by `js/core/core-engine.js` (`KeepitCoreEngine`). `KeepitSyncPayload` and `KeepitSyncMerge` export routed functions. The CSP already allows `'wasm-unsafe-eval'`.
-- The mode is stored in `storage.local.keepitCoreEngine`:
+Measurements showed the Rust/WASM sync path is not faster than the JS (see the benchmark below), so the extension runs its original JS (`sync-payload.js`, `sync-merge.js`) and no longer contains `core-engine.js` or `js/core/wasm/`. The crates, the differential suite, the benchmark and CI stay here as a verified base.
 
-  | Mode | Behaviour |
-  |---|---|
-  | `shadow` (default) | Runs both and returns the JS result. Differences are counted in `keepitCoreEngineReport`, which holds function names and error codes only, never user data. |
-  | `rust` | Returns the Rust result. A WASM trap falls back to JS and disables Rust for the session. Domain errors such as `payload-*` are thrown like JS. |
-  | `js` | Never loads the WASM. |
-
-  Switch to `rust` only after real devices report zero mismatches in `shadow`. Example, from the background console: `browser.storage.local.set({keepitCoreEngine:'rust'})`.
-- Only top-level calls are routed: a call made inside a routed call runs the JS directly.
-- The outbox (IndexedDB transactions) still runs in JS. Its Rust decisions are tested and available to hosts.
-- Diagnostics: in `shadow` the report also sums per-function timings (`timed`, `jsMs`, `rustMs`). Each mismatch or WASM error is appended to the existing diagnostic log (`LHN_ERROR_LOGGER`, code `core.engine`) on the 1st, 10th, 100th… occurrence per function. **Settings › About › Export log** includes the sanitised report as `coreEngine`. Nothing from user data is logged.
+**Rule (approved by the owner):** use Rust only where it is measurably faster — a task users can feel (≥50–100 ms), ≥~2× faster end-to-end including the JS↔WASM transfer, on real data, with byte-identical results. Where JS is fast enough, keep JS. The next candidate is OCR image pre-processing (`experiments/`).
 
 ## Testing
 
@@ -60,8 +48,7 @@ Errors use the JS error codes as `.code` (WASM) or the rejected string (Tauri).
 |---|---|---|
 | Rust unit tests | `cargo test -p keepit-core` | |
 | Differential suite | `tests/diff/run-all.sh` | needs `scripts/build-wasm.sh` and `FAKE_IDB=<node_modules>/fake-indexeddb` |
-| Diagnostics / no user data in the export | `node tests/diff/diagnostics.cjs` | |
-| Benchmark JS vs Rust (extension `rust` path) | `node tests/bench/bench.cjs [--quick] [--json out.json]` | outputs are checked identical first |
+| Benchmark JS vs Rust (WASM bindings + JSON transport) | `node tests/bench/bench.cjs [--quick] [--json out.json]` | outputs are checked identical first |
 | Replay a real backup | `node tests/replay/replay-backup.cjs <highlight-notes-*.json>` | prints counts/function names only; keep backups outside the repo |
 | CI | `.github/workflows/keepit-rust.yml` | runs all of the above on changes to `Keepit-Rust/**` or `Keepit-OCR/js/core/**` |
 
@@ -129,8 +116,6 @@ npm install --prefix /tmp/qa-deps fake-indexeddb@6
 FAKE_IDB=/tmp/qa-deps/node_modules/fake-indexeddb tests/diff/run-all.sh
 ```
 
-`run-all.sh` also runs payload and merge with `ENGINE=rust` and `ENGINE=shadow`. In those runs, the Rust side is the extension's own routed globals: `core-engine.js` plus `js/core/wasm/*`, using the optimised `.wasm`. The runs require 0 mismatches and 0 WASM errors.
-
 The differential tests load `../Keepit-OCR/js` directly (same realm, `require`) and compare outputs byte-for-byte across seeded random inputs and near-miss families. Each suite includes a negative control that must fail. Never put test outputs inside `Keepit-OCR`.
 
 ### App: desktop
@@ -171,8 +156,7 @@ On a 2 GB machine, `CARGO_BUILD_JOBS=1 CARGO_PROFILE_RELEASE_LTO=false` and `org
 | WASM build | ✅ (~700 KB before `wasm-opt`) |
 | Differential suite (payload, merge 56 scenarios, outbox) | ✅ byte-identical |
 | App frontend + host (browser preview: dashboard, documents, storage persistence) | ✅ |
-| Extension routing (`ENGINE=rust` / `ENGINE=shadow` in `run-all.sh`), 0 mismatches | ✅ |
-| Diagnostics (timings, `core.engine` log, sanitised `coreEngine` export) | ✅ |
+| Extension integration | ⛔ removed in 3.5.750.3 (not faster than JS) |
 | CI workflow (GitHub Actions) | ✅ first run green (run 47015030875) |
 | Replay of a real user backup | ⏳ script ready (synthetic 300 items: 0 mismatches); waiting for a real backup |
 | `src-tauri`: `cargo build` + unit tests (store, popup), app launched (WebKitGTK), storage written by Rust | ✅ |

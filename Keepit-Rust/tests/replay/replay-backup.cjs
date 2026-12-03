@@ -1,11 +1,10 @@
 // Replays a real Keepit JSON backup (Settings › Backup › Export JSON, format
-// "local-highlight-notes") through the production JS and the Rust core (extension
-// engine, `rust` mode) and compares every result. Prints counts, function names and
+// "local-highlight-notes") through the production JS and the Rust core (wasm-pkg/node
+// bindings via js/keepit-core.js) and compares every result. Prints counts, function names and
 // error codes only — never any content from the backup. Keep backups OUTSIDE the repo.
 // Run: node tests/replay/replay-backup.cjs /path/to/highlight-notes-YYYY-MM-DD.json
 'use strict';
 const fs = require('fs');
-process.env.ENGINE = process.env.ENGINE || 'rust';
 const H = require('../diff/harness.cjs');
 const { P, M } = H.loadReference();
 const R = H.loadRust();
