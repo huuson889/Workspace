@@ -1,4 +1,22 @@
-# Keepit Admin Web 0.2.11
+# Keepit Admin Web 0.2.12
+
+## Cập nhật hiện tại — khoá / xoá tài khoản người dùng
+
+**Nâng từ 0.2.11 — cần SQL007 một lần:**
+1. Giải nén `Keepit-Backend-Zip/Keepit-Backend-Moderation-007.zip`, mở Supabase → SQL Editor của project Keepit hiện tại, dán toàn bộ `007_account_moderation.sql`, Run **một lần** (database owner). Kết quả: `keepit_007_account_moderation_ready`. Chạy lại sẽ báo `keepit_007_already_installed` và không đổi gì. Không chạy lại 001–006.
+2. Giải nén `Keepit-Admin-Web-v0.2.12.zip`, tải đủ sáu file lên deployment Cloudflare hiện tại, `index.html` ở gốc. Kiểm nhãn **0.2.12**.
+3. Không cần deploy Edge. Extension 3.5.780 đã bị chặn gói/hạn mức ngay và tự đăng xuất khi làm mới phiên thất bại (tối đa ~1 giờ). Thông báo riêng «Tài khoản đã bị khoá» và đăng xuất ngay sẽ có ở extension 3.5.781.
+
+- **Khoá** (Chủ hệ thống, Quản lý): 1 / 7 / 30 ngày hoặc vĩnh viễn, có lý do; mở khoá bất cứ lúc nào. Supabase Auth từ chối đăng nhập/làm mới phiên; RPC tài khoản, nhận quà và hạn mức trả `account_banned`. Không xoá gói, quà hay dữ liệu.
+- **Xoá** (chỉ Chủ hệ thống): ngay lập tức, không khôi phục; phải gõ đúng email. Xoá tài khoản đăng nhập, gói, quà, lịch sử sử dụng trên server Keepit. Không đụng dữ liệu trên máy hay Google Drive của người dùng. Nhật ký giữ email đã che.
+- Không khoá/xoá chính mình hoặc thành viên quản trị (gỡ quyền quản trị trước). Hỗ trợ viên chỉ xem. Mọi thao tác ghi nhật ký (`user_ban`, `user_unban`, `user_delete`), có bộ lọc trong «Nhật ký thao tác».
+- SQL007 bọc các RPC cũ (đổi tên bản gốc sang schema private) thay vì chép lại thân hàm; chữ ký public giữ nguyên nên extension/Edge hiện tại không cần đổi.
+
+### Kiểm thử
+`tests/validation.json` (77), `tests/moderation-validation.json` (26, SQL007), `tests/frontend-unit-validation.json` (75), `tests/browser-validation.json` (698). Auth mock cục bộ + PostgreSQL WASM; không thay thế nghiệm thu GoTrue/hosted thật. Agent không chạy SQL hay deploy trên hosted.
+
+---
+## Lịch sử 0.2.11
 
 ## Cập nhật hiện tại — email hỗ trợ và khoảng cách nút Gmail
 

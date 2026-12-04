@@ -242,3 +242,10 @@ body.dark .login-stage{--au-glass:rgba(24,24,28,.9);--au-field:rgba(255,255,255,
 /* 0.2.8 — exact shared Keepit sign-out glyph and its original 18px/2px/red styling. */
 .sidebar .account-line #logout{color:#ef4444}
 .sidebar .account-line #logout>svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* 0.2.12 — account ban / delete. Reuses the existing danger red (#cc5569) and warn state. */
+.badge.banned-badge{color:#cc5569;border-color:#cc556944;background:#cc556910}
+.banned-row{display:block;margin-top:3px;font-size:10px}
+.moderation-status b{font-weight:600}
+.moderation-delete summary{color:#cc5569;font-weight:600}
+.moderation-delete .field b{font-weight:650;word-break:break-all}

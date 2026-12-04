@@ -1,5 +1,5 @@
 {
-  "pass": 66,
+  "pass": 75,
   "fail": 0,
   "checks": [
     "valid public configuration normalized",
@@ -67,6 +67,15 @@
     "reject invalid Gmail account \"https://evil.test\"",
     "reject invalid Gmail account \"a@example.test#x\\n\"",
     "Gmail opens with no opener and no referrer",
-    "Gmail limitations and unconfigured state are explicit"
+    "Gmail limitations and unconfigured state are explicit",
+    "ban state: none, expired, timed and permanent",
+    "owner sees ban form with exactly 1/7/30/permanent and delete with email confirmation",
+    "manager can ban but has no delete control",
+    "support sees ban controls disabled and no delete",
+    "banned account shows status and unban form; active account has none",
+    "admin member target shows no moderation controls",
+    "moderation section sits between manual plan and usage",
+    "app binds moderation RPCs with idempotency keys, owner-only delete and audit filters",
+    "moderation errors have Vietnamese messages"
   ]
 }

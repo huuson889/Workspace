@@ -1,12 +1,15 @@
 # Keepit Admin — handoff
 
 ## 1. Snapshot
-- **Web0.2.11 / SQL005 / extension3.5.731**. Admin-only email/spacing; chưa agent deploy. Ảnh114 xác nhận user mở hostedAdmin010; không suy ra toàn bộ005/ACL đã nghiệm thu.
-- User chỉ định **huuson889@gmail.com** làm email hỗ trợ. `web/deployment.js` đặt SUPPORT_EMAIL; Gmail authuser chọn đúng account, vẫn phải có quyền Gmail, không API/OAuth/mail access/server/storage.
-- Nút Gmail giữ căn trái, cách divider16px bằng `.summaryline+.feedback-actions`; không thay khoảng cách các action khác. FixedKeepitproject/authsession/theme/MFA giữ nguyên; không extension/SQL/Edge changes.
-- QA011: **77DB+66unit+698Chromium=841PASS**,0FAIL/errors[];16pxgap/căntrái/emailfit ở6width×2theme, regressionMFA/session/ACL. Rà ảnh feedback desktop bản011. Chromium+SDK/Authmock+SQLWASM không thay thế hosted/native/Google acceptance; không đăng nhập Gmail thật.
+- **Web0.2.12 / SQL007 (mới, user chạy một lần) / extension3.5.780**. Thêm khoá/xoá tài khoản người dùng; chưa agent deploy/chạy hosted. SQL005 trở về trước giữ nguyên.
+- Quyết định user (ask_user): Chủ hệ thống + Quản lý được **khoá** (1/7/30 ngày hoặc vĩnh viễn) và mở khoá; **chỉ Chủ hệ thống xoá**, xoá ngay không grace, phải gõ đúng email. Người bị khoá: extension tự đăng xuất, báo «Tài khoản đã bị khoá», dữ liệu local giữ dùng được.
+- Khoá = `auth.users.banned_until` (Supabase Auth chặn đăng nhập/refresh) + `account_banned` trên `keepit_v1_account`/`claim_gift`/`usage_reserve` (cả đường Edge) để access token còn hạn cũng bị chặn. Xoá = `delete from auth.users`, mọi bảng keepit_admin cascade; audit giữ email đã che. Không khoá/xoá chính mình hay bất kỳ thành viên admin nào.
+- QA012: **77DB+26SQL007+75unit+698Chromium=876PASS**, 0FAIL/errors[]; tự tay kiểm khoá7ngày→list/detail/mở khoá, xoá gõ email hoa/thường. PGlite+Authmock không thay thế nghiệm thu GoTrue/hosted thật (chặn refresh do ban chưa kiểm trên hosted).
+- Extension3.5.780 hiện đã tự đăng xuất khi refresh bị từ chối (≤1 giờ, thông báo «phiên hết hạn»). Thông báo riêng «Tài khoản đã bị khoá» + đăng xuất ngay khi RPC trả `account_banned` để bản extension 3.5.781 (lượt sau, một version mỗi lượt).
 
 ## 2. Việc còn mở
+- **SQL007:** user chạy `migrations/007_account_moderation.sql` (trong `Keepit-Backend-Zip/Keepit-Backend-Moderation-007.zip`) **một lần** ở SQL Editor bằng database owner, sau 001–006; kết quả `keepit_007_account_moderation_ready`. Rồi upload sáu staticfile Admin012. Không cần Edge/extension cho phía server. Kiểm hosted: postgres có quyền UPDATE/DELETE `auth.users` qua security definer (Supabase cho phép), refresh của user bị khoá trả `user_banned`.
+- Extension3.5.781: nhận `account_banned`/`user_banned` → đăng xuất local + «Tài khoản đã bị khoá», không xoá dữ liệu local/Drive.
 - User upload sáu staticfile Admin011 lên Cloudflare cũ; kiểm email hiển thị/Gmail account và Google/MFA/ACL/session thật cùng project. Chưa agent hostedwrite. Chưa thêm form gửi phản hồi vào extension.
 
 - Nếu chưa triển khai bộ731/009/005: user chạy005 một lần trênprojectđãcó004, deploychỉkeepit-usage và updateextension731 cùngID. Nâng010→011 chỉ uploadweb011, không lặp005/Edge/extension; không rerun004/ACTIVATE/install/bootstrap/reset. Agentchưa thực hiện hosted.
@@ -33,6 +36,12 @@ Không tự deploy/push/chạy migration hosted hay nhập credentials. Không �
 - `tests/database.mjs`: PGlite; `frontend-unit.mjs`: validator/CSV; `preview-server.mjs` + `browser-harness.html`: Auth mock chỉ cục bộ, RPC SQL thật; không nằm trong static ZIP.
 
 ## 5. Nhật ký
+
+**2026-12-04 | v0.2.12 + SQL007 | Arena sửa:**
+
+- Tóm tắt: user yêu cầu admin khoá/xoá được tài khoản; chọn Owner+Manager khoá, chỉ Owner xoá, xoá ngay, khoá 1/7/30 ngày/vĩnh viễn + mở khoá. SQL007 thêm `keepit_admin_v1_ban_user/unban_user/delete_user` (AAL2+membership server, lý do bắt buộc, request key idempotent, audit `user_ban/user_unban/user_delete`), bọc (rename sang private) account/claim/usage_reserve/user/search_users thay vì chép lại thân hàm. UI: mục «Khoá / xoá tài khoản» trong chi tiết, nhãn khoá ở danh sách/chi tiết, xác nhận native, xoá phải gõ email; Support chỉ xem, Manager không có nút xoá; bộ lọc nhật ký thêm 3 thao tác.
+- File: migrations/007_account_moderation.sql (mới), tests/moderation.mjs (mới), web/user-detail.js/app.js/api.js/styles.css, package/lock/reference-layout/nhãn version, scripts/build.mjs (DEPLOY), tests/preview-server.mjs (áp 006+007, cột banned_until), frontend-unit/browser-harness, README/API-CONTRACT/PROJECT; ZIP web012 + Backend-Moderation-007.
+- Kiểm tra: 77DB + 26SQL007 + 75unit + 698Chromium PASS, errors[]; kiểm tay luồng khoá/mở khoá/xoá trên /qa-app. Chưa agent hostedwrite.
 
 **2026-11-26 | v0.2.11 | Arena sửa:**
 

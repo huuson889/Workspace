@@ -1,10 +1,10 @@
 {
   "name": "keepit-admin",
-  "version": "0.2.11",
+  "version": "0.2.12",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/database.mjs && node tests/frontend-unit.mjs",
+    "test": "node tests/database.mjs && node tests/moderation.mjs && node tests/frontend-unit.mjs",
     "build": "node scripts/build.mjs",
     "prepare:install": "node scripts/prepare-install.mjs",
     "test:install": "node tests/install.mjs",

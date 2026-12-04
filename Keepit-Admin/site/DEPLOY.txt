@@ -1,9 +1,10 @@
-KEEPIT ADMIN WEB 0.2.11
+KEEPIT ADMIN WEB 0.2.12
 
-UPGRADE FROM 0.2.10 (SQL005 already installed):
+UPGRADE FROM 0.2.11 (SQL005 already installed):
 Unzip this package and upload ALL SIX static files to the existing Cloudflare deployment.
-index.html must be at root. Verify UI version 0.2.11. No build/GitHub needed on Cloudflare.
-No NEW SQL, Edge deploy or extension update is needed for0.2.11. If005 has not been installed, follow the separate005 guide; do not rerun it if already installed.
+index.html must be at root. Verify UI version 0.2.12. No build/GitHub needed on Cloudflare.
+0.2.12 NEEDS SQL007 ONCE: run Keepit-Admin/migrations/007_account_moderation.sql (Keepit-Backend-Moderation-007.zip) in the Supabase SQL Editor BEFORE using ban/delete. No Edge deploy. Do not rerun 001-006.
+0.2.12: Account ban (owner/manager: 1/7/30 days or permanent, unban) and delete (owner only, type email, immediate). Server-side role/target/reason/audit/idempotency. Admin members cannot be banned/deleted.
 Do NOT upload SQL/source/tests. Do not reset or reinstall the database.
 Also keeps the approved account detail drawer: avatar, source and sync rights, grant history,
 inline manual grant form, disabled reference activity/usage. Real RPCs/ACL/audit/retry remain in use.

@@ -1,4 +1,4 @@
-# Keepit Admin API — web 0.2.9 / baseline001–004 + upgrade005
+# Keepit Admin API — web 0.2.12 / baseline001–004 + upgrade005 + upgrade007
 
 **Baseline hosted do user đã cài; Google/MFA/read có ảnh xác nhận. Upgrade003 đã được user chạy (ảnh87). User xác nhận manual grant/revoke và audit qua ảnh91/92. Agent không deploy/hostedwrite; gifts/ACL độc lập còn chờ nghiệm thu.**
 
@@ -11,6 +11,20 @@
 - Các RPC admin dữ liệu đều gọi `require_admin`: membership + enabled + email verified + JWT `aal2`; support chỉ đọc, manager/owner được thao tác gói/quà/audit. Không lấy role từ client/user_metadata.
 - Web dùng Supabase SDK PKCE, auth email/password hoặc Google; enroll/challenge TOTP của chính admin. Các tác vụ quản trị MFA/người khác vẫn chưa triển khai.
 - Người dùng thường chỉ đọc `keepit_v1_account()` của mình hoặc nhận quà của mình qua `keepit_v1_claim_gift`; không cần admin/MFA cho hai RPC này.
+
+## 007 — khoá / xoá tài khoản (web 0.2.12)
+
+| RPC | Tham số | Kết quả |
+|---|---|---|
+| `keepit_admin_v1_ban_user` | p_user UUID, p_days 1/7/30 hoặc null (= vĩnh viễn, lưu +100 năm), p_reason 1–400, p_request UUID | user_id, banned_until, permanent, days, replayed. Owner/manager; gọi lại khi đang khoá = đổi thời hạn |
+| `keepit_admin_v1_unban_user` | p_user UUID, p_reason, p_request UUID | user_id, changed (false nếu đã hết khoá, khi đó không ghi audit), replayed |
+| `keepit_admin_v1_delete_user` | p_user UUID, p_email (phải khớp email, không phân biệt hoa thường), p_reason, p_request UUID | user_id, deleted, replayed. **Chỉ owner**; xoá `auth.users` ngay, keepit_admin cascade |
+
+- Đều yêu cầu `require_admin(true)` (membership enabled + email verified + AAL2); support → `admin_forbidden`. Lỗi: `moderation_self`, `moderation_admin_target` (mọi thành viên `keepit_admin.members`), `not_found`, `invalid_ban_duration`, `reason_required`, `owner_delete_required`, `delete_confirm_mismatch`, `idempotency_mismatch`, `invalid_request`.
+- Idempotency: `keepit_admin.moderation_changes` (actor, request_key) không FK, nên retry xoá vẫn trả kết quả cũ sau khi user đã bị xoá; chỉ lưu email đã che.
+- Audit: `user_ban` (days/permanent/banned_until), `user_unban` (previous_banned_until), `user_delete` (email đã che, created_at, gói hiệu lực). Audit không FK nên còn sau khi xoá.
+- `keepit_v1_account`, `keepit_v1_claim_gift`, `keepit_admin.usage_reserve` (đường user và Edge) raise `account_banned` (42501) khi `banned_until > now()`. Bản gốc được đổi tên sang schema private (`*_006`, `usage_reserve_005`) và không client nào gọi trực tiếp được.
+- `keepit_admin_v1_user` thêm `banned_until` (null nếu không khoá/đã hết) và `admin_role`; mỗi dòng `keepit_admin_v1_search_users.users` thêm `banned_until`.
 
 ## 005 — gói thủ công thay thế (hiện tại)
 

@@ -1,0 +1,115 @@
+{
+  "artifact": "Keepit Admin 0.2.12 SQL007",
+  "engine": "PGlite PostgreSQL WASM",
+  "migration_sha256": {
+    "007": "744ad43e894935bb28aabed8d8bc99aa9c04651e4262f9bbbeb640f1df90b0c8"
+  },
+  "pass": 26,
+  "fail": 0,
+  "tests": [
+    {
+      "name": "007 installs once after 001-006",
+      "pass": true
+    },
+    {
+      "name": "007 refuses a second install",
+      "pass": true
+    },
+    {
+      "name": "anonymous cannot call moderation RPCs",
+      "pass": true
+    },
+    {
+      "name": "ordinary user cannot ban or delete",
+      "pass": true
+    },
+    {
+      "name": "wrapped originals are not callable by clients",
+      "pass": true
+    },
+    {
+      "name": "unbanned user account still works through wrapper",
+      "pass": true
+    },
+    {
+      "name": "support is read-only: cannot ban/unban",
+      "pass": true
+    },
+    {
+      "name": "support still sees ban status fields",
+      "pass": true
+    },
+    {
+      "name": "manager bans 7 days with reason, audited",
+      "pass": true
+    },
+    {
+      "name": "ban retry with same key replays; changed payload rejected",
+      "pass": true
+    },
+    {
+      "name": "duration and reason validated",
+      "pass": true
+    },
+    {
+      "name": "cannot moderate self or any admin member",
+      "pass": true
+    },
+    {
+      "name": "manager cannot delete",
+      "pass": true
+    },
+    {
+      "name": "list and detail expose banned_until",
+      "pass": true
+    },
+    {
+      "name": "banned user: account, gift claim and usage reserve refuse with account_banned",
+      "pass": true
+    },
+    {
+      "name": "Edge service path is also refused for a banned user",
+      "pass": true
+    },
+    {
+      "name": "unbanned user can still reserve usage",
+      "pass": true
+    },
+    {
+      "name": "expired ban no longer blocks",
+      "pass": true
+    },
+    {
+      "name": "owner permanent ban is ~100 years",
+      "pass": true
+    },
+    {
+      "name": "unban restores access, audited once; second unban is a no-op",
+      "pass": true
+    },
+    {
+      "name": "delete requires exact target email",
+      "pass": true
+    },
+    {
+      "name": "owner delete removes auth user and cascades Keepit rows; audit kept with masked email",
+      "pass": true
+    },
+    {
+      "name": "delete retry replays after the user is gone",
+      "pass": true
+    },
+    {
+      "name": "owner cannot delete self or another admin",
+      "pass": true
+    },
+    {
+      "name": "private tables keep RLS and no client grants",
+      "pass": true
+    },
+    {
+      "name": "public RPCs keep fixed empty search_path",
+      "pass": true
+    }
+  ]
+}
