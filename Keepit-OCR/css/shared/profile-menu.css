@@ -94,6 +94,7 @@
 .kp-header-icon{position:relative;display:grid;place-items:center;width:34px;height:34px;flex:none;border:0;border-radius:50%;padding:7px;background:transparent;color:inherit;cursor:pointer;font:inherit}
 .kp-header-icon:hover{background:var(--kp-h-hover);filter:none}
 .kp-header-actions svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.kp-header-actions .kp-plan-badge svg{fill:currentColor;stroke:none}   /* v3.5.771: nhãn gói trên thanh trên dùng icon đặc như thẻ hồ sơ / chân sidebar (trước bị quy tắc icon viền của thanh trên biến vương miện thành nét viền) */
 .kp-header-actions button:focus-visible{outline:2px solid var(--kp-avatar-bg);outline-offset:2px}
 .kp-header-unread{position:absolute;right:0;top:0;min-width:14px;height:14px;padding:0 3px;display:grid;place-items:center;border-radius:8px;background:var(--kp-avatar-bg);color:var(--kp-avatar-text);font:650 9px/1 system-ui}
 .kp-notifications{position:fixed;inset:auto;margin:0;width:min(276px,calc(100vw - 24px));z-index:1200;overflow:hidden;overscroll-behavior:contain;font:13px/1.4 var(--lhn-app-font-family,system-ui,-apple-system,"Segoe UI",sans-serif);text-align:left}
