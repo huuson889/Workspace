@@ -6,7 +6,7 @@
   if (window.top !== window || !/^https?:$/.test(location.protocol) || !globalThis.LHN_AUTH_POPUP || !globalThis.LHN_MESSAGING) return;
   const API = globalThis.browser;
   const DARK_Q = matchMedia("(prefers-color-scheme: dark)");
-  let settings = {}, host = null, root = null, link = null, dialog = null, popup = null, busy = false, legalDoc = "terms";
+  let settings = {}, host = null, root = null, link = null, dialog = null, popup = null, busy = false, legalDoc = "terms", noticeDialog = null;
   const lang = () => { const c = globalThis.LHN_LANGUAGES?.languageFor?.(settings) || "en"; return ["vi", "en", "ko"].includes(c) ? c : "en"; };
   const t = key => globalThis.LHN_LANGUAGES?.t?.(key, {}, lang()) || key;
   const isDark = () => settings.sidebarTheme === "dark" || (settings.sidebarTheme !== "light" && DARK_Q.matches);
@@ -66,10 +66,27 @@
     showError("");
     try {
       const result = await LHN_MESSAGING.sendMessage({ type:"KEEPIT_AUTH_GOOGLE" });
-      if (result?.ok && result.profile) { popup.close(); return; }
+      if (result?.ok && result.profile) { popup.close(); if (result.notice) showNotice(result.notice); return; }
+      // v3.5.783: locked account → Login popup gives way to the lock notice (same card/sheet, same as the Dashboard)
+      if (result?.notice) { popup.close({ immediate:true }); showNotice(result.notice); return; }
       if (result?.error !== "authCancelled") showError(t(result?.error || "authFailed"));
     } catch { showError(t("authNetwork")); }
     finally { busy = false; google.disabled = false; google.removeAttribute("aria-busy"); }
+  }
+
+  function showNotice(notice) {
+    if (!root) return;
+    if (!noticeDialog) {
+      noticeDialog = document.createElement("dialog");
+      noticeDialog.className = "profile-auth-dialog kp-account-notice-dialog"; noticeDialog.style.pointerEvents = "auto";
+      root.append(noticeDialog);
+      globalThis.LHN_AUTH_POPUP.attachNotice(noticeDialog);
+    }
+    if (noticeDialog.open) return;
+    noticeDialog.classList.toggle("is-dark", isDark());
+    noticeDialog.classList.toggle("is-coarse", matchMedia("(pointer: coarse)").matches);
+    const tv = (key, vars = {}) => globalThis.LHN_LANGUAGES?.t?.(key, vars, lang()) || key;
+    if (globalThis.LHN_AUTH_POPUP.fillNotice(noticeDialog, notice, tv, lang())) noticeDialog.showModal();
   }
 
   // v3.5.761: ☰ › Đăng nhập trên trang web (js/content/keepit-bar.js): khách → popup ngay tại trang; đã đăng nhập → Cài đặt › Tài khoản (v3.5.768: ngay tại trang)

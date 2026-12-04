@@ -29,9 +29,39 @@
     try { if (notice) await browser.storage.session?.set({ [NOTICE_KEY]:notice }); else await browser.storage.session?.remove(NOTICE_KEY); } catch {}
   }
   // Server said this exact account is banned/deleted: sign out on this device only.
+  // v3.5.783: remembered on this device (storage.local) so a later sign-in attempt can explain itself:
+  //  · keepitLastBan: ban end last reported by the server → shown when Google sign-in is refused (Auth gives no date);
+  //  · keepitGoneAccount: id + SHA-256 of the email of a deleted account → signing in again with that email (a new account) says so.
+  const LAST_BAN_KEY = 'keepitLastBan', GONE_KEY = 'keepitGoneAccount';
+  const emailHash = async email => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(email || '').trim().toLowerCase()))), b => b.toString(16).padStart(2,'0')).join('');
+  async function remember(notice, profile) {
+    try {
+      if (notice?.kind === 'banned' && (notice.until || notice.permanent)) await browser.storage.local.set({ [LAST_BAN_KEY]:{ until:notice.until || null, permanent:!!notice.permanent, at:Date.now() } });
+      if (notice?.kind === 'deleted' && profile?.id && profile.email) await browser.storage.local.set({ [GONE_KEY]:{ id:profile.id, email:await emailHash(profile.email), at:Date.now() } });
+    } catch {}
+  }
+  async function loginBanNotice() {
+    const notice = { kind:'banned', login:true, at:Date.now(), permanent:false };
+    try {
+      const last = (await browser.storage.local.get(LAST_BAN_KEY))[LAST_BAN_KEY];
+      if (last?.permanent) notice.permanent = true;
+      else if (typeof last?.until === 'string' && Date.parse(last.until) > Date.now()) notice.until = last.until;
+    } catch {}
+    return notice;
+  }
+  // Successful sign-in: same email as a deleted account but a new account id → tell the user it is a new (Free) account.
+  async function loginGoneNotice(profile) {
+    try {
+      const gone = (await browser.storage.local.get(GONE_KEY))[GONE_KEY];
+      if (!gone?.id || !profile?.email || gone.email !== await emailHash(profile.email)) return null;
+      await browser.storage.local.remove(GONE_KEY);
+      return gone.id !== profile.id ? { kind:'recreated', at:Date.now() } : null;
+    } catch { return null; }
+  }
   async function closeAccount(notice, who) {
     if (who && !isIdentityCurrent(who)) return;
     await saveNotice(notice);
+    try { await remember(notice, (await read())?.profile); } catch {}
     try { await logout(); } catch {}
     try { await globalThis.KeepitDriveAuto?.stop(); } catch {}
   }
@@ -427,7 +457,7 @@
         } catch (error) {
           if (epoch !== generation) return { profile:null };
           if (error.authCode === 'authExpired') { await write(null, epoch); notify(); return { profile:null }; }
-          if (error.authCode === 'authBanned') { await saveNotice(noticeFor('account_banned')); await write(null, epoch); try { await globalThis.KeepitDriveAuto?.stop(); } catch {} notify(); return { profile:null }; }
+          if (error.authCode === 'authBanned') { await saveNotice(noticeFor('account_banned')); await remember({ kind:'banned' }, session.profile); await write(null, epoch); try { await globalThis.KeepitDriveAuto?.stop(); } catch {} notify(); return { profile:null }; }
           // Offline keeps credentials for a later retry, but does not report an expired session as signed in.
           throw error;
         }
@@ -733,6 +763,8 @@
           flight.finally(() => { if (loginFlight === flight) loginFlight = null; }).catch(() => {});
         } else { void focusPopup(popupFlow); }
         value = await loginFlight;
+        const gone = value?.profile ? await loginGoneNotice(value.profile) : null;
+        if (gone) value = { ...value, notice:gone };
       }
       // Verified access (including silent refresh/status) can resume an access-only pause.
       // Never enables a new/disabled library or clears data/owner/conflict pauses.
@@ -740,7 +772,11 @@
         try{await globalThis.KeepitDriveAuto?.recoverAccess(message.type!=='KEEPIT_AUTH_DRIVE_STATUS');}catch{}
       }
       return { ok:true, ...value };
-    } catch (error) { return { ok:false, error:error.authCode || 'authFailed', ...(error.authCode === 'authRedirect' ? { redirect:browser.identity.getRedirectURL() } : {}) }; }
+    } catch (error) {
+      // v3.5.783: Supabase Auth refused the Google sign-in because the account is locked → same notice as when signed out by a lock.
+      const notice = error.authCode === 'authBanned' && message.type === 'KEEPIT_AUTH_GOOGLE' ? await loginBanNotice() : null;
+      return { ok:false, error:error.authCode || 'authFailed', ...(notice ? { notice } : {}), ...(error.authCode === 'authRedirect' ? { redirect:browser.identity.getRedirectURL() } : {}) };
+    }
   }
   globalThis.LHN_AUTH = Object.freeze({ handle, accountRequest, quotaRequest, accountIdentity:async()=>{await status();return localIdentity();}, localIdentity, isIdentityCurrent, driveAccess, isDriveCurrent, forgetDrive });
 })();

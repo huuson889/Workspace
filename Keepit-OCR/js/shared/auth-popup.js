@@ -136,5 +136,42 @@
     }
     return { sync, close, morph };
   }
-  globalThis.LHN_AUTH_POPUP = Object.freeze({ attach, check, markup, accountExists, validEmail, PHONE, GOOGLE_ONLY });
+  // v3.5.783: account locked / deleted notice — same card/sheet as Login (settings.css .kp-account-notice-*). Dashboard (#accountStatusNoticeDialog)
+  // and the in-page sign-in popup (shadow DOM) both use it. notice = { kind:'banned'|'deleted'|'recreated', until?, permanent?, login? }.
+  function noticeMarkup() {
+    return '<form method="dialog"><span class="profile-auth-grip" aria-hidden="true"></span><div class="profile-auth-head">'
+      + '<div class="kp-account-notice-icon" aria-hidden="true"><svg class="kp-account-notice-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>'
+      + '<svg class="kp-account-notice-gone" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5M22 8l-5 5"/></svg></div>'
+      + '<h2 id="accountStatusNoticeTitle" class="profile-auth-title"></h2></div><div class="profile-auth-body">'
+      + '<p id="accountStatusNoticeBody" class="kp-account-notice-text"></p><p id="accountStatusNoticeUntil" class="kp-account-notice-until" hidden></p>'
+      + '<p id="accountStatusNoticeMeta" class="kp-account-notice-help"></p><button type="submit" value="ok" class="profile-auth-submit" id="accountStatusNoticeOk"></button></div></form>';
+  }
+  const NOTICE_KINDS = ["banned", "deleted", "recreated"];
+  function fillNotice(dialog, notice, t, locale) {
+    if (!dialog || !NOTICE_KINDS.includes(notice?.kind)) return false;
+    if (!dialog.querySelector("#accountStatusNoticeOk")) dialog.innerHTML = noticeMarkup();
+    const q = id => dialog.querySelector("#" + id), banned = notice.kind === "banned";
+    dialog.dataset.kind = banned ? "banned" : "deleted";
+    q("accountStatusNoticeTitle").textContent = t(banned ? "accountBannedTitle" : notice.kind === "recreated" ? "accountRecreatedTitle" : "accountDeletedTitle");
+    q("accountStatusNoticeBody").textContent = t(banned ? (notice.login ? "accountBannedLoginBody" : "accountBannedBody") : notice.kind === "recreated" ? "accountRecreatedBody" : "accountDeletedBody");
+    q("accountStatusNoticeMeta").textContent = t("accountNoticeSupport", { email:"huuson889@gmail.com" });
+    q("accountStatusNoticeOk").textContent = t("accountNoticeOk");
+    let when = "";
+    if (banned && notice.permanent) when = t("accountBannedPermanent");
+    else if (banned && notice.until) { try { when = t("accountBannedUntil", { date:new Date(notice.until).toLocaleString(locale || undefined, { dateStyle:"medium", timeStyle:"short" }) }); } catch { when = ""; } }
+    const until = q("accountStatusNoticeUntil"); until.textContent = when; until.hidden = !when;
+    dialog.setAttribute("aria-labelledby", "accountStatusNoticeTitle"); dialog.setAttribute("aria-describedby", "accountStatusNoticeBody");
+    dialog.returnValue = "";
+    return true;
+  }
+  // tap outside closes; phone = bottom sheet, drag down closes (sheet-kit) — like Login
+  function attachNotice(dialog) {
+    if (!dialog || dialog._kpNotice) return; dialog._kpNotice = true;
+    dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+    let kitted = false;
+    const kit = () => { const SK = globalThis.LHN_SHEET; if (kitted || !SK) return; kitted = true;
+      SK.attach(dialog, { isOpen:() => dialog.open, close:() => dialog.close(), watch:dialog, get drag() { return PHONE.matches ? undefined : false; } }); };
+    kit(); dialog.addEventListener("toggle", kit);
+  }
+  globalThis.LHN_AUTH_POPUP = Object.freeze({ attach, check, markup, accountExists, validEmail, PHONE, GOOGLE_ONLY, noticeMarkup, fillNotice, attachNotice });
 })();

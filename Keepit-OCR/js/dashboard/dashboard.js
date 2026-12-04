@@ -719,19 +719,10 @@ function refreshSignedInProfile() {
 // (local data and Google Drive untouched); explain once, then acknowledge.
 function showAccountStatusNotice(notice) {
   const dialog = $("accountStatusNoticeDialog");
-  if (!dialog || dialog.open || !["banned","deleted"].includes(notice?.kind)) return;
-  const banned = notice.kind === "banned", until = $("accountStatusNoticeUntil");
-  dialog.dataset.kind = notice.kind;
+  if (!dialog || dialog.open) return;
   dialog.classList.toggle("is-coarse", document.documentElement.classList.contains("kp-coarse"));
-  $("accountStatusNoticeTitle").textContent = t(banned ? "accountBannedTitle" : "accountDeletedTitle");
-  $("accountStatusNoticeBody").textContent = t(banned ? "accountBannedBody" : "accountDeletedBody");
-  $("accountStatusNoticeMeta").textContent = t("accountNoticeSupport", { email:"huuson889@gmail.com" });
-  $("accountStatusNoticeOk").textContent = t("accountNoticeOk");
-  let when = "";
-  if (banned && notice.permanent) when = t("accountBannedPermanent");
-  else if (banned && notice.until) { try { when = t("accountBannedUntil", { date:new Date(notice.until).toLocaleString(document.documentElement.lang || undefined, { dateStyle:"medium", timeStyle:"short" }) }); } catch { when = ""; } }
-  until.textContent = when; until.hidden = !when;
-  dialog.returnValue = "";
+  if (!LHN_AUTH_POPUP.fillNotice(dialog, notice, t, document.documentElement.lang)) return;
+  LHN_AUTH_POPUP.attachNotice(dialog);
   // Top layer: shows above Settings/Login if one is open.
   dialog.showModal();
 }
@@ -795,7 +786,9 @@ async function signInGoogle() {
     const result = await LHN_MESSAGING.sendMessage({ type:"KEEPIT_AUTH_GOOGLE" });
     if (epoch !== authUiGeneration) return;
     if (!result?.ok || !result.profile) {
-      if (result?.error !== "authCancelled") toast(t(result?.error || "authFailed", { redirect:result?.redirect || "" }));
+      // v3.5.783: locked account → the lock notice (with the last known end date), not just a toast
+      if (result?.notice) showAccountStatusNotice(result.notice);
+      else if (result?.error !== "authCancelled") toast(t(result?.error || "authFailed", { redirect:result?.redirect || "" }));
       return;
     }
     previewIdentityOverride = drivePreviewSession = true;
@@ -803,6 +796,7 @@ async function signInGoogle() {
     renderProfileMenu();
     if ($("dashboardSettingsDialog").open) refreshDashboardSettings();
     SETTINGS_KIT.undo.note(t("kpSignedIn", { name:profileDisplayName(demoProfile) }));
+    if (result.notice) showAccountStatusNotice(result.notice);   // same email as a deleted account → new Free account
     void globalThis.LHN_SETTINGS_PREVIEWS?.afterLogin?.(result.profile.id);
   } catch { if (epoch === authUiGeneration) toast(t("authNetwork")); }
   finally { googleAuthBusy = false; syncGoogleAuthButtons(); }
@@ -4072,15 +4066,7 @@ $("dashboardAvatarRemove")?.addEventListener("click", async () => {
   }, "accountProfilePictureRemoved");
 });
 $("accountStatusNoticeDialog").addEventListener("close", () => { void LHN_MESSAGING.sendMessage({ type:"KEEPIT_AUTH_NOTICE_SEEN" }).catch(() => {}); });
-// like the Login popup: tap outside the card closes; phone = bottom sheet, drag down closes (sheet-kit)
-$("accountStatusNoticeDialog").addEventListener("click", event => { if (event.target === event.currentTarget) event.currentTarget.close(); });
-(() => {
-  const dialog = $("accountStatusNoticeDialog"), SHEET = window.matchMedia("(orientation: portrait) and (max-width:699px), (orientation: landscape) and (max-height:499.98px)");
-  let kitted = false;
-  const kit = () => { const SK = globalThis.LHN_SHEET; if (kitted || !SK) return; kitted = true;
-    SK.attach(dialog, { isOpen:() => dialog.open, close:() => dialog.close(), watch:dialog, get drag() { return SHEET.matches ? undefined : false; } }); };
-  kit(); dialog.addEventListener("toggle", kit); window.addEventListener("load", kit, { once:true });
-})();
+LHN_AUTH_POPUP.attachNotice($("accountStatusNoticeDialog"));
 $("accountDeleteConfirmDialog").addEventListener("close", event => { if (event.target.returnValue === "confirm") signOutDemoProfile("delete"); });
 $("accountDeleteConfirmDialog").addEventListener("click", event => { const dialog = event.currentTarget, rect = dialog.getBoundingClientRect(); if (event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) dialog.close("cancel"); });
 $("settingsWindowClose").addEventListener("click", () => $("dashboardSettingsDialog").close());
