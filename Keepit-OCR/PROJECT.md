@@ -1,10 +1,10 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.775**: Danh sách Ngôn ngữ (Cài đặt): mỗi mục luôn một hàng — cờ + tên bản ngữ trong span `.settings-language-native`, chữ tự co theo bề rộng danh sách (container query, 13px → 11px), hết chỗ thì tên tiếng Anh rút gọn «…» trước.
+- **3.5.776**: Sửa lỗi 775 (danh sách Ngôn ngữ chỉ còn tên tiếng Anh: span mới trùng lớp `settings-language-native` = <select> ẩn `display:none!important`) → đổi thành `.settings-language-name`. Như sheet: ô đang chọn và danh sách cùng hiện «cờ · tên bản ngữ · tên tiếng Anh» một hàng, tự thu nhỏ theo bề rộng ô (container query trên picker, 13px → 11px).
+- 3.5.775: Danh sách Ngôn ngữ (Cài đặt): mỗi mục luôn một hàng — cờ + tên bản ngữ trong span `.settings-language-native`, chữ tự co theo bề rộng danh sách (container query, 13px → 11px), hết chỗ thì tên tiếng Anh rút gọn «…» trước.
 - 3.5.774: Cài đặt trên trang web: nền sau giống Bảng quản lý — bỏ lớp mờ 14px phủ cả trang (settings-popup.js); khung nhúng báo vị trí/cỡ/bo góc hộp (`event:"rect"`, chỉ hình học, rAF khi mở) → trang chứa chỉ làm mờ phần dưới hộp bằng blur(24px) saturate(1.6) như kính Bảng quản lý; phần còn lại chỉ có ::backdrop (.16 sáng / .65 tối) như Bảng quản lý.
 - 3.5.773: Avatar trong sheet Keepit trên Bảng quản lý/Trang chủ dùng ảnh đại diện (Google) như avatar thanh trên: `KEEPIT_AUTH_PROFILE_VIEW` kèm `avatarDataUrl` chỉ khi người gửi là trang `pages/` của Keepit; cache sheet của trang Keepit dùng khóa riêng `lhnSheetProfileViewExt` (trang web thường vẫn chỉ có chữ cái, không nhận ảnh).
-- 3.5.772: Thẻ PPTX ở thư viện Tài liệu dùng đúng khung ảnh như PDF/Word (62% bề rộng, cao 118, trang lấp từ dưới, ảnh cover từ trên; nhãn loại tệp được phép đè). Bỏ ô slide 16:9 thu nhỏ riêng của 768/770 — người dùng không muốn.
 - Bài học: xóa hàm phải grep cả tên hàm; QA bấm thử các nút cạnh vùng sửa.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)

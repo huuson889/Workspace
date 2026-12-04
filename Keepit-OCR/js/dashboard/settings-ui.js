@@ -36,7 +36,7 @@
       if (!filtered.length) { const empty = document.createElement("div"); empty.className = "language-empty settings-language-empty"; empty.textContent = t("languageSearchNoResults"); options.appendChild(empty); return; }
       filtered.forEach(language => {
         const option = document.createElement("div"); option.className = "language-option settings-language-option" + (language.code === select.value ? " selected" : "");
-        option.role = "option"; option.tabIndex = 0; option.setAttribute("aria-selected", String(language.code === select.value)); const native = document.createElement("span"); native.className = "settings-language-native"; native.textContent = `${language.flag} ${language.native}`; const en = document.createElement("span"); en.className = "settings-language-en"; en.textContent = language.name; option.append(native, " ", en);   // v3.5.775: tên bản ngữ trong span riêng → giữ một hàng
+        option.role = "option"; option.tabIndex = 0; option.setAttribute("aria-selected", String(language.code === select.value)); const native = document.createElement("span"); native.className = "settings-language-name"; native.textContent = `${language.flag} ${language.native}`; const en = document.createElement("span"); en.className = "settings-language-en"; en.textContent = language.name; option.append(native, " ", en);   // v3.5.776: tên bản ngữ trong span riêng → giữ một hàng (KHÔNG dùng lớp settings-language-native: lớp đó là <select> ẩn, display:none!important)
         option.addEventListener("click", () => chooseLanguage(language));
         option.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); chooseLanguage(language); } });
         options.appendChild(option);
