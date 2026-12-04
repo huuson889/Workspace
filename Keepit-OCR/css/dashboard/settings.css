@@ -580,6 +580,11 @@
   :is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-language-view .settings-language-en { margin-left: auto; padding-left: 12px; }
   :is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-language-row .settings-language-options { left: 0; right: 0; width: auto; }
   :is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-language-option .settings-language-en { min-width: 0; padding-left: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* v3.5.775: mỗi ngôn ngữ luôn một hàng — chữ + cờ tự thu nhỏ theo bề rộng danh sách (13px → 11px), hết chỗ nữa thì tên tiếng Anh rút gọn «…» trước */
+  :is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-language-row .settings-language-options { container-type: inline-size; }
+  :root :is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-language-row .settings-language-option { flex-wrap: nowrap; white-space: nowrap; gap: 0; font-size: clamp(11px, 6.4cqi, 13px); }
+  :is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-language-option .settings-language-native { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  :is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-language-option .settings-language-en { flex: 0 100 auto; padding-left: 10px; }
 
   /* 5) Đáy mỗi trang: luôn chừa cùng một khoảng (trước: trang Phím tắt sát đáy vì trang bị cố định chiều cao) */
   :is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-window-content > .settings-panel-page:not([hidden]) { height: auto; min-height: 100%; }
