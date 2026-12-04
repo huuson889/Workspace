@@ -1,10 +1,10 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.768**: Đầu sheet Keepit có ☀/🌙 · nhãn gói · avatar (vòng màu gói; khách = «Đăng nhập»), thanh trên giữ nguyên. Cài đặt mở ngay trên trang web (khung Bảng quản lý chỉ hiện hộp Cài đặt, mã nhúng theo tab). Tài liệu: cache IndexedDB `keepit-documents-cache` (mở lại nhanh, ảnh trang ±2), sửa ảnh thu nhỏ PPTX/PDF. Quay lại Bảng quản lý trong 30 phút → hiện ngay, không chạy hiệu ứng vào trang.
+- **3.5.769**: Chip «Đăng nhập» ở sheet Keepit trên Bảng quản lý/Trang chủ: khách → popup Đăng nhập, đã đăng nhập → Cài đặt › Tài khoản (không mở menu avatar). Cài đặt trên trang web: khung ẩn bằng opacity (Chrome hãm vẽ khung khác nguồn bị visibility:hidden → trước đây bấm Cài đặt không hiện gì), hiện chậm nhất 350 ms; Bảng quản lý bỏ qua lệnh OPEN_DASHBOARD_* đến thẳng từ trang web. Tài liệu: ảnh thu nhỏ DOCX/PPTX = trang/slide thật (SVG foreignObject → JPEG, thumbnailVersion 3) ở thẻ thư viện và cột trang; PPTX placeholder không có vị trí ở layout lấy vị trí của master. Wikipedia: chấm xanh dưới dấu trang là của Wikipedia; tab tím mép phải là nút mở sidebar Keepit (tắt ở Cài đặt).
+- 3.5.768: Đầu sheet Keepit có ☀/🌙 · nhãn gói · avatar (vòng màu gói; khách = «Đăng nhập»), thanh trên giữ nguyên. Cài đặt mở ngay trên trang web (khung Bảng quản lý chỉ hiện hộp Cài đặt, mã nhúng theo tab). Tài liệu: cache IndexedDB `keepit-documents-cache` (mở lại nhanh, ảnh trang ±2), sửa ảnh thu nhỏ PPTX/PDF. Quay lại Bảng quản lý trong 30 phút → hiện ngay, không chạy hiệu ứng vào trang.
 - 3.5.767: Flashcard responsive như demo: màn học (điện thoại toàn màn hình, máy tính cửa sổ 680), Cài đặt flashcard dùng chung kiểu Cài đặt (popup/sheet kính mờ, ô tìm, sheet cao theo nội dung, kéo xuống đóng), cử chỉ chạm/vuốt trên thẻ, gõ đáp án tô từng ký tự, tiêu đề «Keepit - Flashcard».
 - 3.5.766: Mọi ô chọn (Gửi phản hồi, bộ lọc Ghi chú, flashcard, Tài liệu, thống kê chép chính tả, OCR) dùng danh sách Keepit sáng/tối thay danh sách trắng của trình duyệt; Cài đặt: chọn mục / chạm chữ dòng không còn bật danh sách gốc.
-- 3.5.765: Cài đặt: nút «Đặt lại» của mỗi tab luôn ở góc dưới phải; sheet hẹp: thẻ quy tắc Giọng đọc không còn tràn; tối: bản dịch Xem trước (màu Mặc định) đọc rõ.
 - Bài học: xóa hàm phải grep cả tên hàm; QA bấm thử các nút cạnh vùng sửa.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)

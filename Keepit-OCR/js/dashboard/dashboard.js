@@ -723,7 +723,8 @@ function openAccountEntry(signInToContinue = false) {
     closeMenus();
     if (demoProfile) {
       AUTH_POPUP.close({ immediate:true });
-      $("profileMenu").querySelector('[data-profile-menu-action="account"]').click();
+      const item = $("profileMenu").querySelector('[data-profile-menu-action="account"]');
+      if (item) item.click(); else openDashboardSettings("account");
     } else {
       // An account shortcut is not an instruction to open Settings underneath Login.
       if ($("dashboardSettingsDialog").open) $("dashboardSettingsDialog").close();
@@ -3711,6 +3712,7 @@ function setDashboardView(view) {
 globalThis.LHN_ICONS?.applyIcons?.();
 // v3.5.542: thanh Keepit (js/content/keepit-bar.js) mở tab qua đây
 globalThis.LHN_DASHBOARD_VIEW = setDashboardView;
+globalThis.LHN_DASHBOARD_ACCOUNT = () => openAccountEntry();   // v3.5.769: chip «Đăng nhập» của sheet Keepit (js/content/keepit-bar.js)
 dashboardSidebar.querySelectorAll("[data-dashboard-view]").forEach(link => link.addEventListener("click", event => { event.preventDefault(); setDashboardView(link.dataset.dashboardView); }));
 document.querySelector('[data-dashboard-action="highlights-notes"]')?.addEventListener("click", event => { event.preventDefault(); setDashboardView("highlights-notes"); });
 dashboardSidebar.querySelector('[data-dashboard-action="flashcards"]')?.addEventListener("click", event => {
@@ -4557,6 +4559,9 @@ LHN_MESSAGING.onMessage.addListener((message,sender) => {
     return;
   }
   if (message?.type === "KEEPIT_AUTH_CHANGED") { if (!googleAuthBusy) void refreshSignedInProfile(); return; }
+  // v3.5.769: runtime.sendMessage của content script (trang web) cũng tới mọi trang tiện ích — gồm Bảng quản lý đang mở ở tab khác
+  // và chính khung Cài đặt nhúng trên trang đó. Lệnh OPEN_DASHBOARD_* chỉ nhận từ background (tabs.sendMessage), không từ trang web.
+  if (/^OPEN_DASHBOARD_/.test(String(message?.type || "")) && sender?.tab && !String(sender.url || "").startsWith(browser.runtime.getURL(""))) return;
   if (message?.type === "OPEN_DASHBOARD_DOCUMENTS") { setDashboardView("documents"); return; }
   if (message?.type === "OPEN_DASHBOARD_FAVORITES") { openFavoriteVideos(); return; }
   if (message?.type === "OPEN_DASHBOARD_SETTINGS") {

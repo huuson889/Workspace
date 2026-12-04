@@ -346,6 +346,79 @@
     };
   }
   // v3.5.768: DOCX đã dàn trang lần trước → dựng lại trang từ HTML đã lưu (đã làm sạch lúc phân tích), bỏ qua giải nén + dàn trang
+
+  /* v3.5.769: ảnh thu nhỏ DOCX / PPTX = chính trang / slide đã dựng (không còn chữ trơn vẽ lên nền trắng).
+     Dựng trang vào một .docsSource ngoài màn hình (cùng CSS như trình đọc), chép kiểu đã tính của từng phần tử vào
+     thuộc tính style, gói vào SVG <foreignObject> rồi vẽ lên canvas. Ảnh blob: đổi sang data: (ảnh SVG không tải tài nguyên ngoài).
+     Lỗi bất kỳ → trả null để dùng ảnh chữ cũ. */
+  const THUMB_PROPS = ['display','position','top','right','bottom','left','float','clear','box-sizing','width','height','min-width','min-height','max-width','max-height',
+    'margin-top','margin-right','margin-bottom','margin-left','padding-top','padding-right','padding-bottom','padding-left',
+    'border-top-width','border-right-width','border-bottom-width','border-left-width','border-top-style','border-right-style','border-bottom-style','border-left-style',
+    'border-top-color','border-right-color','border-bottom-color','border-left-color','border-top-left-radius','border-top-right-radius','border-bottom-right-radius','border-bottom-left-radius',
+    'border-collapse','border-spacing','table-layout','vertical-align','overflow-x','overflow-y','z-index','opacity','transform','transform-origin',
+    'background-color','background-image','background-size','background-position','background-repeat',
+    'color','font-family','font-size','font-weight','font-style','font-variant','line-height','letter-spacing','word-spacing','text-align','text-indent','text-transform',
+    'text-decoration-line','text-decoration-color','text-decoration-style','white-space','word-break','overflow-wrap','direction','writing-mode','list-style-type','list-style-position',
+    'flex-direction','flex-wrap','justify-content','align-items','align-content','align-self','flex-grow','flex-shrink','flex-basis','gap','order',
+    'grid-template-columns','grid-template-rows','grid-column','grid-row','column-count','column-gap','object-fit','object-position','clip-path','mix-blend-mode','filter',
+    'fill','fill-opacity','stroke','stroke-width','stroke-opacity','stroke-dasharray','stroke-linecap','stroke-linejoin','font-kerning'];
+  const THUMB_SKIP = { opacity:'1', transform:'none', filter:'none', 'clip-path':'none', 'mix-blend-mode':'normal', 'z-index':'auto', 'background-image':'none' };
+  const blobToData = blob => new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = () => reject(r.error); r.readAsDataURL(blob); });
+  async function inlineUrl(url) {
+    if (!url || /^data:/i.test(url)) return url;
+    if (!/^blob:/i.test(url)) return '';
+    try { return await blobToData(await (await fetch(url)).blob()); } catch { return ''; }
+  }
+  async function visualThumbnail(render, spec, width, height) {
+    const pw = Math.max(1, +spec?.width || 794), ph = Math.max(1, +spec?.height || 1123);
+    const holder = document.createElement('div');
+    holder.className = 'docsSource kpThumbSource';
+    Object.assign(holder.style, { position:'fixed', left:'-100000px', top:'0', width:pw + 'px', height:ph + 'px', overflow:'hidden', pointerEvents:'none', contain:'strict', background:'#fff' });
+    document.body.append(holder);
+    try {
+      await render(holder);
+      await Promise.all([...holder.querySelectorAll('img')].map(img => img.decode?.().catch(() => {})));
+      await document.fonts?.ready;
+      const live = [holder, ...holder.querySelectorAll('*')], copy = holder.cloneNode(true), copies = [copy, ...copy.querySelectorAll('*')];
+      if (copies.length !== live.length || live.length > 20000) return null;
+      for (let i = 0; i < live.length; i++) {
+        const el = copies[i];
+        if (el.namespaceURI === 'http://www.w3.org/2000/svg' && el.localName !== 'svg') { el.removeAttribute('class'); for (const attr of [...el.attributes]) if (/^on/i.test(attr.name)) el.removeAttribute(attr.name); continue; }   // hình SVG: thuộc tính tự đủ
+        const cs = getComputedStyle(live[i]); let css = '';
+        for (const prop of THUMB_PROPS) { const v = cs.getPropertyValue(prop); if (!v || THUMB_SKIP[prop] === v) continue; css += `${prop}:${v};`; }
+        if (i === 0) css += 'position:relative;left:0;top:0;margin:0;';
+        el.removeAttribute('class'); el.removeAttribute('id'); el.setAttribute('style', css);
+        for (const attr of [...el.attributes]) if (/^on/i.test(attr.name)) el.removeAttribute(attr.name);
+        if (/^(script|iframe|object|embed|link|style)$/i.test(el.localName)) el.remove();
+      }
+      for (const img of copy.querySelectorAll('img')) { const src = await inlineUrl(img.currentSrc || img.getAttribute('src')); if (src) img.setAttribute('src', src); else img.remove(); img.removeAttribute('srcset'); }
+      for (const img of copy.querySelectorAll('image')) { const href = img.getAttribute('href') || img.getAttributeNS('http://www.w3.org/1999/xlink', 'href'); const src = await inlineUrl(href); if (src) img.setAttribute('href', src); else img.remove(); }
+      for (const el of copy.querySelectorAll('[style*="url("]')) {
+        const style = el.getAttribute('style'); let out = style;
+        for (const m of style.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)) { const data = await inlineUrl(m[1]); out = out.replace(m[0], data ? `url("${data}")` : 'none'); }
+        el.setAttribute('style', out);
+      }
+      const scale = Math.min(width / pw, height / ph, 2), cw = Math.max(1, Math.round(pw * scale)), ch = Math.max(1, Math.round(ph * scale));
+      const xhtml = new XMLSerializer().serializeToString(copy);
+      const svgText = `<svg xmlns="http://www.w3.org/2000/svg" width="${cw}" height="${ch}" viewBox="0 0 ${pw} ${ph}"><foreignObject x="0" y="0" width="${pw}" height="${ph}">${xhtml}</foreignObject></svg>`;
+      const img = new Image(); img.decoding = 'async';
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText);   // data: (không phải blob:) — Chrome mới không "nhuộm bẩn" canvas
+      await img.decode();
+      const canvas = document.createElement('canvas'); canvas.width = cw; canvas.height = ch;
+      const ctx = canvas.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch); ctx.drawImage(img, 0, 0, cw, ch);
+      const data = canvas.toDataURL('image/jpeg', .86);
+      return data.length > 64 ? data : null;
+    } catch { return null; }
+    finally { holder.remove(); }
+  }
+  function withVisualThumbnail(engine) {
+    const textThumb = engine.thumbnail.bind(engine);
+    engine.thumbnail = async (pageNumber = 1, { width = 960, height = 1320 } = {}) => {
+      const n = Math.max(1, Math.min(engine.pages.length, Math.round(+pageNumber) || 1));
+      return (await visualThumbnail(target => engine.render(target, n), engine.pages[n - 1], width, height)) || textThumb(n, { width, height });
+    };
+    return engine;
+  }
   function officeEngine(kind, pages, nodes, css, layoutReport, fromCache) {
     let styleNode = null;
     if (css) { styleNode = document.createElement('style'); styleNode.textContent = css; document.head.append(styleNode); }
@@ -372,10 +445,10 @@
     const saved = hooks.cached;
     if (kind === 'docx' && saved?.kind === 'docx' && Array.isArray(saved.html) && saved.html.length && saved.html.length === saved.pages?.length) {
       const probe = document.createElement('template'), nodes = saved.html.map(text => { probe.innerHTML = text; return probe.content.firstElementChild; });
-      if (nodes.every(Boolean)) return officeEngine(kind, saved.pages, nodes, saved.css, undefined, true);
+      if (nodes.every(Boolean)) return withVisualThumbnail(officeEngine(kind, saved.pages, nodes, saved.css, undefined, true));
     }
     const lib = await officeLibrary(), zip = await checkedZip(blob, lib, kind); hooks.check?.(); hooks.progress?.(.35);
-    if(kind==='pptx'){const {preparePptx}=await import('./documents-pptx.mjs');return preparePptx(zip,hooks,attachBlocks);}
+    if(kind==='pptx'){const {preparePptx}=await import('./documents-pptx.mjs');return withVisualThumbnail(await preparePptx(zip,hooks,attachBlocks));}
     const holder = document.createElement('div'), styles = document.createElement('div'); holder.className = 'officeMeasure docsSource';
     Object.assign(holder.style, { position:'fixed', left:'-100000px', top:'0', visibility:'hidden', zIndex:'-1' }); // DOCX is sanitised while detached, before any document CSS/HTML is mounted.
     const pages = [], nodes = []; let styleNode;
@@ -406,7 +479,7 @@
       if (!pages.length || pages.length > MAX_PAGES) throw new Error('documentsPageLimit');
       hooks.progress?.(.95);
       const css = styles.textContent; holder.remove(); styles.remove();
-      return officeEngine(kind, pages, nodes, css, holder._layoutReport, false);
+      return withVisualThumbnail(officeEngine(kind, pages, nodes, css, holder._layoutReport, false));
     } catch (error) { holder.remove(); styles.remove(); styleNode?.remove(); throw error; }
   }
   async function prepare(blob, kind, hooks = {}) {
@@ -414,5 +487,5 @@
     if (kind === 'pdf') return pdf(blob, hooks);
     return office(blob, kind, hooks);
   }
-  globalThis.KeepitDocumentRenderers = Object.freeze({ prepare, thumbnailVersion:2, cacheVersion:1 });   // cacheVersion: đổi cách phân tích PDF/DOCX thì tăng → bỏ cache cũ
+  globalThis.KeepitDocumentRenderers = Object.freeze({ prepare, thumbnailVersion:3, cacheVersion:1 });   // cacheVersion: đổi cách phân tích PDF/DOCX thì tăng → bỏ cache cũ
 })();

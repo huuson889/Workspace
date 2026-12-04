@@ -991,7 +991,7 @@
     if (a === "pdark") { const on = !!(AUI() || PD())?.togglePageDark?.(); renderSheet(); if (!isDark()) toast(t("pdarkLight")); else toast(t(on ? "on" : "off") + t("pdark")); return; }
     if (a === "coach") { closeSheet(); S.coachSeen = false; S.coachRe = true; setTimeout(showCoach, 300); return; }
     if (a === "plan") { closeSheet(); void send("OPEN_DASHBOARD_SETTINGS", { settingsTab:"account" }); return; }   // v3.5.768: nhãn gói → trang Tài khoản & gói
-    if (a === "account" && DASHBOARD && document.getElementById("dashboardHeaderProfileToggle")) { closeSheet(); setTimeout(() => document.getElementById("dashboardHeaderProfileToggle")?.click(), 0); return; }   // Bảng quản lý: mở menu Cài đặt & Tài khoản như avatar thanh trên
+    if (a === "account" && DASHBOARD && globalThis.LHN_DASHBOARD_ACCOUNT) { closeSheet(); setTimeout(() => void globalThis.LHN_DASHBOARD_ACCOUNT(), 0); return; }   // v3.5.769: Bảng quản lý / Trang chủ: khách → popup Đăng nhập; đã đăng nhập → Cài đặt › Tài khoản (không mở menu avatar — ở Trang chủ avatar bị ẩn nên menu lệch / vô hình)
     if (a === "account") { closeSheet(); if (!EXT && globalThis.LHN_SIGN_IN_POPUP) void globalThis.LHN_SIGN_IN_POPUP.account(); else void send("OPEN_DASHBOARD_ACCOUNT"); return; }   // v3.5.761: trang web → popup tại trang
     if (S.documentsSheet && a === "wc" && globalThis.LHN_DOCUMENTS_MAIN_ACTIONS?.toggleWordClass) { closeSheet(); void globalThis.LHN_DOCUMENTS_MAIN_ACTIONS.toggleWordClass(); return; }
     if (S.documentsSheet && a === "wclegend" && globalThis.LHN_DOCUMENTS_MAIN_ACTIONS?.toggleWordClassLegend) { closeSheet(); void globalThis.LHN_DOCUMENTS_MAIN_ACTIONS.toggleWordClassLegend(); return; }

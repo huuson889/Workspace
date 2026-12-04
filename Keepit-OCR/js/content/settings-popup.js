@@ -8,12 +8,14 @@
   if (window.top !== window || !/^https?:$/.test(location.protocol) || !globalThis.LHN_MESSAGING) return;
   const API = globalThis.browser, ORIGIN = new URL(API.runtime.getURL("")).origin;
   let host = null, frame = null, shade = null, token = "", loading = null, markReady = null, wanted = null, revealTimer = 0;
-  const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function teardown() { host?.remove(); host = frame = shade = null; token = ""; loading = null; wanted = null; }
   function build() {
     host = document.createElement("keepit-settings");
-    host.style.cssText = "all:initial;position:fixed;inset:0;z-index:2147483646;pointer-events:none;visibility:hidden;";
+    // v3.5.769: ẩn bằng opacity, KHÔNG visibility:hidden — Chrome ngừng vẽ / requestAnimationFrame của khung khác nguồn bị
+    // visibility:hidden (ThrottleDisplayNoneAndVisibilityHiddenCrossOriginIframes) → hộp Cài đặt trong khung không bao giờ báo "opened"
+    host.style.cssText = "all:initial;position:fixed;inset:0;z-index:2147483646;pointer-events:none;opacity:0;transition:opacity .2s ease;";
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) host.style.transition = "none";
     const root = host.attachShadow({ mode:"closed" });
     shade = document.createElement("div");
     shade.style.cssText = "position:absolute;inset:0;opacity:0;-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);transition:opacity .2s ease;";
@@ -39,15 +41,17 @@
   const alive = () => host?.isConnected && frame?.contentWindow;
   function show() {
     clearTimeout(revealTimer);
-    host.style.visibility = "visible"; host.style.pointerEvents = "auto";
+    if (!host) return;
+    host.style.opacity = "1"; host.style.pointerEvents = "auto";
     requestAnimationFrame(() => { if (shade) shade.style.opacity = "1"; });
     frame.focus();
   }
   function hide() {
+    clearTimeout(revealTimer);
     if (!host) return;
     if (shade) shade.style.opacity = "0";
     host.style.pointerEvents = "none";
-    revealTimer = setTimeout(() => { if (host) host.style.visibility = "hidden"; }, reduce() ? 0 : 200);
+    host.style.opacity = "0";
   }
   async function open(tab, targeted) {
     if (host && !alive()) teardown();
@@ -55,6 +59,7 @@
     try { await load(); } catch { return false; }
     if (!alive()) return false;
     frame.contentWindow.postMessage({ type:"keepit-settings", cmd:"open", tab:wanted, targeted:targeted === true, token }, ORIGIN);
+    revealTimer = setTimeout(show, 350);   // v3.5.769: khung chưa kịp báo "opened" (máy chậm) → vẫn hiện, không để bấm Cài đặt mà không thấy gì
     return true;
   }
   addEventListener("message", event => {

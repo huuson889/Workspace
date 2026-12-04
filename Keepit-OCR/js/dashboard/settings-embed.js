@@ -22,6 +22,7 @@
     if (!approved || event.source !== parent || data?.type !== "keepit-settings" || data.token !== token || data.cmd !== "open") return;
     const tabs = globalThis.LHN_CONFIG?.DASHBOARD_SETTINGS_TABS || [], direct = tabs.includes(data.tab);
     globalThis.openDashboardSettings?.(direct ? data.tab : "account", false, direct && data.targeted === true);   // như Dashboard: nút Cài đặt = danh sách, lối tắt = vào thẳng mục
-    requestAnimationFrame(() => requestAnimationFrame(() => post("opened")));
+    let sent = false; const opened = () => { if (!sent) { sent = true; post("opened"); } };
+    requestAnimationFrame(() => requestAnimationFrame(opened)); setTimeout(opened, 120);   // v3.5.769: khung bị trình duyệt hãm vẽ vẫn báo được
   });
 })();
