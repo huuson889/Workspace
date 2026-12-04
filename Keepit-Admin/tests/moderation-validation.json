@@ -1,12 +1,13 @@
 {
-  "artifact": "Keepit Admin SQL007 + SQL008 + SQL009",
+  "artifact": "Keepit Admin SQL007 + SQL008 + SQL009 + SQL010",
   "engine": "PGlite PostgreSQL WASM",
   "migration_sha256": {
     "007": "744ad43e894935bb28aabed8d8bc99aa9c04651e4262f9bbbeb640f1df90b0c8",
     "008": "5a7bb1be07d92fffaf82665a39673a5cc0b074accdeb6c546a467599df1253ce",
-    "009": "c2eed815740ba784a892fe38a6cd6eeb2d90adc8b58cc2b2e305550e214c7e24"
+    "009": "c2eed815740ba784a892fe38a6cd6eeb2d90adc8b58cc2b2e305550e214c7e24",
+    "010": "230b8f27dd648ac1150613969017501097c9f533f1c5246ff944f5644f4051bb"
   },
-  "pass": 39,
+  "pass": 52,
   "fail": 0,
   "tests": [
     {
@@ -155,6 +156,58 @@
     },
     {
       "name": "009 delete of a banned user removes its ban row",
+      "pass": true
+    },
+    {
+      "name": "010 installs once after 009",
+      "pass": true
+    },
+    {
+      "name": "010 admin delete waits 30 days; owner only",
+      "pass": true
+    },
+    {
+      "name": "010 admin-pending: RPC account_deleted+date, hook refuses, user cannot self-restore",
+      "pass": true
+    },
+    {
+      "name": "010 list/detail show pending deletion + status filter and counts",
+      "pass": true
+    },
+    {
+      "name": "010 owner restores an admin-pending account; everything still works",
+      "pass": true
+    },
+    {
+      "name": "010 user self-delete: email check, pending error with date, sign-in allowed, self-restore",
+      "pass": true
+    },
+    {
+      "name": "010 delete now + block: tombstone (masked), Drive grant queued, auth user gone, old token blocked",
+      "pass": true
+    },
+    {
+      "name": "010 deleted list: full email finds by fingerprint, masked only",
+      "pass": true
+    },
+    {
+      "name": "010 blocked account cannot sign up again (both hooks); stray account is removed by purge",
+      "pass": true
+    },
+    {
+      "name": "010 owner unblocks: sign-up allowed again",
+      "pass": true
+    },
+    {
+      "name": "010 due self-deletion is purged by the service; Drive queue claim/finish",
+      "pass": true
+    },
+    {
+      "name": "010 Admin 0.2.12 delete RPC now schedules instead of deleting",
+      "pass": true
+    },
+    {
+      "name": "010 service/hook functions are not callable by clients",
       "pass": true
     },
     {

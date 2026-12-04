@@ -801,8 +801,63 @@ async function signInGoogle() {
   } catch { if (epoch === authUiGeneration) toast(t("authNetwork")); }
   finally { googleAuthBusy = false; syncGoogleAuthButtons(); }
 }
-async function signOutDemoProfile(reason = "") {
-  if (reason === "delete") { toast(t("authProfileReadOnly")); return; }
+// v3.5.786 (SQL010): real account deletion. The server deletes after 30 days; signing in again before that offers
+// [Khôi phục tài khoản]. Signed out on all devices; "Xoá luôn dữ liệu Keepit trên máy này" erases this device too.
+let accountDeleteBusy = false, reloadAfterNotice = false;
+function syncAccountDeleteSubmit() {
+  const submit = $("accountDeleteSubmit"), email = $("accountDeleteEmail").value.trim().toLowerCase();
+  submit.disabled = accountDeleteBusy || !demoProfile?.email || email !== String(demoProfile.email).trim().toLowerCase();
+}
+function openAccountDelete() {
+  if (!demoProfile?.email) return;
+  const dialog = $("accountDeleteConfirmDialog"), label = $("accountDeleteEmailLabel"), strong = document.createElement("b");
+  strong.textContent = demoProfile.email;
+  label.replaceChildren(document.createTextNode(t("accountDeleteEmailLabel") + " "), strong);
+  $("accountDeleteEmail").value = ""; $("accountDeleteWipe").checked = false; $("accountDeleteError").hidden = true;
+  syncAccountDeleteSubmit();
+  dialog.returnValue = ""; dialog.showModal();
+  requestAnimationFrame(() => (document.documentElement.classList.contains("kp-coarse") ? dialog.querySelector("button[value=cancel]") : $("accountDeleteEmail"))?.focus());
+}
+async function runAccountDelete() {
+  if (accountDeleteBusy || $("accountDeleteSubmit").disabled) return;
+  const dialog = $("accountDeleteConfirmDialog"), submit = $("accountDeleteSubmit"), error = $("accountDeleteError");
+  const email = $("accountDeleteEmail").value.trim(), wipe = $("accountDeleteWipe").checked;
+  accountDeleteBusy = true; syncAccountDeleteSubmit(); submit.textContent = t("accountDeleting"); submit.setAttribute("aria-busy", "true"); error.hidden = true;
+  let result;
+  try { result = await LHN_MESSAGING.sendMessage({ type:"KEEPIT_AUTH_DELETE_ACCOUNT", email, wipe }); }
+  catch { result = { ok:false, error:"authNetwork" }; }
+  accountDeleteBusy = false; submit.textContent = t("accountDeleteButton"); submit.removeAttribute("aria-busy");
+  if (!result?.ok) {
+    if (["authBanned", "authDeleted", "authPendingDeletion", "accountSignIn"].includes(result?.error)) { dialog.close(); void refreshSignedInProfile(); return; }
+    error.textContent = t(result?.error || "accountUnavailable"); error.hidden = false; syncAccountDeleteSubmit(); return;
+  }
+  dialog.close();
+  ++authUiGeneration;
+  globalThis.LHN_SETTINGS_PREVIEWS?.cancelLoginDefaults?.();
+  previewIdentityOverride = drivePreviewSession = true;
+  demoProfile = null;
+  SETTINGS_KIT.plan.set("free"); closeMenus(); renderProfileMenu();
+  if ($("dashboardSettingsDialog").open) { if (wipe) $("dashboardSettingsDialog").close(); else refreshDashboardSettings(); }
+  // data on this device was erased: reload once the user has read the notice so every view starts empty
+  reloadAfterNotice = wipe;
+  showAccountStatusNotice({ kind:"pending", requested:true, wiped:wipe, at:Date.now(), ...(result.purgeAfter ? { until:result.purgeAfter } : {}) });
+  if (!$("accountStatusNoticeDialog").open && wipe) location.reload();
+}
+// [Khôi phục tài khoản] on the "đang chờ xoá" notice after signing in again
+async function restoreAccount() {
+  let result;
+  try { result = await LHN_MESSAGING.sendMessage({ type:"KEEPIT_AUTH_RESTORE" }); }
+  catch { result = { ok:false, error:"authNetwork" }; }
+  if (!result?.ok || !result.profile) { if (result?.notice) showAccountStatusNotice(result.notice); else toast(t(result?.error || "accountUnavailable")); return; }
+  ++authUiGeneration;
+  previewIdentityOverride = drivePreviewSession = true;
+  demoProfile = result.profile;
+  renderProfileMenu();
+  if ($("dashboardSettingsDialog").open) refreshDashboardSettings();
+  showAccountStatusNotice({ kind:"restored", at:Date.now() });
+  void globalThis.LHN_SETTINGS_PREVIEWS?.afterLogin?.(result.profile.id);
+}
+async function signOutDemoProfile() {
   closeMenus();
   globalThis.LHN_SETTINGS_PREVIEWS?.cancelLoginDefaults?.();
   ++authUiGeneration;
@@ -4000,8 +4055,7 @@ $("settingsAccountState").addEventListener("click", async event => {
   }
   if (event.target.closest("#settingsAccountDelete")) {
     if (!demoProfile) return;
-    const dialog = $("accountDeleteConfirmDialog"); dialog.returnValue = ""; dialog.showModal();
-    requestAnimationFrame(() => dialog.querySelector("button[value=cancel]")?.focus());
+    openAccountDelete();
   }
 });
 $("settingsAccountState").addEventListener("change", async event => {
@@ -4065,10 +4119,18 @@ $("dashboardAvatarRemove")?.addEventListener("click", async () => {
     renderProfileMenu(); refreshDashboardSettings();
   }, "accountProfilePictureRemoved");
 });
-$("accountStatusNoticeDialog").addEventListener("close", () => { void LHN_MESSAGING.sendMessage({ type:"KEEPIT_AUTH_NOTICE_SEEN" }).catch(() => {}); });
+$("accountStatusNoticeDialog").addEventListener("close", event => {
+  const dialog = event.currentTarget, offer = dialog.dataset.kind === "pending" && dialog.querySelector("#accountStatusNoticeAlt")?.hidden === false;
+  void LHN_MESSAGING.sendMessage({ type:"KEEPIT_AUTH_NOTICE_SEEN" }).catch(() => {});
+  if (reloadAfterNotice) { reloadAfterNotice = false; location.reload(); return; }
+  // v3.5.786: [Khôi phục tài khoản] restores; [Đăng xuất] or closing the sheet leaves the deletion scheduled (never auto-cancel)
+  if (offer) { if (dialog.returnValue === "restore") void restoreAccount(); else void LHN_MESSAGING.sendMessage({ type:"KEEPIT_AUTH_PENDING_SIGN_OUT" }).catch(() => {}); }
+});
 LHN_AUTH_POPUP.attachNotice($("accountStatusNoticeDialog"));
-$("accountDeleteConfirmDialog").addEventListener("close", event => { if (event.target.returnValue === "confirm") signOutDemoProfile("delete"); });
-$("accountDeleteConfirmDialog").addEventListener("click", event => { const dialog = event.currentTarget, rect = dialog.getBoundingClientRect(); if (event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) dialog.close("cancel"); });
+$("accountDeleteEmail").addEventListener("input", () => { $("accountDeleteError").hidden = true; syncAccountDeleteSubmit(); });
+$("accountDeleteForm").addEventListener("submit", event => { if (event.submitter?.value !== "confirm") { if (accountDeleteBusy) event.preventDefault(); return; } event.preventDefault(); void runAccountDelete(); });
+$("accountDeleteConfirmDialog").addEventListener("cancel", event => { if (accountDeleteBusy) event.preventDefault(); });
+$("accountDeleteConfirmDialog").addEventListener("click", event => { const dialog = event.currentTarget, rect = dialog.getBoundingClientRect(); if (!accountDeleteBusy && event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) dialog.close("cancel"); });
 $("settingsWindowClose").addEventListener("click", () => $("dashboardSettingsDialog").close());
 $("settingsWindowMaximize").addEventListener("click", () => $("dashboardSettingsDialog").classList.toggle("is-maximized"));
 $("dashboardSettingsDialog").addEventListener("click", event => { if (event.target === $("dashboardSettingsDialog")) $("dashboardSettingsDialog").close(); });

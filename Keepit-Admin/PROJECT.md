@@ -1,6 +1,7 @@
 # Keepit Admin — handoff
 
 ## 1. Snapshot
+- **Web0.2.13 / SQL010 (mới, user chạy một lần, sau 009) / Edge keepit-account-purge / extension3.5.786**: xoá tài khoản chờ 30 ngày (admin: chỉ admin khôi phục; người dùng tự xoá: tự khôi phục khi đăng nhập lại), «Xoá ngay», «Chặn đăng ký lại» (hook Before User Created `public.keepit_before_user_created_hook`, chỉ lưu google_sub_hash + email_hash), mục «Đã xoá» + Bỏ chặn, bộ lọc Trạng thái. Restore/Xoá ngay/Bỏ chặn chỉ Chủ hệ thống. Bảng `keepit_admin.account_deletions`, `deleted_accounts` (tombstone), `drive_purge_queue`; Edge chạy mỗi giờ bằng pg_cron (pg_net). 52 PASS moderation, 77 database, 79 unit, Edge mock 2 PASS. Chưa agent hostedwrite.
 - **SQL009 (mới, user chạy một lần, sau 008) / extension3.5.785**: khoá chuyển từ `auth.users.banned_until` sang bảng private `keepit_admin.account_bans` (khoá SQL007 đang hiệu lực được chuyển sang, xoá khỏi auth.users). Hook Supabase «Custom Access Token» `public.keepit_auth_token_hook` từ chối cấp token (đăng nhập + refresh) với message `account_banned|<hạn UTC ISO>|permanent|timed` → máy nào cũng hiện «Khoá đến …». User bật hook một lần: Authentication → Hooks → Custom Access Token → public.keepit_auth_token_hook. Chưa bật hook vẫn an toàn: extension 785 kiểm `keepit_v1_account` ngay sau đăng nhập. Web 0.2.12 không đổi; Edge không cần deploy lại. 39 PASS moderation.
 - SQL008 (mới, user chạy một lần, sau 007) / extension3.5.781**: SQL008 chỉ thay helper private `require_not_banned` → `require_active_account`: `account_banned` kèm DETAIL = hạn khoá UTC ISO, HINT = permanent/timed; token còn hạn của user đã xoá nhận `account_deleted`. Không đổi bảng/grant/web. Extension781 đăng xuất ngay + dialog «Tài khoản đã bị khoá/xoá». Edge keepit-usage (docs/supabase/usage-service.ts trong Keepit-OCR) chuyển tiếp hai mã này → cần deploy lại. 32 PASS moderation (26 SQL007 + 6 SQL008).
 - Web0.2.12 / SQL007 (đã chạy hosted: `keepit_007_account_moderation_ready`, banned_now 0) / extension3.5.780. Thêm khoá/xoá tài khoản người dùng; chưa agent deploy/chạy hosted. SQL005 trở về trước giữ nguyên.
@@ -10,6 +11,7 @@
 - Extension3.5.780 hiện đã tự đăng xuất khi refresh bị từ chối (≤1 giờ, thông báo «phiên hết hạn»). Thông báo riêng «Tài khoản đã bị khoá» + đăng xuất ngay khi RPC trả `account_banned` để bản extension 3.5.781 (lượt sau, một version mỗi lượt).
 
 ## 2. Việc còn mở
+- **SQL010:** user chạy `migrations/010_account_deletion.sql` (trong `Keepit-Backend-Zip/Keepit-Backend-AccountDeletion-010.zip`) **một lần**, sau 009; kết quả `keepit_010_account_deletion_ready`; bật hook Before User Created; deploy `keepit-account-purge` (Verify JWT OFF) + deploy lại `keepit-usage`; tạo pg_cron mỗi giờ; upload web 0.2.13.
 - **SQL007:** user chạy `migrations/007_account_moderation.sql` (trong `Keepit-Backend-Zip/Keepit-Backend-Moderation-007.zip`) **một lần** ở SQL Editor bằng database owner, sau 001–006; kết quả `keepit_007_account_moderation_ready`. Rồi upload sáu staticfile Admin012. Không cần Edge/extension cho phía server. Kiểm hosted: postgres có quyền UPDATE/DELETE `auth.users` qua security definer (Supabase cho phép), refresh của user bị khoá trả `user_banned`.
 - **SQL009:** user chạy `migrations/009_ban_end_on_sign_in.sql` (trong `Keepit-Backend-Zip/Keepit-Backend-BanEndOnSignIn-009.zip`) **một lần**, sau 008; kết quả `keepit_009_ban_end_on_sign_in_ready` (chạy lại → `keepit_009_already_installed`), rồi bật hook Custom Access Token.
 - **SQL008:** user chạy `migrations/008_account_status_detail.sql` (trong `Keepit-Backend-Zip/Keepit-Backend-AccountStatus-008.zip`) **một lần**, sau 007; kết quả `keepit_008_account_status_detail_ready` (chạy lại → `keepit_008_already_installed`). Deploy lại Edge keepit-usage từ Keepit-OCR/docs/supabase/usage-service.ts. Extension3.5.781 đã làm (chưa nghiệm thu với GoTrue hosted thật).
@@ -39,6 +41,12 @@ Không tự deploy/push/chạy migration hosted hay nhập credentials. Không �
 - `tests/database.mjs`: PGlite; `frontend-unit.mjs`: validator/CSV; `preview-server.mjs` + `browser-harness.html`: Auth mock chỉ cục bộ, RPC SQL thật; không nằm trong static ZIP.
 
 ## 5. Nhật ký
+
+**2026-12-04 | Web 0.2.13 + SQL010 + Edge keepit-account-purge | Arena sửa:**
+
+- Tóm tắt: Xoá tài khoản 30 ngày + chặn đăng ký lại (cùng extension 3.5.786). Admin xoá → chờ 30 ngày (Khôi phục/Xoá ngay chỉ Chủ hệ thống), ô Chặn đăng ký lại; người dùng tự xoá qua `keepit_v1_account_delete_request`, tự khôi phục `keepit_v1_account_restore`. Hook token trả `account_deleted|<hạn>|admin|blocked`; hook Before User Created trả `account_blocked`. Edge purge xoá tài khoản đến hạn + appDataFolder Drive + thu hồi Google grant.
+- File: migrations/010_account_deletion.sql (mới), web/user-detail.js, web/app.js, web/api.js, web/icons.js, web/styles.css, web/reference-layout.js, scripts/build.mjs, tests/moderation.mjs (+14), tests/frontend-unit.mjs, tests/preview-server.mjs, README, PROJECT; Keepit-OCR/docs/supabase/account-purge.ts (mới), usage-service.ts.
+- Kiểm tra: moderation 52 PASS, database 77 PASS, frontend-unit 79 PASS, Edge mock 2 PASS, QA Chromium /qa-app PASS. Chưa agent hostedwrite.
 
 **2026-12-04 | SQL009 (web giữ 0.2.12) | Arena sửa:**
 

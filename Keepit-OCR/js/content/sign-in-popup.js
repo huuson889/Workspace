@@ -81,6 +81,18 @@
       noticeDialog.className = "profile-auth-dialog kp-account-notice-dialog"; noticeDialog.style.pointerEvents = "auto";
       root.append(noticeDialog);
       globalThis.LHN_AUTH_POPUP.attachNotice(noticeDialog);
+      // v3.5.786: "Tài khoản đang chờ xoá" after signing in again → [Khôi phục tài khoản] restores (then "Đã khôi phục");
+      // [Đăng xuất] or closing leaves the deletion scheduled.
+      noticeDialog.addEventListener("close", () => {
+        const offer = noticeDialog.dataset.kind === "pending" && noticeDialog.querySelector("#accountStatusNoticeAlt")?.hidden === false;
+        if (!offer) return;
+        if (noticeDialog.returnValue !== "restore") { void LHN_MESSAGING.sendMessage({ type:"KEEPIT_AUTH_PENDING_SIGN_OUT" }).catch(() => {}); return; }
+        void LHN_MESSAGING.sendMessage({ type:"KEEPIT_AUTH_RESTORE" }).then(result => {
+          if (result?.ok && result.profile) showNotice({ kind:"restored", at:Date.now() });
+          else if (result?.notice) showNotice(result.notice);
+          else showNotice({ kind:"pending", at:Date.now(), restoreFailed:true });
+        }).catch(() => {});
+      });
     }
     if (noticeDialog.open) return;
     noticeDialog.classList.toggle("is-dark", isDark());

@@ -18,6 +18,8 @@ await writeFile(new URL('DEPLOY.txt',site),`KEEPIT ADMIN WEB ${version}
 UPGRADE FROM 0.2.11 (SQL005 already installed):
 Unzip this package and upload ALL SIX static files to the existing Cloudflare deployment.
 index.html must be at root. Verify UI version ${version}. No build/GitHub needed on Cloudflare.
+0.2.13 NEEDS SQL010 ONCE (Keepit-Backend-AccountDeletion-010.zip): run Keepit-Admin/migrations/010_account_deletion.sql AFTER 009, enable Auth Hook "Before User Created" -> public.keepit_before_user_created_hook, deploy Edge keepit-account-purge (Verify JWT OFF) and the hourly cron from its README. Without SQL010 the old 0.2.12 delete RPC would still delete immediately.
+0.2.13: Admin delete waits 30 days (owner restores everything; owner-only "Xoá ngay"), optional block re-registration (hash only), status filter + badges, "Đã xoá" list with unblock, user self-delete requests from extension 3.5.786 shown as pending.
 0.2.12 NEEDS SQL007 ONCE: run Keepit-Admin/migrations/007_account_moderation.sql (Keepit-Backend-Moderation-007.zip) in the Supabase SQL Editor BEFORE using ban/delete. No Edge deploy. Do not rerun 001-006.
 0.2.12: Account ban (owner/manager: 1/7/30 days or permanent, unban) and delete (owner only, type email, immediate). Server-side role/target/reason/audit/idempotency. Admin members cannot be banned/deleted.
 Do NOT upload SQL/source/tests. Do not reset or reinstall the database.

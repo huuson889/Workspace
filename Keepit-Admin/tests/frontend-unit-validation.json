@@ -1,5 +1,5 @@
 {
-  "pass": 75,
+  "pass": 79,
   "fail": 0,
   "checks": [
     "valid public configuration normalized",
@@ -76,6 +76,10 @@
     "admin member target shows no moderation controls",
     "moderation section sits between manual plan and usage",
     "app binds moderation RPCs with idempotency keys, owner-only delete and audit filters",
+    "0.2.13 delete form: block checkbox default off, 30-day wait unless Xoá ngay",
+    "0.2.13 pending deletion label counts days left",
+    "0.2.13 pending: owner restores or deletes now (block kept checked); manager only sees status",
+    "0.2.13 deletion errors have Vietnamese messages",
     "moderation errors have Vietnamese messages"
   ]
 }

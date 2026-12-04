@@ -69,7 +69,7 @@
     function error(error){
       const code=error.code||'driveFailed',key=LHN_LANGUAGES.MESSAGES.en[code]?code:'driveFailed';
       status=key;vars={code};manualAt=Date.now();
-      if(['driveExpired','driveAccount','drivePermission','scope-signed-out','authExpired','authBanned','authDeleted'].includes(code)){connected=false;email='';}
+      if(['driveExpired','driveAccount','drivePermission','scope-signed-out','authExpired','authBanned','authDeleted','authPendingDeletion'].includes(code)){connected=false;email='';}
       render();
     }
     function updatePolicy(rights){

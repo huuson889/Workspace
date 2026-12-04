@@ -249,3 +249,25 @@ body.dark .login-stage{--au-glass:rgba(24,24,28,.9);--au-field:rgba(255,255,255,
 .moderation-status b{font-weight:600}
 .moderation-delete summary{color:#cc5569;font-weight:600}
 .moderation-delete .field b{font-weight:650;word-break:break-all}
+
+/* 0.2.13 — 30-day deletion, restore, block re-registration, deleted accounts. Same danger red as 0.2.12. */
+.state.danger{color:#cc5569}
+.state svg,.banned-row svg{width:11px;height:11px;vertical-align:-1px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.badge.deletion-badge,.badge.blocked-badge{color:#cc5569;border-color:#cc556944;background:#cc556910}
+.deletion-card{margin:12px 0;padding:12px 14px;border:1px solid #cc556933;border-radius:11px;background:#cc556908;font-size:11px}
+.deletion-card p{margin:0 0 10px;line-height:1.6}
+.deletion-card .detailgrid{margin:0;padding:12px;gap:12px;font-size:11px}
+.deletion-card .detailgrid small{display:block;color:var(--muted);font-size:9px;margin-bottom:3px}
+.checkline{display:flex;align-items:flex-start;gap:9px;margin:12px 0;font-size:12px;cursor:pointer}
+.checkline input{margin-top:2px;flex:none}
+.checkline span{display:grid;gap:3px}.checkline b{font-weight:600}
+.checkline small{color:var(--muted);font-size:10px;line-height:1.55}
+.deleted-open{display:inline-flex;align-items:center;gap:5px;color:#cc5569}
+.deleted-open svg{width:13px;height:13px}
+.deleted-search{display:flex;gap:10px;margin:14px 0}.deleted-search .search{flex:1;min-width:0}
+.deleted-row>span:first-child{display:grid;gap:3px}
+.deleted-row small{color:var(--muted);font-size:10px}
+.deleted-actions{display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex:none}
+body.dark .state.danger,body.dark .deleted-open{color:#f3a5a7}
+body.dark .deletion-card{border-color:#743e48;background:#24151980}
+.moderation-delete summary svg{width:14px;height:14px;vertical-align:-2px;margin-right:5px}

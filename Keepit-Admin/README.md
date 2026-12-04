@@ -1,6 +1,21 @@
-# Keepit Admin Web 0.2.12
+# Keepit Admin Web 0.2.13
 
-## Cập nhật hiện tại — SQL008 cho extension 3.5.781
+## Cập nhật hiện tại — Xoá tài khoản 30 ngày + chặn đăng ký lại (SQL010, web 0.2.13, extension 3.5.786)
+
+1. Giải nén `Keepit-Backend-Zip/Keepit-Backend-AccountDeletion-010.zip`, dán `010_account_deletion.sql` vào SQL Editor, Run **một lần** (sau 009). Kết quả: `keepit_010_account_deletion_ready` (chạy lại → `keepit_010_already_installed`).
+2. Supabase → Authentication → Hooks → **Before User Created** → Postgres function `public.keepit_before_user_created_hook` → bật. (Hook Custom Access Token của 009 giữ nguyên.)
+3. Edge Functions → tạo `keepit-account-purge` từ `account-purge.ts`, **Verify JWT: OFF**. Dùng các secret sẵn có: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `DRIVE_TOKEN_KEY_V1`.
+4. Deploy lại `keepit-usage` từ `usage-service.ts` (thêm mã `account_pending_deletion`).
+5. Lên lịch chạy mỗi giờ (SQL Editor, cần extension `pg_cron` + `pg_net`) — xem README.txt trong ZIP.
+6. Giải nén `Keepit-Admin-Web-v0.2.13.zip`, tải đủ sáu file lên deployment Cloudflare hiện tại, `index.html` ở gốc. Kiểm nhãn **0.2.13**.
+
+- **Xoá** (Chủ hệ thống): gõ đúng email + lý do. Mặc định chờ 30 ngày: người dùng bị đăng xuất, đăng nhập lại thấy «Tài khoản đã bị xoá… liên hệ», không tự khôi phục. Ô **Chặn đăng ký lại** (mặc định tắt) chỉ lưu Google sub + hash email. **Xoá ngay** (Chủ hệ thống) xoá dữ liệu server và Drive ngay.
+- **Khôi phục** (Chủ hệ thống) trong 30 ngày: trả lại nguyên gói, quà, lịch sử, Drive. Cũng huỷ hoặc làm nhanh lệnh xoá do người dùng tự yêu cầu.
+- **Người dùng tự xoá** (extension 3.5.786): chờ 30 ngày, đăng nhập lại thấy [Khôi phục tài khoản] / [Đăng xuất].
+- Sau 30 ngày: `keepit-account-purge` xoá tài khoản, xoá thư mục ẩn `appDataFolder` của Keepit trên Google Drive và thu hồi quyền Google. Không vào được Drive (quyền đã bị thu hồi/hết hạn) vẫn xoá tài khoản; người dùng tự xoá «dữ liệu ứng dụng ẩn».
+- Bộ lọc **Trạng thái**: Hoạt động / Đang khoá / Khoá tạm / Khoá vĩnh viễn / Chờ xoá. Mục **Đã xoá**: email che, ngày, người xoá, lý do, có chặn hay không, nút **Bỏ chặn** (Chủ hệ thống).
+
+## SQL008 cho extension 3.5.781 (đã chạy)
 
 1. Giải nén `Keepit-Backend-Zip/Keepit-Backend-AccountStatus-008.zip`, dán `008_account_status_detail.sql` vào SQL Editor, Run **một lần** (sau 007). Kết quả: `keepit_008_account_status_detail_ready`.
 2. Deploy lại Edge Function `keepit-usage` từ `Keepit-OCR/docs/supabase/usage-service.ts` (thêm mã `account_banned`/`account_deleted`).

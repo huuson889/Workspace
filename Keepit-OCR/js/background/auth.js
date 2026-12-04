@@ -19,16 +19,29 @@
     const m = String(data?.msg || data?.message || data?.error_description || data?.error || '').match(/account_banned\|(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)\|(permanent|timed)/);
     return m ? { details:m[1], hint:m[2] } : null;
   }
+  // v3.5.786 (SQL010): deletion. Token hook (sign-in/refresh): 'account_deleted|<purge UTC>|admin|blocked' while an
+  // admin deletion waits 30 days; 'account_blocked' for a new account of a deleted + blocked one. The Before User Created
+  // hook refuses the sign-up itself with 'account_blocked'. → { details, hint } like the RPC error.
+  function hookGone(data) {
+    const text = String(data?.msg || data?.message || data?.error_description || data?.error || '');
+    const m = text.match(/account_deleted\|(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)\|(admin|blocked)/);
+    if (m) return { details:m[1], hint:m[2] };
+    return /\baccount_blocked\b/.test(text) ? { hint:'blocked' } : null;
+  }
   // Set while the post-sign-in account check runs, so the notice uses the "could not sign in" wording.
   let loginCheck = false;
+  const isoOf = value => typeof value === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(value) ? value : null;
   function noticeFor(code, data) {
-    if (code === 'account_deleted') return { kind:'deleted', at:Date.now() };
-    const until = typeof data?.details === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(data.details) ? data.details : null;
+    // reason: admin = admin deleted, waiting 30 days (until = purge date) · blocked = deleted and re-registration blocked · deleted = gone
+    if (code === 'account_deleted') { const until = isoOf(data?.details); return { kind:'deleted', at:Date.now(), reason:['admin','blocked'].includes(data?.hint) ? data.hint : 'deleted', ...(until ? { until } : {}), ...(loginCheck ? { login:true } : {}) }; }
+    // the user asked to delete this account (from another device): signing in again before `until` can restore it
+    if (code === 'account_pending_deletion') { const until = isoOf(data?.details); return { kind:'pending', at:Date.now(), ...(until ? { until } : {}) }; }
+    const until = isoOf(data?.details);
     return { kind:'banned', at:Date.now(), ...(until ? { until } : {}), permanent:data?.hint === 'permanent', ...(loginCheck ? { login:true } : {}) };
   }
   async function readNotice() {
     if (accountNotice) return accountNotice;
-    try { const saved = (await browser.storage.session?.get(NOTICE_KEY))?.[NOTICE_KEY]; if (['banned','deleted'].includes(saved?.kind)) accountNotice = saved; } catch {}
+    try { const saved = (await browser.storage.session?.get(NOTICE_KEY))?.[NOTICE_KEY]; if (['banned','deleted','pending'].includes(saved?.kind)) accountNotice = saved; } catch {}
     return accountNotice;
   }
   async function saveNotice(notice) {
@@ -123,6 +136,7 @@
       if (epoch !== generation || (drive && drive.stamp !== driveGeneration)) throw fail('authCancelled');
       return transaction('readwrite', store => {
         const saved = session ? store.put(session, 'supabase') : store.delete('supabase');
+        store.delete('pendingRestore');
         if (!session) { store.delete('drive'); store.delete('drivePending'); }
         if (drive?.pending) {
           store.delete('drive'); store.put(drive.pending, 'drivePending');
@@ -145,6 +159,7 @@
       const data = await response.json().catch(() => null);
       // v3.5.781: Supabase Auth refuses sign-in/refresh of a banned account (error_code user_banned).
       if (!response.ok && [400,401,403,422].includes(response.status) && (isBanned(data) || hookBan(data))) throw Object.assign(fail('authBanned'), { status:response.status, ban:hookBan(data) });
+      if (!response.ok && [400,401,403,422].includes(response.status) && hookGone(data)) throw Object.assign(fail('authDeleted'), { status:response.status, gone:hookGone(data) });
       if (!response.ok) throw Object.assign(fail(response.status === 400 || response.status === 401 || response.status === 403 ? 'authExpired' : 'authNetwork'), { status:response.status });
       return data;
     } catch (error) { if (error.authCode) throw error; throw fail('authNetwork'); }
@@ -370,7 +385,8 @@
     let hash; try { hash = new URLSearchParams(callback.hash.slice(1)); } catch { hash = new URLSearchParams(); }
     const errorOf = key => callback.searchParams.get(key) || hash.get(key);
     if (callback.searchParams.has('error') || hash.has('error') || hash.has('error_code')) {
-      const said = { error_code:errorOf('error_code'), msg:errorOf('error_description') }, ban = hookBan(said);
+      const said = { error_code:errorOf('error_code'), msg:errorOf('error_description') }, ban = hookBan(said), gone = ban ? null : hookGone(said);
+      if (gone) throw Object.assign(fail('authDeleted'), { gone });
       throw Object.assign(fail(isBanned(said) || ban ? 'authBanned' : 'authCancelled'), ban ? { ban } : {});
     }
     if (callback.hash) throw fail('authFailed');
@@ -475,7 +491,7 @@
         } catch (error) {
           if (epoch !== generation) return { profile:null };
           if (error.authCode === 'authExpired') { await write(null, epoch); notify(); return { profile:null }; }
-          if (error.authCode === 'authBanned') { const notice = noticeFor('account_banned', error.ban); await saveNotice(notice); await remember(notice, session.profile); await write(null, epoch); try { await globalThis.KeepitDriveAuto?.stop(); } catch {} notify(); return { profile:null }; }
+          if (['authBanned','authDeleted'].includes(error.authCode)) { const notice = error.authCode === 'authBanned' ? noticeFor('account_banned', error.ban) : noticeFor('account_deleted', error.gone); await saveNotice(notice); await remember(notice, session.profile); await write(null, epoch); try { await globalThis.KeepitDriveAuto?.stop(); } catch {} notify(); return { profile:null }; }
           // Offline keeps credentials for a later retry, but does not report an expired session as signed in.
           throw error;
         }
@@ -535,7 +551,7 @@
     } catch (error) { throw error.authCode ? error : fail('driveNetwork'); }
     finally { clearTimeout(timer); }
   }
-  async function logout() {
+  async function logout(scope = 'local') {
     identityBlocked = true;
     driveGeneration++;
     identityEpoch = crypto.randomUUID();
@@ -544,12 +560,82 @@
     const session = await read();
     await write(null, epoch); notify();
     let revoked = true;
-    if (session?.access) { try { await request('logout?scope=local', {}, session.access); } catch { revoked = false; } }
+    if (session?.access) { try { await request('logout?scope=' + (scope === 'global' ? 'global' : 'local'), {}, session.access); } catch { revoked = false; } }
     return { profile:null, revoked };
+  }
+  // v3.5.786 (SQL010) — account deletion by the user.
+  // Request: the server schedules deletion in 30 days, then this device signs out of ALL devices (scope=global; other
+  // devices are also refused by the server right away). wipe = also erase every Keepit data store on this device.
+  async function deleteAccount(email, wipe) {
+    const { data } = await accountRequest('delete', email);
+    const stamp = Date.parse(data?.purge_after), purgeAfter = Number.isFinite(stamp) ? new Date(stamp).toISOString().replace(/\.\d+Z$/, 'Z') : null;
+    try { await globalThis.KeepitDriveAuto?.stop(); } catch {}
+    try { await logout('global'); } catch {}
+    try { await browser.storage.local.remove(GONE_KEY); } catch {}
+    if (wipe) await wipeLocalData();
+    return { profile:null, purgeAfter };
+  }
+  // "Xoá luôn dữ liệu Keepit trên máy này": every IndexedDB database, Cache Storage and extension storage of Keepit.
+  // Databases still open elsewhere close themselves on versionchange; a blocked delete finishes once the page closes.
+  async function wipeLocalData() {
+    let names = [];
+    try { names = (await indexedDB.databases()).map(d => d?.name).filter(n => typeof n === 'string'); } catch {}
+    await Promise.all(names.map(name => new Promise(resolve => {
+      try { const r = indexedDB.deleteDatabase(name); r.onsuccess = r.onerror = () => resolve(); r.onblocked = () => setTimeout(resolve, 4000); }
+      catch { resolve(); }
+    })));
+    try { for (const key of await caches.keys()) await caches.delete(key); } catch {}
+    try { await browser.storage.session?.clear(); } catch {}
+    try { await browser.storage.local.clear(); } catch {}
+    accountNotice = null;
+  }
+  // Signing in again while the user's own deletion waits: the session is put aside (not revoked) and this device stays
+  // signed out until the user chooses [Khôi phục tài khoản] (restore, then signed in) or [Đăng xuất] (session revoked).
+  const PENDING_MAX_AGE = 30 * 60000;
+  async function holdPending(epoch, pending) {
+    const session = await read();
+    if (!session?.access) return null;
+    await write(null, epoch);
+    const until = isoOf(pending?.details);
+    await transaction('readwrite', store => store.put({ session, until, at:Date.now() }, 'pendingRestore'));
+    try { await globalThis.KeepitDriveAuto?.stop(); } catch {}
+    notify();
+    return { kind:'pending', at:Date.now(), restore:true, login:true, ...(until ? { until } : {}) };
+  }
+  async function takePending() {
+    const held = await transaction('readonly', store => store.get('pendingRestore'));
+    await transaction('readwrite', store => store.delete('pendingRestore'));
+    return held?.session && Date.now() - held.at < PENDING_MAX_AGE ? held : null;
+  }
+  async function restorePending() {
+    const epoch = generation, held = await takePending();
+    if (!held) throw fail('accountRestoreExpired');
+    let session = held.session;
+    if (!(session.expires > Date.now() + 60000)) session = await verifiedSession(await request('token?grant_type=refresh_token', { refresh_token:session.refresh }));
+    const abort = new AbortController(), timer = setTimeout(() => abort.abort(), 15000);
+    try {
+      const response = await fetch(BASE + '/rest/v1/rpc/keepit_v1_account_restore', { method:'POST', credentials:'omit', cache:'no-store', redirect:'error', signal:abort.signal,
+        headers:{ apikey:KEY, 'Content-Type':'application/json', Authorization:'Bearer ' + session.access }, body:'{}' });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        if (['account_deleted','account_banned'].includes(data?.message)) { try { await request('logout?scope=local', {}, session.access); } catch {} throw Object.assign(fail(data.message === 'account_banned' ? 'authBanned' : 'authDeleted'), { notice:noticeFor(data.message, data) }); }
+        throw fail('accountUnavailable');
+      }
+    } catch (error) { if (error.authCode) throw error; throw fail('authNetwork'); }
+    finally { clearTimeout(timer); }
+    await write(session, epoch); await saveNotice(null); notify();
+    return { profile:session.profile, restored:true };
+  }
+  async function discardPending() {
+    const held = await takePending().catch(() => null);
+    if (held?.session?.access) { try { await request('logout?scope=local', {}, held.session.access); } catch {} }
+    await saveNotice(null);
+    return { profile:null };
   }
   // Background-only account RPC: credentials never cross runtime messaging or enter storage.local.
   async function accountRequest(operation, offer) {
-    if (!['account','claim'].includes(operation)) throw fail('authForbidden');
+    if (!['account','claim','delete'].includes(operation)) throw fail('authForbidden');
+    if (operation === 'delete' && (typeof offer !== 'string' || !offer.trim() || offer.length > 320)) throw fail('accountDeleteMismatch');
     if (operation === 'claim' && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(offer || '')) throw fail('accountGiftUnavailable');
     await status();
     const who = await localIdentity();
@@ -558,19 +644,22 @@
     if (!isIdentityCurrent(who) || session?.profile?.id !== who.accountId) throw fail('authCancelled');
     const abort = new AbortController(), timer = setTimeout(() => abort.abort(), 15000);
     try {
-      const response = await fetch(BASE + '/rest/v1/rpc/' + (operation === 'account' ? 'keepit_v1_account' : 'keepit_v1_claim_gift'), {
+      const rpc = { account:'keepit_v1_account', claim:'keepit_v1_claim_gift', delete:'keepit_v1_account_delete_request' }[operation];
+      const response = await fetch(BASE + '/rest/v1/rpc/' + rpc, {
         method:'POST',credentials:'omit',cache:'no-store',redirect:'error',signal:abort.signal,
         headers:{apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer ' + session.access},
-        body:JSON.stringify(operation === 'account' ? {} : {p_offer:offer})
+        body:JSON.stringify(operation === 'account' ? {} : operation === 'delete' ? {p_email:offer.trim()} : {p_offer:offer})
       });
       const data = await response.json().catch(() => null);
       if (!isIdentityCurrent(who)) throw fail('authCancelled');
-      if (!response.ok && ['account_banned','account_deleted'].includes(data?.message)) {
+      // v3.5.786: right after a sign-in, a deletion the user asked for is offered for restore instead of signing out (server-side revoke)
+      if (!response.ok && data?.message === 'account_pending_deletion' && loginCheck) throw Object.assign(fail('authPendingDeletion'), { pending:data });
+      if (!response.ok && ['account_banned','account_deleted','account_pending_deletion'].includes(data?.message)) {
         await closeAccount(noticeFor(data.message, data), who);
-        throw fail(data.message === 'account_banned' ? 'authBanned' : 'authDeleted');
+        throw fail(data.message === 'account_banned' ? 'authBanned' : data.message === 'account_deleted' ? 'authDeleted' : 'authPendingDeletion');
       }
       if (!response.ok) {
-        const known = {gift_unavailable:'accountGiftUnavailable',not_found:'accountGiftUnavailable',claimed_within_90_days:'accountGiftCooldown',email_unverified:'accountVerifiedRequired',verified_login_required:'accountVerifiedRequired',ultra_unlimited:'accountGiftUnlimited'};
+        const known = {gift_unavailable:'accountGiftUnavailable',not_found:'accountGiftUnavailable',claimed_within_90_days:'accountGiftCooldown',email_unverified:'accountVerifiedRequired',verified_login_required:'accountVerifiedRequired',ultra_unlimited:'accountGiftUnlimited',delete_confirm_mismatch:'accountDeleteMismatch',moderation_admin_target:'accountDeleteAdmin'};
         throw fail(known[data?.message] || 'accountUnavailable');
       }
       return {identity:who,data};
@@ -593,11 +682,11 @@
       const data=await response.json().catch(()=>null);
       if(who?!isIdentityCurrent(who):stamp!==identityEpoch)throw fail('authCancelled');
       const blocked=data?.error||data?.message;
-      if(!response.ok&&who&&['account_banned','account_deleted'].includes(blocked)){
+      if(!response.ok&&who&&['account_banned','account_deleted','account_pending_deletion'].includes(blocked)){
         // Edge (online) answers only the code: ask keepit_v1_account for the end date with the same, still valid, token.
         let detail=data;
         if(blocked==='account_banned'&&!data?.details){try{const r=await fetch(BASE+'/rest/v1/rpc/keepit_v1_account',{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',signal:abort.signal,headers:{apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+session.access},body:'{}'});const d=await r.json().catch(()=>null);if(d?.message==='account_banned')detail=d;}catch{}}
-        await closeAccount(noticeFor(blocked,detail),who);throw fail(blocked==='account_banned'?'authBanned':'authDeleted');}
+        await closeAccount(noticeFor(blocked,detail),who);throw fail(blocked==='account_banned'?'authBanned':blocked==='account_deleted'?'authDeleted':'authPendingDeletion');}
       if(!response.ok){
         if(operation==='policy'&&data?.code==='PGRST202')return {identity:who,data:{version:0,active:false}};
         const errors={usage_not_ready:'usageNotReady',usage_daily_limit:'usageQuotaDaily',usage_monthly_limit:'usageMonthlyLimit',usage_gift_limit:'usageGiftLimit',usage_lesson_length:'usageLessonLength',usage_expired:'usageExpired',usage_in_progress:'usageBusy',usage_rate_limit:'usageRateLimit',usage_idempotency:'usageInvalid',usage_invalid:'usageInvalid',usage_already_completed:'usageExpired',usage_provider:'usageProvider',verified_login_required:'usageSignIn'};
@@ -730,13 +819,13 @@
   }
   function notify() { browser.runtime.sendMessage({ type:'KEEPIT_AUTH_CHANGED' }).catch(() => {}); }
   async function handle(message, sender) {
-    if (!['KEEPIT_AUTH_PROFILE_VIEW','KEEPIT_AUTH_STATUS','KEEPIT_AUTH_NOTICE_SEEN','KEEPIT_AUTH_GOOGLE','KEEPIT_AUTH_SIGN_OUT','KEEPIT_AUTH_FOCUS','KEEPIT_AUTH_DRIVE_CONNECT','KEEPIT_AUTH_DRIVE_STATUS','KEEPIT_AUTH_DRIVE_DISCONNECT'].includes(message?.type)) return;
+    if (!['KEEPIT_AUTH_PROFILE_VIEW','KEEPIT_AUTH_STATUS','KEEPIT_AUTH_NOTICE_SEEN','KEEPIT_AUTH_GOOGLE','KEEPIT_AUTH_SIGN_OUT','KEEPIT_AUTH_DELETE_ACCOUNT','KEEPIT_AUTH_RESTORE','KEEPIT_AUTH_PENDING_SIGN_OUT','KEEPIT_AUTH_FOCUS','KEEPIT_AUTH_DRIVE_CONNECT','KEEPIT_AUTH_DRIVE_STATUS','KEEPIT_AUTH_DRIVE_DISCONNECT'].includes(message?.type)) return;
     const page = typeof sender?.url === 'string' ? sender.url.split(/[?#]/, 1)[0] : '';
     const dashboard = page === browser.runtime.getURL('pages/dashboard.html');
     const home = page === browser.runtime.getURL('pages/home.html');
     if (sender?.id !== browser.runtime.id || (!dashboard && !(home && ['KEEPIT_AUTH_STATUS','KEEPIT_AUTH_SIGN_OUT'].includes(message.type)) && !(message.type === 'KEEPIT_AUTH_PROFILE_VIEW' && (/^https?:\/\//.test(page) || page.startsWith(browser.runtime.getURL('pages/'))))
       // v3.5.760: popup Đăng nhập trên trang web (content script js/content/sign-in-popup.js, khung chính) chỉ được bắt đầu đăng nhập Google
-      && !(message.type === 'KEEPIT_AUTH_GOOGLE' && sender?.tab && sender.frameId === 0 && /^https?:\/\//.test(page)))) return { ok:false, error:'authForbidden' };
+      && !(['KEEPIT_AUTH_GOOGLE','KEEPIT_AUTH_RESTORE','KEEPIT_AUTH_PENDING_SIGN_OUT'].includes(message.type) && sender?.tab && sender.frameId === 0 && /^https?:\/\//.test(page)))) return { ok:false, error:'authForbidden' };
     if (message.type === 'KEEPIT_AUTH_PROFILE_VIEW') {
       try {
         const identity = await localIdentity(), session = identity ? await read() : null;
@@ -779,6 +868,9 @@
       else if (message.type === 'KEEPIT_AUTH_STATUS') { value = await status(); const notice = dashboard && !value?.profile ? await readNotice() : null; if (notice) value = { ...value, notice }; }
       else if (message.type === 'KEEPIT_AUTH_NOTICE_SEEN') { await saveNotice(null); value = {}; }
       else if (message.type === 'KEEPIT_AUTH_SIGN_OUT') value = await logout();
+      else if (message.type === 'KEEPIT_AUTH_DELETE_ACCOUNT') value = await deleteAccount(message.email, message.wipe === true);
+      else if (message.type === 'KEEPIT_AUTH_RESTORE') value = await restorePending();
+      else if (message.type === 'KEEPIT_AUTH_PENDING_SIGN_OUT') value = await discardPending();
       else {
         if (!loginFlight) {
           const flight = loginWithConnection(sender.tab?.windowId); loginFlight = flight;
@@ -791,7 +883,11 @@
           loginCheck = true;
           try { await accountRequest('account'); }
           catch (error) {
-            if (['authBanned','authDeleted'].includes(error.authCode)) {
+            if (error.authCode === 'authPendingDeletion' && error.pending) {
+              const notice = await holdPending(generation, error.pending);
+              if (notice) return { ok:false, error:'authPendingDeletion', notice };
+            }
+            if (['authBanned','authDeleted','authPendingDeletion'].includes(error.authCode)) {
               const notice = { ...((await readNotice()) || noticeFor(error.authCode === 'authBanned' ? 'account_banned' : 'account_deleted')), login:true };
               await saveNotice(null);
               return { ok:false, error:error.authCode, notice };
@@ -809,7 +905,8 @@
       return { ok:true, ...value };
     } catch (error) {
       // v3.5.783: Supabase Auth refused the Google sign-in because the account is locked → same notice as when signed out by a lock.
-      const notice = error.authCode === 'authBanned' && message.type === 'KEEPIT_AUTH_GOOGLE' ? await loginBanNotice(error.ban) : null;
+      const notice = message.type === 'KEEPIT_AUTH_GOOGLE' ? (error.authCode === 'authBanned' ? await loginBanNotice(error.ban) : error.authCode === 'authDeleted' && error.gone ? { ...noticeFor('account_deleted', error.gone), login:true } : null)
+        : error.notice || null;
       return { ok:false, error:error.authCode || 'authFailed', ...(notice ? { notice } : {}), ...(error.authCode === 'authRedirect' ? { redirect:browser.identity.getRedirectURL() } : {}) };
     }
   }

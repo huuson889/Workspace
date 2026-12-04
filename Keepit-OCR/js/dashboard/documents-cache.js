@@ -12,7 +12,7 @@
     return dbPromise ||= new Promise((resolve, reject) => {
       const request = indexedDB.open(NAME, 1);
       request.onupgradeneeded = () => { const d = request.result; d.createObjectStore('parsed', { keyPath:'key' }); d.createObjectStore('lru', { keyPath:'key' }); };
-      request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error);
+      request.onsuccess = () => { request.result.onversionchange = () => { request.result.close(); dbPromise = null; }; resolve(request.result); }; request.onerror = () => reject(request.error);
     }).catch(error => { dbPromise = null; throw error; });
   }
   async function read(key) {

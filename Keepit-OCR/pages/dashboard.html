@@ -786,10 +786,14 @@
   </div>
 </dialog>
 <dialog id="accountDeleteConfirmDialog" class="settings-reset-confirm-dialog kp-delete-dialog" aria-labelledby="accountDeleteConfirmTitle">
-  <form method="dialog">
-    <h2 id="accountDeleteConfirmTitle" data-i18n="kpDeleteAskTitle">Delete local account?</h2>
-    <p data-i18n="accountDeleteConfirm">Delete this local demo profile? Your saved highlights and notes will remain on this device.</p>
-    <div class="settings-reset-confirm-actions"><button type="submit" value="cancel" class="settings-action-button" data-i18n="cancel">Cancel</button><button type="submit" value="confirm" class="settings-danger-button" data-i18n="accountDeleteButton">Delete account</button></div>
+  <form method="dialog" id="accountDeleteForm">
+    <h2 id="accountDeleteConfirmTitle" data-i18n="kpDeleteAskTitle">Delete your Keepit account?</h2>
+    <p data-i18n="accountDeleteConfirm">After 30 days your Keepit account, plan, gifts and history on the server, and Keepit's backup on Google Drive, are deleted for good. Until then you can sign in again to restore it. You will be signed out on all devices now.</p>
+    <p class="kp-delete-warn" data-i18n="accountDeletePaidWarn">A paid plan that is still running is lost too.</p>
+    <label class="kp-delete-field"><span id="accountDeleteEmailLabel"></span><input id="accountDeleteEmail" type="email" autocomplete="off" spellcheck="false" inputmode="email"></label>
+    <label class="kp-delete-check"><input id="accountDeleteWipe" type="checkbox"><span><b data-i18n="accountDeleteWipeLocal">Also erase Keepit data on this device</b><small data-i18n="accountDeleteWipeHelp">Highlights, notes, documents, history and settings on this device. Cannot be undone. Otherwise this device keeps working without an account.</small></span></label>
+    <p class="kp-delete-error" id="accountDeleteError" role="alert" hidden></p>
+    <div class="settings-reset-confirm-actions"><button type="submit" value="cancel" class="settings-action-button" data-i18n="cancel" formnovalidate>Cancel</button><button type="submit" value="confirm" class="settings-danger-button" id="accountDeleteSubmit" data-i18n="accountDeleteButton" disabled>Delete account</button></div>
   </form>
 </dialog>
 <dialog id="accountStatusNoticeDialog" class="profile-auth-dialog kp-account-notice-dialog" data-kind="banned"></dialog>

@@ -904,6 +904,22 @@
   .kp-delete-dialog .settings-reset-confirm-actions button { min-width: 96px; min-height: 36px; border-radius: 9px; cursor: pointer; font: 600 13px var(--lhn-app-font-family); }
   html.kp-coarse .kp-delete-dialog .settings-reset-confirm-actions button { min-height: 44px; font-size: 14px; }
   .kp-delete-dialog p { font-size: 13px; }
+  /* v3.5.786: Xoá tài khoản thật (SQL010) — nhập email, cảnh báo gói trả phí, tuỳ chọn xoá dữ liệu trên máy */
+  .kp-delete-dialog p.kp-delete-warn { margin:-12px 0 16px; color:#be123c; font-weight:600; }
+  html.dark .kp-delete-dialog p.kp-delete-warn { color:#fb7185; }
+  .kp-delete-dialog .kp-delete-field { display:grid; gap:6px; margin:0 0 14px; color:var(--lhn-ui-muted); font-size:12.5px; overflow-wrap:anywhere; }
+  .kp-delete-dialog .kp-delete-field b { color:var(--lhn-ui-strong); font-weight:650; }
+  .kp-delete-dialog .kp-delete-field input { box-sizing:border-box; width:100%; height:38px; padding:0 11px; border:1px solid var(--lhn-ui-border); border-radius:9px; background:var(--lhn-ui-surface); color:var(--lhn-ui-text); font:500 13.5px var(--lhn-app-font-family); outline:none; }
+  .kp-delete-dialog .kp-delete-field input:focus { border-color:#e11d48; box-shadow:0 0 0 3px color-mix(in srgb, #e11d48 16%, transparent); }
+  .kp-delete-dialog .kp-delete-check { display:flex; align-items:flex-start; gap:9px; margin:0 0 18px; cursor:pointer; }
+  .kp-delete-dialog .kp-delete-check input { flex:none; width:16px; height:16px; margin:2px 0 0; accent-color:#e11d48; cursor:pointer; }
+  .kp-delete-dialog .kp-delete-check span { display:grid; gap:3px; }
+  .kp-delete-dialog .kp-delete-check b { color:var(--lhn-ui-strong); font-size:13px; font-weight:600; }
+  .kp-delete-dialog .kp-delete-check small { color:var(--lhn-ui-muted); font-size:12px; font-weight:400; line-height:1.5; }
+  .kp-delete-dialog p.kp-delete-error { margin:-6px 0 14px; color:#be123c; font-size:12.5px; }
+  html.dark .kp-delete-dialog p.kp-delete-error { color:#fb7185; }
+  .kp-delete-dialog p.kp-delete-error[hidden] { display:none; }
+  .kp-delete-dialog .settings-danger-button:disabled { opacity:.5; cursor:not-allowed; }
   .kp-delete-dialog[open] { animation: kp-dlg-in .2s cubic-bezier(.2, .8, .2, 1); }
   .kp-delete-dialog[open]::backdrop { animation: kp-dlg-fade .2s ease; }
   @keyframes kp-dlg-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
@@ -1046,7 +1062,13 @@
   .kp-account-notice-dialog .profile-auth-body { grid-template-columns:minmax(0,1fr); grid-template-areas:none; grid-template-rows:auto; gap:12px; }
   .kp-account-notice-dialog .kp-account-notice-icon { width:40px; height:40px; margin:2px auto 10px; display:grid; place-items:center; border-radius:12px; background:color-mix(in srgb, var(--au-err) 10%, transparent); color:var(--au-err); }
   .kp-account-notice-dialog .kp-account-notice-icon svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-  .kp-account-notice-dialog[data-kind="banned"] .kp-account-notice-gone, .kp-account-notice-dialog[data-kind="deleted"] .kp-account-notice-lock { display:none; }
+  .kp-account-notice-dialog .kp-account-notice-icon svg:not(.kp-account-notice-lock) { display:none; }
+  .kp-account-notice-dialog:not([data-kind="banned"]) .kp-account-notice-icon .kp-account-notice-lock { display:none; }
+  .kp-account-notice-dialog[data-kind="deleted"] .kp-account-notice-icon .kp-account-notice-gone, .kp-account-notice-dialog[data-kind="pending"] .kp-account-notice-icon .kp-account-notice-pending, .kp-account-notice-dialog[data-kind="restored"] .kp-account-notice-icon .kp-account-notice-restored { display:block; }
+  /* v3.5.786: tài khoản chờ xoá = icon thùng rác (vàng cam), đã khôi phục = icon khôi phục (xanh); nút phụ [Đăng xuất] kiểu nút Google */
+  .kp-account-notice-dialog[data-kind="pending"] .kp-account-notice-icon { color:#d97706; background:color-mix(in srgb, #d97706 12%, transparent); }
+  .kp-account-notice-dialog[data-kind="restored"] .kp-account-notice-icon { color:#16a34a; background:color-mix(in srgb, #16a34a 12%, transparent); }
+  .kp-account-notice-dialog .kp-account-notice-alt[hidden], .kp-account-notice-dialog .kp-account-notice-help[hidden] { display:none; }
   .kp-account-notice-dialog .kp-account-notice-text { margin:0; color:var(--au-mu); font-size:13.5px; line-height:20px; text-align:center; }
   .kp-account-notice-dialog .kp-account-notice-until { margin:2px 0 0; padding:9px 12px; border:1px solid var(--au-field-line); border-radius:10px; background:var(--au-field); color:var(--au-tx); font-size:13.5px; font-weight:600; line-height:19px; text-align:center; }
   .kp-account-notice-dialog .kp-account-notice-until[hidden] { display:none; }

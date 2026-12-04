@@ -138,27 +138,46 @@
   }
   // v3.5.783: account locked / deleted notice — same card/sheet as Login (settings.css .kp-account-notice-*). Dashboard (#accountStatusNoticeDialog)
   // and the in-page sign-in popup (shadow DOM) both use it. notice = { kind:'banned'|'deleted'|'recreated', until?, permanent?, login? }.
+  // v3.5.786 (SQL010): deleted.reason = 'admin' (deleted by Keepit, waits 30 days, until = purge date) | 'blocked' (cannot register
+  // again) | 'deleted'; kind 'pending' (the user's own deletion, until = purge date; restore = [Khôi phục tài khoản] + [Đăng xuất];
+  // requested = right after asking, wiped = local data erased); kind 'restored'. Buttons: dialog.returnValue = 'ok' | 'restore' | 'signout'.
   function noticeMarkup() {
     return '<form method="dialog"><span class="profile-auth-grip" aria-hidden="true"></span><div class="profile-auth-head">'
       + '<div class="kp-account-notice-icon" aria-hidden="true"><svg class="kp-account-notice-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>'
-      + '<svg class="kp-account-notice-gone" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5M22 8l-5 5"/></svg></div>'
+      + '<svg class="kp-account-notice-gone" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5M22 8l-5 5"/></svg>'
+      + '<svg class="kp-account-notice-pending" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>'
+      + '<svg class="kp-account-notice-restored" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8M3 3v5h5"/></svg></div>'
       + '<h2 id="accountStatusNoticeTitle" class="profile-auth-title"></h2></div><div class="profile-auth-body">'
       + '<p id="accountStatusNoticeBody" class="kp-account-notice-text"></p><p id="accountStatusNoticeUntil" class="kp-account-notice-until" hidden></p>'
-      + '<p id="accountStatusNoticeMeta" class="kp-account-notice-help"></p><button type="submit" value="ok" class="profile-auth-submit" id="accountStatusNoticeOk"></button></div></form>';
+      + '<p id="accountStatusNoticeMeta" class="kp-account-notice-help"></p><button type="submit" value="ok" class="profile-auth-submit" id="accountStatusNoticeOk"></button>'
+      + '<button type="submit" value="signout" class="profile-google-button kp-account-notice-alt" id="accountStatusNoticeAlt" hidden></button></div></form>';
   }
-  const NOTICE_KINDS = ["banned", "deleted", "recreated"];
+  const NOTICE_KINDS = ["banned", "deleted", "recreated", "pending", "restored"];
   function fillNotice(dialog, notice, t, locale) {
     if (!dialog || !NOTICE_KINDS.includes(notice?.kind)) return false;
     if (!dialog.querySelector("#accountStatusNoticeOk")) dialog.innerHTML = noticeMarkup();
-    const q = id => dialog.querySelector("#" + id), banned = notice.kind === "banned";
-    dialog.dataset.kind = banned ? "banned" : "deleted";
-    q("accountStatusNoticeTitle").textContent = t(banned ? "accountBannedTitle" : notice.kind === "recreated" ? "accountRecreatedTitle" : "accountDeletedTitle");
-    q("accountStatusNoticeBody").textContent = t(banned ? (notice.login ? "accountBannedLoginBody" : "accountBannedBody") : notice.kind === "recreated" ? "accountRecreatedBody" : "accountDeletedBody");
-    q("accountStatusNoticeMeta").textContent = t("accountNoticeSupport", { email:"huuson889@gmail.com" });
-    q("accountStatusNoticeOk").textContent = t("accountNoticeOk");
+    const q = id => dialog.querySelector("#" + id), kind = notice.kind, banned = kind === "banned", reason = notice.reason;
+    const date = value => { try { return new Date(value).toLocaleString(locale || undefined, { dateStyle:"medium", timeStyle:"short" }); } catch { return ""; } };
+    dialog.dataset.kind = banned ? "banned" : ["pending", "restored"].includes(kind) ? kind : "deleted";
+    const title = banned ? "accountBannedTitle" : kind === "recreated" ? "accountRecreatedTitle" : kind === "pending" ? "accountPendingTitle" : kind === "restored" ? "accountRestoredTitle" : reason === "blocked" ? "accountBlockedTitle" : "accountDeletedTitle";
+    const body = banned ? (notice.login ? "accountBannedLoginBody" : "accountBannedBody")
+      : kind === "recreated" ? "accountRecreatedBody" : kind === "restored" ? "accountRestoredBody"
+      : kind === "pending" ? (notice.restore ? "accountPendingLoginBody" : notice.requested ? (notice.wiped ? "accountPendingRequestedWipedBody" : "accountPendingRequestedBody") : "accountPendingBody")
+      : reason === "admin" ? "accountDeletedAdminBody" : reason === "blocked" ? "accountBlockedBody" : "accountDeletedBody";
+    q("accountStatusNoticeTitle").textContent = t(title);
+    q("accountStatusNoticeBody").textContent = t(body);
+    // pending/restored: no "contact us if this is a mistake" — the user chose it; the Drive hint is for when Keepit cannot reach Drive
+    q("accountStatusNoticeMeta").textContent = kind === "restored" ? "" : kind === "pending" ? (notice.requested ? t("accountDeleteDriveHelp") : "") : t(kind === "deleted" && reason === "admin" && notice.until ? "accountDeletedAdminSupport" : "accountNoticeSupport", { email:"huuson889@gmail.com" });
+    q("accountStatusNoticeMeta").hidden = !q("accountStatusNoticeMeta").textContent;
+    const restore = kind === "pending" && notice.restore === true, alt = q("accountStatusNoticeAlt");
+    q("accountStatusNoticeOk").textContent = t(restore ? "accountRestoreButton" : "accountNoticeOk");
+    q("accountStatusNoticeOk").value = restore ? "restore" : "ok";
+    alt.textContent = t("accountPendingSignOut"); alt.hidden = !restore;
     let when = "";
     if (banned && notice.permanent) when = t("accountBannedPermanent");
-    else if (banned && notice.until) { try { when = t("accountBannedUntil", { date:new Date(notice.until).toLocaleString(locale || undefined, { dateStyle:"medium", timeStyle:"short" }) }); } catch { when = ""; } }
+    else if (banned && notice.until) when = date(notice.until) && t("accountBannedUntil", { date:date(notice.until) });
+    else if (kind === "pending" && notice.until) when = date(notice.until) && t("accountPendingUntil", { date:date(notice.until) });
+    else if (kind === "deleted" && reason === "admin" && notice.until) when = date(notice.until) && t("accountDeletedUntil", { date:date(notice.until) });
     const until = q("accountStatusNoticeUntil"); until.textContent = when; until.hidden = !when;
     dialog.setAttribute("aria-labelledby", "accountStatusNoticeTitle"); dialog.setAttribute("aria-describedby", "accountStatusNoticeBody");
     dialog.returnValue = "";

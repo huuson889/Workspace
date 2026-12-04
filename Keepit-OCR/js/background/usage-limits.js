@@ -66,7 +66,7 @@
         const current=await status(true);
         if(!api.isIdentityCurrent(who))return {ok:false,error:'authCancelled'};
         return {ok:true,status:current,queued:Date.parse(result.data?.starts_at)>Date.parse(current.serverTime||'')};
-      }catch(error){return {ok:false,error:['accountGiftUnavailable','accountGiftCooldown','accountVerifiedRequired','accountGiftUnlimited','accountSignIn','authCancelled','authBanned','authDeleted'].includes(error.authCode)?error.authCode:'accountUnavailable'};}
+      }catch(error){return {ok:false,error:['accountGiftUnavailable','accountGiftCooldown','accountVerifiedRequired','accountGiftUnlimited','accountSignIn','authCancelled','authBanned','authDeleted','authPendingDeletion'].includes(error.authCode)?error.authCode:'accountUnavailable'};}
       finally{claims.delete(key);}})();claims.set(key,promise);return promise;
     }
     async function handle(message,sender) {
