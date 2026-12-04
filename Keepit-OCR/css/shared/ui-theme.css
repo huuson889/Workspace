@@ -259,20 +259,20 @@ html.dark .notes-panel .lhn-sidebar-card:hover {
 body > main { column-gap:10px!important; }
 
 /* Keep all settings tabs on the same heading-to-content rhythm and preserve scrolling. */
-#dashboardSettingsDialog .settings-window-layout { min-height:0!important; overflow:hidden!important; }
-#dashboardSettingsDialog .settings-window-content { min-height:0!important; overflow-x:hidden!important; overflow-y:auto!important; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
-#dashboardSettingsDialog .settings-panel-page > .settings-panel-heading { margin:0 0 22px!important; }
-#dashboardSettingsDialog .settings-panel-page > .settings-panel-heading + * { margin-top:0!important; }
-#dashboardSettingsDialog .settings-panel-page > .settings-panel-heading + .settings-subsection { padding-top:0!important; border-top:0!important; }
+:is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-window-layout { min-height:0!important; overflow:hidden!important; }
+:is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-window-content { min-height:0!important; overflow-x:hidden!important; overflow-y:auto!important; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+:is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-panel-page > .settings-panel-heading { margin:0 0 22px!important; }
+:is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-panel-page > .settings-panel-heading + * { margin-top:0!important; }
+:is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-panel-page > .settings-panel-heading + .settings-subsection { padding-top:0!important; border-top:0!important; }
 
 /* Make the visible profile-to-sources gap equal to the workspace's 10px panel gap. */
 #profileSidebar .profile-card { margin:0!important; }
 body > main { column-gap:10px!important; }
 
 /* Keep the first Account and Backup rows aligned with other Settings tabs. */
-#dashboardSettingsDialog .settings-picture-row { padding-top:0!important; }
-#dashboardSettingsDialog .settings-picture-row { margin-top:-10px!important; }
-#dashboardSettingsDialog [data-settings-panel="backup"] > .settings-panel-heading + .settings-backup-row { padding-top:0!important; }
+:is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-picture-row { padding-top:0!important; }
+:is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-picture-row { margin-top:-10px!important; }
+:is(#dashboardSettingsDialog, #studyShortcutDialog) [data-settings-panel="backup"] > .settings-panel-heading + .settings-backup-row { padding-top:0!important; }
 
 /* Keep the Study flashcards button purple in dark mode, as in light mode. */
 html.dark .sources-panel > .panel-heading .study-mode-button { background:#5145e8!important; border-color:#3e35c4!important; color:#fff!important; }

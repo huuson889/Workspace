@@ -1,0 +1,157 @@
+/* Flashcard (#studyDialog) responsive — theo docs/ui-layout.md. Nạp sau settings.css.
+   Dọc (cao > rộng) hoặc điện thoại ngang (cao < 500px) → giao diện Điện thoại:
+     toàn màn hình, nội dung tối đa 680px ở giữa, thanh hành động dính đáy (Hiện đáp án / 4 nút đánh giá / Đóng).
+   Ngang (rộng ≥ cao, cao ≥ 500px) → giao diện Máy tính: cửa sổ nổi, thẻ tự cuộn, nút đánh giá luôn ở đáy cửa sổ.
+   Chạm (html.kp-coarse): nút 44px, ẩn gợi ý phím tắt. Chuột: nút 36px, giữ gợi ý phím tắt.
+   Cài đặt flashcard (#studyShortcutDialog) dùng chung rule của Cài đặt: settings.css / dashboard.css / ui-theme.css
+   viết :is(#dashboardSettingsDialog, #studyShortcutDialog); ở đây chỉ có phần riêng. */
+
+/* ================= Chung ================= */
+#studyDialog .study-session { display:flex; flex-direction:column; box-sizing:border-box; }
+#studyDialog .study-session > * { flex:none; }
+#studyDialog .study-session-header { flex-direction:row; flex-wrap:nowrap; align-items:center; gap:10px; padding:0; } /* dashboard.css @media ≤800px có `header { flex-direction:column }` */
+#studyDialog .study-session-header .study-heading { flex:1 1 0; min-width:0; }
+#studyDialog .study-heading-copy { min-width:0; }
+#studyDialog .study-session-header h2 { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#studyDialog .study-header-actions { flex:none; gap:6px; }
+#studyDialog .study-card { display:flex; flex:1 1 auto !important; flex-direction:column; min-height:0; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; }   /* không đặt scrollbar-width: Chrome sẽ bỏ thanh cuộn 3px của Keepit (dashboard.css) */
+#studyDialog .study-card-face { flex:1 0 auto; min-height:0; }
+#studyDialog .study-complete:not([hidden]) { display:flex; flex:1 1 auto !important; flex-direction:column; align-items:center; justify-content:safe center; min-height:0; overflow-y:auto; }
+#studyDialog .study-grade-option { align-items:stretch; text-align:center; }
+#studyDialog .study-grade { width:100%; text-wrap:balance; line-height:1.25; }
+
+/* ================= Ngang: cửa sổ nổi ================= */
+@media (orientation: landscape) and (min-height: 500px) {
+  #studyDialog.study-dialog { width:min(680px, calc(100vw - 48px)); height:fit-content; max-height:none; margin:auto; }
+  #studyDialog .study-session { min-height:min(680px, calc(100dvh - 48px)); max-height:calc(100dvh - 48px); }
+  #studyDialog .study-card { min-height:220px; }
+  #studyDialog .study-ratings { margin-top:14px; }
+
+}
+
+/* ================= Dọc + điện thoại ngang: toàn màn hình ================= */
+@media (orientation: portrait), (orientation: landscape) and (max-height: 499.98px) {
+  #studyDialog { --fr-pad:max(16px, calc((100vw - 680px) / 2)); --fr-bar:calc(86px + env(safe-area-inset-bottom, 0px)); }
+  #studyDialog.study-dialog { position:fixed; inset:0; width:100vw; max-width:none; height:100dvh; max-height:none; margin:0; border-radius:0; }
+  #studyDialog .study-session { height:100%; min-height:0; padding:max(12px, env(safe-area-inset-top, 0px)) var(--fr-pad) var(--fr-bar); border:0 !important; border-radius:0; box-shadow:none !important; }
+  #studyFullscreenToggle { display:none !important; }
+
+  /* đầu trang: 1 hàng, tiêu đề tự cắt */
+  #studyDialog .study-session-header { margin-bottom:12px; padding-bottom:0; border-bottom:0; }
+  #studyDialog .study-heading { gap:10px; }
+  #studyDialog .study-heading-logo { width:32px; height:32px; flex-basis:32px; }
+  #studyDialog .study-session-header h2 { font-size:16px; }
+  #studyDialog .study-session-header p { margin-top:3px; }
+  #studyDialog .study-header-actions { gap:4px; }
+  #studyDialog .study-header-actions > button { width:36px; height:36px; }
+
+  /* công cụ: 1 hàng chia đều, icon trên chữ */
+  #studyDialog .study-session-tools { display:grid; grid-auto-columns:minmax(0, 1fr); grid-auto-flow:column; align-items:stretch; gap:6px; margin:0 0 12px; }
+  #studyDialog .study-tool-button { flex-direction:column; justify-content:center; gap:4px; width:auto; height:auto; min-width:0; min-height:56px; padding:6px 3px; border-radius:12px; font-size:10.5px; line-height:1.15; }
+  #studyDialog .study-tool-button .lucide { width:18px; height:18px; flex:none; }
+  #studyDialog .study-tool-button > span { display:-webkit-box; max-width:100%; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; text-align:center; white-space:normal; overflow-wrap:anywhere; }
+
+  /* thẻ: chiếm hết chỗ còn lại, tự cuộn */
+  #studyDialog .study-card { padding:16px; border-radius:16px; }
+  #studyDialog .study-card-source { margin-bottom:12px; }
+  #studyDialog .study-quote { font-size:clamp(24px, 7vw, 30px); }
+  #studyDialog .study-card-face > p { margin-bottom:4px; }
+
+  /* thanh hành động dính đáy: Hiện đáp án · 4 nút đánh giá · Đóng */
+  #studyDialog .study-ratings:not([hidden]),
+  #studyDialog .study-shortcut-option:has(> #studyRevealBtn),
+  #studyDialog .study-complete .study-shortcut-option {
+    position:fixed; left:0; right:0; bottom:0; z-index:5; box-sizing:border-box; display:grid; align-items:stretch; gap:8px; margin:0 !important;
+    padding:12px var(--fr-pad) calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    border-top:1px solid rgba(15, 23, 42, .08); background:rgba(255, 255, 255, .94); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  }
+  #studyDialog .study-ratings:not([hidden]) { grid-template-columns:repeat(4, minmax(0, 1fr)); }
+  /* Gõ đáp án: máy tính ẩn nút (Enter để kiểm tra); điện thoại vẫn hiện nút ở thanh đáy để bấm */
+  #studyDialog #studyFront:not([hidden]) .study-shortcut-option:has(> #studyRevealBtn)[hidden] { display:grid !important; }
+  #studyDialog .study-typed-answer-field { box-sizing:border-box; width:100%; align-self:stretch; }
+  #studyDialog .study-typed-answer-field input { box-sizing:border-box; width:100%; max-width:none; min-height:44px; font-size:16px; }
+  #studyDialog .study-ratings .study-grade-option { display:block; }
+  #studyDialog .study-grade { width:100%; height:52px; min-height:52px; padding:4px 6px; border-radius:12px; font-size:13px; }
+  #studyDialog #studyRevealBtn, #studyDialog #closeStudyDone { width:100%; min-width:0; height:52px; border-radius:12px; font-size:15px; }
+  #studyDialog :is(.study-ratings, .study-shortcut-option:has(> #studyRevealBtn), .study-complete .study-shortcut-option) .study-shortcut-hint { display:none; }
+  html.dark #studyDialog :is(.study-ratings:not([hidden]), .study-shortcut-option:has(> #studyRevealBtn), .study-complete .study-shortcut-option) { border-top-color:rgba(255, 255, 255, .08); background:rgba(13, 13, 15, .94); }
+
+  /* hoàn thành: giữa màn hình */
+  #studyDialog .study-complete { padding:24px 8px; }
+  #studyDialog .study-complete-icon { width:64px; height:64px; font-size:32px; }
+  #studyDialog .study-complete h3 { font-size:20px; }
+  #studyDialog .study-complete p { font-size:15px; }
+
+}
+
+/* Dọc, rộng ≥ 700px (tablet dọc): công cụ 1 hàng icon + chữ */
+@media (orientation: portrait) and (min-width: 700px) {
+  #studyDialog .study-tool-button { flex-direction:row; gap:7px; min-height:44px; font-size:12.5px; }
+  #studyDialog .study-tool-button .lucide { width:16px; height:16px; }
+  #studyDialog .study-tool-button > span { display:block; -webkit-line-clamp:none; line-clamp:none; white-space:nowrap; text-overflow:ellipsis; }
+}
+
+/* Điện thoại ngang (cao < 500px): công cụ gọn 1 hàng có chữ, đầu trang thấp */
+@media (orientation: landscape) and (max-height: 499.98px) {
+  #studyDialog .study-session-header { margin-bottom:8px; }
+  #studyDialog .study-session-tools { display:flex; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin-bottom:8px; }
+  #studyDialog .study-tool-button { flex:1 0 auto; flex-direction:row; min-height:36px; padding:0 10px; }
+  #studyDialog .study-tool-button .lucide { width:15px; height:15px; }
+  #studyDialog .study-grade, #studyDialog #studyRevealBtn, #studyDialog #closeStudyDone { height:44px; min-height:44px; }
+  #studyDialog { --fr-bar:calc(76px + env(safe-area-inset-bottom, 0px)); }
+  #studyDialog .study-complete { padding:4px 8px; }
+  #studyDialog .study-complete-icon { width:44px; height:44px; margin-bottom:8px; font-size:24px; }
+  #studyDialog .study-complete p { margin:6px 0 0; }
+}
+
+
+/* ================= Chạm: nút 44px, ẩn gợi ý phím tắt ================= */
+html.kp-coarse #studyDialog .study-shortcut-hint { display:none !important; }
+html.kp-coarse #studyDialog .study-header-actions > button { width:40px; height:40px; }
+html.kp-coarse #studyDialog .study-play-button { width:36px; height:36px; }
+html.kp-coarse #studyDialog .study-answer-heading .study-play-button, html.kp-coarse #studyDialog .study-back-quote .study-play-button { width:32px; height:32px; }
+html.kp-coarse #studyDialog .study-tool-button { min-height:44px; }
+html.kp-coarse #studyDialog .study-typed-answer-field input { min-height:44px; font-size:16px; }
+
+/* ================= Cài đặt flashcard: phần riêng (còn lại dùng chung Cài đặt) ================= */
+form:where(#studyShortcutForm) label { font-size:inherit; font-weight:inherit; } /* bỏ `form label` chung (13px đậm) — Cài đặt dashboard không có form */
+#studyShortcutDialog #studyShortcutForm { display:contents; } /* thanh tiêu đề nằm ngoài form → .settings-window > thanh tiêu đề / ô tìm / khung, y như Cài đặt dashboard */
+/* Sheet: chiều cao co theo nội dung (flashcard-responsive.js đặt --fr-set-h), tối đa như Cài đặt */
+@media (orientation: portrait) {
+  #studyShortcutDialog.dashboard-settings-dialog[style*="--fr-set-h"] { height: min(96dvh, calc(var(--fr-set-h) + env(safe-area-inset-bottom, 0px))); }
+}
+@media (orientation: landscape) and (max-height: 499.98px) {
+  #studyShortcutDialog.dashboard-settings-dialog:not(.is-maximized)[style*="--fr-set-h"] { height: min(90dvh, var(--fr-set-h)); }
+}
+#studyShortcutDialog.dashboard-settings-dialog[style*="--fr-set-h"] .settings-window-content > .settings-panel-page { min-height:0; } /* sheet vừa nội dung: không cuộn vào khoảng trống (kể cả trang khớp khi tìm) */
+#studyShortcutDialog.dashboard-settings-dialog.fr-fit-ready { transition: transform .3s cubic-bezier(.2, .8, .2, 1), height .3s cubic-bezier(.2, .8, .2, 1), display .3s allow-discrete, overlay .3s allow-discrete; }
+#studyShortcutDialog .study-reset-tools { border-top:0 !important; padding-top:0; } /* tiêu đề trang đã có vạch dưới */
+@media (orientation: portrait), (orientation: landscape) and (max-height: 499.98px) { #studySettingsWindowMaximize { display:none !important; } } /* = #settingsWindowMaximize */
+
+/* ================= Gõ đáp án: căn giữa, tô từng ký tự (study-answer-diff.js) ================= */
+#studyDialog #studyUserAnswer, #studyDialog #studyExpectedAnswer, #studyDialog #studyAnswerFeedback { text-align:center; }
+#studyDialog #studyUserAnswer, #studyDialog #studyExpectedAnswer { font-size:16px; font-weight:650; line-height:1.6; letter-spacing:.01em; }
+#studyDialog .study-typed-answer-result > small#studyAnswerFeedback { margin:2px 0 4px; font-size:12px; }
+#studyDialog [class^="study-diff-"] { border-radius:3px; }
+#studyDialog #studyUserAnswer .study-diff-ok { color:#15803d; } /* đáp án: chữ đúng giữ màu thường, chỉ tô chữ còn thiếu */
+#studyDialog .study-diff-wrong { padding:0 1px; background:#fee4e2; color:#b42318; text-decoration:line-through; text-decoration-thickness:1.5px; }
+#studyDialog .study-diff-missing { padding:0 1px; background:#ffedd5; color:#b45309; text-decoration:underline; text-decoration-thickness:1.5px; text-underline-offset:3px; }
+html.dark #studyDialog #studyUserAnswer .study-diff-ok { color:#86efac; }
+html.dark #studyDialog .study-diff-wrong { background:rgba(248, 113, 113, .18); color:#fca5a5; }
+html.dark #studyDialog .study-diff-missing { background:rgba(251, 146, 60, .18); color:#fdba74; }
+
+/* Cửa sổ 2 cột (không có thẻ hồ sơ như Cài đặt): mục trái cách thanh tiêu đề bằng ô tìm bên phải */
+@media (orientation: landscape), (min-width: 700px) {
+  #studyShortcutDialog .settings-window-layout > .settings-window-sidebar { padding-top: 16px; }
+}
+/* Sheet (dọc / ngang thấp): cuộn được nhưng ẩn thanh cuộn — y như sheet Cài đặt (settings.css cuối file); cửa sổ: thanh 3px của Keepit */
+@media (orientation: portrait), (orientation: landscape) and (max-height: 499.98px) {
+  #studyDialog :is(.study-card, .study-session-tools) { scrollbar-width: none !important; }
+  #studyDialog :is(.study-card, .study-session-tools)::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+}
+/* Phím tắt ↔ Cử chỉ: dùng chung rule của Cài đặt (settings.css .kp-gest-label / .settings-gesture-pane / .settings-keys-pane);
+   ngăn Phím tắt giữ nút Đặt lại ở đáy trang như trước */
+#studyShortcutDialog .settings-keys-pane { flex: 1; flex-direction: column; }
+html:not(.kp-coarse) #studyShortcutDialog.kp-show-keys .settings-keys-pane { display: flex; }
+/* tên phím tắt: cùng màu chữ hàng Cài đặt (.settings-shortcut-row strong) ở chế độ tối */
+html.dark #studyShortcutDialog .study-shortcut-fields label.settings-shortcut-row > span { color: #e2e2e5; }

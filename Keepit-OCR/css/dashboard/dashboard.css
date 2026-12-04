@@ -284,8 +284,8 @@ mark.lhn-search-match{color:inherit;background:#fff2ad;border-radius:2px;padding
 /* Dark dashboard refinements for the existing v3.4.57 markup. */
 
 /* Flashcard session and settings surfaces. */
-html.dark #studyDialog .study-session, html.dark #studyShortcutDialog { color:#dcdce0!important; background:#0d0d0f!important; border-color:#2b2b30!important; box-shadow:0 24px 70px rgba(0,0,0,.58)!important; }
-html.dark #studyDialog .study-session-header h2, html.dark #studyDialog .study-complete h3, html.dark #studyShortcutDialog h2 { color:#eaeaea!important; }
+html.dark #studyDialog .study-session { color:#dcdce0!important; background:#0d0d0f!important; border-color:#2b2b30!important; box-shadow:0 24px 70px rgba(0,0,0,.58)!important; }
+html.dark #studyDialog .study-session-header h2, html.dark #studyDialog .study-complete h3 { color:#eaeaea!important; }
 html.dark #studyDialog .study-session-header p, html.dark #studyDialog .study-card-source, html.dark #studyDialog .study-face-label, html.dark #studyDialog .study-card-face>p, html.dark #studyDialog .study-shortcut-hint, html.dark #studyDialog .study-complete p { color:#95959c!important; }
 html.dark #studyDialog .study-card { color:#dcdce0!important; background:linear-gradient(145deg,#151517,#0d0d0f)!important; border-color:#2b2b30!important; }
 html.dark #studyDialog .study-quote { color:#eaeaea!important; }
@@ -296,7 +296,7 @@ html.dark #studyDialog .study-answer-field p { color:#dcdce0!important; }
 html.dark #studyDialog #studyContext, html.dark #studyDialog #studyFrontContext { color:#eaeaea!important; }
 html.dark #studyDialog #studyNote { color:#ef4444!important; }
 html.dark #studyDialog .study-answer-field p.study-context-translation,html.dark #studyFrontContextTranslation { border-top-color:rgba(148,163,184,.22); color:#a5a9ff!important; }
-html.dark #studyDialog .study-tool-button, html.dark #studyDialog .study-play-button, html.dark #studyDialog .study-close, html.dark #studyShortcutDialog button.secondary { color:#c8c8cc!important; background:#1a1a1d!important; border-color:#2b2b30!important; }
+html.dark #studyDialog .study-tool-button, html.dark #studyDialog .study-play-button, html.dark #studyDialog .study-close { color:#c8c8cc!important; background:#1a1a1d!important; border-color:#2b2b30!important; }
 html.dark #studyDialog .study-tool-button:hover, html.dark #studyDialog .study-play-button:hover, html.dark #studyDialog .study-close:hover { color:#c4b5fd!important; background:#29264a!important; border-color:#6257a8!important; }
 html.dark #studyDialog .study-tool-button.is-active, html.dark #studyDialog .study-focus-toggle.is-active, html.dark #studyDialog .study-auto-speak.is-enabled { color:#c4b5fd!important; background:#29264a!important; border-color:#6257a8!important; }
 html.dark #studyDialog .study-grade { background:#1a1a1d!important; border-color:#2b2b30!important; color:#dcdce0!important; }
@@ -308,9 +308,6 @@ html.dark #studyDialog .study-complete-icon { color:#86efac!important; backgroun
 html.dark #studyDialog .study-reset-tools, html.dark #studyDialog .study-shortcut-tools { border-color:#2b2b30!important; }
 html.dark #studyDialog .study-reset-tools h3, html.dark #studyDialog .study-shortcut-tools h3 { color:#dcdce0!important; }
 html.dark #studyDialog .study-reset-tools p, html.dark #studyDialog .study-setting-toggle { color:#9c9ca3!important; }
-html.dark #studyShortcutDialog label { color:#c8c8cc!important; }
-html.dark #studyShortcutDialog input, html.dark #studyShortcutDialog select { color:#dcdce0!important; background:#151517!important; border-color:#2b2b30!important; color-scheme:dark; }
-html.dark #studyShortcutDialog input:focus { border-color:#8f86f2!important; background:#1a1a1d!important; }
 html.dark #studyDialog #studySettingsToast { color:#dcdce0!important; background:#151517!important; border-color:#55555c!important; }
 
 /* Flashcard settings tabs and optional answer tools. */
@@ -332,9 +329,7 @@ html.dark #studyDialog #studySettingsToast { color:#dcdce0!important; background
 .study-shortcut-fields label { grid-template-columns:minmax(0,1fr) 100px; font-size:11px; }
 .study-shortcut-fields input { min-width:0; }
 .study-custom-preferences { gap:16px; }
-.study-custom-preferences .settings-preference-row { gap:12px; }
 .study-custom-preferences .settings-preference-row > span:first-child { min-width:0; }
-.study-custom-preferences .settings-preference-row small { display:block; margin-top:3px; color:#748197; font-size:10px; font-weight:400; line-height:1.4; }
 .study-shortcut-tools .study-setting-toggle { margin-top:10px; }
 .study-typed-answer-field { display:grid; gap:6px; max-width:460px; margin:0 auto 12px; color:#64748b; font-size:11px; font-weight:600; }
 .study-typed-answer-field input { width:100%; min-height:38px; padding:8px 10px; border:1px solid #dce2ee; border-radius:9px; background:#fff; color:#334155; font:13px var(--lhn-app-font-family); }
@@ -351,13 +346,6 @@ html.dark #studyDialog #studySettingsToast { color:#dcdce0!important; background
 .study-typed-answer-result > small.is-incorrect { color:#b42318; }
 .study-typed-answer-result > div { margin-top:8px; padding-top:8px; border-top:1px solid #e7ebf2; }
 .study-typed-answer-result > div > span { display:block; margin-bottom:4px; color:#7a869a; font-size:10px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
-html.dark #studyShortcutDialog .study-settings-nav { border-color:#2b2b30; background:#151517; }
-html.dark #studyShortcutDialog .study-settings-nav-button { color:#c8c8cc; }
-html.dark #studyShortcutDialog .study-settings-nav-button:hover { background:#1a1a1d; color:#eaeaea; }
-html.dark #studyShortcutDialog .study-settings-nav-button.is-active { border-color:#6257a8; background:#29264a; color:#c4b5fd; }
-html.dark #studyShortcutDialog .study-settings-panel > h3 { color:#eaeaea; }
-html.dark #studyShortcutDialog .study-custom-preferences .settings-preference-row strong { color:#dcdce0; }
-html.dark #studyShortcutDialog .study-custom-preferences .settings-preference-row small { color:#95959c; }
 html.dark #studyDialog .study-typed-answer-field { color:#9c9ca3; }
 html.dark #studyDialog .study-typed-answer-field input { border-color:#2b2b30; background:#151517; color:#dcdce0; }
 html.dark #studyDialog .study-definition-link { color:#c4b5fd; }
@@ -659,9 +647,9 @@ html.dark #studyDialog .study-speech-language-control { border-color:#55555c; ba
 .settings-shortcut-row input:focus { border-color:#10b981; outline:3px solid rgba(16,185,129,.12); }
 .dashboard-shortcut-reset-row { display:flex; justify-content:flex-end; margin-top:22px; }
 .dashboard-shortcut-reset-row button.has-custom-shortcuts,.dashboard-shortcut-reset-row button.has-custom-shortcuts:hover { border-color:#4438d4; background:#4438d4; color:#fff; }
-#dashboardSettingsDialog .settings-panel-page[data-settings-panel="shortcuts"] { height:100%; min-height:0; display:flex; flex-direction:column; }
-#dashboardSettingsDialog .settings-dashboard-shortcuts { flex:1; display:flex; flex-direction:column; }
-#dashboardSettingsDialog .dashboard-shortcut-reset-row { margin-top:auto; }
+:is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-panel-page[data-settings-panel="shortcuts"] { height:100%; min-height:0; display:flex; flex-direction:column; }
+:is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-dashboard-shortcuts { flex:1; display:flex; flex-direction:column; }
+:is(#dashboardSettingsDialog, #studyShortcutDialog) .dashboard-shortcut-reset-row { margin-top:auto; }
 .settings-theme-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:16px; }
 .settings-theme-options button { min-height:105px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; padding:12px; border:2px solid #e5e7eb; border-radius:12px; background:#fff; color:#374151; }
 .settings-theme-options button:hover,.settings-theme-options button.is-selected { border-color:#10b981; }
@@ -705,7 +693,7 @@ html.dark .settings-window-content mark.lhn-search-match { color:#0d0d0f; }
 .settings-window-content.is-searching .dashboard-shortcut-reset-row { display:none; }
 .settings-window-content.is-searching .settings-panel-page:not(.has-search-match) { display:none!important; }
 .settings-window-content.is-searching .settings-panel-page.has-search-match { display:block!important; margin-bottom:28px; }
-#dashboardSettingsDialog .settings-window-content.is-searching .settings-panel-page.has-search-match[data-settings-panel="shortcuts"] { display:flex!important; height:auto; }
+:is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-window-content.is-searching .settings-panel-page.has-search-match[data-settings-panel="shortcuts"] { display:flex!important; height:auto; }
 html.dark .settings-language-caret { color:#95959c; }
 html.dark .settings-language-options { border-color:#26262b; background:#1a1a1d; box-shadow:0 8px 24px rgba(0,0,0,.35); }
 html.dark .settings-language-option { color:#c8c8cc; }
@@ -716,8 +704,8 @@ html.dark .settings-nav-item:hover { background:rgba(26,26,29,.8); color:#fff; }
 html.dark .settings-nav-item.is-active { background:#232327; color:#34d399; }
 html.dark .settings-window-content { background:#0d0d0f; }
 html.dark .settings-panel-heading,html.dark .settings-subsection { border-color:#232327; }
-#dashboardSettingsDialog .settings-panel-heading,#dashboardSettingsDialog .settings-subsection { border-color:#c2c3c5; }
-html.dark #dashboardSettingsDialog .settings-panel-heading,html.dark #dashboardSettingsDialog .settings-subsection { border-color:#151519; }
+:is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-panel-heading,:is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-subsection { border-color:#c2c3c5; }
+html.dark :is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-panel-heading,html.dark :is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-subsection { border-color:#151519; }
 html.dark .settings-panel-heading h2,html.dark .settings-subsection h3 { color:#f9fafb; }
 html.dark .settings-panel-heading p,html.dark .settings-subsection>p,html.dark .settings-preference-row small,html.dark .settings-backup-row small { color:#95959c; }
 html.dark .settings-preference-row strong,html.dark .settings-backup-row strong,html.dark .settings-shortcut-row,html.dark .settings-shortcut-row strong { color:#e2e2e5; }
@@ -852,8 +840,6 @@ html.dark .settings-theme-options button:hover { background:rgba(255,255,255,.02
 .study-typed-answer-field { max-width:690px; justify-items:center; text-align:center; font-size:13px; }
 .study-typed-answer-field input { min-height:46px; border:2px solid #aab4c5; }
 .study-typed-answer-field input:focus { border-color:#6f63ec; outline:3px solid #5145e822; }
-html.dark #studyShortcutDialog .study-settings-close { border-color:#2b2b30; background:#1a1a1d; color:#c8c8cc; }
-html.dark #studyShortcutDialog .study-settings-close:hover { border-color:#6257a8; background:#29264a; color:#c4b5fd; }
 html.dark #studyDialog .study-typed-answer-field input { border-width:2px; border-color:#52627a; }
 html.dark #studyDialog .study-typed-answer-field input:focus { border-color:#a5a9ff; }
 @media(max-width:620px) {
@@ -872,7 +858,6 @@ html.dark #studyDialog .study-typed-answer-field input:focus { border-color:#a5a
 #studyShortcutDialog .study-custom-reset-row { flex:1; align-items:flex-end; }
 #studyShortcutDialog .settings-panel-heading { margin-bottom:22px; padding-bottom:18px; }
 #studyShortcutDialog .study-reset-tools { margin:0; }
-#studyShortcutDialog .settings-preference-row { margin-bottom:18px; }
 .study-shortcut-fields { gap:12px; margin-top:0; }
 .study-shortcut-fields label.settings-shortcut-row { margin-top:0; }
 .study-shortcut-fields input.is-listening { border-color:var(--lhn-ui-brand); outline:0; background:var(--lhn-ui-brand-soft); box-shadow:0 0 0 3px color-mix(in srgb,var(--lhn-ui-brand) 14%,transparent); }
@@ -888,26 +873,15 @@ html.dark #studyDialog .study-typed-answer-field input:focus { border-color:#a5a
 #studyShortcutDialog .study-shortcut-reset-row button.has-custom-shortcuts:hover { border-color:#4438d4; background:#4438d4; color:#fff; }
 #studyShortcutDialog .study-custom-reset-row button.has-custom-preferences,
 #studyShortcutDialog .study-custom-reset-row button.has-custom-preferences:hover { border-color:#4438d4; background:#4438d4; color:#fff; }
-html.dark #studyShortcutDialog .study-shortcut-reset-row button { border-color:#7262df; background:#7262df; color:#fff; }
-html.dark #studyShortcutDialog .study-shortcut-reset-row button:hover { border-color:#7262df; background:#7262df; }
-html.dark #studyShortcutDialog .study-shortcut-reset-row button.has-custom-shortcuts,
-html.dark #studyShortcutDialog .study-shortcut-reset-row button.has-custom-shortcuts:hover { border-color:#4438d4; background:#4438d4; color:#fff; }
-html.dark #studyShortcutDialog .study-custom-reset-row button.has-custom-preferences,
-html.dark #studyShortcutDialog .study-custom-reset-row button.has-custom-preferences:hover { border-color:#4438d4; background:#4438d4; color:#fff; }
-html.dark #studyShortcutDialog .study-reset-tools h3 { color:#f9fafb; }
-html.dark #studyShortcutDialog .study-reset-tools p { color:#95959c; }
-html.dark #studyShortcutDialog .study-reset-tools select { border-color:#2f2f34; background:#232327; color:#e2e2e5; }
 @media(max-width:620px) {
   #studyShortcutDialog.study-settings-dialog { height:100vh; max-height:100vh; }
   #studyShortcutDialog .settings-window-sidebar { width:100%; min-width:0; }
 }
-html.dark #studyShortcutDialog .study-shortcut-fields label.settings-shortcut-row > span { color:#e2e2e5; }
-html.dark #studyShortcutDialog .study-translate-options select { border-color:#2f2f34; background:#232327; color:#e2e2e5; }
-html.dark #dashboardSettingsDialog .study-translate-options select { border-color:#2f2f34; background:#232327; color:#e2e2e5; }
+html.dark :is(#dashboardSettingsDialog, #studyShortcutDialog) .study-translate-options select { border-color:#2f2f34; background:#232327; color:#e2e2e5; }
 @media(max-width:800px) {
-  #dashboardSettingsDialog .settings-window-topbar { box-sizing:border-box; height:48px; min-height:48px; flex-flow:row nowrap; align-items:center; justify-content:space-between; gap:8px; padding-right:12px; padding-left:12px; }
-  #dashboardSettingsDialog .settings-window-title { flex:1 1 auto; min-width:0; overflow:hidden; }
-  #dashboardSettingsDialog .settings-window-actions { flex:0 0 auto; gap:8px; }
+  :is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-window-topbar { box-sizing:border-box; height:48px; min-height:48px; flex-flow:row nowrap; align-items:center; justify-content:space-between; gap:8px; padding-right:12px; padding-left:12px; }
+  :is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-window-title { flex:1 1 auto; min-width:0; overflow:hidden; }
+  :is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-window-actions { flex:0 0 auto; gap:8px; }
   #studyShortcutDialog .settings-window-topbar { flex-direction:row; align-items:center; justify-content:space-between; gap:8px; padding-right:12px; padding-left:12px; }
   #studyShortcutDialog .settings-window-title { flex:1 1 auto; min-width:0; overflow:hidden; }
   #studyShortcutDialog .settings-window-actions { flex:0 0 auto; gap:8px; }
@@ -932,15 +906,6 @@ html:not(.dark) #studyDialog .study-reset-tools { border-top-color:#95959c; }
 html:not(.dark) #studyDialog .study-reset-tools select { border-color:#95959c; }
 html:not(.dark) #studyDialog .study-typed-answer-field input { border-color:#8a8a91; }
 html:not(.dark) #studyDialog .study-typed-answer-result > div { border-top-color:#b9bcc2; }
-html:not(.dark) #studyShortcutDialog { border-color:#95959c; }
-html:not(.dark) #studyShortcutDialog .settings-window-topbar,
-html:not(.dark) #studyShortcutDialog .settings-window-sidebar { border-color:#95959c; }
-html:not(.dark) #studyShortcutDialog .settings-panel-heading,
-html:not(.dark) #studyShortcutDialog .settings-subsection { border-color:#c2c3c5; }
-html:not(.dark) #studyShortcutDialog .settings-shortcut-row input { border-color:#95959c; }
-html:not(.dark) #studyShortcutDialog .study-settings-close { border-color:#95959c; }
-html:not(.dark) #studyShortcutDialog .study-reset-tools select,
-html:not(.dark) #studyShortcutDialog .study-translate-options select { border-color:#95959c; }
 #studyDialog #studyBackQuote,
 #studyDialog #studyNote { text-align:center; }
 #studyDialog .study-back-quote { position:relative; padding-left:0; padding-right:0; }
@@ -1205,13 +1170,13 @@ html.dark #dashboardScroller > #dashboardSharedTopbarPortal > #dashboardSharedTo
 #dashboardSidebar .reference-avatar-letter.profile-avatar svg { width:13px; height:13px; }
 #dashboardSidebar .reference-avatar-letter.profile-avatar img { width:100%; height:100%; border-radius:50%; object-fit:cover; }
 /* v3.5.448 — hàng Ảnh hồ sơ chỉ còn ảnh; bấm ảnh mở popup xem / đổi / xoá */
-#dashboardSettingsDialog .settings-picture-trigger {
+:is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-picture-trigger {
   display:inline-flex; align-items:center; justify-content:center; padding:0; border:0; background:none;
   border-radius:50%; cursor:pointer; transition:transform .16s ease, box-shadow .16s ease;
 }
-#dashboardSettingsDialog .settings-picture-trigger:hover { transform:scale(1.04); box-shadow:0 0 0 2px rgba(143,134,242,.35); }
-#dashboardSettingsDialog .settings-picture-trigger:focus-visible { outline:2px solid #7262df; outline-offset:3px; }
-html.dark #dashboardSettingsDialog .settings-picture-trigger:focus-visible { outline-color:#a5a9ff; }
+:is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-picture-trigger:hover { transform:scale(1.04); box-shadow:0 0 0 2px rgba(143,134,242,.35); }
+:is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-picture-trigger:focus-visible { outline:2px solid #7262df; outline-offset:3px; }
+html.dark :is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-picture-trigger:focus-visible { outline-color:#a5a9ff; }
 
 /* Viết theo đúng khuôn popup đăng nhập (.profile-auth-dialog, settings.css:866): hộp thoại phủ kín
    khung nhìn và tự canh thẻ bằng grid; thẻ mang kính mờ; điện thoại/ngang thấp → sheet từ đáy. */
@@ -1326,21 +1291,21 @@ html.dark .kp-avatar-act:focus-visible, html.dark .kp-avatar-close:focus-visible
    Buộc !important vì trong khung hẹp (container query kpset ≤520px) settings.css đặt
    .settings-account-row{flex-wrap:wrap} · >span:first-child{flex:1 1 100%} · .settings-account-controls{flex:1 1 100%;width:100%}
    — bản 3.5.449 thiếu width:auto nên cột chữ bị bóp còn 0 (chữ rơi mỗi dòng một từ). */
-#dashboardSettingsDialog .settings-account-row.settings-picture-row,
+:is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-account-row.settings-picture-row,
 #dashboardHighlightsNotesView #dashboardSettingsDialog .settings-account-row.settings-picture-row {
   flex-direction:row!important; align-items:center!important; justify-content:space-between!important;
   flex-wrap:nowrap!important; gap:12px!important; row-gap:0!important;
 }
-#dashboardSettingsDialog .settings-account-row.settings-picture-row > span:first-child,
+:is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-account-row.settings-picture-row > span:first-child,
 #dashboardHighlightsNotesView #dashboardSettingsDialog .settings-account-row.settings-picture-row > span:first-child {
   flex:1 1 auto!important; width:auto!important; max-width:none!important; min-width:0!important;
 }
 /* nhãn phụ xuống dòng trong cột chữ; ảnh đứng yên bên phải */
-#dashboardSettingsDialog .settings-account-row.settings-picture-row small,
+:is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-account-row.settings-picture-row small,
 #dashboardHighlightsNotesView #dashboardSettingsDialog .settings-account-row.settings-picture-row small {
   overflow-wrap:anywhere;
 }
-#dashboardSettingsDialog .settings-account-row.settings-picture-row > .settings-picture-controls,
+:is(#dashboardSettingsDialog, #studyShortcutDialog) .settings-account-row.settings-picture-row > .settings-picture-controls,
 #dashboardHighlightsNotesView #dashboardSettingsDialog .settings-account-row.settings-picture-row > .settings-picture-controls {
   flex:0 0 auto!important; width:auto!important; max-width:none!important; min-width:0!important;
   align-self:center!important; justify-content:flex-end;

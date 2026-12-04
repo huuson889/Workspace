@@ -150,11 +150,9 @@
       dom.revealOption.hidden = !!settings.typeTheAnswer;
       dom.typedAnswerInput.value = typedAnswer;
       dom.typedAnswerResult.hidden = !settings.typeTheAnswer || !showAnswer;
-      dom.userAnswer.textContent = typedAnswer || "—";
-      dom.expectedAnswer.textContent = expectedAnswer || t("noNoteAdded");
-      const normalizedUser = String(typedAnswer).trim().replace(/\s+/g, " ").toLocaleLowerCase();
-      const normalizedExpected = String(expectedAnswer).trim().replace(/\s+/g, " ").toLocaleLowerCase();
-      const isCorrect = !!normalizedExpected && normalizedUser === normalizedExpected;
+      // tô từng ký tự đúng / sai / thiếu (study-answer-diff.js)
+      const isCorrect = globalThis.STUDY_ANSWER_DIFF.render(dom.userAnswer, dom.expectedAnswer, typedAnswer, expectedAnswer);
+      if (!String(expectedAnswer || "").trim()) dom.expectedAnswer.textContent = t("noNoteAdded");
       dom.answerFeedback.textContent = t(isCorrect ? "studyAnswerCorrect" : "studyAnswerIncorrect");
       dom.answerFeedback.classList.toggle("is-correct", isCorrect);
       dom.answerFeedback.classList.toggle("is-incorrect", !isCorrect);

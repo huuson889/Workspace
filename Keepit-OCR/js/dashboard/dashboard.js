@@ -159,8 +159,10 @@ function renderPronunciationDictionary() {
 const SETTINGS_UI = globalThis.LHN_DASHBOARD_SETTINGS_UI.create({ $, document, languages:LANGUAGES, t, escapeHtml });
 SETTINGS_UI.initLanguagePicker();
 SETTINGS_UI.initSettingsSearch();
+SETTINGS_UI.initSettingsSearch({ dialog:"studyShortcutDialog", input:"studySettingsSearch", empty:"studySettingsSearchEmpty", tab:"[data-study-settings-tab]" });
 const SETTINGS_KIT = globalThis.LHN_SETTINGS_KIT.create({ t, escapeHtml });
 SETTINGS_KIT.initSelects();
+SETTINGS_KIT.initSelects($("studyShortcutDialog"));
 globalThis.LHN_SETTINGS_PREVIEWS?.init({ undo:SETTINGS_KIT.undo, drive:{
   authOnly:true,
   profile:() => demoProfile,

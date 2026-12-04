@@ -85,8 +85,9 @@
     }
     // Ô tìm Settings: lọc hàng/nhóm/tab bằng class tạm (không đổi hidden hay state), xóa ô tìm là về nguyên trạng.
     const SEARCH_ROWS = ".settings-preference-row,.settings-icon-display-option,.settings-shortcut-row,.settings-account-row,.settings-backup-row,.settings-speech-rate-row,.settings-danger-row,.settings-speech-voice-row,.settings-language-speech-rate-row";
-    function initSettingsSearch() {
-      const dialog = $("dashboardSettingsDialog"), input = $("settingsSearch"), content = dialog?.querySelector(".settings-window-content"), empty = $("settingsSearchEmpty");
+    // Cài đặt flashcard dùng chung: initSettingsSearch({ dialog:"studyShortcutDialog", input:"studySettingsSearch", empty:"studySettingsSearchEmpty", tab:"[data-study-settings-tab]" })
+    function initSettingsSearch(ids = {}) {
+      const dialog = $(ids.dialog || "dashboardSettingsDialog"), input = $(ids.input || "settingsSearch"), content = dialog?.querySelector(".settings-window-content"), empty = $(ids.empty || "settingsSearchEmpty");
       if (!input || !content) return;
       const text = (root, selector) => [...root.querySelectorAll(selector)].map(node => node.textContent).join(" ");
       const groupOf = row => row.closest(".settings-subsection"), panelOf = row => row.closest(".settings-panel-page");
@@ -160,7 +161,7 @@
       input.setAttribute("aria-label", t("settingsSearchPlaceholder"));
       input.addEventListener("input", debouncedApply);
       input.addEventListener("keydown", event => { if (event.key === "Escape" && input.value) { event.preventDefault(); event.stopPropagation(); reset(); } });
-      dialog.querySelectorAll("[data-settings-tab]").forEach(button => button.addEventListener("click", reset));
+      dialog.querySelectorAll(ids.tab || "[data-settings-tab]").forEach(button => button.addEventListener("click", reset));
       dialog.addEventListener("close", reset);
       dialog.addEventListener("keepit:settings-navigate", reset);
     }
@@ -378,8 +379,8 @@
     })();
 
     // ---------- every <select> in Settings uses its own list like the language picker (same font size on every device) ----------
-    function initSelects() {
-      const dlg = dialog();
+    function initSelects(target) {   // target: hộp thoại khác dùng chung (Cài đặt flashcard); mặc định Cài đặt dashboard
+      const dlg = target || dialog();
       if (!dlg || dlg.dataset.kpSelects) return;
       dlg.dataset.kpSelects = "1";
       const LANGS = globalThis.LHN_LANGUAGES?.LANGS || [];
@@ -473,7 +474,7 @@
 
     // static wiring: collapsible delete zone, sliding selections
     document.addEventListener("click", e => { const sum = e.target.closest("#dashboardSettingsDialog details.settings-danger-zone > summary"); if (!sum) return; e.preventDefault(); MOTION.toggleDetails(sum.parentElement); }, true);
-    new Set([...document.querySelectorAll("#dashboardSettingsDialog .settings-logo-action-tab")].map(tab => tab.parentElement)).forEach(MOTION.seg);
+    new Set([...document.querySelectorAll("#dashboardSettingsDialog .settings-logo-action-tab, #studyShortcutDialog .settings-logo-action-tab")].map(tab => tab.parentElement)).forEach(MOTION.seg);
     document.querySelectorAll("#dashboardSettingsDialog .settings-theme-options").forEach(g => MOTION.ring(g, "button"));
     document.querySelectorAll("#dashboardSettingsDialog .settings-default-colors").forEach(g => MOTION.ring(g, "button", 4));
     document.querySelectorAll("#dashboardSettingsDialog .settings-icon-display-options").forEach(g => MOTION.ring(g, ".settings-icon-display-option"));
