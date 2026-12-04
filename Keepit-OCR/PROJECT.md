@@ -1,15 +1,15 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.759**: Overlay video: dọc luôn mở video to; vuốt lên vào Rạp ngang thật trong APK (toàn màn hình + xoay ngang); APK vuốt trái/phải đổi âm lượng/độ sáng của máy; popup chạm-dịch hiện cả trong Rạp.
+- **3.5.760**: Trang chủ gộp vào Dashboard (view `home`, toàn màn hình, không menu trái; `home.html` chỉ chuyển hướng); khách hết lượt → popup Đăng nhập ngay trên trang web (trang chrome:// → Dashboard); Nói/Chép chỉ tính phần video thực sự học.
+- 3.5.759: Overlay video: dọc luôn mở video to; vuốt lên vào Rạp ngang thật trong APK (toàn màn hình + xoay ngang); APK vuốt trái/phải đổi âm lượng/độ sáng của máy; popup chạm-dịch hiện cả trong Rạp.
 - 3.5.758: Khách (chưa đăng nhập) dùng 1/2 quota gói Free cho mọi tính năng (extension + APK), hết thì mở Login + «Đăng nhập để dùng tiếp»; đã đăng nhập mà proxy dịch/TTS lỗi thì tự dịch trực tiếp; APK hiện thanh Keepit trên YouTube (Trusted Types). Cần chạy SQL `Keepit-Admin/migrations/006_guest_quotas.sql`.
-- 3.5.757: Cài đặt mở ngay (chụp mặc định cho Reset khi rảnh sau khi tải / sau khi sheet hiện); APK: đổi sáng/tối cập nhật thanh Keepit ngay, đổi gói ở Admin hiện khi quay lại app (visibilitychange + sender background đúng như extension).
 - 3.5.756: APK Keepit mới (`Keepit-Apk/`, `com.keepit.app`) chạy đúng code extension. 3.5.755: sheet Cài đặt kéo xuống để đóng.
 - Bài học: xóa hàm phải grep cả tên hàm; QA bấm thử các nút cạnh vùng sửa.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
 ### Account / quyền / quota
-- 758: user chạy `Keepit-Admin/migrations/006_guest_quotas.sql` (chưa chạy thì khách bị chặn ngay, mở Login). Nghiệm thu APK thật: dịch khi đã login, khách hết quota, thanh/selection YouTube.
+- 760: nghiệm thu extension unpacked thật: Trang chủ trong Dashboard (1512/390 sáng/tối + 4×), popup Đăng nhập trên trang web (Google thật), Nói/Chép video dài với khách (2 phút/phần). 006 đã chạy (khách có `guest_quotas`).
 - User đã deploy/activate004 (ảnh105/106), cài005 thành công policy_active=true (ảnh146) và xác nhận Admin đổi gói hoạt động lại. Không rerun005/004/ACTIVATE/install/bootstrap. Còn cần xác nhận keepit-usage Edge mới đã deploy; agentchưa hostedwrite. Kiểm unpacked đổigói/expiry: badge cùngcontrols, forbiddensettingsOFF thật, upgradekhôngrestoreON.
 - Hosted Google/TTS/JWT/Free-Pro-Ultra/giftfinite/offline/logout/2profiles gầnquota và syncđangchạy chưa kiểm; HTTP/mock không chứng minh provider/chi phí/native. AI scoring cần endpoint/model/credential thật, hiện chưa có.
 ### Auth / Drive
@@ -324,6 +324,11 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 
 ## 5. Nhật ký
 
+**2026-12-03 | v3.5.760 | Arena sửa:**
+- Tóm tắt: Trang chủ thành view `home` của Dashboard (mặc định khi mở, toàn màn hình, ẩn menu trái; menu trái có mục Trang chủ; `?view=home`; nút Trang chủ của thanh Keepit chuyển tại chỗ; `OPEN_HOME` → `dashboard.html?view=home`; `pages/home.html` chỉ còn chuyển hướng cho APK/dấu trang). Khách hết lượt: `promptSignIn()` gửi `KEEPIT_SIGN_IN_POPUP` tới tab đang mở → `js/content/sign-in-popup.js` hiện popup Đăng nhập (markup `auth-popup.js` + CSS `settings.css` trong shadow root) với «Đăng nhập để dùng tiếp»; đăng nhập Google xong popup đóng, ở lại trang; không gửi được → Dashboard như cũ. `auth.js` cho khung chính trang http(s) gửi duy nhất `KEEPIT_AUTH_GOOGLE`. Nói/Chép: video chia phần ≤ `lesson_max_minutes`, chỉ trừ lượt phần có câu được mở (`KEEPIT_LESSON_LIMIT`).
+- File: `pages/{dashboard,home}.html`, `js/dashboard/dashboard.js`, `css/dashboard/dashboard.css`, `js/shared/icons.js`, `js/content/{keepit-bar,sign-in-popup}.js`, `js/background/{background,auth,entitlements}.js`, `js/overlay/ui/overlay-ui.js`, `manifest.json`, `PROJECT.md`.
+- Kiểm tra: harness HTTP 1264/390 sáng/tối: `home.html` → Dashboard view home, sidebar/khung ẩn; 5 view khác hiện lại; mục Trang chủ ở menu trái về home; `?view=home` bị xoá khỏi URL; popup Đăng nhập hiện trên trang web (thẻ 1264, sheet 390 tối), không NAV sang Dashboard; `KEEPIT_AUTH_GOOGLE` từ khung con / `DRIVE_STATUS` từ trang vẫn `authForbidden`; hub errors 0. Chưa kiểm: extension thật 1512/4×, Google thật, Nói/Chép chạy thật.
+
 **2026-12-03 | v3.5.759 | Arena sửa:**
 - Tóm tắt: Overlay dọc luôn mở video to (`S.mini.c=false` khi mở); popup chạm-dịch (content.js) được slot vào host khi Rạp toàn màn hình; APK: `onShowCustomView` (toàn màn hình + ẩn thanh hệ thống, Back thoát), `screen.orientation.lock/unlock` → `requestedOrientation`, `LHN_DEVICE` (âm lượng media / độ sáng màn hình) cho vuốt trong Rạp; extension giữ nguyên lọc sáng/âm lượng video.
 - File: `js/overlay/ui/overlay-ui.js`, `manifest.json`, `PROJECT.md`, `Keepit-Apk/app/src/main/assets/apk/bridge.js`, `Keepit-Apk/.../MainActivity.kt`, `Keepit-Apk/.../Hub.kt`.
@@ -500,9 +505,3 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 - Tóm tắt: user xác nhận gộp Admin+security sauảnh109–112; bỏ giữONngầm/Proescapehatch. Accountverifiedsnapshot applyPlan persistFreeAutoOFF/originalsOFF, ProoriginalsOFF/dataAutoONtiếptục/pausedoriginalsreschedule; gen/account/identityfence, storageerrorfailclosed, không queue-deadlock. UIunknownlocked/samepolicyrevision/checkedmasked/localintentclear/rollbackkhôngrestoreforbiddenON; cache730 giữ. Admin009Free-Pro-Ultra thaymanual,005idempotency/revokestale/oldRPCforward/audit/protectpaid-trial-gift. Online60newjobs/phút+12held/account; Edgebody/reserve/commitstate/timeouts/rate429, không tinplan/user/amountclient.
 - File: js/background/{usage-limits,drive-auto-sync,auth}.js; js/dashboard/drive-sync.js; js/shared/profile-menu.js; js/dashboard/dashboard.js localplanlistener; js/core/languages.js en/vi/ko; docs/supabase/usage-service.ts; manifest/README/PROJECT; docs background/dashboard/drive-sync/policy/changelog. Adminsource/migration005/static/docs/test ngoài extension; không đổiCSS/layout/ID/permissions/Driveprotocol/Googleconfig/keys, không xóalocal/Drive/revenue/AIendpoint.
 - Kiểm tra:806PASS0FAIL =cost27+account26+controller25+scheduler142+enforcementUI53+Homeprofile240+Authdesktop111+Authmobile111+Edge16+SQL00428+SQL00527, browsererrors[];117syntax. Admin733riêng. Profilefixture chờ font/DOMstable sau responsive/theme trước giữrefs; AdminfixtureDBresetđể test enrollmanager đúng đầu vào. Một lần SQLtestOOM khi giữ2PGlite, dừngAdminQA rồi chạy SQL00527PASS. HostedJWT/provider/multiDBsessions/native1512/390sángtối+4× chưa kiểm, localOCR/PDF/Drive khôngDRM. ZIPCRC/manifest/fullbytes kiểm lúc đónggói; chưa chạy005/deploythayuser.
-
-**2026-11-26 | v3.5.730 | Arena sửa:**
-
-- Tóm tắt: ưu tiên chi phí theo user: account/policy memorycache5phút+singleflight, expiry-aware/catalogfailurebackoff60s/manualforce. Dashboard bỏ poll30s, visible/expiryone-shot, coalesce có accountId/Upgrade/forcefollowup; totalsUpgradeonly. Home opentimer; Auto rights-paused persistedcooldown5phút, giữOFF. Actualsync freshaccount/reserve/proxy online, cachedinactive verifybeforebypass; samebadge/controlsnapshot729 giữ. Không SQL/deploy/Realtime/layout/ID/permission/datareset.
-- File: `js/background/{usage-limits,entitlements,background,drive-auto-sync}.js`, `js/dashboard/dashboard.js`, `js/shared/profile-menu.js`, `manifest.json`, README/PROJECT, docs modules background/dashboard/drive-sync/policy/pending/changelog. QA ngoài source.
-- Kiểm tra:712PASS0FAIL =cost27+account20+controller25+scheduler130+enforcementUI48+Homeprofile240+Authdesktop111+Authmobile111. Browsererrors[];117syntax. Syntheticclock100cachedreads zeroRPC, concurrentcold1account+1policy; operationsdenyoffline/downgrade. QAprofile cũ expectunknown→free lỗi thời và chưa chờ iframe resize, chỉ sửa fixture đúngunknown/awaitresize rồi chạy lại240PASS. Không hosted/nativeacceptance hay đo serverbill; ZIPCRC/manifest/fullbytes kiểm khi đónggói.

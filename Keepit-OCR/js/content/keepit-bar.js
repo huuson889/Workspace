@@ -165,7 +165,9 @@
   // Dark pages) through LHN_ANDROID_UI (APK asset android/browser-ui.js); on the APK start/offline page, page commands wait
   const AUI = () => isApk() ? globalThis.LHN_ANDROID_UI || null : null;
   const PD = () => isApk() ? null : globalThis.LHN_PAGE_DARK || null; // Trang tối của extension (js/content/page-dark.js)
-  const onHome = () => HOMEPAGE || !!AUI()?.onHome?.();
+  // v3.5.760: Trang chủ giờ là view "home" của Dashboard (body.dashboard-home-active do dashboard.js gắn)
+  const onHome = () => HOMEPAGE || (DASHBOARD && !!document.body?.classList.contains("dashboard-home-active")) || !!AUI()?.onHome?.();
+  const goHome = () => { closeSheet(); if (DASHBOARD && globalThis.LHN_DASHBOARD_VIEW) { globalThis.LHN_DASHBOARD_VIEW("home"); return; } send("OPEN_HOME").then(r => { if (!r?.ok) toast(t("homeFailed")); }); };
   const isWide = () => isDesk() ? VW() >= 760 : VW() >= 900 && VH() >= 600;
   const isPland = () => isTouch() && !isWide() && VW() > VH() && VH() < 500;
   const isSmall = () => !isWide() && VW() < 600;
@@ -453,9 +455,11 @@
   // v3.5.555: dashboard — đang mở tệp trong tab Tài liệu (body.documents-viewer-open do dashboard.js gắn) thì ẩn
   // HOÀN TOÀN thanh: không trượt, không vạch tím, không nút về đầu trang. Màn danh sách tệp vẫn hiện thanh.
   // Đóng tệp → thanh trở lại như cũ.
+  let dashHome = null;
   function syncExtDocs() {
     if (!DASHBOARD) return;
     const sc = $("screen"); if (!sc || !document.body) return;
+    const home = onHome(); if (home !== dashHome) { dashHome = home; renderBar(); }   // v3.5.760: nút Trang chủ sáng theo view
     const on = document.body.classList.contains("documents-viewer-open");
     if (sc.classList.contains("extdocs") === on) return;
     sc.classList.toggle("extdocs", on);
@@ -555,7 +559,7 @@
     if (id === "search") return openSearch();
     if (id === "more") return $("sheet").classList.contains("open") ? closeSheet() : openSheet();
     closePop();
-    if (id === "home") { closeSheet(); send("OPEN_HOME").then(r => { if (!r?.ok) toast(t("homeFailed")); }); return; }
+    if (id === "home") return goHome();
     if (YT_NAV[id]) { closeSheet(); ytGo(YT_NAV[id]); return; }
     if (id === "fav") { closeSheet(); send("OPEN_DASHBOARD_FAVORITES"); return; }
     if (DASH_TARGET[id]) return goDash(id);
@@ -985,7 +989,7 @@
     }
     if (NAVTILE[a]) { closeSheet(); doNav(a); return; }
     if (a === "site") { closeSheet(); if (siteDisabled()) return; run("site-toggle"); setTimeout(syncState, 250); return; }   // content.js shows the one on/off toast
-    if (a === "home") { closeSheet(); send("OPEN_HOME").then(r => { if (!r?.ok) toast(t("homeFailed")); }); return; }
+    if (a === "home") return goHome();
     if (a === "hide") { closeSheet(); setHidden(true); return; }
     if (a === "show") { closeSheet(); if (S.siteHidden) void showOnThisSite(); else setHidden(false); return; }
     closeSheet();

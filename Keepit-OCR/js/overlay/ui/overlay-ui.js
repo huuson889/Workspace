@@ -1429,12 +1429,24 @@ globalThis.LHN_UNIFIED_OVERLAY = (() => {
 
     // ---------- tabs / study ----------
     let admission=0;
-    LHN_MESSAGING.onMessage.addListener(message=>{if(message?.type==='KEEPIT_AUTH_CHANGED'){++admission;S.tabLand=null;if(isStudy()){setPlaying(false);speakAbort();S.tab='view';B.setActivity(null);useSent();lastKey='';apply();}}});
-    async function admitLesson(tab){
+    LHN_MESSAGING.onMessage.addListener(message=>{if(message?.type==='KEEPIT_AUTH_CHANGED'){++admission;lessonMax=null;lessonPaid.clear();S.tabLand=null;if(isStudy()){setPlaying(false);speakAbort();S.tab='view';B.setActivity(null);useSent();lastKey='';apply();}}});
+    // A Nói/Chép lesson = only the part of the video studied: from the first sentence the video is cut into parts no longer than
+    // the plan's lesson length (the whole video when it fits); a part is charged when one of its sentences is opened.
+    let lessonMax=null;const lessonPaid=new Set();
+    function lessonOf(tab,i){
+      i=Math.min(Math.max(0,i|0),STUDY.length-1);let a=0;
+      for(let k=1;k<=i;k++)if(STUDY[k].end-STUDY[a].start>lessonMax)a=k;
+      let b=a;while(b+1<STUDY.length&&STUDY[b+1].end-STUDY[a].start<=lessonMax)b++;
+      const src=B.state()?.sourceId||location.href,source=a===0&&b===STUDY.length-1?src:`${src}#${a}-${b}`;
+      return {key:`${tab}|${source}`,source,amount:Math.max(1,Math.min(lessonMax,Math.ceil(STUDY[b].end-STUDY[a].start)))};
+    }
+    async function admitLesson(tab,at=S.si[tab]){
       if(!['speak','write'].includes(tab))return;
       if(!STUDY.length)loadStudy();if(!STUDY.length)return;
-      const duration=Math.max(1,Math.ceil(STUDY[STUDY.length-1].end-STUDY[0].start)),source=B.state()?.sourceId||location.href;
-      await LHN_QUOTA.run(tab==='speak'?'shadowing':'dictation',duration,source,async()=>true);
+      if(lessonMax==null){let m;try{m=(await LHN_MESSAGING.sendMessage({type:'KEEPIT_LESSON_LIMIT'}))?.minutes;}catch(_){}lessonMax=m===null?Infinity:Number.isFinite(m)&&m>0?m*60:300;}
+      const part=lessonOf(tab,at);if(lessonPaid.has(part.key))return;
+      await LHN_QUOTA.run(tab==='speak'?'shadowing':'dictation',part.amount,part.source,async()=>true);
+      lessonPaid.add(part.key);
     }
     async function setTab(t) {
       if (S.tab === t) return;
@@ -1458,6 +1470,11 @@ globalThis.LHN_UNIFIED_OVERLAY = (() => {
     function resetStudy() { S.sp = { phase: 'idle', heard: [], score: 0, attempt: S.sp.attempt }; S.wr = { phase: 'idle', val: '', acc: 0, panel: null, marks: null, slots: [], hint: null, escFilled: false }; }
     function setStudyIndex(i) {
       i = Math.max(0, Math.min(SENT.length - 1, i));
+      if (['speak', 'write'].includes(S.tab) && STUDY.length && (lessonMax == null || !lessonPaid.has(lessonOf(S.tab, i).key))) { // a sentence in a part not studied yet: that part is a new lesson
+        const tab = S.tab, ticket = admission;
+        admitLesson(tab, i).then(() => { if (ticket === admission && S.tab === tab && !ov.hidden) setStudyIndex(i); }, (error) => { toast(error.message); renderStudy(); });
+        return;
+      }
       speakAbort(); S.si[S.tab] = i; S.reach[S.tab] = Math.max(S.reach[S.tab] || 0, i); S.t = SENT[i].start; seekMedia(S.t); setPlaying(false); resetStudy(); queueStudySave(); translateAround(i);
       renderStudy(); renderSideHd(); refreshLesson(); markCur(true); tick(true);
       playStudyStart();
@@ -2726,7 +2743,7 @@ globalThis.LHN_UNIFIED_OVERLAY = (() => {
       if (panelKind) openPanel(panelKind, null, { ...panelOpt, keep: true });
     }
     async function open(opts = {}) {
-      loadStudy();const ticket=++admission;try{await admitLesson(opts.tab);}catch(error){opts={...opts,tab:'view'};toast(error.message);}if(ticket!==admission)return;
+      loadStudy();const ticket=++admission;lessonMax=null;lessonPaid.clear();try{await admitLesson(opts.tab);}catch(error){opts={...opts,tab:'view'};toast(error.message);}if(ticket!==admission)return;
       ov.hidden = false;
       S.input = matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse';
       S.rot = null; S.sess = Date.now(); S.tabLand = null; S.kb = false; S.mini.c = false; // portrait: the video always opens full size (shrinking is for this viewing only)

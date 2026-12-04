@@ -38,6 +38,7 @@
   "flow-facing": '<rect x="2" y="2" width="9" height="20" rx="1"/><rect x="13" y="2" width="9" height="20" rx="1"/><path d="M5 7h3M5 11h3M5 15h3M16 7h3M16 11h3M16 15h3"/>',
   "flow-facingContinuous": '<path d="M2 2h9v11H2zM13 2h9v11h-9zM2 22v-6h9v6M13 22v-6h9v6M5 6h3M5 9h3M16 6h3M16 9h3M5 20h3M16 20h3"/>',
   // v3.5.542: icon của 5 tab Dashboard + Thùng rác — MỘT nguồn cho cả menu trái dashboard và thanh Keepit
+  "nav-home": '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   "nav-overview": '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
   "nav-dictation": '<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>',
   "nav-flashcards": '<rect width="14" height="17" x="3" y="4" rx="2"/><path d="M7 8h6M7 12h6"/><path d="M16 8h2a2 2 0 0 1 2 2v10H8"/>',

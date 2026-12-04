@@ -76,8 +76,15 @@
       // Only a real quota stop blocks; proxy/network/session trouble falls back to the direct translate/TTS path.
       if(ONLINE_STOPS.has(error.code||error.authCode))throw error;console.warn('Keepit online proxy failed; using direct path',error?.code||error?.authCode||error);return null;}
   }
+  // Nói/Chép: the plan's longest lesson in minutes (null = no limit / quotas off) so the overlay charges only the part studied.
+  async function lessonLimit(){
+   const p=await policy();if(!p.active)return null;
+   if(!await auth().accountIdentity()){const m=p.guest_quotas?.lesson_max_minutes;return m===null||Number.isFinite(m)?m:5;}
+   const s=await account().status();const m=s?.entitlement?.quotas?.lesson_max_minutes;return m===null||Number.isFinite(m)?m:5;
+  }
   async function handle(message,sender){try{
    if(message.type==='KEEPIT_QUOTA_RESERVE')return await reserve(message,sender);
+   if(message.type==='KEEPIT_LESSON_LIMIT'){if(sender?.id!==browser.runtime.id)fail('authForbidden');return {ok:true,minutes:await lessonLimit()};}
    if(['KEEPIT_QUOTA_COMMIT','KEEPIT_QUOTA_CANCEL'].includes(message.type))return await settle(message,sender);
    const page=String(sender?.url||'').split(/[?#]/)[0];if(sender?.id!==browser.runtime.id||!['pages/dashboard.html','pages/home.html'].some(p=>page===browser.runtime.getURL(p)))fail('authForbidden');
    if(message.type==='KEEPIT_POLICY_STATUS')return {ok:true,...await rights(false,message.force===true)};

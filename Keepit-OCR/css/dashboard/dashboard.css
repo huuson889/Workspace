@@ -1348,3 +1348,7 @@ html.dark .kp-avatar-act:focus-visible, html.dark .kp-avatar-close:focus-visible
 /* v3.5.538: dòng footer chung cho mọi tab */
 .dash-footer{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;margin-top:30px;padding:0 2px;color:#9da4b2;font-size:11px;line-height:14px}
 html.dark .dash-footer{color:#95959c}
+/* v3.5.760: view Trang chủ = toàn màn hình như pages/home.html cũ — ẩn menu trái và khung các tab khác */
+#keepit-home[hidden] { display:none!important; }
+body.dashboard-home-active #keepit-home { display:block; flex:1 1 0; width:100%; min-width:0; height:100vh; height:100dvh; overflow-y:auto; }
+body.dashboard-home-active #dashboardSidebar, body.dashboard-home-active #dashboardScroller, body.dashboard-home-active .rn-tabbar { display:none!important; }

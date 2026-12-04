@@ -645,7 +645,9 @@
     const page = typeof sender?.url === 'string' ? sender.url.split(/[?#]/, 1)[0] : '';
     const dashboard = page === browser.runtime.getURL('pages/dashboard.html');
     const home = page === browser.runtime.getURL('pages/home.html');
-    if (sender?.id !== browser.runtime.id || (!dashboard && !(home && ['KEEPIT_AUTH_STATUS','KEEPIT_AUTH_SIGN_OUT'].includes(message.type)) && !(message.type === 'KEEPIT_AUTH_PROFILE_VIEW' && (/^https?:\/\//.test(page) || page.startsWith(browser.runtime.getURL('pages/')))))) return { ok:false, error:'authForbidden' };
+    if (sender?.id !== browser.runtime.id || (!dashboard && !(home && ['KEEPIT_AUTH_STATUS','KEEPIT_AUTH_SIGN_OUT'].includes(message.type)) && !(message.type === 'KEEPIT_AUTH_PROFILE_VIEW' && (/^https?:\/\//.test(page) || page.startsWith(browser.runtime.getURL('pages/'))))
+      // v3.5.760: popup Đăng nhập trên trang web (content script js/content/sign-in-popup.js, khung chính) chỉ được bắt đầu đăng nhập Google
+      && !(message.type === 'KEEPIT_AUTH_GOOGLE' && sender?.tab && sender.frameId === 0 && /^https?:\/\//.test(page)))) return { ok:false, error:'authForbidden' };
     if (message.type === 'KEEPIT_AUTH_PROFILE_VIEW') {
       try {
         const identity = await localIdentity(), session = identity ? await read() : null;

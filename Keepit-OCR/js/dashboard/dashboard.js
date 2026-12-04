@@ -3608,8 +3608,8 @@ function savedDashboardView() {
   try {
     const saved = sessionStorage.getItem(DASHBOARD_ACTIVE_VIEW_KEY);
     const migrated = saved === "listening" ? "dictation" : saved;
-    return ["overview", "dictation", "highlights-notes", "documents", "trash"].includes(migrated) ? migrated : "overview";
-  } catch { return "overview"; }
+    return ["home", "overview", "dictation", "highlights-notes", "documents", "trash"].includes(migrated) ? migrated : "home";
+  } catch { return "home"; }
 }
 let dashboardViewSwitchCycle = 0, dashboardRestoreCycle = 0;
 function cancelDashboardEntranceEffects() {
@@ -3649,7 +3649,7 @@ function mountDashboardTrash(attempt = 0) {
 }
 function setDashboardView(view) {
   hideDashboardSidebarTooltip();
-  if (!["overview", "dictation", "highlights-notes", "documents", "trash"].includes(view)) view = "overview";
+  if (!["home", "overview", "dictation", "highlights-notes", "documents", "trash"].includes(view)) view = "overview";
   const previousView = activeDashboardView;
   if (previousView && previousView !== view && !dashboardScrollRestoring) {
     if (dashboardScrollSaveTimer !== null) { clearTimeout(dashboardScrollSaveTimer); dashboardScrollSaveTimer = null; }
@@ -3687,6 +3687,9 @@ function setDashboardView(view) {
   const showTrash = view === "trash";
   if (dashboardTrashView) dashboardTrashView.hidden = !showTrash;
   if (showTrash) mountDashboardTrash();
+  const homeView = document.getElementById("keepit-home");
+  if (homeView) homeView.hidden = view !== "home";
+  document.body.classList.toggle("dashboard-home-active", view === "home");
   document.body.classList.toggle("dashboard-overview-active", showOverview);
   document.body.classList.toggle("dashboard-trash-active", view === "trash");
   try { sessionStorage.setItem(DASHBOARD_ACTIVE_VIEW_KEY, view); } catch { /* session storage may be unavailable */ }
@@ -3880,7 +3883,7 @@ dashboardScroller?.addEventListener("scroll", syncDashboardDocumentsViewport, { 
 const dashboardParams=new URL(location.href).searchParams,requestedDocument=dashboardParams.get("document"),requestedView=dashboardParams.get("view"),requestedPdf=dashboardParams.get("openPdf"),requestedPdfHelp=dashboardParams.get("pdfHelp");
 // v3.5.542: Flashcards bấm từ thanh Keepit ở trang chủ = cờ một lần
 try { if (sessionStorage.getItem("keepitDashboardQuick") === "flashcards") { sessionStorage.removeItem("keepitDashboardQuick"); setTimeout(() => document.querySelector('[data-dashboard-action="flashcards"]')?.click(), 600); } } catch { /* session storage may be unavailable */ }
-if(/^[a-zA-Z0-9-]{16,80}$/.test(requestedDocument||"")){const uri=new URL(dashboardDocumentsFrame.dataset.src,location.href);uri.searchParams.set("document",requestedDocument);const annotation=dashboardParams.get("highlight");if(annotation)uri.searchParams.set("highlight",annotation);dashboardDocumentsFrame.dataset.src=uri.href;setDashboardView("documents");}else if(requestedView==="documents"&&requestedPdf){const uri=new URL(dashboardDocumentsFrame.dataset.src,location.href);uri.searchParams.set("openPdf",requestedPdf);if(requestedPdfHelp)uri.searchParams.set("pdfHelp",requestedPdfHelp);dashboardDocumentsFrame.dataset.src=uri.href;const address=new URL(location.href);address.searchParams.delete("view");address.searchParams.delete("openPdf");address.searchParams.delete("pdfHelp");history.replaceState(history.state,"",address.href);setDashboardView("documents");}else if(requestedView==="documents"){const address=new URL(location.href);address.searchParams.delete("view");history.replaceState(history.state,"",address.href);setDashboardView("documents");}else setDashboardView(savedDashboardView());
+if(/^[a-zA-Z0-9-]{16,80}$/.test(requestedDocument||"")){const uri=new URL(dashboardDocumentsFrame.dataset.src,location.href);uri.searchParams.set("document",requestedDocument);const annotation=dashboardParams.get("highlight");if(annotation)uri.searchParams.set("highlight",annotation);dashboardDocumentsFrame.dataset.src=uri.href;setDashboardView("documents");}else if(requestedView==="documents"&&requestedPdf){const uri=new URL(dashboardDocumentsFrame.dataset.src,location.href);uri.searchParams.set("openPdf",requestedPdf);if(requestedPdfHelp)uri.searchParams.set("pdfHelp",requestedPdfHelp);dashboardDocumentsFrame.dataset.src=uri.href;const address=new URL(location.href);address.searchParams.delete("view");address.searchParams.delete("openPdf");address.searchParams.delete("pdfHelp");history.replaceState(history.state,"",address.href);setDashboardView("documents");}else if(requestedView==="documents"){const address=new URL(location.href);address.searchParams.delete("view");history.replaceState(history.state,"",address.href);setDashboardView("documents");}else if(requestedView==="home"){const address=new URL(location.href);address.searchParams.delete("view");history.replaceState(history.state,"",address.href);setDashboardView("home");}else setDashboardView(savedDashboardView());
 // Both avatars open the same account menu and retain its existing action handlers.
 function toggleDashboardProfileMenu(event, fromHeader) {
   event.stopPropagation();
