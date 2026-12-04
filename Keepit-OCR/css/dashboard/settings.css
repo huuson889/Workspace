@@ -46,7 +46,7 @@
     #dashboardSettingsDialog .pronunciation-language-add label { flex: 1 1 100%; }
     #dashboardSettingsDialog .pronunciation-language-add :is(select, .settings-action-button) { flex: 1 1 100%; }
     /* thẻ quy tắc: cao theo nội dung, không cuộn lồng trong sheet; cách đọc dài thì xuống dòng */
-    #dashboardSettingsDialog .pronunciation-language-card { height: auto; min-height: 0; }
+    :root #dashboardSettingsDialog .pronunciation-language-card { height: auto; min-height: 0; max-height: none; }
     #dashboardSettingsDialog .pronunciation-rule-list { overflow: visible; flex: none; padding-right: 0; }
     #dashboardSettingsDialog .pronunciation-rule-row { min-height: 44px; }
     #dashboardSettingsDialog .pronunciation-rule-row > span:not(.pronunciation-rule-actions) { white-space: normal; overflow-wrap: anywhere; }
@@ -584,6 +584,11 @@
   /* 5) Đáy mỗi trang: luôn chừa cùng một khoảng (trước: trang Phím tắt sát đáy vì trang bị cố định chiều cao) */
   #dashboardSettingsDialog .settings-window-content > .settings-panel-page:not([hidden]) { height: auto; min-height: 100%; }
   #dashboardSettingsDialog .settings-window-content > .settings-panel-page:not([hidden])::after { content: ""; display: block; flex: none; height: 4px; }
+  /* nút Đặt lại của mỗi tab: luôn ở góc dưới phải trang (trang ngắn thì nằm sát đáy, trang dài thì sau nội dung) */
+  #dashboardSettingsDialog .settings-window-content > .settings-panel-page:not([hidden]):has(> .dashboard-shortcut-reset-row) { display: flex; flex-direction: column; }
+  :root #dashboardSettingsDialog .settings-panel-page > .dashboard-shortcut-reset-row { margin-top: auto; }
+  :root #dashboardSettingsDialog .settings-panel-page > :has(+ .dashboard-shortcut-reset-row) { margin-bottom: 24px; }
+  :root #dashboardSettingsDialog .settings-panel-page > .settings-disabled-web-form + .kp-site-rule { margin-top: 0; }
 
   /* 7) Khoảng cách nhóm: kẻ ngang chia nhóm (trên 24 / dưới 20), tiêu đề nhóm → nội dung 14px, tiêu đề → mô tả 4px; như nhau ở mọi trang */
   :root #dashboardSettingsDialog .settings-panel-page :is(.settings-subsection, .settings-reader-group) > h3, :root #dashboardSettingsDialog .settings-panel-page .settings-subsection > h3 { margin: 0 0 14px; line-height: 22px; }

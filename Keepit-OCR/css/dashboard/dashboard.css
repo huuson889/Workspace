@@ -973,7 +973,7 @@ body,.extension-container{font-family:"Inter",-apple-system,BlinkMacSystemFont,"
 .bilingual-translation-colors [data-bilingual-translation-color].is-selected{box-shadow:0 0 0 2px #111827}
 .bilingual-translation-colors.is-custom-selected input[type=color]{box-shadow:0 0 0 2px #111827}
 .bilingual-preview{padding:14px 16px;border:1px solid #e5e7eb;border-radius:8px;background:#fff}.bilingual-preview>p{margin:0 0 8px;color:#253047;font-size:14px;line-height:1.55}.bilingual-preview>.lhn-bilingual-card{margin:0;padding:10px 14px;border-left:4px solid #9c27b0;background:rgba(156,39,176,.04);border-radius:0 8px 8px 0;font-size:.96rem;line-height:1.6;box-shadow:0 1px 3px rgba(0,0,0,.02)}
-html.dark .bilingual-preview{border-color:#2f2f34;background:#0d0d0f}html.dark .bilingual-preview>p{color:#e2e2e5}
+html.dark .bilingual-preview{border-color:#2f2f34;background:#0d0d0f;--kp-preview-ink:#c4c4ca}html.dark .bilingual-preview>p{color:#e2e2e5}
 *::-webkit-scrollbar{ width:var(--lhn-scrollbar-width); height:var(--lhn-scrollbar-width); }
 
 /* Dashboard reference sidebar UI (v3.4.725) */

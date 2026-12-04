@@ -1,9 +1,9 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.764**: Sheet Cài đặt (điện thoại dọc): mở thẳng vào một mục (popup avatar, thanh Keepit…) chỉ còn hiệu ứng sheet trượt lên, không trượt danh sách → trang nữa.
+- **3.5.765**: Cài đặt: nút «Đặt lại» của mỗi tab luôn ở góc dưới phải; sheet hẹp: thẻ quy tắc Giọng đọc không còn tràn; tối: bản dịch Xem trước (màu Mặc định) đọc rõ.
+- 3.5.764: Sheet Cài đặt (điện thoại dọc): mở thẳng vào một mục (popup avatar, thanh Keepit…) chỉ còn hiệu ứng sheet trượt lên, không trượt danh sách → trang nữa.
 - 3.5.763: Header Trang chủ/Dashboard, tối: vòng avatar khách cùng màu viền nhãn «Miễn phí».
-- 3.5.762: Popup Đăng nhập trên trang web lần nào mở cũng có hiệu ứng trượt/hiện dần như Dashboard (trước chỉ lần đầu).
 - 3.5.759: Overlay video: dọc luôn mở video to; vuốt lên vào Rạp ngang thật trong APK (toàn màn hình + xoay ngang); APK vuốt trái/phải đổi âm lượng/độ sáng của máy; popup chạm-dịch hiện cả trong Rạp.
 - Bài học: xóa hàm phải grep cả tên hàm; QA bấm thử các nút cạnh vùng sửa.
 
@@ -324,6 +324,11 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 
 ## 5. Nhật ký
 
+**2026-12-03 | v3.5.765 | Arena sửa:**
+- Tóm tắt: (1) sheet hẹp (container ≤520px): rule `max-height:420px` của thẻ quy tắc phát âm thắng rule sheet (danh sách không cuộn) → dòng cuối tràn ra ngoài thẻ; thêm `:root` + `max-height:none`. (2) tối: màu bản dịch «Mặc định» ở Xem trước cố định `#2d3748` → dùng `var(--kp-preview-ink, #2d3748)`, tối đặt `#c4c4ca`. (3) trang Cài đặt có nút Đặt lại → flex cột, hàng Đặt lại `margin-top:auto` (trang ngắn nằm sát đáy phải), khối trước giữ cách 24px; giữ khoảng 16px ô nhập → dòng gợi ý ở Tắt website.
+- File: `css/dashboard/{settings,dashboard}.css`, `js/dashboard/dashboard.js`, `manifest.json`, `PROJECT.md`.
+- Kiểm tra: harness HTTP 390 + 1264, mọi tab: vị trí mọi phần tử lá trùng bản cũ (so hash), chỉ hàng Đặt lại trang ngắn (Tắt website, Thông báo) xuống đáy và thẻ Giọng đọc 390 cao thêm 24px chứa hết dòng; xem ảnh tối/sáng Xem trước + Tắt website + Giọng đọc 420; hub errors 0. Chưa kiểm: extension thật, zoom 4×, Settings trong sheet thanh Keepit (kp-embed), tab Đồng bộ/Nâng cấp khi đăng nhập.
+
 **2026-12-03 | v3.5.764 | Arena sửa:**
 - Tóm tắt: sheet Cài đặt (PUSH: danh sách ↔ trang) mở thẳng vào một mục chạy 2 hiệu ứng (sheet trượt lên + trang trượt từ phải). `openDashboardSettings()` gửi `keepit:settings-navigate` với `detail.opening` (sheet đang đóng); `responsive-nav.js navigateSettings` gắn `rn-set-instant` 2 khung hình → `settings.css` tắt transition 2 trang. Quay lại / chạm mục trong danh sách vẫn trượt.
 - File: `js/dashboard/{dashboard,responsive-nav}.js`, `css/dashboard/settings.css`, `manifest.json`, `PROJECT.md`.
@@ -493,10 +498,3 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 - Tóm tắt: theoảnh133–135, popup Cài đặt blur chuyển tiếp mềm sau ôtìm khi nội dung đi qua, thẻtài khoản sidebar giữ trêncùng lúc danh sáchcuộn. Popup-only ngang≥500cao/khôngembed; sheetdọc/ngangthấp/tabletdọc khôngđổi. Searchbacking riêng24blur/saturate1.6,fade12, inputsharp; profile sticky12px. Blurchỉkhi cộttươngứngcuộn, coveredmodal tắtfilters. Không sửaform/email735/nháp/bar734/backend/data/permission.
 - File: `css/dashboard/settings.css`, `js/dashboard/responsive-nav.js`, manifest/PROJECT/docsdashboard; không DOM/SVG/i18n mới, không rawQA/Uploads.
 - Kiểm tra:608PASSHTTPbrowser gồm248Settings (1512×982,1024×768,390×844,618×696,900×1200,844×390 ×sáng/tối; baseline735geometry, pinnedcardY/hittarget,menuvẫncuộn,searchbacking/mask/input,4planstyle,independentcolumntracking,cover/restore/topreset/errors[]),309feedback735regression,51nativecontent/handles/cancel/dismiss/nestedmodal/embedcontract.328PASSstatic/118syntax. Browser đãxemHTTPpopup sáng/tối, sheetdark; không ảnhunpacked/native4×/deviceFPS/Gmailpaste/CSPproof. ZIPCRC/fullbytes/vendorhash kiểm khiđónggói.
-
-**2026-11-26 | v3.5.735 | Arena sửa:**
-
-- Yêu cầu ảnh131/132: email đánh số tiếp mụcẢnh/video (5 nếuđủ4bugdetails), thêm dòngcuối “* QUAN TRỌNG: Đính kèm tệp log khi gửi (Cài đặt > Giới thiệu > Xuất log)”. Đủen/vi/ko; richclipboard đỏđậm, GmailURL/plainpreview/plainmanual có cùngnộidung (URLkhôngHTML). Không loglink/autoattachment/backend.
-- Hai nútform cănphải; Sao chép bêntrái, Gmailtím bênphải, đổiDOMorder đểtaborderkhớp. Không sửaPreviewactions/SVG/style/layoutkhác/nháp734.
-- File: `js/dashboard/feedback.js`, `js/core/languages.js`, `pages/dashboard.html`, `css/dashboard/feedback.css`, manifest/PROJECT/docsdashboard. Không rawQA/Uploads.
-- QA:309PASSHTTP browser API/clipboardshim,328PASSstatic/118syntax;3locale×3kind kiểm ordinal/lastreminder/richredbold/plainrichconsistent/Gmailrecipient+URLinjection. Hồi quy nhápclose/reload/migration/storagefailure, modalstack,validation1500,rich/plain/manual,headerswipe; so1512/390 sángtối vớiv16 trừx/y2nút uservừađổi, đo phải/order/SVG/size;errors[]. Đã xemHTTP2size vàrenderHTMLđúngảnh; chưaGmailpaste/permission/native4×. ZIPCRC/fullbytes/vendorhash kiểm khiđónggói; không gửiemail.

@@ -4295,7 +4295,7 @@ function syncBilingualPreview() {
   const color = bilingualReaderSettings.translationTextColor;
   translated.style.color = color === "custom"
     ? (/^#[0-9a-f]{6}$/i.test(bilingualReaderSettings.translationCustomColor) ? bilingualReaderSettings.translationCustomColor : "#2d3748")
-    : ["#9c27b0", "#007bff", "#dc3545"].includes(color) ? color : "#2d3748";
+    : ["#9c27b0", "#007bff", "#dc3545"].includes(color) ? color : "var(--kp-preview-ink, #2d3748)";
   translated.style.fontWeight = /^([1-9]00)$/.test(String(bilingualReaderSettings.translationTextWeight))
     ? String(bilingualReaderSettings.translationTextWeight) : getComputedStyle(source).fontWeight;
   translated.style.borderLeftColor = bilingualReaderSettings.accentColor || "#9c27b0";
