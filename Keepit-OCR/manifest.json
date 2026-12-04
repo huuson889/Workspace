@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Keepit - Translate, Learn, Ask AI",
-  "version": "3.5.777",
+  "version": "3.5.778",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArslwv432HEjUuV+YAaIEMnnQBhRRV6tuAoy82Mrx7loUhwkmD89cKhGCe74nFzq1ykZVf05Kadu4o9NENW41iJtaAgrXrjAi27qwksPkk7cX13vKuMTZLsEubXyUi66r1QW++gUoRRL7KSwo+K26IfFv00OOy+U5y+PTyr7HrFtWHSfA0QTD/AVQczrEvyjzywggKlIYoKAeqzrJ6tMNqGBSoiQRn5ebEyF3tfE+Q70PGpYQkkhCQKz5pJgoQIR7pWkzTWgwkrpFbu6ld0gV/I4ovlTA0KG06NLuTTrJ6OM5j6IU1I4rPUUmWzsSUAA3AIUPV6T6ANLVi9NXyZa7LwIDAQAB",
   "description": "Translate web pages bilingually. Highlights, notes, dictionary, video player, Ask AI, speaking and listening practice, flashcards.",
   "content_security_policy": {
@@ -105,8 +105,6 @@
         "<all_urls>"
       ],
       "js": [
-        "js/core/browser-polyfill.js",
-        "js/core/messaging.js",
         "js/content/web-highlighter.js",
         "js/translate/study-translation.js",
         "js/translate/dictionary.js",
@@ -121,7 +119,6 @@
         "js/content/annotation-restore.js",
         "js/shared/thumbnails.js",
         "js/shared/site-icons.js",
-        "js/shared/selection-toolbar.js",
         "js/shared/heart-effects.js",
         "js/content/content.js",
         "vendor/readability/Readability.js",
@@ -242,7 +239,7 @@
         "assets/images/web-thumbnail-lofi.webp",
         "pages/ai-panel.html",
         "pages/pdf-suggestion.html",
-        "css/dashboard/settings.css", "pages/dashboard.html"
+        "css/dashboard/settings.css", "pages/dashboard.html", "js/core/languages-pages.js"
       ],
       "matches": [
         "<all_urls>"
