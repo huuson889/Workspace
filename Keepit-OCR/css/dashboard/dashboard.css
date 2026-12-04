@@ -927,11 +927,15 @@ html:not(.dark) #studyDialog .study-typed-answer-result > div { border-top-color
 .settings-reset-confirm-dialog p { margin:10px 0 22px; color:var(--lhn-ui-muted); font-size:12px; line-height:1.55; }
 .settings-reset-confirm-actions { display:flex; justify-content:flex-end; gap:8px; }
 html.dark .settings-reset-confirm-dialog { border-color:#2f2f34; }
-/* v3.5.781: account locked/deleted notice (reuses the confirm dialog look). */
-.kp-account-notice-dialog #accountStatusNoticeBody { margin-bottom:8px; }
-.kp-account-notice-dialog .kp-account-notice-meta { margin:0 0 22px; }
-.kp-account-notice-dialog .kp-account-notice-meta b { color:var(--lhn-ui-strong); font-weight:600; }
-.kp-account-notice-dialog .kp-account-notice-meta span { display:block; margin-top:6px; }
+/* v3.5.782: account locked/deleted notice = Login popup card/sheet (.profile-auth-dialog, settings.css) + red icon like the Documents error dialog. */
+.kp-account-notice-dialog .profile-auth-body { grid-template-columns:minmax(0,1fr); grid-template-areas:none; grid-template-rows:auto; gap:12px; }
+.kp-account-notice-dialog .kp-account-notice-icon { width:40px; height:40px; margin:2px auto 10px; display:grid; place-items:center; border-radius:12px; background:color-mix(in srgb, var(--au-err) 10%, transparent); color:var(--au-err); }
+.kp-account-notice-dialog .kp-account-notice-icon svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.kp-account-notice-dialog[data-kind="banned"] .kp-account-notice-gone, .kp-account-notice-dialog[data-kind="deleted"] .kp-account-notice-lock { display:none; }
+.kp-account-notice-dialog .kp-account-notice-text { margin:0; color:var(--au-mu); font-size:13.5px; line-height:20px; text-align:center; }
+.kp-account-notice-dialog .kp-account-notice-until { margin:2px 0 0; padding:9px 12px; border:1px solid var(--au-field-line); border-radius:10px; background:var(--au-field); color:var(--au-tx); font-size:13.5px; font-weight:600; line-height:19px; text-align:center; }
+.kp-account-notice-dialog .kp-account-notice-until[hidden] { display:none; }
+.kp-account-notice-dialog .kp-account-notice-help { margin:0 0 4px; color:var(--au-mu); font-size:12.5px; line-height:18px; text-align:center; overflow-wrap:anywhere; }
 body,.extension-container{font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
 .bilingual-color-controls{display:flex;align-items:center;gap:8px}
 .bilingual-color-controls [data-bilingual-color]{width:22px;height:22px;padding:0;border:2px solid #fff;border-radius:50%;background:var(--bilingual-color);box-shadow:0 0 0 1px #cbd5e1;cursor:pointer}

@@ -707,6 +707,7 @@ function refreshSignedInProfile() {
     demoProfile = result.profile || null;
     renderProfileMenu();
     if (result.notice && !result.profile) showAccountStatusNotice(result.notice);
+    if (result.profile) checkAccountNow();
     if ($("dashboardSettingsDialog").open) refreshDashboardSettings();
     return result;
   })();
@@ -719,24 +720,28 @@ function refreshSignedInProfile() {
 function showAccountStatusNotice(notice) {
   const dialog = $("accountStatusNoticeDialog");
   if (!dialog || dialog.open || !["banned","deleted"].includes(notice?.kind)) return;
-  const banned = notice.kind === "banned", meta = $("accountStatusNoticeMeta");
+  const banned = notice.kind === "banned", until = $("accountStatusNoticeUntil");
+  dialog.dataset.kind = notice.kind;
+  dialog.classList.toggle("is-coarse", document.documentElement.classList.contains("kp-coarse"));
   $("accountStatusNoticeTitle").textContent = t(banned ? "accountBannedTitle" : "accountDeletedTitle");
   $("accountStatusNoticeBody").textContent = t(banned ? "accountBannedBody" : "accountDeletedBody");
+  $("accountStatusNoticeMeta").textContent = t("accountNoticeSupport", { email:"huuson889@gmail.com" });
   $("accountStatusNoticeOk").textContent = t("accountNoticeOk");
-  meta.replaceChildren();
-  if (banned && (notice.permanent || notice.until)) {
-    const when = document.createElement("b");
-    let date = "";
-    if (!notice.permanent) { try { date = new Date(notice.until).toLocaleString(document.documentElement.lang || undefined, { dateStyle:"medium", timeStyle:"short" }); } catch { date = ""; } }
-    when.textContent = notice.permanent ? t("accountBannedPermanent") : date ? t("accountBannedUntil", { date }) : "";
-    if (when.textContent) meta.append(when);
-  }
-  const help = document.createElement("span");
-  help.textContent = t("accountNoticeSupport", { email:"huuson889@gmail.com" });
-  meta.append(help);
+  let when = "";
+  if (banned && notice.permanent) when = t("accountBannedPermanent");
+  else if (banned && notice.until) { try { when = t("accountBannedUntil", { date:new Date(notice.until).toLocaleString(document.documentElement.lang || undefined, { dateStyle:"medium", timeStyle:"short" }) }); } catch { when = ""; } }
+  until.textContent = when; until.hidden = !when;
   dialog.returnValue = "";
   // Top layer: shows above Settings/Login if one is open.
   dialog.showModal();
+}
+// v3.5.782: ask the server (keepit_v1_account) when the Dashboard opens or comes back to the front, so a lock/delete made in
+// Admin shows within seconds instead of after the 5-minute account cache. At most once per 20 s; signed-in only.
+let accountCheckAt = 0;
+function checkAccountNow() {
+  if (!demoProfile?.id || document.visibilityState !== "visible" || Date.now() - accountCheckAt < 20000) return;
+  accountCheckAt = Date.now();
+  void LHN_MESSAGING.sendMessage({ type:"ACCOUNT_REFRESH" }).catch(() => null);
 }
 function openAccountEntry(signInToContinue = false) {
   if (accountEntryFlight) return accountEntryFlight;
@@ -4067,6 +4072,15 @@ $("dashboardAvatarRemove")?.addEventListener("click", async () => {
   }, "accountProfilePictureRemoved");
 });
 $("accountStatusNoticeDialog").addEventListener("close", () => { void LHN_MESSAGING.sendMessage({ type:"KEEPIT_AUTH_NOTICE_SEEN" }).catch(() => {}); });
+// like the Login popup: tap outside the card closes; phone = bottom sheet, drag down closes (sheet-kit)
+$("accountStatusNoticeDialog").addEventListener("click", event => { if (event.target === event.currentTarget) event.currentTarget.close(); });
+(() => {
+  const dialog = $("accountStatusNoticeDialog"), SHEET = window.matchMedia("(orientation: portrait) and (max-width:699px), (orientation: landscape) and (max-height:499.98px)");
+  let kitted = false;
+  const kit = () => { const SK = globalThis.LHN_SHEET; if (kitted || !SK) return; kitted = true;
+    SK.attach(dialog, { isOpen:() => dialog.open, close:() => dialog.close(), watch:dialog, get drag() { return SHEET.matches ? undefined : false; } }); };
+  kit(); dialog.addEventListener("toggle", kit); window.addEventListener("load", kit, { once:true });
+})();
 $("accountDeleteConfirmDialog").addEventListener("close", event => { if (event.target.returnValue === "confirm") signOutDemoProfile("delete"); });
 $("accountDeleteConfirmDialog").addEventListener("click", event => { const dialog = event.currentTarget, rect = dialog.getBoundingClientRect(); if (event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) dialog.close("cancel"); });
 $("settingsWindowClose").addEventListener("click", () => $("dashboardSettingsDialog").close());
@@ -4158,7 +4172,8 @@ $("resetPronunciationRules").addEventListener("click", () => {
 });
 SETTINGS_KIT.reset.part("speech", { isDefault:pronunciationIsDefault, save:() => dashboardSettings.customPronunciationDictionary, restore:dictionary => saveDashboardSettings({ customPronunciationDictionary:dictionary }), initial:defaultPronunciationDictionary });
 $('accountRefresh').addEventListener('click',async()=>{const button=$('accountRefresh');button.disabled=true;try{await refreshUsageLimitSettings(true);}finally{button.disabled=!demoProfile;}});
-document.addEventListener('visibilitychange',()=>{clearTimeout(usageSettingsTimer);usageSettingsTimer=null;if(document.visibilityState==='visible'&&demoProfile)void refreshUsageLimitSettings();});
+document.addEventListener('visibilitychange',()=>{clearTimeout(usageSettingsTimer);usageSettingsTimer=null;if(document.visibilityState==='visible'&&demoProfile){checkAccountNow();void refreshUsageLimitSettings();}})
+window.addEventListener('focus',checkAccountNow);;
 addEventListener('online',()=>{if(document.visibilityState==='visible'&&demoProfile)void refreshUsageLimitSettings();});
 addEventListener('offline',()=>{clearTimeout(usageSettingsTimer);usageSettingsTimer=null;});
 addEventListener('pagehide',()=>{clearTimeout(usageSettingsTimer);usageSettingsTimer=null;});
