@@ -1,7 +1,8 @@
 # Keepit Admin — handoff
 
 ## 1. Snapshot
-- **SQL008 (mới, user chạy một lần, sau 007) / extension3.5.781**: SQL008 chỉ thay helper private `require_not_banned` → `require_active_account`: `account_banned` kèm DETAIL = hạn khoá UTC ISO, HINT = permanent/timed; token còn hạn của user đã xoá nhận `account_deleted`. Không đổi bảng/grant/web. Extension781 đăng xuất ngay + dialog «Tài khoản đã bị khoá/xoá». Edge keepit-usage (docs/supabase/usage-service.ts trong Keepit-OCR) chuyển tiếp hai mã này → cần deploy lại. 32 PASS moderation (26 SQL007 + 6 SQL008).
+- **SQL009 (mới, user chạy một lần, sau 008) / extension3.5.785**: khoá chuyển từ `auth.users.banned_until` sang bảng private `keepit_admin.account_bans` (khoá SQL007 đang hiệu lực được chuyển sang, xoá khỏi auth.users). Hook Supabase «Custom Access Token» `public.keepit_auth_token_hook` từ chối cấp token (đăng nhập + refresh) với message `account_banned|<hạn UTC ISO>|permanent|timed` → máy nào cũng hiện «Khoá đến …». User bật hook một lần: Authentication → Hooks → Custom Access Token → public.keepit_auth_token_hook. Chưa bật hook vẫn an toàn: extension 785 kiểm `keepit_v1_account` ngay sau đăng nhập. Web 0.2.12 không đổi; Edge không cần deploy lại. 39 PASS moderation.
+- SQL008 (mới, user chạy một lần, sau 007) / extension3.5.781**: SQL008 chỉ thay helper private `require_not_banned` → `require_active_account`: `account_banned` kèm DETAIL = hạn khoá UTC ISO, HINT = permanent/timed; token còn hạn của user đã xoá nhận `account_deleted`. Không đổi bảng/grant/web. Extension781 đăng xuất ngay + dialog «Tài khoản đã bị khoá/xoá». Edge keepit-usage (docs/supabase/usage-service.ts trong Keepit-OCR) chuyển tiếp hai mã này → cần deploy lại. 32 PASS moderation (26 SQL007 + 6 SQL008).
 - Web0.2.12 / SQL007 (đã chạy hosted: `keepit_007_account_moderation_ready`, banned_now 0) / extension3.5.780. Thêm khoá/xoá tài khoản người dùng; chưa agent deploy/chạy hosted. SQL005 trở về trước giữ nguyên.
 - Quyết định user (ask_user): Chủ hệ thống + Quản lý được **khoá** (1/7/30 ngày hoặc vĩnh viễn) và mở khoá; **chỉ Chủ hệ thống xoá**, xoá ngay không grace, phải gõ đúng email. Người bị khoá: extension tự đăng xuất, báo «Tài khoản đã bị khoá», dữ liệu local giữ dùng được.
 - Khoá = `auth.users.banned_until` (Supabase Auth chặn đăng nhập/refresh) + `account_banned` trên `keepit_v1_account`/`claim_gift`/`usage_reserve` (cả đường Edge) để access token còn hạn cũng bị chặn. Xoá = `delete from auth.users`, mọi bảng keepit_admin cascade; audit giữ email đã che. Không khoá/xoá chính mình hay bất kỳ thành viên admin nào.
@@ -10,6 +11,7 @@
 
 ## 2. Việc còn mở
 - **SQL007:** user chạy `migrations/007_account_moderation.sql` (trong `Keepit-Backend-Zip/Keepit-Backend-Moderation-007.zip`) **một lần** ở SQL Editor bằng database owner, sau 001–006; kết quả `keepit_007_account_moderation_ready`. Rồi upload sáu staticfile Admin012. Không cần Edge/extension cho phía server. Kiểm hosted: postgres có quyền UPDATE/DELETE `auth.users` qua security definer (Supabase cho phép), refresh của user bị khoá trả `user_banned`.
+- **SQL009:** user chạy `migrations/009_ban_end_on_sign_in.sql` (trong `Keepit-Backend-Zip/Keepit-Backend-BanEndOnSignIn-009.zip`) **một lần**, sau 008; kết quả `keepit_009_ban_end_on_sign_in_ready` (chạy lại → `keepit_009_already_installed`), rồi bật hook Custom Access Token.
 - **SQL008:** user chạy `migrations/008_account_status_detail.sql` (trong `Keepit-Backend-Zip/Keepit-Backend-AccountStatus-008.zip`) **một lần**, sau 007; kết quả `keepit_008_account_status_detail_ready` (chạy lại → `keepit_008_already_installed`). Deploy lại Edge keepit-usage từ Keepit-OCR/docs/supabase/usage-service.ts. Extension3.5.781 đã làm (chưa nghiệm thu với GoTrue hosted thật).
 - User upload sáu staticfile Admin011 lên Cloudflare cũ; kiểm email hiển thị/Gmail account và Google/MFA/ACL/session thật cùng project. Chưa agent hostedwrite. Chưa thêm form gửi phản hồi vào extension.
 
@@ -37,6 +39,12 @@ Không tự deploy/push/chạy migration hosted hay nhập credentials. Không �
 - `tests/database.mjs`: PGlite; `frontend-unit.mjs`: validator/CSV; `preview-server.mjs` + `browser-harness.html`: Auth mock chỉ cục bộ, RPC SQL thật; không nằm trong static ZIP.
 
 ## 5. Nhật ký
+
+**2026-12-04 | SQL009 (web giữ 0.2.12) | Arena sửa:**
+
+- Tóm tắt: Supabase Auth từ chối tài khoản bị khoá chỉ với «User is banned» (không có ngày) → máy chưa từng thấy lần khoá không hiện được «Khoá đến …». SQL009 đưa khoá vào `keepit_admin.account_bans` + hook Custom Access Token trả hạn khoá khi từ chối đăng nhập/refresh.
+- File: migrations/009_ban_end_on_sign_in.sql (mới), tests/moderation.mjs (+7), tests/preview-server.mjs (nạp 009), PROJECT.
+- Kiểm tra: 39 PASS / 0 FAIL moderation; database 77 PASS. Chưa agent hostedwrite.
 
 **2026-12-04 | SQL008 (web giữ 0.2.12) | Arena sửa:**
 

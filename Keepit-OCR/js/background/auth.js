@@ -12,11 +12,19 @@
   // locally once and the Dashboard explains why. Local data and Google Drive are never touched.
   const NOTICE_KEY = 'keepitAccountNotice';
   let accountNotice = null;
-  const isBanned = data => data?.error_code === 'user_banned' || /\bbanned\b/i.test(String(data?.msg || data?.error_description || data?.message || data?.error || ''));
+  const isBanned = data => data?.error_code === 'user_banned' || /(?:\b|_)banned\b/i.test(String(data?.msg || data?.error_description || data?.message || data?.error || ''));
+  // v3.5.785 (SQL009): the Keepit token hook refuses sign-in/refresh with 'account_banned|<end UTC>|permanent|timed'.
+  // → { details, hint } in the same shape as the RPC error, so noticeFor() reads both.
+  function hookBan(data) {
+    const m = String(data?.msg || data?.message || data?.error_description || data?.error || '').match(/account_banned\|(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)\|(permanent|timed)/);
+    return m ? { details:m[1], hint:m[2] } : null;
+  }
+  // Set while the post-sign-in account check runs, so the notice uses the "could not sign in" wording.
+  let loginCheck = false;
   function noticeFor(code, data) {
     if (code === 'account_deleted') return { kind:'deleted', at:Date.now() };
     const until = typeof data?.details === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(data.details) ? data.details : null;
-    return { kind:'banned', at:Date.now(), ...(until ? { until } : {}), permanent:data?.hint === 'permanent' };
+    return { kind:'banned', at:Date.now(), ...(until ? { until } : {}), permanent:data?.hint === 'permanent', ...(loginCheck ? { login:true } : {}) };
   }
   async function readNotice() {
     if (accountNotice) return accountNotice;
@@ -40,8 +48,10 @@
       if (notice?.kind === 'deleted' && profile?.id && profile.email) await browser.storage.local.set({ [GONE_KEY]:{ id:profile.id, email:await emailHash(profile.email), at:Date.now() } });
     } catch {}
   }
-  async function loginBanNotice() {
+  async function loginBanNotice(ban) {
     const notice = { kind:'banned', login:true, at:Date.now(), permanent:false };
+    // SQL009 hook: the server itself tells the end date (works on any device)
+    if (ban?.details) { notice.until = ban.details; notice.permanent = ban.hint === 'permanent'; void remember(notice); return notice; }
     try {
       const last = (await browser.storage.local.get(LAST_BAN_KEY))[LAST_BAN_KEY];
       if (last?.permanent) notice.permanent = true;
@@ -134,7 +144,7 @@
       });
       const data = await response.json().catch(() => null);
       // v3.5.781: Supabase Auth refuses sign-in/refresh of a banned account (error_code user_banned).
-      if (!response.ok && [400,401,403].includes(response.status) && isBanned(data)) throw Object.assign(fail('authBanned'), { status:response.status });
+      if (!response.ok && [400,401,403,422].includes(response.status) && (isBanned(data) || hookBan(data))) throw Object.assign(fail('authBanned'), { status:response.status, ban:hookBan(data) });
       if (!response.ok) throw Object.assign(fail(response.status === 400 || response.status === 401 || response.status === 403 ? 'authExpired' : 'authNetwork'), { status:response.status });
       return data;
     } catch (error) { if (error.authCode) throw error; throw fail('authNetwork'); }
@@ -359,7 +369,10 @@
     // Read it before refusing a fragment, otherwise a locked account looked like a generic failure.
     let hash; try { hash = new URLSearchParams(callback.hash.slice(1)); } catch { hash = new URLSearchParams(); }
     const errorOf = key => callback.searchParams.get(key) || hash.get(key);
-    if (callback.searchParams.has('error') || hash.has('error') || hash.has('error_code')) throw fail(isBanned({ error_code:errorOf('error_code'), msg:errorOf('error_description') }) ? 'authBanned' : 'authCancelled');
+    if (callback.searchParams.has('error') || hash.has('error') || hash.has('error_code')) {
+      const said = { error_code:errorOf('error_code'), msg:errorOf('error_description') }, ban = hookBan(said);
+      throw Object.assign(fail(isBanned(said) || ban ? 'authBanned' : 'authCancelled'), ban ? { ban } : {});
+    }
     if (callback.hash) throw fail('authFailed');
     const code = callback.searchParams.get('code');
     if (!code || callback.searchParams.getAll('code').length !== 1) throw fail('authFailed');
@@ -462,7 +475,7 @@
         } catch (error) {
           if (epoch !== generation) return { profile:null };
           if (error.authCode === 'authExpired') { await write(null, epoch); notify(); return { profile:null }; }
-          if (error.authCode === 'authBanned') { await saveNotice(noticeFor('account_banned')); await remember({ kind:'banned' }, session.profile); await write(null, epoch); try { await globalThis.KeepitDriveAuto?.stop(); } catch {} notify(); return { profile:null }; }
+          if (error.authCode === 'authBanned') { const notice = noticeFor('account_banned', error.ban); await saveNotice(notice); await remember(notice, session.profile); await write(null, epoch); try { await globalThis.KeepitDriveAuto?.stop(); } catch {} notify(); return { profile:null }; }
           // Offline keeps credentials for a later retry, but does not report an expired session as signed in.
           throw error;
         }
@@ -580,7 +593,11 @@
       const data=await response.json().catch(()=>null);
       if(who?!isIdentityCurrent(who):stamp!==identityEpoch)throw fail('authCancelled');
       const blocked=data?.error||data?.message;
-      if(!response.ok&&who&&['account_banned','account_deleted'].includes(blocked)){await closeAccount(noticeFor(blocked,data),who);throw fail(blocked==='account_banned'?'authBanned':'authDeleted');}
+      if(!response.ok&&who&&['account_banned','account_deleted'].includes(blocked)){
+        // Edge (online) answers only the code: ask keepit_v1_account for the end date with the same, still valid, token.
+        let detail=data;
+        if(blocked==='account_banned'&&!data?.details){try{const r=await fetch(BASE+'/rest/v1/rpc/keepit_v1_account',{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',signal:abort.signal,headers:{apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+session.access},body:'{}'});const d=await r.json().catch(()=>null);if(d?.message==='account_banned')detail=d;}catch{}}
+        await closeAccount(noticeFor(blocked,detail),who);throw fail(blocked==='account_banned'?'authBanned':'authDeleted');}
       if(!response.ok){
         if(operation==='policy'&&data?.code==='PGRST202')return {identity:who,data:{version:0,active:false}};
         const errors={usage_not_ready:'usageNotReady',usage_daily_limit:'usageQuotaDaily',usage_monthly_limit:'usageMonthlyLimit',usage_gift_limit:'usageGiftLimit',usage_lesson_length:'usageLessonLength',usage_expired:'usageExpired',usage_in_progress:'usageBusy',usage_rate_limit:'usageRateLimit',usage_idempotency:'usageInvalid',usage_invalid:'usageInvalid',usage_already_completed:'usageExpired',usage_provider:'usageProvider',verified_login_required:'usageSignIn'};
@@ -768,6 +785,19 @@
           flight.finally(() => { if (loginFlight === flight) loginFlight = null; }).catch(() => {});
         } else { void focusPopup(popupFlow); }
         value = await loginFlight;
+        // v3.5.785: ask the server right after sign-in. Without the SQL009 hook enabled a locked account can still
+        // sign in; keepit_v1_account then answers account_banned + end date → sign out again and show the notice.
+        if (value?.profile) {
+          loginCheck = true;
+          try { await accountRequest('account'); }
+          catch (error) {
+            if (['authBanned','authDeleted'].includes(error.authCode)) {
+              const notice = { ...((await readNotice()) || noticeFor(error.authCode === 'authBanned' ? 'account_banned' : 'account_deleted')), login:true };
+              await saveNotice(null);
+              return { ok:false, error:error.authCode, notice };
+            }
+          } finally { loginCheck = false; }
+        }
         const gone = value?.profile ? await loginGoneNotice(value.profile) : null;
         if (gone) value = { ...value, notice:gone };
       }
@@ -779,7 +809,7 @@
       return { ok:true, ...value };
     } catch (error) {
       // v3.5.783: Supabase Auth refused the Google sign-in because the account is locked → same notice as when signed out by a lock.
-      const notice = error.authCode === 'authBanned' && message.type === 'KEEPIT_AUTH_GOOGLE' ? await loginBanNotice() : null;
+      const notice = error.authCode === 'authBanned' && message.type === 'KEEPIT_AUTH_GOOGLE' ? await loginBanNotice(error.ban) : null;
       return { ok:false, error:error.authCode || 'authFailed', ...(notice ? { notice } : {}), ...(error.authCode === 'authRedirect' ? { redirect:browser.identity.getRedirectURL() } : {}) };
     }
   }

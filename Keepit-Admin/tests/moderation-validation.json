@@ -1,11 +1,12 @@
 {
-  "artifact": "Keepit Admin SQL007 + SQL008",
+  "artifact": "Keepit Admin SQL007 + SQL008 + SQL009",
   "engine": "PGlite PostgreSQL WASM",
   "migration_sha256": {
     "007": "744ad43e894935bb28aabed8d8bc99aa9c04651e4262f9bbbeb640f1df90b0c8",
-    "008": "5a7bb1be07d92fffaf82665a39673a5cc0b074accdeb6c546a467599df1253ce"
+    "008": "5a7bb1be07d92fffaf82665a39673a5cc0b074accdeb6c546a467599df1253ce",
+    "009": "c2eed815740ba784a892fe38a6cd6eeb2d90adc8b58cc2b2e305550e214c7e24"
   },
-  "pass": 32,
+  "pass": 39,
   "fail": 0,
   "tests": [
     {
@@ -126,6 +127,34 @@
     },
     {
       "name": "008 helper is private",
+      "pass": true
+    },
+    {
+      "name": "009 installs once after 008; active bans move out of Supabase Auth",
+      "pass": true
+    },
+    {
+      "name": "009 moved bans still enforced on RPCs with end date",
+      "pass": true
+    },
+    {
+      "name": "009 token hook refuses a banned account with end date; others unchanged",
+      "pass": true
+    },
+    {
+      "name": "009 ban/unban use the Keepit table (Supabase Auth ban stays empty) and the hook follows",
+      "pass": true
+    },
+    {
+      "name": "009 unban also lifts a ban set directly in Supabase Auth",
+      "pass": true
+    },
+    {
+      "name": "009 hook only for Supabase Auth; clients cannot call it",
+      "pass": true
+    },
+    {
+      "name": "009 delete of a banned user removes its ban row",
       "pass": true
     },
     {
