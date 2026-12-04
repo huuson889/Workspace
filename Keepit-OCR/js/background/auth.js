@@ -652,7 +652,9 @@
       try {
         const identity = await localIdentity(), session = identity ? await read() : null;
         const p = session?.profile;
-        return { ok:true, profile:p?.id === identity?.accountId && isIdentityCurrent(identity) ? { displayName:p.displayName, username:p.username } : null };
+        // v3.5.773: trang của Keepit (Bảng quản lý / Trang chủ) nhận cả ảnh đại diện → avatar trong sheet giống avatar thanh trên; trang web thường không nhận ảnh
+        const picture = page.startsWith(browser.runtime.getURL('pages/')) && /^data:image\/(png|jpeg|webp);base64,/.test(p?.avatarDataUrl || '') ? { avatarDataUrl:p.avatarDataUrl } : {};
+        return { ok:true, profile:p?.id === identity?.accountId && isIdentityCurrent(identity) ? { displayName:p.displayName, username:p.username, ...picture } : null };
       } catch { return { ok:false, error:'authStorage' }; }
     }
     try {

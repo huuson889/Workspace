@@ -803,7 +803,7 @@
     <div class="zact"><button class="zbtn" type="button" data-q="zreset">${esc(t("zoomReset"))}</button><span class="sp"></span><button class="zbtn pri" type="button" data-q="back">${esc(t("zoomDone"))}</button></div>`;
   }
   // v3.5.768: tài khoản lần trước lưu tạm (browser.storage.local) → mở sheet là có ngay avatar + gói, không chờ hỏi background
-  const PROFILE_CACHE = "lhnSheetProfileView";
+  const PROFILE_CACHE = EXT ? "lhnSheetProfileViewExt" : "lhnSheetProfileView";   // v3.5.773: bản của trang Keepit có ảnh đại diện → lưu khóa riêng, trang web không đọc được ảnh
   let sheetProfile = null, sheetProfileRevision = 0, sheetProfileKey = "";
   void browser.storage?.local.get(PROFILE_CACHE).then(r => { if (!sheetProfileRevision && r?.[PROFILE_CACHE] !== undefined) { sheetProfile = r[PROFILE_CACHE] || null; sheetProfileKey = JSON.stringify(sheetProfile); } }).catch(() => {});
   // đầu sheet: nút sáng/tối · nhãn gói · avatar (viền theo gói) — y như thanh trên cùng của Bảng quản lý

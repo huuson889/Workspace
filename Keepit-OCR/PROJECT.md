@@ -1,10 +1,10 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.772**: Thẻ PPTX ở thư viện Tài liệu dùng đúng khung ảnh như PDF/Word (62% bề rộng, cao 118, trang lấp từ dưới, ảnh cover từ trên; nhãn loại tệp được phép đè). Bỏ ô slide 16:9 thu nhỏ riêng của 768/770 — người dùng không muốn.
+- **3.5.773**: Avatar trong sheet Keepit trên Bảng quản lý/Trang chủ dùng ảnh đại diện (Google) như avatar thanh trên: `KEEPIT_AUTH_PROFILE_VIEW` kèm `avatarDataUrl` chỉ khi người gửi là trang `pages/` của Keepit; cache sheet của trang Keepit dùng khóa riêng `lhnSheetProfileViewExt` (trang web thường vẫn chỉ có chữ cái, không nhận ảnh).
+- 3.5.772: Thẻ PPTX ở thư viện Tài liệu dùng đúng khung ảnh như PDF/Word (62% bề rộng, cao 118, trang lấp từ dưới, ảnh cover từ trên; nhãn loại tệp được phép đè). Bỏ ô slide 16:9 thu nhỏ riêng của 768/770 — người dùng không muốn.
 - 3.5.771: Nhãn gói trên thanh trên Bảng quản lý (cạnh avatar) dùng icon đặc giống thẻ hồ sơ Cài đặt và chân sidebar: `.kp-header-actions svg` (icon viền) không còn biến vương miện/tia chớp/khiên thành nét viền.
 - 3.5.770: Cài đặt trên trang web ở chế độ tối không còn phủ đen cả trang: `html.dark, html.dark body{background…!important}` (ui-theme.css) thắng nền trong suốt của khung nhúng → thêm `[class]`; khung nhúng bỏ ngay lớp `dashboard-theme-pending` (nền #000, color-scheme dark) và gốc `color-scheme:normal` cho khớp <iframe>; Bảng quản lý gỡ lớp chờ cả bằng setTimeout. Thẻ PPTX ở thư viện: slide nằm giữa (chừa đều chỗ nhãn), ảnh `contain` không cắt mép.
-- 3.5.769: Chip «Đăng nhập» ở sheet Keepit trên Bảng quản lý/Trang chủ: khách → popup Đăng nhập, đã đăng nhập → Cài đặt › Tài khoản (không mở menu avatar). Cài đặt trên trang web: khung ẩn bằng opacity (Chrome hãm vẽ khung khác nguồn bị visibility:hidden → trước đây bấm Cài đặt không hiện gì), hiện chậm nhất 350 ms; Bảng quản lý bỏ qua lệnh OPEN_DASHBOARD_* đến thẳng từ trang web. Tài liệu: ảnh thu nhỏ DOCX/PPTX = trang/slide thật (SVG foreignObject → JPEG, thumbnailVersion 3) ở thẻ thư viện và cột trang; PPTX placeholder không có vị trí ở layout lấy vị trí của master. Wikipedia: chấm xanh dưới dấu trang là của Wikipedia; tab tím mép phải là nút mở sidebar Keepit (tắt ở Cài đặt).
 - Bài học: xóa hàm phải grep cả tên hàm; QA bấm thử các nút cạnh vùng sửa.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
