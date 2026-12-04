@@ -6,7 +6,7 @@
   if (window.top !== window || !/^https?:$/.test(location.protocol) || !globalThis.LHN_AUTH_POPUP || !globalThis.LHN_MESSAGING) return;
   const API = globalThis.browser;
   const DARK_Q = matchMedia("(prefers-color-scheme: dark)");
-  let settings = {}, host = null, root = null, dialog = null, popup = null, busy = false, legalDoc = "terms";
+  let settings = {}, host = null, root = null, link = null, dialog = null, popup = null, busy = false, legalDoc = "terms";
   const lang = () => { const c = globalThis.LHN_LANGUAGES?.languageFor?.(settings) || "en"; return ["vi", "en", "ko"].includes(c) ? c : "en"; };
   const t = key => globalThis.LHN_LANGUAGES?.t?.(key, {}, lang()) || key;
   const isDark = () => settings.sidebarTheme === "dark" || (settings.sidebarTheme !== "light" && DARK_Q.matches);
@@ -19,7 +19,7 @@
     host = document.createElement("keepit-sign-in");
     host.style.cssText = "all:initial;position:fixed;inset:0;z-index:2147483646;pointer-events:none;";
     root = host.attachShadow({ mode:"closed" });
-    const link = document.createElement("link");
+    link = document.createElement("link");
     link.rel = "stylesheet"; link.href = API.runtime.getURL("css/dashboard/settings.css");
     const ready = new Promise(resolve => { link.onload = link.onerror = resolve; });
     dialog = document.createElement("dialog");
@@ -28,7 +28,8 @@
     root.append(link, dialog);
     popup = globalThis.LHN_AUTH_POPUP.attach(dialog, { dark:isDark, coarse:() => matchMedia("(pointer: coarse)").matches });
     dialog.addEventListener("click", event => { if (event.target === dialog) popup.close(); });
-    dialog.addEventListener("close", () => { setLegal(false); setTimeout(() => { if (!dialog.open) host.remove(); }, 400); });
+    // v3.5.762: đóng thì GIỮ khung trên trang (như Dashboard) — gỡ ra rồi gắn lại thì CSS nạp lại, popup hiện trước khi có CSS → mất hiệu ứng
+    dialog.addEventListener("close", () => setLegal(false));
     $("profileAuthForm").addEventListener("submit", event => { event.preventDefault(); showError(t("authGoogleOnly")); });
     $("profileGoogleLogin").addEventListener("click", event => { if (event.isTrusted) void signIn(); });
     for (const button of root.querySelectorAll("[data-legal]")) button.addEventListener("click", () => {
@@ -44,8 +45,13 @@
 
   async function open(reason = true) {
     settings = (await globalThis.LHN_SETTINGS?.get?.().catch(() => null)) || {};
-    const ready = (!dialog || !root) ? build() : Promise.resolve();
-    if (!host.isConnected) document.documentElement.appendChild(host);
+    const fresh = !dialog;
+    let ready = fresh ? build() : Promise.resolve();
+    if (!host.isConnected) {
+      // trang web tự xoá khung (SPA): gắn lại và đợi CSS nạp lại xong rồi mới mở, để còn hiệu ứng
+      if (!fresh) ready = new Promise(resolve => { link.addEventListener("load", resolve, { once:true }); link.addEventListener("error", resolve, { once:true }); setTimeout(resolve, 400); });
+      document.documentElement.appendChild(host);
+    }
     await ready;
     popup.sync();
     if (!dialog.open) dialog.showModal();

@@ -1,10 +1,10 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.761**: Trang web: ☰ › Đăng nhập (khách) mở popup Đăng nhập ngay tại trang, không nhảy sang Dashboard; đã đăng nhập vẫn mở Tài khoản.
+- **3.5.762**: Popup Đăng nhập trên trang web lần nào mở cũng có hiệu ứng trượt/hiện dần như Dashboard (trước chỉ lần đầu).
+- 3.5.761: Trang web: ☰ › Đăng nhập (khách) mở popup Đăng nhập ngay tại trang, không nhảy sang Dashboard; đã đăng nhập vẫn mở Tài khoản.
 - 3.5.760: Trang chủ gộp vào Dashboard (view `home`, toàn màn hình, không menu trái; `home.html` chỉ chuyển hướng); khách hết lượt → popup Đăng nhập ngay trên trang web (trang chrome:// → Dashboard); Nói/Chép chỉ tính phần video thực sự học.
 - 3.5.759: Overlay video: dọc luôn mở video to; vuốt lên vào Rạp ngang thật trong APK (toàn màn hình + xoay ngang); APK vuốt trái/phải đổi âm lượng/độ sáng của máy; popup chạm-dịch hiện cả trong Rạp.
-- 3.5.758: Khách (chưa đăng nhập) dùng 1/2 quota gói Free cho mọi tính năng (extension + APK), hết thì mở Login + «Đăng nhập để dùng tiếp»; đã đăng nhập mà proxy dịch/TTS lỗi thì tự dịch trực tiếp; APK hiện thanh Keepit trên YouTube (Trusted Types). Cần chạy SQL `Keepit-Admin/migrations/006_guest_quotas.sql`.
 - Bài học: xóa hàm phải grep cả tên hàm; QA bấm thử các nút cạnh vùng sửa.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
@@ -324,6 +324,11 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 
 ## 5. Nhật ký
 
+**2026-12-03 | v3.5.762 | Arena sửa:**
+- Tóm tắt: popup Đăng nhập trên trang web chỉ có hiệu ứng lần mở đầu. Nguyên nhân: đóng popup thì `sign-in-popup.js` gỡ cả khung shadow khỏi trang; mở lại gắn khung + `showModal()` cùng lúc nên chỉ còn transition `display/max-height`, mất `transform/opacity`. Nay đóng thì giữ khung (như `#profileAuthDialog` của Dashboard); trang tự xoá khung (SPA) thì gắn lại và đợi `settings.css` nạp xong (tối đa 400ms) rồi mới mở.
+- File: `js/content/sign-in-popup.js`, `manifest.json`, `PROJECT.md`.
+- Kiểm tra: harness HTTP (CSS `no-store`), shadow tạm `open` để đo `getAnimations()`: bản cũ mở #2/#3 chỉ `display,max-height`; bản mới 3 lần đều `transform+opacity` (sheet 420, đóng bằng chạm ngoài/Esc), thẻ 1000 3 lần đều từ `opacity 0, scale .97`, trường hợp gỡ khung 3 lần đều có hiệu ứng; hub errors 0. Chưa kiểm: extension thật, đóng bằng vuốt.
+
 **2026-12-03 | v3.5.761 | Arena sửa:**
 - Tóm tắt: ☰ › Đăng nhập trên trang web gửi `OPEN_DASHBOARD_ACCOUNT` nên nhảy sang Dashboard. Nay `keepit-bar.js` gọi `LHN_SIGN_IN_POPUP.account()` (`sign-in-popup.js`): `KEEPIT_AUTH_PROFILE_VIEW` chưa có hồ sơ → popup Đăng nhập tại trang (không dòng «hết lượt»); có hồ sơ / lỗi → Tài khoản trong Dashboard như cũ. Trang Keepit (Dashboard/Tài liệu) giữ nguyên.
 - File: `js/content/{keepit-bar,sign-in-popup}.js`, `manifest.json`, `PROJECT.md`.
@@ -498,9 +503,3 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 - Tóm tắt: người dùng bác bỏ tabriêng732; phục hồi popup toolbar/dashboard controller trước lần sửa sai, tích hợp đúng hai native dialog của demo v16 trong Giới thiệu. Giữ markup/SVG/subject/body/validation/clipboard, scopedCSS đồng geometry/material; dọc/shortlandscape sheet và native scrolling, kéoheaderđóng. Không mở tab feedback. Nháp local giữ mọi loại khi X/Esc/backdrop/swipe/reload; input/change ghi ngay, close/pagehide flush; giữ key732, thêm scroll/caret và cảnh báo storagefailure, không reset sau Gmail.
 - File: `pages/dashboard.html`; thêm `js/dashboard/feedback.js`, `css/dashboard/feedback.css`; xoá đúng ba artifact sai732 `pages/feedback.html`, `js/pages/feedback.js`, `css/pages/feedback.css`; trả `pages/popup.html`, `js/popup/popup.js`, `css/popup/popup.css`, `js/dashboard/dashboard.js`, docs popup về byte731. Shared sheet-kit chỉ thêm opt-in nativeScroll + modalownership trên inertbackground; existing gesturefunctions byte-identical. languages3keywarning/manifest/PROJECT/docs dashboard; không Auth/Drive/quota/Admin/backend/vendor/permission/datareset.
 - Kiểm tra:226PASS browser HTTP fullproductionDashboardDOM/CSS + feedbackcontroller/APIs shim,328PASSstatic gồm118syntax. Đủ14fields/type/custom/links qua X/Esc/backdrop/reload, immediateclosewrite, scroll/caret, previewstack/focus, headerswipe, migration732, rapidreopen/storagefailure/recovery,3locale×3kind exactsubjects/GmailURLinjection,1500limit,rich/plain/manualfallback. So9selectors geometry/relativepositions/font/padding/radius+SVG với v16 ở1512/390×sáng/tối; demo QA được cấp cùng font stylesheet của app để không so fallbackfont với Inter. SharedSettingssheetđằngsau không interceptwheel của modal, browsererrors[]. Thao tác pointer/keyboard thật qua browser xác nhận nhập→Esc→mở lại→reload→mở lại giữ chữ. HTTP fixtures chỉ bỏ controllers không liên quan và giả lập extension APIs, không phải unpackedacceptance/ảnh4×/nativeclipboard/Gmailthật; chưa gửi email. ZIPCRC/manifest/fullbytes/vendorhash kiểm khi đónggói; QA không đẩy Uploads.
-
-**2026-11-26 | v3.5.732 | Arena sửa:**
-
-- Tóm tắt: tích hợp nội dung/validation/subject/Gmail/rich-plain-manual clipboard từ demo v16; mở tab phản hồi riêng từ Giới thiệu và popup. Phiên bản theo manifest, nhãn en/vi/ko và theme theo app, nháp local riêng giữ các loại phản hồi qua reload; không tự gửi thư, không backend/API/permission/upload/log-link mới. Không sửa Auth/Drive/quota/Admin hay xóa dữ liệu.
-- File: `pages/feedback.html`, `js/pages/feedback.js`, `css/pages/feedback.css`; `pages/{popup,dashboard}.html`, `js/{popup/popup,dashboard/dashboard}.js`, `css/popup/popup.css`, `js/core/languages.js`, manifest/PROJECT và `docs/modules/popup.md`. QA nằm ngoài source, không đẩy Uploads.
-- Kiểm tra:94PASS browser HTTP với API shim (3ngônngữ×3loại, subject/Unicode/URLinjection, validation/customfeature/1500/linkcredential, rich/plain/manual clipboard, draftreload, focusreturn,1512/390×sáng/tối overflow/theme/errors[]);317PASS static (nhãn/assets/ID/CSPstructure/security/entrypoints và118JS/MJS syntax). Đã xem bằng browser ảnh HTTP390sáng/tối; không phải ảnh extension thật. Browser context chặn chrome://extensions nên unpacked/CSP/runtimepermission/clipboard thật/Gmail đăng nhập và native1512/390+4× chưa kiểm; không gửi email thử. ZIP kiểmCRC/manifest/fullbytes vàvendorhash khi đónggói.
