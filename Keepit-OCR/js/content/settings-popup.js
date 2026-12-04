@@ -18,7 +18,8 @@
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) host.style.transition = "none";
     const root = host.attachShadow({ mode:"closed" });
     shade = document.createElement("div");
-    shade.style.cssText = "position:absolute;inset:0;opacity:0;-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);transition:opacity .2s ease;";
+    // v3.5.774: chỉ làm mờ phần nằm dưới hộp Cài đặt (khung báo vị trí), cùng độ mờ kính của Bảng quản lý; trước đây mờ 14px cả trang → nặng hơn hẳn Bảng quản lý
+    shade.style.cssText = "position:absolute;left:0;top:0;width:0;height:0;opacity:0;-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);transition:opacity .2s ease;";
     frame = document.createElement("iframe");
     frame.title = "Keepit"; frame.setAttribute("allowtransparency", "true");
     frame.style.cssText = "position:absolute;inset:0;width:100%;height:100%;border:0;margin:0;padding:0;background:transparent;color-scheme:normal;";
@@ -68,6 +69,11 @@
     if (data.event === "ready") markReady?.();
     else if (data.event === "opened") show();
     else if (data.event === "closed") hide();
+    else if (data.event === "rect" && shade) {
+      const { x, y, w, h, r } = data.rect || {};
+      if (![x, y, w, h].every(Number.isFinite)) return;
+      Object.assign(shade.style, { left:`${x}px`, top:`${y}px`, width:`${Math.max(0, w)}px`, height:`${Math.max(0, h)}px`, borderRadius:/^[\d.\spx%]{1,60}$/.test(r || "") ? r : "0px" });
+    }
   });
   LHN_MESSAGING.onMessage.addListener(message => {
     if (message?.type !== "KEEPIT_SETTINGS_POPUP") return;
