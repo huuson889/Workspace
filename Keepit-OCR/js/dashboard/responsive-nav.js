@@ -174,7 +174,7 @@
     // (sheet trong thanh Keepit: sheet_embed.js bắt trước → về menu ☰)
     back.addEventListener("click", () => { if (PUSH.matches && settingsDialog.classList.contains("rn-set-panel")) setSettingsPanel(false, true); else settingsDialog.close(); });
     settingsDialog.querySelector(".settings-window-title")?.appendChild(settingsTitle);
-    // v3.5.779: bấm mục ở sidebar không cuộn sidebar (mục vừa bấm đang nằm trong tầm nhìn)
+    // v3.5.779: bấm mục ở sidebar không cuộn sidebar (mục vừa bấm đang nằm trong tầm nhìn); mở từ ngoài vẫn căn giữa (navigateSettings)
     nav?.addEventListener("click", event => { if (event.target.closest("[data-settings-tab]")) setSettingsPanel(true); });
     settingsInput?.addEventListener("input", syncSettingsSearch);
     // Cử chỉ | Phím tắt
@@ -235,7 +235,8 @@
     revealSettingsTab();
   }
   // Reveal only the navigation scroller: never scroll the page or pinned profile/search.
-  // v3.5.779: chỉ cuộn khi mục đang chọn bị khuất (mở thẳng vào một mục), và chỉ vừa đủ để thấy — không kéo ra giữa.
+  // Mở Cài đặt từ bên ngoài vào một mục (keepit:settings-navigate) / đổi bố cục: đưa mục đó về giữa sidebar nhất có thể.
+  // Bấm mục ngay trong sidebar thì không gọi hàm này (v3.5.779–780) — sidebar đứng yên.
   function revealSettingsTab() {
     requestAnimationFrame(() => {
       if (!settingsDialog?.open || PUSH.matches) return;
@@ -245,12 +246,9 @@
       if (!item || !list || !item.getClientRects().length || !list.clientHeight) return;
       const bounds = list.getBoundingClientRect(), rect = item.getBoundingClientRect();
       const scale = bounds.height / list.offsetHeight || 1;
-      const top = bounds.top + list.clientTop * scale, bottom = top + list.clientHeight * scale, pad = 8 * scale;
-      let delta = 0;
-      if (rect.top < top) delta = (rect.top - top - pad) / scale;
-      else if (rect.bottom > bottom) delta = (rect.bottom - bottom + pad) / scale;
-      if (!delta) return;
-      list.scrollTop = Math.max(0, Math.min(list.scrollTop + delta, list.scrollHeight - list.clientHeight));
+      const center = bounds.top + (list.clientTop + list.clientHeight / 2) * scale;
+      const target = list.scrollTop + ((rect.top + rect.bottom) / 2 - center) / scale;
+      list.scrollTop = Math.max(0, Math.min(target, list.scrollHeight - list.clientHeight));
     });
   }
   function navigateSettings(event) {
