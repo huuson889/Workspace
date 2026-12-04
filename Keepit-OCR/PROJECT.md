@@ -1,9 +1,9 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.762**: Popup Đăng nhập trên trang web lần nào mở cũng có hiệu ứng trượt/hiện dần như Dashboard (trước chỉ lần đầu).
+- **3.5.763**: Header Trang chủ/Dashboard, tối: vòng avatar khách cùng màu viền nhãn «Miễn phí».
+- 3.5.762: Popup Đăng nhập trên trang web lần nào mở cũng có hiệu ứng trượt/hiện dần như Dashboard (trước chỉ lần đầu).
 - 3.5.761: Trang web: ☰ › Đăng nhập (khách) mở popup Đăng nhập ngay tại trang, không nhảy sang Dashboard; đã đăng nhập vẫn mở Tài khoản.
-- 3.5.760: Trang chủ gộp vào Dashboard (view `home`, toàn màn hình, không menu trái; `home.html` chỉ chuyển hướng); khách hết lượt → popup Đăng nhập ngay trên trang web (trang chrome:// → Dashboard); Nói/Chép chỉ tính phần video thực sự học.
 - 3.5.759: Overlay video: dọc luôn mở video to; vuốt lên vào Rạp ngang thật trong APK (toàn màn hình + xoay ngang); APK vuốt trái/phải đổi âm lượng/độ sáng của máy; popup chạm-dịch hiện cả trong Rạp.
 - Bài học: xóa hàm phải grep cả tên hàm; QA bấm thử các nút cạnh vùng sửa.
 
@@ -324,6 +324,11 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 
 ## 5. Nhật ký
 
+**2026-12-03 | v3.5.763 | Arena sửa:**
+- Tóm tắt: header (Trang chủ / Dashboard) chế độ tối: vòng trong avatar khách `#55555c` → `rgba(255,255,255,.28)` = viền nhãn «Miễn phí» khách bên cạnh. Chỉ `#dashboardHeaderProfileAvatar`; sáng, sidebar, đã đăng nhập giữ nguyên.
+- File: `css/shared/profile-menu.css`, `manifest.json`, `PROJECT.md`.
+- Kiểm tra: harness HTTP, header dựng lại trong shadow mở cùng CSS: tối vòng = viền nhãn `rgba(255,255,255,.28)`; sáng `#cbd5e1` như cũ; avatar sidebar tối vẫn `#55555c`; hub errors 0. Chưa kiểm: extension thật.
+
 **2026-12-03 | v3.5.762 | Arena sửa:**
 - Tóm tắt: popup Đăng nhập trên trang web chỉ có hiệu ứng lần mở đầu. Nguyên nhân: đóng popup thì `sign-in-popup.js` gỡ cả khung shadow khỏi trang; mở lại gắn khung + `showModal()` cùng lúc nên chỉ còn transition `display/max-height`, mất `transform/opacity`. Nay đóng thì giữ khung (như `#profileAuthDialog` của Dashboard); trang tự xoá khung (SPA) thì gắn lại và đợi `settings.css` nạp xong (tối đa 400ms) rồi mới mở.
 - File: `js/content/sign-in-popup.js`, `manifest.json`, `PROJECT.md`.
@@ -497,9 +502,3 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 - Cài đặt: giữ material/color/radius/geometry; glass sibling containment/compositing, nội dung tách lớp, bỏ nestedblursearch thường/scrolled. Quy tắc scrolled ở đoạn CSS phía sau vẫn bật blur nên kiểm toàn cascade, không chỉ rule331. Native-scroll như feedbackdemo; header/grip kéođóng, modal trên cùng sở hữuhandles, embed không doubleglass. Không đổi Feedbackdraft/storage/email/API/Auth/Drive/paid/gift/vendor/permission.
 - File: `js/content/keepit-bar.js`, `css/content/{content,notes}.css`, `pages/dashboard.html`, `css/dashboard/{settings,feedback}.css`, `js/dashboard/responsive-nav.js`, `js/shared/sheet-kit.js`, manifest/PROJECT/docscontent+dashboard. Không QAraw/Uploads.
 - Kiểm tra:456PASS HTTP browser (55popup/bar;124geometrySettings1512/390 sángtối;51nativecontent/wheel, header+gripcancel/dismiss, coveredmodal, embedcontract;226feedbackregression);328PASSstatic gồm118syntax. Controllerbefore tái hiện40failure/55checks, after55/55; Documents readingexception được giữ. No browserJSerrors. XemHTTPdesktop/phone sángtối vàphone4×; chưa ảnhunpacked/native4×/Androidfling/FPS/compositor. Native regression remains mục2. ZIPCRC/fullbytes/manifest/vendorhash kiểm khi đónggói.
-
-**2026-11-26 | v3.5.733 | Arena sửa:**
-
-- Tóm tắt: người dùng bác bỏ tabriêng732; phục hồi popup toolbar/dashboard controller trước lần sửa sai, tích hợp đúng hai native dialog của demo v16 trong Giới thiệu. Giữ markup/SVG/subject/body/validation/clipboard, scopedCSS đồng geometry/material; dọc/shortlandscape sheet và native scrolling, kéoheaderđóng. Không mở tab feedback. Nháp local giữ mọi loại khi X/Esc/backdrop/swipe/reload; input/change ghi ngay, close/pagehide flush; giữ key732, thêm scroll/caret và cảnh báo storagefailure, không reset sau Gmail.
-- File: `pages/dashboard.html`; thêm `js/dashboard/feedback.js`, `css/dashboard/feedback.css`; xoá đúng ba artifact sai732 `pages/feedback.html`, `js/pages/feedback.js`, `css/pages/feedback.css`; trả `pages/popup.html`, `js/popup/popup.js`, `css/popup/popup.css`, `js/dashboard/dashboard.js`, docs popup về byte731. Shared sheet-kit chỉ thêm opt-in nativeScroll + modalownership trên inertbackground; existing gesturefunctions byte-identical. languages3keywarning/manifest/PROJECT/docs dashboard; không Auth/Drive/quota/Admin/backend/vendor/permission/datareset.
-- Kiểm tra:226PASS browser HTTP fullproductionDashboardDOM/CSS + feedbackcontroller/APIs shim,328PASSstatic gồm118syntax. Đủ14fields/type/custom/links qua X/Esc/backdrop/reload, immediateclosewrite, scroll/caret, previewstack/focus, headerswipe, migration732, rapidreopen/storagefailure/recovery,3locale×3kind exactsubjects/GmailURLinjection,1500limit,rich/plain/manualfallback. So9selectors geometry/relativepositions/font/padding/radius+SVG với v16 ở1512/390×sáng/tối; demo QA được cấp cùng font stylesheet của app để không so fallbackfont với Inter. SharedSettingssheetđằngsau không interceptwheel của modal, browsererrors[]. Thao tác pointer/keyboard thật qua browser xác nhận nhập→Esc→mở lại→reload→mở lại giữ chữ. HTTP fixtures chỉ bỏ controllers không liên quan và giả lập extension APIs, không phải unpackedacceptance/ảnh4×/nativeclipboard/Gmailthật; chưa gửi email. ZIPCRC/manifest/fullbytes/vendorhash kiểm khi đónggói; QA không đẩy Uploads.
