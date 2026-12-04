@@ -435,6 +435,8 @@
         };
         button.addEventListener("click", event => { event.preventDefault(); if (list.hidden) open(); else close(); });
         list.addEventListener("click", event => { const item = event.target.closest(".kp-select-opt"); if (item) choose(Number(item.dataset.index)); });
+        // the <select> sits in a <label>: a tap on the list or the row text would activate the hidden native select (its own OS list) → stop that; the row text opens our list
+        [...select.labels].forEach(row => row.addEventListener("click", event => { if (button.contains(event.target)) return; event.preventDefault(); if (!event.composedPath().includes(wrap) && list.hidden) open(); }));
         button.addEventListener("keydown", event => {
           const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
           if (list.hidden) { if (step || event.key === "Enter" || event.key === " ") { event.preventDefault(); open(); } return; }

@@ -1,9 +1,9 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.765**: Cài đặt: nút «Đặt lại» của mỗi tab luôn ở góc dưới phải; sheet hẹp: thẻ quy tắc Giọng đọc không còn tràn; tối: bản dịch Xem trước (màu Mặc định) đọc rõ.
+- **3.5.766**: Mọi ô chọn (Gửi phản hồi, bộ lọc Ghi chú, flashcard, Tài liệu, thống kê chép chính tả, OCR) dùng danh sách Keepit sáng/tối thay danh sách trắng của trình duyệt; Cài đặt: chọn mục / chạm chữ dòng không còn bật danh sách gốc.
+- 3.5.765: Cài đặt: nút «Đặt lại» của mỗi tab luôn ở góc dưới phải; sheet hẹp: thẻ quy tắc Giọng đọc không còn tràn; tối: bản dịch Xem trước (màu Mặc định) đọc rõ.
 - 3.5.764: Sheet Cài đặt (điện thoại dọc): mở thẳng vào một mục (popup avatar, thanh Keepit…) chỉ còn hiệu ứng sheet trượt lên, không trượt danh sách → trang nữa.
-- 3.5.763: Header Trang chủ/Dashboard, tối: vòng avatar khách cùng màu viền nhãn «Miễn phí».
 - 3.5.759: Overlay video: dọc luôn mở video to; vuốt lên vào Rạp ngang thật trong APK (toàn màn hình + xoay ngang); APK vuốt trái/phải đổi âm lượng/độ sáng của máy; popup chạm-dịch hiện cả trong Rạp.
 - Bài học: xóa hàm phải grep cả tên hàm; QA bấm thử các nút cạnh vùng sửa.
 
@@ -324,6 +324,11 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 
 ## 5. Nhật ký
 
+**2026-12-03 | v3.5.766 | Arena sửa:**
+- Tóm tắt: (1) Cài đặt: `<select>` nằm trong `<label>` → chạm mục danh sách / chữ của dòng kích hoạt select gốc ẩn (bật danh sách trắng của hệ điều hành); `enhance()` chặn hành động label, chạm chữ dòng mở danh sách Keepit. (2) User chọn: mọi ô chọn ngoài Cài đặt dùng danh sách Keepit → `js/shared/select-list.js` (1 bộ bắt sự kiện chung cho mọi `<select>`, kể cả tạo sau): chặn danh sách gốc (mousedown/click/phím Enter/Space/F4/↑↓), hiện `.kp-pop-list` dưới ô (lên trên nếu thiếu chỗ, giữ trong khung dialog), ↑↓/Home/End/Enter/Esc (Esc chỉ đóng danh sách), cuộn/đổi cỡ/đóng dialog → đóng; ô lúc đóng giữ nguyên. Bỏ qua ô `.kp-select` của Cài đặt. CSS `css/shared/select-list.css` (cùng kiểu danh sách Cài đặt, `html.dark`).
+- File: `js/shared/select-list.js` (mới), `css/shared/select-list.css` (mới), `js/dashboard/settings-ui.js`, `pages/{dashboard,documents,dictation-stats-popup}.html`, `manifest.json`, `PROJECT.md`.
+- Kiểm tra: harness HTTP: Gửi phản hồi 420 tối (Loại phản hồi: chuột chọn Khác → form đổi, phím Enter/↑/Enter → idea, Space mở, Esc đóng danh sách giữ popup) + 1264 sáng (Tính năng gặp lỗi 9 mục, trong khung popup, chọn video); Ghi chú 1264 tối (Sắp xếp → edited); Tài liệu 1264 sáng (`#sort` → name); thống kê chép chính tả (→ recent); mỗi lần đổi đều có `input,change`; Cài đặt 1264/390: chọn mục không còn click/focus select ẩn, chạm chữ dòng mở danh sách Keepit; hub errors 0. Chưa kiểm: extension thật, chạm cảm ứng thật (APK/Android), zoom 4×, ô chọn OCR (`ocr-controls.mjs`) và flashcard từng ô.
+
 **2026-12-03 | v3.5.765 | Arena sửa:**
 - Tóm tắt: (1) sheet hẹp (container ≤520px): rule `max-height:420px` của thẻ quy tắc phát âm thắng rule sheet (danh sách không cuộn) → dòng cuối tràn ra ngoài thẻ; thêm `:root` + `max-height:none`. (2) tối: màu bản dịch «Mặc định» ở Xem trước cố định `#2d3748` → dùng `var(--kp-preview-ink, #2d3748)`, tối đặt `#c4c4ca`. (3) trang Cài đặt có nút Đặt lại → flex cột, hàng Đặt lại `margin-top:auto` (trang ngắn nằm sát đáy phải), khối trước giữ cách 24px; giữ khoảng 16px ô nhập → dòng gợi ý ở Tắt website.
 - File: `css/dashboard/{settings,dashboard}.css`, `js/dashboard/dashboard.js`, `manifest.json`, `PROJECT.md`.
@@ -492,9 +497,3 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 - Tóm tắt: người dùng báo736 khôngđạt (ảnh136/137): searchvẫnlộchữ, navtrồilêntrênprofile; yêu cầu sidebarghim kèmkhoảngđệm nhưsearch. Hoànnguyên2file về735 rồi triểnkhai cấu trúcsheet: headercontrol ngoài scroller, profile ngoài listviewport; khoảngtrống16px dưới cảhai, clipvùngcuộn+fade12khiscrolled. Không pseudo-blur/stickyoverlay736. Giữmaterial/SVG/nodehandlers/nháp/email/data.
 - File: `css/dashboard/settings.css`, `js/dashboard/responsive-nav.js`, manifest/PROJECT/docsdashboard. Popupwrapper runtime bọc/tháo theo dáng; sheetDOMgốc khirời, `width:100%` maintrongflexcolumn. Khôngpermission/backend/vendor/UIlabelmới/QAraw/Uploads.
 - Kiểm tra:312HTTPbrowser checks6size×sáng/tối: input/profileY khôngđổi ởscroll12/60/240/600/0, gap16cảhai, hit-test cốđịnhkhôngtrúngscrollchildren, fullwidth/panelreadable, maskchỉviewport, wrapperskhônglọtsheet, resize390/900portrait/844shortlandscape/backgiữnode/value/singleprofile.309feedback735regression+51sheetgestures/embed đạt;328static/118syntax. Browser xemHTTPpopup cuộn2cột sáng/tối;errors[]. Khácbộtest736 chỉđofilter/geometry, lần nàythêmclip/hit/gap/width; vẫnkhôngthaynativeacceptance/unpacked4×/deviceFPS/Gmailpaste. ZIPCRC/fullbytes/vendorhash kiểm khiđónggói.
-
-**2026-11-26 | v3.5.736 | Arena sửa:**
-
-- Tóm tắt: theoảnh133–135, popup Cài đặt blur chuyển tiếp mềm sau ôtìm khi nội dung đi qua, thẻtài khoản sidebar giữ trêncùng lúc danh sáchcuộn. Popup-only ngang≥500cao/khôngembed; sheetdọc/ngangthấp/tabletdọc khôngđổi. Searchbacking riêng24blur/saturate1.6,fade12, inputsharp; profile sticky12px. Blurchỉkhi cộttươngứngcuộn, coveredmodal tắtfilters. Không sửaform/email735/nháp/bar734/backend/data/permission.
-- File: `css/dashboard/settings.css`, `js/dashboard/responsive-nav.js`, manifest/PROJECT/docsdashboard; không DOM/SVG/i18n mới, không rawQA/Uploads.
-- Kiểm tra:608PASSHTTPbrowser gồm248Settings (1512×982,1024×768,390×844,618×696,900×1200,844×390 ×sáng/tối; baseline735geometry, pinnedcardY/hittarget,menuvẫncuộn,searchbacking/mask/input,4planstyle,independentcolumntracking,cover/restore/topreset/errors[]),309feedback735regression,51nativecontent/handles/cancel/dismiss/nestedmodal/embedcontract.328PASSstatic/118syntax. Browser đãxemHTTPpopup sáng/tối, sheetdark; không ảnhunpacked/native4×/deviceFPS/Gmailpaste/CSPproof. ZIPCRC/fullbytes/vendorhash kiểm khiđónggói.
