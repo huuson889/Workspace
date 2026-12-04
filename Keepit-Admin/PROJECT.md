@@ -1,7 +1,8 @@
 # Keepit Admin — handoff
 
 ## 1. Snapshot
-- **Web0.2.12 / SQL007 (mới, user chạy một lần) / extension3.5.780**. Thêm khoá/xoá tài khoản người dùng; chưa agent deploy/chạy hosted. SQL005 trở về trước giữ nguyên.
+- **SQL008 (mới, user chạy một lần, sau 007) / extension3.5.781**: SQL008 chỉ thay helper private `require_not_banned` → `require_active_account`: `account_banned` kèm DETAIL = hạn khoá UTC ISO, HINT = permanent/timed; token còn hạn của user đã xoá nhận `account_deleted`. Không đổi bảng/grant/web. Extension781 đăng xuất ngay + dialog «Tài khoản đã bị khoá/xoá». Edge keepit-usage (docs/supabase/usage-service.ts trong Keepit-OCR) chuyển tiếp hai mã này → cần deploy lại. 32 PASS moderation (26 SQL007 + 6 SQL008).
+- Web0.2.12 / SQL007 (đã chạy hosted: `keepit_007_account_moderation_ready`, banned_now 0) / extension3.5.780. Thêm khoá/xoá tài khoản người dùng; chưa agent deploy/chạy hosted. SQL005 trở về trước giữ nguyên.
 - Quyết định user (ask_user): Chủ hệ thống + Quản lý được **khoá** (1/7/30 ngày hoặc vĩnh viễn) và mở khoá; **chỉ Chủ hệ thống xoá**, xoá ngay không grace, phải gõ đúng email. Người bị khoá: extension tự đăng xuất, báo «Tài khoản đã bị khoá», dữ liệu local giữ dùng được.
 - Khoá = `auth.users.banned_until` (Supabase Auth chặn đăng nhập/refresh) + `account_banned` trên `keepit_v1_account`/`claim_gift`/`usage_reserve` (cả đường Edge) để access token còn hạn cũng bị chặn. Xoá = `delete from auth.users`, mọi bảng keepit_admin cascade; audit giữ email đã che. Không khoá/xoá chính mình hay bất kỳ thành viên admin nào.
 - QA012: **77DB+26SQL007+75unit+698Chromium=876PASS**, 0FAIL/errors[]; tự tay kiểm khoá7ngày→list/detail/mở khoá, xoá gõ email hoa/thường. PGlite+Authmock không thay thế nghiệm thu GoTrue/hosted thật (chặn refresh do ban chưa kiểm trên hosted).
@@ -9,7 +10,7 @@
 
 ## 2. Việc còn mở
 - **SQL007:** user chạy `migrations/007_account_moderation.sql` (trong `Keepit-Backend-Zip/Keepit-Backend-Moderation-007.zip`) **một lần** ở SQL Editor bằng database owner, sau 001–006; kết quả `keepit_007_account_moderation_ready`. Rồi upload sáu staticfile Admin012. Không cần Edge/extension cho phía server. Kiểm hosted: postgres có quyền UPDATE/DELETE `auth.users` qua security definer (Supabase cho phép), refresh của user bị khoá trả `user_banned`.
-- Extension3.5.781: nhận `account_banned`/`user_banned` → đăng xuất local + «Tài khoản đã bị khoá», không xoá dữ liệu local/Drive.
+- **SQL008:** user chạy `migrations/008_account_status_detail.sql` (trong `Keepit-Backend-Zip/Keepit-Backend-AccountStatus-008.zip`) **một lần**, sau 007; kết quả `keepit_008_account_status_detail_ready` (chạy lại → `keepit_008_already_installed`). Deploy lại Edge keepit-usage từ Keepit-OCR/docs/supabase/usage-service.ts. Extension3.5.781 đã làm (chưa nghiệm thu với GoTrue hosted thật).
 - User upload sáu staticfile Admin011 lên Cloudflare cũ; kiểm email hiển thị/Gmail account và Google/MFA/ACL/session thật cùng project. Chưa agent hostedwrite. Chưa thêm form gửi phản hồi vào extension.
 
 - Nếu chưa triển khai bộ731/009/005: user chạy005 một lần trênprojectđãcó004, deploychỉkeepit-usage và updateextension731 cùngID. Nâng010→011 chỉ uploadweb011, không lặp005/Edge/extension; không rerun004/ACTIVATE/install/bootstrap/reset. Agentchưa thực hiện hosted.
@@ -36,6 +37,12 @@ Không tự deploy/push/chạy migration hosted hay nhập credentials. Không �
 - `tests/database.mjs`: PGlite; `frontend-unit.mjs`: validator/CSV; `preview-server.mjs` + `browser-harness.html`: Auth mock chỉ cục bộ, RPC SQL thật; không nằm trong static ZIP.
 
 ## 5. Nhật ký
+
+**2026-12-04 | SQL008 (web giữ 0.2.12) | Arena sửa:**
+
+- Tóm tắt: extension3.5.781 cần biết vì sao tài khoản ngừng (khoá có hạn/vĩnh viễn, hay đã xoá). SQL008 thay helper private, thêm DETAIL/HINT cho `account_banned` và mã `account_deleted`.
+- File: migrations/008_account_status_detail.sql (mới), tests/moderation.mjs (+6), tests/preview-server.mjs (nạp 008), API-CONTRACT/README/PROJECT.
+- Kiểm tra: 32 PASS / 0 FAIL moderation. Chưa agent hostedwrite.
 
 **2026-12-04 | v0.2.12 + SQL007 | Arena sửa:**
 

@@ -1,6 +1,12 @@
 # Keepit Admin Web 0.2.12
 
-## Cập nhật hiện tại — khoá / xoá tài khoản người dùng
+## Cập nhật hiện tại — SQL008 cho extension 3.5.781
+
+1. Giải nén `Keepit-Backend-Zip/Keepit-Backend-AccountStatus-008.zip`, dán `008_account_status_detail.sql` vào SQL Editor, Run **một lần** (sau 007). Kết quả: `keepit_008_account_status_detail_ready`.
+2. Deploy lại Edge Function `keepit-usage` từ `Keepit-OCR/docs/supabase/usage-service.ts` (thêm mã `account_banned`/`account_deleted`).
+3. Web Admin giữ 0.2.12, không cần upload lại. Extension 3.5.781 hiện «Khoá đến …»/«Khoá vĩnh viễn» hoặc «Tài khoản đã bị xoá».
+
+## Khoá / xoá tài khoản người dùng (0.2.12)
 
 **Nâng từ 0.2.11 — cần SQL007 một lần:**
 1. Giải nén `Keepit-Backend-Zip/Keepit-Backend-Moderation-007.zip`, mở Supabase → SQL Editor của project Keepit hiện tại, dán toàn bộ `007_account_moderation.sql`, Run **một lần** (database owner). Kết quả: `keepit_007_account_moderation_ready`. Chạy lại sẽ báo `keepit_007_already_installed` và không đổi gì. Không chạy lại 001–006.
@@ -13,7 +19,7 @@
 - SQL007 bọc các RPC cũ (đổi tên bản gốc sang schema private) thay vì chép lại thân hàm; chữ ký public giữ nguyên nên extension/Edge hiện tại không cần đổi.
 
 ### Kiểm thử
-`tests/validation.json` (77), `tests/moderation-validation.json` (26, SQL007), `tests/frontend-unit-validation.json` (75), `tests/browser-validation.json` (698). Auth mock cục bộ + PostgreSQL WASM; không thay thế nghiệm thu GoTrue/hosted thật. Agent không chạy SQL hay deploy trên hosted.
+`tests/validation.json` (77), `tests/moderation-validation.json` (32, SQL007 + SQL008), `tests/frontend-unit-validation.json` (75), `tests/browser-validation.json` (698). Auth mock cục bộ + PostgreSQL WASM; không thay thế nghiệm thu GoTrue/hosted thật. Agent không chạy SQL hay deploy trên hosted.
 
 ---
 ## Lịch sử 0.2.11

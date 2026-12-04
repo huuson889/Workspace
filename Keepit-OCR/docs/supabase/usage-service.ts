@@ -7,7 +7,7 @@ export function createUsageHandler({verify,rpc,fetchImpl=fetch}:Options){
  const uuid=(x:any)=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
  const lang=(x:any)=>typeof x==='string'&&/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(x);
  const hash=async(text:string)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),b=>b.toString(16).padStart(2,'0')).join('');
- const safe=new Set(['usage_not_ready','usage_daily_limit','usage_monthly_limit','usage_gift_limit','usage_lesson_length','usage_expired','usage_idempotency','usage_invalid','usage_rate_limit','verified_login_required']);
+ const safe=new Set(['usage_not_ready','usage_daily_limit','usage_monthly_limit','usage_gift_limit','usage_lesson_length','usage_expired','usage_idempotency','usage_invalid','usage_rate_limit','verified_login_required','account_banned','account_deleted']);
  async function limited(response:Response,max:number,error='usage_provider'){const reader=response.body?.getReader();if(!reader)throw Error('usage_provider');const parts:Uint8Array[]=[],size={n:0};try{for(;;){const {done,value}=await reader.read();if(done)break;size.n+=value.length;if(size.n>max)throw Error(error);parts.push(value);}}finally{await reader.cancel().catch(()=>{});reader.releaseLock();}const out=new Uint8Array(size.n);let offset=0;for(const p of parts){out.set(p,offset);offset+=p.length;}return out;}
  return async(request:Request)=>{
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
@@ -45,12 +45,12 @@ export function createUsageHandler({verify,rpc,fetchImpl=fetch}:Options){
    // Never refund an ambiguous commit: retrying the same ID can replay a committed result.
    if(reserved&&!committing)await rpc('keepit_service_usage_settle',{p_user:user.id,p_request:requestId,p_commit:false,p_result:null}).catch(()=>{});
    const message=String(error?.message||''),code=safe.has(message)?message:message==='usage_provider'?'usage_provider':'usage_unavailable';
-   return reply({error:code},code==='verified_login_required'?401:code.includes('limit')?429:code==='usage_not_ready'?503:code==='usage_invalid'?400:503);
+   return reply({error:code},code==='verified_login_required'?401:code.startsWith('account_')?403:code.includes('limit')?429:code==='usage_not_ready'?503:code==='usage_invalid'?400:503);
   }
  };
 }
 if(typeof Deno!=='undefined'){
  const base=Deno.env.get('SUPABASE_URL')!,service=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,anon=Deno.env.get('SUPABASE_ANON_KEY')!;
  const rpc=async(name:string,args:any)=>{const r=await fetch(base+'/rest/v1/rpc/'+name,{signal:AbortSignal.timeout(10000),method:'POST',headers:{apikey:service,Authorization:'Bearer '+service,'Content-Type':'application/json'},body:JSON.stringify(args)});const d=await r.json();if(!r.ok)throw Error(d?.message||'usage_unavailable');return d;};
- Deno.serve(createUsageHandler({rpc,verify:async(token:string)=>{const r=await fetch(base+'/auth/v1/user',{signal:AbortSignal.timeout(10000),headers:{apikey:anon,Authorization:'Bearer '+token}});if(!r.ok)return null;return r.json();}}));
+ Deno.serve(createUsageHandler({rpc,verify:async(token:string)=>{const r=await fetch(base+'/auth/v1/user',{signal:AbortSignal.timeout(10000),headers:{apikey:anon,Authorization:'Bearer '+token}});if(!r.ok){const d=await r.json().catch(()=>null);if(d?.error_code==='user_banned')throw Error('account_banned');if(d?.error_code==='user_not_found')throw Error('account_deleted');return null;}return r.json();}}));
 }

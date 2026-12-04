@@ -8,6 +8,33 @@
   let identityEpoch = crypto.randomUUID(), identityBlocked = false, driveGeneration = 0;
   let generation = 0, loginFlight = null, refreshFlight = null, driveRefreshFlight = null, drivePrepareFlight = null, writeQueue = Promise.resolve(), popupFlow = null;
   const fail = code => Object.assign(new Error(code), { authCode:code });
+  // v3.5.781: Admin can ban (khoá) or delete (xoá) an account. The extension then signs out
+  // locally once and the Dashboard explains why. Local data and Google Drive are never touched.
+  const NOTICE_KEY = 'keepitAccountNotice';
+  let accountNotice = null;
+  const isBanned = data => data?.error_code === 'user_banned' || /\bbanned\b/i.test(String(data?.msg || data?.error_description || data?.message || data?.error || ''));
+  function noticeFor(code, data) {
+    if (code === 'account_deleted') return { kind:'deleted', at:Date.now() };
+    const until = typeof data?.details === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(data.details) ? data.details : null;
+    return { kind:'banned', at:Date.now(), ...(until ? { until } : {}), permanent:data?.hint === 'permanent' };
+  }
+  async function readNotice() {
+    if (accountNotice) return accountNotice;
+    try { const saved = (await browser.storage.session?.get(NOTICE_KEY))?.[NOTICE_KEY]; if (['banned','deleted'].includes(saved?.kind)) accountNotice = saved; } catch {}
+    return accountNotice;
+  }
+  async function saveNotice(notice) {
+    accountNotice = notice;
+    // Session storage: trusted extension pages only, cleared when the browser closes.
+    try { if (notice) await browser.storage.session?.set({ [NOTICE_KEY]:notice }); else await browser.storage.session?.remove(NOTICE_KEY); } catch {}
+  }
+  // Server said this exact account is banned/deleted: sign out on this device only.
+  async function closeAccount(notice, who) {
+    if (who && !isIdentityCurrent(who)) return;
+    await saveNotice(notice);
+    try { await logout(); } catch {}
+    try { await globalThis.KeepitDriveAuto?.stop(); } catch {}
+  }
   // Fire-and-forget diagnostics must never delay/alter OAuth or expose a raw URL/error.
   function logLogin(stage, outcome, extra = {}) {
     try {
@@ -76,6 +103,8 @@
         body:body === undefined ? undefined : JSON.stringify(body), signal:abort.signal
       });
       const data = await response.json().catch(() => null);
+      // v3.5.781: Supabase Auth refuses sign-in/refresh of a banned account (error_code user_banned).
+      if (!response.ok && [400,401,403].includes(response.status) && isBanned(data)) throw Object.assign(fail('authBanned'), { status:response.status });
       if (!response.ok) throw Object.assign(fail(response.status === 400 || response.status === 401 || response.status === 403 ? 'authExpired' : 'authNetwork'), { status:response.status });
       return data;
     } catch (error) { if (error.authCode) throw error; throw fail('authNetwork'); }
@@ -276,6 +305,7 @@
       if (epoch !== generation) throw fail('authCancelled');
       logLogin('complete','ok',{reconnect:flow.reconnect});
       loginCompleted = true;
+      void saveNotice(null);
       prepareAfterClose = result.drivePending === true;
       return result;
     } catch (error) { const failure=error.authCode?error:fail('authPopup');logLogin(flow.stage,failure.authCode,{reconnect:flow.reconnect,httpStatus:error.status});throw failure; }
@@ -295,7 +325,7 @@
     let callback; try { callback = new URL(returned); } catch { throw fail('authFailed'); }
     const expected = new URL(redirect);
     if (callback.protocol !== expected.protocol || callback.host !== expected.host || callback.pathname !== expected.pathname || callback.username || callback.password || callback.hash) throw fail('authFailed');
-    if (callback.searchParams.has('error')) throw fail('authCancelled');
+    if (callback.searchParams.has('error')) throw fail(isBanned({ error_code:callback.searchParams.get('error_code'), msg:callback.searchParams.get('error_description') }) ? 'authBanned' : 'authCancelled');
     const code = callback.searchParams.get('code');
     if (!code || callback.searchParams.getAll('code').length !== 1) throw fail('authFailed');
     return code;
@@ -397,6 +427,7 @@
         } catch (error) {
           if (epoch !== generation) return { profile:null };
           if (error.authCode === 'authExpired') { await write(null, epoch); notify(); return { profile:null }; }
+          if (error.authCode === 'authBanned') { await saveNotice(noticeFor('account_banned')); await write(null, epoch); try { await globalThis.KeepitDriveAuto?.stop(); } catch {} notify(); return { profile:null }; }
           // Offline keeps credentials for a later retry, but does not report an expired session as signed in.
           throw error;
         }
@@ -486,6 +517,10 @@
       });
       const data = await response.json().catch(() => null);
       if (!isIdentityCurrent(who)) throw fail('authCancelled');
+      if (!response.ok && ['account_banned','account_deleted'].includes(data?.message)) {
+        await closeAccount(noticeFor(data.message, data), who);
+        throw fail(data.message === 'account_banned' ? 'authBanned' : 'authDeleted');
+      }
       if (!response.ok) {
         const known = {gift_unavailable:'accountGiftUnavailable',not_found:'accountGiftUnavailable',claimed_within_90_days:'accountGiftCooldown',email_unverified:'accountVerifiedRequired',verified_login_required:'accountVerifiedRequired',ultra_unlimited:'accountGiftUnlimited'};
         throw fail(known[data?.message] || 'accountUnavailable');
@@ -509,6 +544,8 @@
       const response=await fetch(BASE+(operation==='online'?'/functions/v1/keepit-usage':'/rest/v1/rpc/'+routes[operation]),{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',signal:abort.signal,headers:{apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+(session?.access||KEY)},body:JSON.stringify(payload)});
       const data=await response.json().catch(()=>null);
       if(who?!isIdentityCurrent(who):stamp!==identityEpoch)throw fail('authCancelled');
+      const blocked=data?.error||data?.message;
+      if(!response.ok&&who&&['account_banned','account_deleted'].includes(blocked)){await closeAccount(noticeFor(blocked,data),who);throw fail(blocked==='account_banned'?'authBanned':'authDeleted');}
       if(!response.ok){
         if(operation==='policy'&&data?.code==='PGRST202')return {identity:who,data:{version:0,active:false}};
         const errors={usage_not_ready:'usageNotReady',usage_daily_limit:'usageQuotaDaily',usage_monthly_limit:'usageMonthlyLimit',usage_gift_limit:'usageGiftLimit',usage_lesson_length:'usageLessonLength',usage_expired:'usageExpired',usage_in_progress:'usageBusy',usage_rate_limit:'usageRateLimit',usage_idempotency:'usageInvalid',usage_invalid:'usageInvalid',usage_already_completed:'usageExpired',usage_provider:'usageProvider',verified_login_required:'usageSignIn'};
@@ -641,7 +678,7 @@
   }
   function notify() { browser.runtime.sendMessage({ type:'KEEPIT_AUTH_CHANGED' }).catch(() => {}); }
   async function handle(message, sender) {
-    if (!['KEEPIT_AUTH_PROFILE_VIEW','KEEPIT_AUTH_STATUS','KEEPIT_AUTH_GOOGLE','KEEPIT_AUTH_SIGN_OUT','KEEPIT_AUTH_FOCUS','KEEPIT_AUTH_DRIVE_CONNECT','KEEPIT_AUTH_DRIVE_STATUS','KEEPIT_AUTH_DRIVE_DISCONNECT'].includes(message?.type)) return;
+    if (!['KEEPIT_AUTH_PROFILE_VIEW','KEEPIT_AUTH_STATUS','KEEPIT_AUTH_NOTICE_SEEN','KEEPIT_AUTH_GOOGLE','KEEPIT_AUTH_SIGN_OUT','KEEPIT_AUTH_FOCUS','KEEPIT_AUTH_DRIVE_CONNECT','KEEPIT_AUTH_DRIVE_STATUS','KEEPIT_AUTH_DRIVE_DISCONNECT'].includes(message?.type)) return;
     const page = typeof sender?.url === 'string' ? sender.url.split(/[?#]/, 1)[0] : '';
     const dashboard = page === browser.runtime.getURL('pages/dashboard.html');
     const home = page === browser.runtime.getURL('pages/home.html');
@@ -687,7 +724,8 @@
         try { value = await flight; } finally { if (loginFlight === flight) loginFlight = null; }
       }
       else if (message.type === 'KEEPIT_AUTH_FOCUS') value = await focusPopup(popupFlow);
-      else if (message.type === 'KEEPIT_AUTH_STATUS') value = await status();
+      else if (message.type === 'KEEPIT_AUTH_STATUS') { value = await status(); const notice = dashboard && !value?.profile ? await readNotice() : null; if (notice) value = { ...value, notice }; }
+      else if (message.type === 'KEEPIT_AUTH_NOTICE_SEEN') { await saveNotice(null); value = {}; }
       else if (message.type === 'KEEPIT_AUTH_SIGN_OUT') value = await logout();
       else {
         if (!loginFlight) {

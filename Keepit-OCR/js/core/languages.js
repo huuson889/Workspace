@@ -882,6 +882,8 @@
   "authForbidden": ["This page cannot access account sign-in.", "Trang này không được phép truy cập đăng nhập tài khoản.", "이 페이지에서는 계정 로그인에 접근할 수 없습니다."],
   "authRedirect": ["The browser returned an unsupported sign-in redirect for this extension: {redirect}", "Trình duyệt trả về redirect đăng nhập không được hỗ trợ cho extension này: {redirect}", "브라우저가 이 확장 프로그램에 지원되지 않는 로그인 리디렉션을 반환했습니다: {redirect}"],
   "authSignedOutLocal": ["Signed out on this device. Could not revoke the server session while offline.", "Đã đăng xuất trên thiết bị. Chưa thu hồi được phiên phía máy chủ do mất kết nối.", "이 기기에서 로그아웃했습니다. 네트워크 문제로 서버 세션은 취소하지 못했습니다."],
+  "authBanned": ["Your Keepit account has been locked.", "Tài khoản đã bị khoá.", "Keepit 계정이 잠겼습니다."],
+  "authDeleted": ["Your Keepit account has been deleted.", "Tài khoản đã bị xoá.", "Keepit 계정이 삭제되었습니다."],
   "driveCancelled": ["Cancelled · library unchanged", "Đã hủy · thư viện không đổi", "취소됨 · 라이브러리 변경 없음"],
   "driveNeedsReview": ["Transfer completed · {count} conflicts, {blocked} blocked items; {waiting} documents waiting for originals.", "Truyền xong · giữ {count} xung đột, {blocked} mục bị chặn; {waiting} tài liệu chờ tệp gốc.", "전송 완료 · 충돌 {count}개, 보류 항목 {blocked}개, 원본 대기 문서 {waiting}개."],
   "driveExpired": ["Drive access expired or disconnected. Reconnect and retry; existing data is kept.", "Quyền Drive hết hạn hoặc đã ngắt. Kết nối lại rồi thử; dữ liệu đã có được giữ.", "Drive 접근이 만료되었거나 끊겼습니다. 다시 연결하세요. 기존 데이터는 보관됩니다."],

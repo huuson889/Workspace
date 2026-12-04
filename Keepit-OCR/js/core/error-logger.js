@@ -37,7 +37,7 @@
   function safeAuthDiagnostic(value) {
     if (!value || typeof value !== "object") return null;
     const stages = ["start", "popup", "tab", "authorize", "navigation", "callback", "exchange", "user", "drive", "persist", "complete"];
-    const outcomes = ["pending", "observed", "ok", "authUnsupported", "authRedirect", "authPopup", "authTimeout", "authCancelled", "authFailed", "authNetwork", "authExpired", "authStorage", "scope-signed-out", "driveBusy", "driveAccount", "drivePermission", "driveExpired", "driveNetwork"];
+    const outcomes = ["pending", "observed", "ok", "authUnsupported", "authRedirect", "authPopup", "authTimeout", "authCancelled", "authFailed", "authNetwork", "authExpired", "authBanned", "authStorage", "scope-signed-out", "driveBusy", "driveAccount", "drivePermission", "driveExpired", "driveNetwork"];
     if (!stages.includes(value.stage)) return null;
     const clean = { operation:"login", stage:value.stage, outcome:outcomes.includes(value.outcome) ? value.outcome : "other" };
     // Public installation ID only; never accept a supplied URL, even from stored log data.

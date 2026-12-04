@@ -1,4 +1,4 @@
-# Keepit Admin API — web 0.2.12 / baseline001–004 + upgrade005 + upgrade007
+# Keepit Admin API — web 0.2.12 / baseline001–004 + upgrade005 + upgrade007 + upgrade008
 
 **Baseline hosted do user đã cài; Google/MFA/read có ảnh xác nhận. Upgrade003 đã được user chạy (ảnh87). User xác nhận manual grant/revoke và audit qua ảnh91/92. Agent không deploy/hostedwrite; gifts/ACL độc lập còn chờ nghiệm thu.**
 
@@ -11,6 +11,14 @@
 - Các RPC admin dữ liệu đều gọi `require_admin`: membership + enabled + email verified + JWT `aal2`; support chỉ đọc, manager/owner được thao tác gói/quà/audit. Không lấy role từ client/user_metadata.
 - Web dùng Supabase SDK PKCE, auth email/password hoặc Google; enroll/challenge TOTP của chính admin. Các tác vụ quản trị MFA/người khác vẫn chưa triển khai.
 - Người dùng thường chỉ đọc `keepit_v1_account()` của mình hoặc nhận quà của mình qua `keepit_v1_claim_gift`; không cần admin/MFA cho hai RPC này.
+
+## 008 — chi tiết lỗi khoá/xoá cho extension (3.5.781)
+
+- Chỉ thay `keepit_admin.require_not_banned(uuid)` (gọi `keepit_admin.require_active_account(uuid)` mới, private, SECURITY DEFINER, search_path=''). Mọi wrapper 007 (`keepit_v1_account`, `keepit_v1_claim_gift`, `usage_reserve` user + Edge) hưởng luôn.
+- `account_banned` (42501): `details` = hạn khoá `YYYY-MM-DDTHH:MI:SSZ` (UTC), `hint` = `permanent` (khoá > 50 năm) hoặc `timed`.
+- `account_deleted` (42501): JWT còn hạn nhưng `auth.users` không còn dòng. Người ẩn danh (uid null) vẫn nhận `verified_login_required` như cũ.
+- Edge `keepit-usage` trả `{error:'account_banned'|'account_deleted'}` HTTP 403 (cả khi `/auth/v1/user` báo `user_banned`/`user_not_found`).
+- Extension: đăng xuất máy này, giữ dữ liệu local/Drive, dialog một lần. Xoá rồi đăng nhập lại = tài khoản Free mới (không chặn email).
 
 ## 007 — khoá / xoá tài khoản (web 0.2.12)
 

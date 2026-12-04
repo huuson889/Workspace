@@ -1,10 +1,11 @@
 {
-  "artifact": "Keepit Admin 0.2.12 SQL007",
+  "artifact": "Keepit Admin SQL007 + SQL008",
   "engine": "PGlite PostgreSQL WASM",
   "migration_sha256": {
-    "007": "744ad43e894935bb28aabed8d8bc99aa9c04651e4262f9bbbeb640f1df90b0c8"
+    "007": "744ad43e894935bb28aabed8d8bc99aa9c04651e4262f9bbbeb640f1df90b0c8",
+    "008": "5a7bb1be07d92fffaf82665a39673a5cc0b074accdeb6c546a467599df1253ce"
   },
-  "pass": 26,
+  "pass": 32,
   "fail": 0,
   "tests": [
     {
@@ -101,6 +102,30 @@
     },
     {
       "name": "owner cannot delete self or another admin",
+      "pass": true
+    },
+    {
+      "name": "008 installs once after 007",
+      "pass": true
+    },
+    {
+      "name": "008 timed ban returns end time in detail and hint timed",
+      "pass": true
+    },
+    {
+      "name": "008 permanent ban hint permanent on gift and usage paths too",
+      "pass": true
+    },
+    {
+      "name": "008 deleted user with a still-valid token gets account_deleted",
+      "pass": true
+    },
+    {
+      "name": "008 active users unaffected; anonymous still gets the old login error",
+      "pass": true
+    },
+    {
+      "name": "008 helper is private",
       "pass": true
     },
     {

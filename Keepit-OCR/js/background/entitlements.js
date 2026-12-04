@@ -63,7 +63,7 @@
    if(result.data?.state!==(message.type==='KEEPIT_QUOTA_COMMIT'?'committed':'cancelled'))fail('usageExpired');
    tickets.delete(message.requestId);return {ok:true};
   }
-  const ONLINE_STOPS=new Set(['usageQuotaDaily','usageMonthlyLimit','usageGiftLimit','usageRateLimit']);
+  const ONLINE_STOPS=new Set(['usageQuotaDaily','usageMonthlyLimit','usageGiftLimit','usageRateLimit','authBanned','authDeleted']);
   async function online(action,text,language){
     const p=await operationPolicy();if(!p.active)return null;
     const who=await auth().accountIdentity();if(!who){await guestUse(p,action,Array.from(String(text||'')).length);return null;}

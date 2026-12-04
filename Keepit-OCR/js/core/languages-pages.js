@@ -3,6 +3,14 @@
 // Mỗi dòng: "khoá": ["English", "Tiếng Việt", "한국어"] (null = chưa dịch, dùng tiếng Anh).
 globalThis.LHN_LANGUAGES?.extendPages?.(
 {
+  "accountBannedTitle": ["Account locked", "Tài khoản đã bị khoá", "계정이 잠김"],
+  "accountBannedUntil": ["Locked until {date}.", "Khoá đến {date}.", "{date}까지 잠김."],
+  "accountBannedPermanent": ["Locked permanently.", "Khoá vĩnh viễn.", "영구적으로 잠김."],
+  "accountBannedBody": ["You have been signed out of your Keepit account. Your plan, online allowance and Google Drive sync are paused. Data on this device is kept and still works as when signed out.", "Bạn đã được đăng xuất khỏi tài khoản Keepit. Gói, hạn mức online và đồng bộ Google Drive tạm dừng. Dữ liệu trên máy vẫn còn và dùng được như khi chưa đăng nhập.", "Keepit 계정에서 로그아웃되었습니다. 요금제, 온라인 사용량, Google Drive 동기화가 중지됩니다. 이 기기의 데이터는 유지되며 로그아웃 상태처럼 계속 사용할 수 있습니다."],
+  "accountDeletedTitle": ["Account deleted", "Tài khoản đã bị xoá", "계정이 삭제됨"],
+  "accountDeletedBody": ["Your Keepit account has been deleted from the server. Data on this device is kept and still works as when signed out. You can sign in again to create a new account.", "Tài khoản Keepit của bạn đã bị xoá khỏi server. Dữ liệu trên máy vẫn còn và dùng được như khi chưa đăng nhập. Bạn có thể đăng nhập lại để tạo tài khoản mới.", "Keepit 계정이 서버에서 삭제되었습니다. 이 기기의 데이터는 유지되며 로그아웃 상태처럼 계속 사용할 수 있습니다. 다시 로그인하면 새 계정을 만들 수 있습니다."],
+  "accountNoticeSupport": ["If you think this is a mistake, contact {email}.", "Nếu cho rằng có nhầm lẫn, liên hệ {email}.", "착오라고 생각되면 {email}로 문의하세요."],
+  "accountNoticeOk": ["Got it", "Đã hiểu", "확인"],
   "usageServiceTranslate": ["Translation characters", "Dịch (ký tự)", "번역 글자 수"],
   "usageServiceTts": ["Online TTS characters", "TTS online (ký tự)", "온라인 TTS 글자 수"],
   "usageServiceAi": ["AI scoring minutes", "Chấm AI (phút)", "AI 채점 시간(분)"],

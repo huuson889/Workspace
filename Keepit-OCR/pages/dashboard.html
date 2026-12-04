@@ -792,6 +792,14 @@
     <div class="settings-reset-confirm-actions"><button type="submit" value="cancel" class="settings-action-button" data-i18n="cancel">Cancel</button><button type="submit" value="confirm" class="settings-danger-button" data-i18n="accountDeleteButton">Delete account</button></div>
   </form>
 </dialog>
+<dialog id="accountStatusNoticeDialog" class="settings-reset-confirm-dialog kp-account-notice-dialog" aria-labelledby="accountStatusNoticeTitle">
+  <form method="dialog">
+    <h2 id="accountStatusNoticeTitle">Account locked</h2>
+    <p id="accountStatusNoticeBody"></p>
+    <p id="accountStatusNoticeMeta" class="kp-account-notice-meta"></p>
+    <div class="settings-reset-confirm-actions"><button type="submit" value="ok" class="settings-action-button" id="accountStatusNoticeOk">Got it</button></div>
+  </form>
+</dialog>
 <dialog id="restoreSettingsConfirmDialog" class="settings-reset-confirm-dialog" aria-labelledby="restoreSettingsConfirmTitle">
   <form method="dialog">
     <h2 id="restoreSettingsConfirmTitle" data-i18n="restoreSettingsConfirmTitle">Are you sure you want to restore the original settings?</h2>

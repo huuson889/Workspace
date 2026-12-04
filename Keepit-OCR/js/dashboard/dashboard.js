@@ -706,12 +706,37 @@ function refreshSignedInProfile() {
     previewIdentityOverride = drivePreviewSession = true;
     demoProfile = result.profile || null;
     renderProfileMenu();
+    if (result.notice && !result.profile) showAccountStatusNotice(result.notice);
     if ($("dashboardSettingsDialog").open) refreshDashboardSettings();
     return result;
   })();
   signedInProfileFlight = { epoch, promise };
   void promise.finally(() => { if (signedInProfileFlight?.promise === promise) signedInProfileFlight = null; }).catch(() => {});
   return promise;
+}
+// v3.5.781: Admin locked or deleted this account. Background already signed out locally
+// (local data and Google Drive untouched); explain once, then acknowledge.
+function showAccountStatusNotice(notice) {
+  const dialog = $("accountStatusNoticeDialog");
+  if (!dialog || dialog.open || !["banned","deleted"].includes(notice?.kind)) return;
+  const banned = notice.kind === "banned", meta = $("accountStatusNoticeMeta");
+  $("accountStatusNoticeTitle").textContent = t(banned ? "accountBannedTitle" : "accountDeletedTitle");
+  $("accountStatusNoticeBody").textContent = t(banned ? "accountBannedBody" : "accountDeletedBody");
+  $("accountStatusNoticeOk").textContent = t("accountNoticeOk");
+  meta.replaceChildren();
+  if (banned && (notice.permanent || notice.until)) {
+    const when = document.createElement("b");
+    let date = "";
+    if (!notice.permanent) { try { date = new Date(notice.until).toLocaleString(document.documentElement.lang || undefined, { dateStyle:"medium", timeStyle:"short" }); } catch { date = ""; } }
+    when.textContent = notice.permanent ? t("accountBannedPermanent") : date ? t("accountBannedUntil", { date }) : "";
+    if (when.textContent) meta.append(when);
+  }
+  const help = document.createElement("span");
+  help.textContent = t("accountNoticeSupport", { email:"huuson889@gmail.com" });
+  meta.append(help);
+  dialog.returnValue = "";
+  // Top layer: shows above Settings/Login if one is open.
+  dialog.showModal();
 }
 function openAccountEntry(signInToContinue = false) {
   if (accountEntryFlight) return accountEntryFlight;
@@ -4041,6 +4066,7 @@ $("dashboardAvatarRemove")?.addEventListener("click", async () => {
     renderProfileMenu(); refreshDashboardSettings();
   }, "accountProfilePictureRemoved");
 });
+$("accountStatusNoticeDialog").addEventListener("close", () => { void LHN_MESSAGING.sendMessage({ type:"KEEPIT_AUTH_NOTICE_SEEN" }).catch(() => {}); });
 $("accountDeleteConfirmDialog").addEventListener("close", event => { if (event.target.returnValue === "confirm") signOutDemoProfile("delete"); });
 $("accountDeleteConfirmDialog").addEventListener("click", event => { const dialog = event.currentTarget, rect = dialog.getBoundingClientRect(); if (event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) dialog.close("cancel"); });
 $("settingsWindowClose").addEventListener("click", () => $("dashboardSettingsDialog").close());
