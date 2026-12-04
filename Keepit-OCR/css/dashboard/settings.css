@@ -147,6 +147,8 @@
     #dashboardSettingsDialog.rn-set-panel .settings-window-layout > .settings-window-content { transform: none; visibility: visible; }
     #dashboardSettingsDialog.rn-set-panel:not(.rn-set-searching) .settings-panel-heading h2 { display: none; }
     #dashboardSettingsDialog.rn-set-panel:not(.rn-set-searching) .settings-panel-heading p { margin-top: 0; }
+    /* v3.5.764: mở thẳng vào một mục (sheet đang đóng): không trượt danh sách → trang, chỉ sheet trượt lên (responsive-nav.js) */
+    #dashboardSettingsDialog.rn-set-instant .settings-window-layout > :is(.settings-window-sidebar, .settings-window-content) { transition: none !important; }
     #dashboardSettingsDialog .settings-panel-page { margin-top: 8px; }
     /* chữ cỡ điện thoại (máy tính: 13px / 11px) */
     #dashboardSettingsDialog .settings-panel-heading p, #dashboardSettingsDialog .settings-subsection > p { font-size: 14px; line-height: 1.5; }

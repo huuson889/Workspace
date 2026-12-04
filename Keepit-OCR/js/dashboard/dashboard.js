@@ -513,12 +513,13 @@ function openDashboardSettings(panel = "account", singlePage = false, targeted =
   dashboardSettingsChangedWhileOpen = false;
   refreshDashboardSettings();
   showDashboardSettingsPanel(panel);
-  const dialog = $("dashboardSettingsDialog");
+  const dialog = $("dashboardSettingsDialog"), opening = !dialog.open;
   dialog.dataset.settingsTargeted = String(targeted);
   dialog.classList.remove("is-maximized");
   if (!dialog.open) dialog.showModal();
   // One navigation signal for direct calls, runtime messages, URLs and embedded readers.
-  dialog.dispatchEvent(new CustomEvent("keepit:settings-navigate"));
+  // v3.5.764: opening = the sheet was closed (responsive-nav.js puts the targeted page in place without its slide-in)
+  dialog.dispatchEvent(new CustomEvent("keepit:settings-navigate", { detail:{ opening } }));
   void refreshUsageLimitSettings();
   // Show the sheet first; the Reset defaults are taken right after it is painted (usually already done when idle after load).
   if (!settingsDefaultsCaptured) requestAnimationFrame(() => setTimeout(() => { if (!settingsDefaultsCaptured) captureSettingsDefaults(); }, 0));

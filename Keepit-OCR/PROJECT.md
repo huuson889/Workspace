@@ -1,9 +1,9 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.763**: Header Trang chủ/Dashboard, tối: vòng avatar khách cùng màu viền nhãn «Miễn phí».
+- **3.5.764**: Sheet Cài đặt (điện thoại dọc): mở thẳng vào một mục (popup avatar, thanh Keepit…) chỉ còn hiệu ứng sheet trượt lên, không trượt danh sách → trang nữa.
+- 3.5.763: Header Trang chủ/Dashboard, tối: vòng avatar khách cùng màu viền nhãn «Miễn phí».
 - 3.5.762: Popup Đăng nhập trên trang web lần nào mở cũng có hiệu ứng trượt/hiện dần như Dashboard (trước chỉ lần đầu).
-- 3.5.761: Trang web: ☰ › Đăng nhập (khách) mở popup Đăng nhập ngay tại trang, không nhảy sang Dashboard; đã đăng nhập vẫn mở Tài khoản.
 - 3.5.759: Overlay video: dọc luôn mở video to; vuốt lên vào Rạp ngang thật trong APK (toàn màn hình + xoay ngang); APK vuốt trái/phải đổi âm lượng/độ sáng của máy; popup chạm-dịch hiện cả trong Rạp.
 - Bài học: xóa hàm phải grep cả tên hàm; QA bấm thử các nút cạnh vùng sửa.
 
@@ -324,6 +324,11 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 
 ## 5. Nhật ký
 
+**2026-12-03 | v3.5.764 | Arena sửa:**
+- Tóm tắt: sheet Cài đặt (PUSH: danh sách ↔ trang) mở thẳng vào một mục chạy 2 hiệu ứng (sheet trượt lên + trang trượt từ phải). `openDashboardSettings()` gửi `keepit:settings-navigate` với `detail.opening` (sheet đang đóng); `responsive-nav.js navigateSettings` gắn `rn-set-instant` 2 khung hình → `settings.css` tắt transition 2 trang. Quay lại / chạm mục trong danh sách vẫn trượt.
+- File: `js/dashboard/{dashboard,responsive-nav}.js`, `css/dashboard/settings.css`, `manifest.json`, `PROJECT.md`.
+- Kiểm tra: harness HTTP 390: bản cũ mở → trang có `opacity,transform,visibility`; bản mới mở `backup`/`appearance` → trang không hiệu ứng, sheet `transform`; nút quay lại + chạm mục vẫn `opacity,transform,visibility`; 1264 thẻ như cũ (`opacity,transform`); hub errors 0. Chưa kiểm: extension thật, Settings trong sheet thanh Keepit (kp-embed).
+
 **2026-12-03 | v3.5.763 | Arena sửa:**
 - Tóm tắt: header (Trang chủ / Dashboard) chế độ tối: vòng trong avatar khách `#55555c` → `rgba(255,255,255,.28)` = viền nhãn «Miễn phí» khách bên cạnh. Chỉ `#dashboardHeaderProfileAvatar`; sáng, sidebar, đã đăng nhập giữ nguyên.
 - File: `css/shared/profile-menu.css`, `manifest.json`, `PROJECT.md`.
@@ -495,10 +500,3 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 - Hai nútform cănphải; Sao chép bêntrái, Gmailtím bênphải, đổiDOMorder đểtaborderkhớp. Không sửaPreviewactions/SVG/style/layoutkhác/nháp734.
 - File: `js/dashboard/feedback.js`, `js/core/languages.js`, `pages/dashboard.html`, `css/dashboard/feedback.css`, manifest/PROJECT/docsdashboard. Không rawQA/Uploads.
 - QA:309PASSHTTP browser API/clipboardshim,328PASSstatic/118syntax;3locale×3kind kiểm ordinal/lastreminder/richredbold/plainrichconsistent/Gmailrecipient+URLinjection. Hồi quy nhápclose/reload/migration/storagefailure, modalstack,validation1500,rich/plain/manual,headerswipe; so1512/390 sángtối vớiv16 trừx/y2nút uservừađổi, đo phải/order/SVG/size;errors[]. Đã xemHTTP2size vàrenderHTMLđúngảnh; chưaGmailpaste/permission/native4×. ZIPCRC/fullbytes/vendorhash kiểm khiđónggói; không gửiemail.
-
-**2026-11-26 | v3.5.734 | Arena sửa:**
-
-- Tóm tắt: user chọn mọi popup website + app; tách scroll/touch popup khỏi thanh Keepit bằng composed-path guard dùng chung, trước scroller/lastTop/peek/touching. Không nuốt event/native scroll; giữ Documents paragraph exception. Bổ sung overscrollcontain cho textarea/Notes editquote còn thiếu.
-- Cài đặt: giữ material/color/radius/geometry; glass sibling containment/compositing, nội dung tách lớp, bỏ nestedblursearch thường/scrolled. Quy tắc scrolled ở đoạn CSS phía sau vẫn bật blur nên kiểm toàn cascade, không chỉ rule331. Native-scroll như feedbackdemo; header/grip kéođóng, modal trên cùng sở hữuhandles, embed không doubleglass. Không đổi Feedbackdraft/storage/email/API/Auth/Drive/paid/gift/vendor/permission.
-- File: `js/content/keepit-bar.js`, `css/content/{content,notes}.css`, `pages/dashboard.html`, `css/dashboard/{settings,feedback}.css`, `js/dashboard/responsive-nav.js`, `js/shared/sheet-kit.js`, manifest/PROJECT/docscontent+dashboard. Không QAraw/Uploads.
-- Kiểm tra:456PASS HTTP browser (55popup/bar;124geometrySettings1512/390 sángtối;51nativecontent/wheel, header+gripcancel/dismiss, coveredmodal, embedcontract;226feedbackregression);328PASSstatic gồm118syntax. Controllerbefore tái hiện40failure/55checks, after55/55; Documents readingexception được giữ. No browserJSerrors. XemHTTPdesktop/phone sángtối vàphone4×; chưa ảnhunpacked/native4×/Androidfling/FPS/compositor. Native regression remains mục2. ZIPCRC/fullbytes/manifest/vendorhash kiểm khi đónggói.

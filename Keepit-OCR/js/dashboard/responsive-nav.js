@@ -248,9 +248,11 @@
       list.scrollTop = Math.max(0, Math.min(target, list.scrollHeight - list.clientHeight));
     });
   }
-  function navigateSettings() {
+  function navigateSettings(event) {
     if (!settingsDialog?.open) return;
     settingsDialog.classList.remove("rn-set-searching");
+    // v3.5.764: mở thẳng vào một mục khi sheet đang đóng → trang mục đó nằm sẵn, chỉ còn hiệu ứng sheet trượt lên
+    if (event?.detail?.opening) { settingsDialog.classList.add("rn-set-instant"); requestAnimationFrame(() => requestAnimationFrame(() => settingsDialog.classList.remove("rn-set-instant"))); }
     setSettingsPanel(settingsDialog.dataset.settingsTargeted === "true", false, true);
     revealSettingsTab();
   }
