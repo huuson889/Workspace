@@ -978,7 +978,7 @@
     if (home0 && ["reload", "share", "mark", "addhome", "site", "restore"].includes(a)) { closeSheet(); toast(t("brNeed")); return; }
     if (a === "pdark") { const on = !!(AUI() || PD())?.togglePageDark?.(); renderSheet(); if (!isDark()) toast(t("pdarkLight")); else toast(t(on ? "on" : "off") + t("pdark")); return; }
     if (a === "coach") { closeSheet(); S.coachSeen = false; S.coachRe = true; setTimeout(showCoach, 300); return; }
-    if (a === "account") { closeSheet(); void send("OPEN_DASHBOARD_ACCOUNT"); return; }
+    if (a === "account") { closeSheet(); if (!EXT && globalThis.LHN_SIGN_IN_POPUP) void globalThis.LHN_SIGN_IN_POPUP.account(); else void send("OPEN_DASHBOARD_ACCOUNT"); return; }   // v3.5.761: trang web → popup tại trang
     if (S.documentsSheet && a === "wc" && globalThis.LHN_DOCUMENTS_MAIN_ACTIONS?.toggleWordClass) { closeSheet(); void globalThis.LHN_DOCUMENTS_MAIN_ACTIONS.toggleWordClass(); return; }
     if (S.documentsSheet && a === "wclegend" && globalThis.LHN_DOCUMENTS_MAIN_ACTIONS?.toggleWordClassLegend) { closeSheet(); void globalThis.LHN_DOCUMENTS_MAIN_ACTIONS.toggleWordClassLegend(); return; }
     if (S.documentsSheet && a.startsWith("doc:")) {

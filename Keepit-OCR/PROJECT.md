@@ -1,10 +1,10 @@
 # Keepit - Hồ sơ dự án
 
 ## 1. Trạng thái hiện tại
-- **3.5.760**: Trang chủ gộp vào Dashboard (view `home`, toàn màn hình, không menu trái; `home.html` chỉ chuyển hướng); khách hết lượt → popup Đăng nhập ngay trên trang web (trang chrome:// → Dashboard); Nói/Chép chỉ tính phần video thực sự học.
+- **3.5.761**: Trang web: ☰ › Đăng nhập (khách) mở popup Đăng nhập ngay tại trang, không nhảy sang Dashboard; đã đăng nhập vẫn mở Tài khoản.
+- 3.5.760: Trang chủ gộp vào Dashboard (view `home`, toàn màn hình, không menu trái; `home.html` chỉ chuyển hướng); khách hết lượt → popup Đăng nhập ngay trên trang web (trang chrome:// → Dashboard); Nói/Chép chỉ tính phần video thực sự học.
 - 3.5.759: Overlay video: dọc luôn mở video to; vuốt lên vào Rạp ngang thật trong APK (toàn màn hình + xoay ngang); APK vuốt trái/phải đổi âm lượng/độ sáng của máy; popup chạm-dịch hiện cả trong Rạp.
 - 3.5.758: Khách (chưa đăng nhập) dùng 1/2 quota gói Free cho mọi tính năng (extension + APK), hết thì mở Login + «Đăng nhập để dùng tiếp»; đã đăng nhập mà proxy dịch/TTS lỗi thì tự dịch trực tiếp; APK hiện thanh Keepit trên YouTube (Trusted Types). Cần chạy SQL `Keepit-Admin/migrations/006_guest_quotas.sql`.
-- 3.5.756: APK Keepit mới (`Keepit-Apk/`, `com.keepit.app`) chạy đúng code extension. 3.5.755: sheet Cài đặt kéo xuống để đóng.
 - Bài học: xóa hàm phải grep cả tên hàm; QA bấm thử các nút cạnh vùng sửa.
 
 ## 2. Việc đang mở / Tiếp theo (sửa đè)
@@ -324,6 +324,11 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 
 ## 5. Nhật ký
 
+**2026-12-03 | v3.5.761 | Arena sửa:**
+- Tóm tắt: ☰ › Đăng nhập trên trang web gửi `OPEN_DASHBOARD_ACCOUNT` nên nhảy sang Dashboard. Nay `keepit-bar.js` gọi `LHN_SIGN_IN_POPUP.account()` (`sign-in-popup.js`): `KEEPIT_AUTH_PROFILE_VIEW` chưa có hồ sơ → popup Đăng nhập tại trang (không dòng «hết lượt»); có hồ sơ / lỗi → Tài khoản trong Dashboard như cũ. Trang Keepit (Dashboard/Tài liệu) giữ nguyên.
+- File: `js/content/{keepit-bar,sign-in-popup}.js`, `manifest.json`, `PROJECT.md`.
+- Kiểm tra: harness HTTP 420 sáng/tối: bấm thật ☰ › Sign in → popup sheet tại trang, không NAV/`OPEN_DASHBOARD_ACCOUNT`, hub errors 0. Chưa kiểm: nhánh đã đăng nhập, extension thật, Google thật.
+
 **2026-12-03 | v3.5.760 | Arena sửa:**
 - Tóm tắt: Trang chủ thành view `home` của Dashboard (mặc định khi mở, toàn màn hình, ẩn menu trái; menu trái có mục Trang chủ; `?view=home`; nút Trang chủ của thanh Keepit chuyển tại chỗ; `OPEN_HOME` → `dashboard.html?view=home`; `pages/home.html` chỉ còn chuyển hướng cho APK/dấu trang). Khách hết lượt: `promptSignIn()` gửi `KEEPIT_SIGN_IN_POPUP` tới tab đang mở → `js/content/sign-in-popup.js` hiện popup Đăng nhập (markup `auth-popup.js` + CSS `settings.css` trong shadow root) với «Đăng nhập để dùng tiếp»; đăng nhập Google xong popup đóng, ở lại trang; không gửi được → Dashboard như cũ. `auth.js` cho khung chính trang http(s) gửi duy nhất `KEEPIT_AUTH_GOOGLE`. Nói/Chép: video chia phần ≤ `lesson_max_minutes`, chỉ trừ lượt phần có câu được mở (`KEEPIT_LESSON_LIMIT`).
 - File: `pages/{dashboard,home}.html`, `js/dashboard/dashboard.js`, `css/dashboard/dashboard.css`, `js/shared/icons.js`, `js/content/{keepit-bar,sign-in-popup}.js`, `js/background/{background,auth,entitlements}.js`, `js/overlay/ui/overlay-ui.js`, `manifest.json`, `PROJECT.md`.
@@ -499,9 +504,3 @@ Các mũi tên qua `core/messaging` là runtime messages. Settings giao diện �
 - Tóm tắt: tích hợp nội dung/validation/subject/Gmail/rich-plain-manual clipboard từ demo v16; mở tab phản hồi riêng từ Giới thiệu và popup. Phiên bản theo manifest, nhãn en/vi/ko và theme theo app, nháp local riêng giữ các loại phản hồi qua reload; không tự gửi thư, không backend/API/permission/upload/log-link mới. Không sửa Auth/Drive/quota/Admin hay xóa dữ liệu.
 - File: `pages/feedback.html`, `js/pages/feedback.js`, `css/pages/feedback.css`; `pages/{popup,dashboard}.html`, `js/{popup/popup,dashboard/dashboard}.js`, `css/popup/popup.css`, `js/core/languages.js`, manifest/PROJECT và `docs/modules/popup.md`. QA nằm ngoài source, không đẩy Uploads.
 - Kiểm tra:94PASS browser HTTP với API shim (3ngônngữ×3loại, subject/Unicode/URLinjection, validation/customfeature/1500/linkcredential, rich/plain/manual clipboard, draftreload, focusreturn,1512/390×sáng/tối overflow/theme/errors[]);317PASS static (nhãn/assets/ID/CSPstructure/security/entrypoints và118JS/MJS syntax). Đã xem bằng browser ảnh HTTP390sáng/tối; không phải ảnh extension thật. Browser context chặn chrome://extensions nên unpacked/CSP/runtimepermission/clipboard thật/Gmail đăng nhập và native1512/390+4× chưa kiểm; không gửi email thử. ZIP kiểmCRC/manifest/fullbytes vàvendorhash khi đónggói.
-
-**2026-11-26 | v3.5.731 | Arena sửa:**
-
-- Tóm tắt: user xác nhận gộp Admin+security sauảnh109–112; bỏ giữONngầm/Proescapehatch. Accountverifiedsnapshot applyPlan persistFreeAutoOFF/originalsOFF, ProoriginalsOFF/dataAutoONtiếptục/pausedoriginalsreschedule; gen/account/identityfence, storageerrorfailclosed, không queue-deadlock. UIunknownlocked/samepolicyrevision/checkedmasked/localintentclear/rollbackkhôngrestoreforbiddenON; cache730 giữ. Admin009Free-Pro-Ultra thaymanual,005idempotency/revokestale/oldRPCforward/audit/protectpaid-trial-gift. Online60newjobs/phút+12held/account; Edgebody/reserve/commitstate/timeouts/rate429, không tinplan/user/amountclient.
-- File: js/background/{usage-limits,drive-auto-sync,auth}.js; js/dashboard/drive-sync.js; js/shared/profile-menu.js; js/dashboard/dashboard.js localplanlistener; js/core/languages.js en/vi/ko; docs/supabase/usage-service.ts; manifest/README/PROJECT; docs background/dashboard/drive-sync/policy/changelog. Adminsource/migration005/static/docs/test ngoài extension; không đổiCSS/layout/ID/permissions/Driveprotocol/Googleconfig/keys, không xóalocal/Drive/revenue/AIendpoint.
-- Kiểm tra:806PASS0FAIL =cost27+account26+controller25+scheduler142+enforcementUI53+Homeprofile240+Authdesktop111+Authmobile111+Edge16+SQL00428+SQL00527, browsererrors[];117syntax. Admin733riêng. Profilefixture chờ font/DOMstable sau responsive/theme trước giữrefs; AdminfixtureDBresetđể test enrollmanager đúng đầu vào. Một lần SQLtestOOM khi giữ2PGlite, dừngAdminQA rồi chạy SQL00527PASS. HostedJWT/provider/multiDBsessions/native1512/390sángtối+4× chưa kiểm, localOCR/PDF/Drive khôngDRM. ZIPCRC/manifest/fullbytes kiểm lúc đónggói; chưa chạy005/deploythayuser.

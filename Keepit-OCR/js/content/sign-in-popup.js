@@ -42,14 +42,14 @@
     return ready;
   }
 
-  async function open() {
+  async function open(reason = true) {
     settings = (await globalThis.LHN_SETTINGS?.get?.().catch(() => null)) || {};
     const ready = (!dialog || !root) ? build() : Promise.resolve();
     if (!host.isConnected) document.documentElement.appendChild(host);
     await ready;
     popup.sync();
     if (!dialog.open) dialog.showModal();
-    showError(t("usageGuestLimit"));
+    showError(reason ? t("usageGuestLimit") : "");
     if (!matchMedia("(pointer: coarse)").matches) $("profileGoogleLogin").focus(); else document.activeElement?.blur?.();
   }
 
@@ -66,6 +66,13 @@
     finally { busy = false; google.disabled = false; google.removeAttribute("aria-busy"); }
   }
 
+  // v3.5.761: ☰ › Đăng nhập trên trang web (js/content/keepit-bar.js): khách → popup ngay tại trang; đã đăng nhập → Tài khoản trong Dashboard
+  async function account() {
+    const r = await LHN_MESSAGING.sendMessage({ type:"KEEPIT_AUTH_PROFILE_VIEW" }).catch(() => null);
+    if (r?.ok && !r.profile) return open(false);
+    return LHN_MESSAGING.sendMessage({ type:"OPEN_DASHBOARD_ACCOUNT" }).catch(() => null);
+  }
+  globalThis.LHN_SIGN_IN_POPUP = Object.freeze({ account });
   LHN_MESSAGING.onMessage.addListener(message => {
     if (message?.type !== "KEEPIT_SIGN_IN_POPUP") return;
     return open().then(() => ({ ok:true }), () => ({ ok:false }));
