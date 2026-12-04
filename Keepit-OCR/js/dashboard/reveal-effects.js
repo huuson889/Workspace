@@ -1,6 +1,19 @@
 /* Shared Dashboard reveal orchestration. View modules provide targets, CSS classes and feature-specific callbacks. */
 (()=>{
- const prefersReducedMotion=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+ /* v3.5.768: quay lại Bảng quản lý trong vòng 30 phút (từ trang web khác, mở lại, tải lại) → lần dựng đầu hiện ngay:
+    đi đường reduced motion sẵn có (không trễ / không đếm số / không trượt) + html.kp-return tắt transition; xong thì hiệu ứng như cũ. */
+ const BOARD=window.top===window&&/\/pages\/dashboard\.html$/.test(location.pathname)&&!/[?&]settingsEmbed=/.test(location.search),LEFT_KEY='keepitDashboardLeftAtV1';
+ let returning=false;
+ if(BOARD){
+  try{const at=Number(localStorage.getItem(LEFT_KEY));returning=at>0&&Date.now()-at<30*60e3;}catch{}
+  addEventListener('pagehide',()=>{try{localStorage.setItem(LEFT_KEY,String(Date.now()))}catch{}});
+  if(returning){
+   document.documentElement.classList.add('kp-return');
+   const end=()=>{returning=false;document.documentElement.classList.remove('kp-return');};
+   document.addEventListener('keepit:dashboard-ready',()=>setTimeout(end,900),{once:true});setTimeout(end,6000);
+  }
+ }
+ const prefersReducedMotion=()=>returning||!!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
  const resolveStart=(startAt,target,now,index)=>{
   const value=typeof startAt==='function'?startAt(target,now,index):startAt;
   return Number.isFinite(Number(value))?Number(value):0;

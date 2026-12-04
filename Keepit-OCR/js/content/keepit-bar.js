@@ -802,16 +802,27 @@
     <div class="zrow"><button class="zpm" type="button" data-q="zminus" title="${esc(t("zoomOut"))}" aria-label="${esc(t("zoomOut"))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><input id="zr" type="range" min="50" max="200" step="10" value="${extZoom}" aria-label="${esc(t("zoomT"))}"><button class="zpm" type="button" data-q="zplus" title="${esc(t("zoomIn"))}" aria-label="${esc(t("zoomIn"))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button><output id="zo">${extZoom}%</output></div>
     <div class="zact"><button class="zbtn" type="button" data-q="zreset">${esc(t("zoomReset"))}</button><span class="sp"></span><button class="zbtn pri" type="button" data-q="back">${esc(t("zoomDone"))}</button></div>`;
   }
-  let sheetProfile = null, sheetProfileRevision = 0;
+  // v3.5.768: tài khoản lần trước lưu tạm (browser.storage.local) → mở sheet là có ngay avatar + gói, không chờ hỏi background
+  const PROFILE_CACHE = "lhnSheetProfileView";
+  let sheetProfile = null, sheetProfileRevision = 0, sheetProfileKey = "";
+  void browser.storage?.local.get(PROFILE_CACHE).then(r => { if (!sheetProfileRevision && r?.[PROFILE_CACHE] !== undefined) { sheetProfile = r[PROFILE_CACHE] || null; sheetProfileKey = JSON.stringify(sheetProfile); } }).catch(() => {});
+  // đầu sheet: nút sáng/tối · nhãn gói · avatar (viền theo gói) — y như thanh trên cùng của Bảng quản lý
   function accountChip() {
-    const label = sheetProfile ? (globalThis.LHN_PROFILE_MENU.name(sheetProfile) || globalThis.LHN_LANGUAGES.t("account",{},langCode())) : t("login");
-    return `<button class="lchip${sheetProfile ? " signed-in" : ""}" type="button" data-q="account" title="${esc(label)}" aria-label="${esc(label)}"><span class="av">${globalThis.LHN_PROFILE_MENU.avatar(sheetProfile)}</span>${sheetProfile ? "" : esc(t("login"))}</button>`;
+    const L = key => globalThis.LHN_LANGUAGES.t(key, {}, langCode());
+    const label = sheetProfile ? (globalThis.LHN_PROFILE_MENU.name(sheetProfile) || L("account")) : t("login"), themeLabel = L(isDark() ? "popupLightMode" : "popupDarkMode");
+    const plan = sheetProfile ? globalThis.LHN_PROFILE_MENU.plan(sheetProfile.planId || "unknown", L) : null;
+    return `<button class="hicon" type="button" data-q="theme" title="${esc(themeLabel)}" aria-label="${esc(themeLabel)}" aria-pressed="${isDark()}">${ic(isDark() ? "sun" : "moon")}</button>`
+      + (plan ? `<button class="hplan" type="button" data-q="plan" data-plan="${esc(plan.id)}" aria-label="${esc(L(plan.key))}">${plan.html}</button>` : "")
+      + `<button class="lchip${sheetProfile ? " signed-in" : ""}" type="button" data-q="account"${plan ? ` data-plan="${esc(plan.id)}"` : ""} title="${esc(label)}" aria-label="${esc(label)}"><span class="av">${globalThis.LHN_PROFILE_MENU.avatar(sheetProfile)}</span>${sheetProfile ? "" : esc(t("login"))}</button>`;
   }
   async function refreshSheetProfile() {
     const stamp = ++sheetProfileRevision;
     const r = await send("KEEPIT_AUTH_PROFILE_VIEW");
     if (stamp !== sheetProfileRevision || !r?.ok) return;
-    sheetProfile = r.profile || null;
+    const next = r.profile || null, key = JSON.stringify(next);
+    if (key === sheetProfileKey) return;   // không đổi → không vẽ lại sheet
+    sheetProfile = next; sheetProfileKey = key;
+    void browser.storage?.local.set({ [PROFILE_CACHE]:next }).catch(() => {});
     if (mounted && $("sheet")?.classList.contains("open")) renderSheet();
   }
   let sheetPaneDrawn = "";
@@ -927,6 +938,7 @@
   }
   function openSheet({ documents = false } = {}) {
     void refreshSheetProfile();
+    if (!EXT && !sheetProfile) void globalThis.LHN_SIGN_IN_POPUP?.prewarm?.();   // v3.5.768: popup Đăng nhập dựng sẵn khi mở sheet
     S.documentsSheet = documents;
     introDone(); closePop(); hideCoach(); S.sheetPane = "main"; const panel = $("panel");
     panel.classList.remove("full"); panel.style.maxHeight = ""; fontOn = globalThis.LHN_READER_BAR?.webFont?.() ?? fontOn; renderSheet(); setTimeout(updFade, 320);
@@ -978,6 +990,8 @@
     if (home0 && ["reload", "share", "mark", "addhome", "site", "restore"].includes(a)) { closeSheet(); toast(t("brNeed")); return; }
     if (a === "pdark") { const on = !!(AUI() || PD())?.togglePageDark?.(); renderSheet(); if (!isDark()) toast(t("pdarkLight")); else toast(t(on ? "on" : "off") + t("pdark")); return; }
     if (a === "coach") { closeSheet(); S.coachSeen = false; S.coachRe = true; setTimeout(showCoach, 300); return; }
+    if (a === "plan") { closeSheet(); void send("OPEN_DASHBOARD_SETTINGS", { settingsTab:"account" }); return; }   // v3.5.768: nhãn gói → trang Tài khoản & gói
+    if (a === "account" && DASHBOARD && document.getElementById("dashboardHeaderProfileToggle")) { closeSheet(); setTimeout(() => document.getElementById("dashboardHeaderProfileToggle")?.click(), 0); return; }   // Bảng quản lý: mở menu Cài đặt & Tài khoản như avatar thanh trên
     if (a === "account") { closeSheet(); if (!EXT && globalThis.LHN_SIGN_IN_POPUP) void globalThis.LHN_SIGN_IN_POPUP.account(); else void send("OPEN_DASHBOARD_ACCOUNT"); return; }   // v3.5.761: trang web → popup tại trang
     if (S.documentsSheet && a === "wc" && globalThis.LHN_DOCUMENTS_MAIN_ACTIONS?.toggleWordClass) { closeSheet(); void globalThis.LHN_DOCUMENTS_MAIN_ACTIONS.toggleWordClass(); return; }
     if (S.documentsSheet && a === "wclegend" && globalThis.LHN_DOCUMENTS_MAIN_ACTIONS?.toggleWordClassLegend) { closeSheet(); void globalThis.LHN_DOCUMENTS_MAIN_ACTIONS.toggleWordClassLegend(); return; }
@@ -1328,6 +1342,9 @@
     $("scrim").addEventListener("click", closeSheet);
     $("panel").addEventListener("scroll", updFade, true);
     $("panel").addEventListener("click", e => { void onPanelClick(e); });
+    // v3.5.768: trang web — chạm/rê vào Cài đặt hoặc nhãn gói là nạp trước khung Cài đặt (js/content/settings-popup.js) → bấm là mở ngay
+    const warmSettings = e => { if (!EXT && !S.documentsSheet && e.target.closest?.('[data-q="settings"],[data-q="plan"]')) globalThis.LHN_SETTINGS_POPUP?.prewarm?.(); };
+    $("panel").addEventListener("pointerdown", warmSettings); $("panel").addEventListener("pointerover", warmSettings);
     attachSheets();
     $("coach").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (!b) return; coachDone(); if (b.dataset.c === "all") { openSheet(); S.sheetPane = "keys"; renderSheet(); anchorPanel(); } });
     $("intro").addEventListener("click", e => { if (e.target.closest("[data-i]")) introDone(); });

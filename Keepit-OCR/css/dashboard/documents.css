@@ -119,7 +119,9 @@ html.dark .thumb.pdf{background:linear-gradient(135deg,#5b2a33,#7a3540 50%,#3a1a
 html.dark .thumb.docx{background:linear-gradient(135deg,#253a63,#2f4f8a 50%,#181722)}
 html.dark .thumb.pptx{background:linear-gradient(135deg,#5c3a22,#7b4a26 50%,#3a2414)}
 .thumb .pg{width:62%;height:118px;border-radius:8px 8px 0 0;background:var(--paper);box-shadow:0 -4px 18px #00000026;overflow:hidden}
-.thumb.pptx .pg{width:76%;height:104px;border-radius:7px;margin-bottom:12px}
+/* v3.5.768: slide giữ tỉ lệ 16:9 và nằm bên phải nhãn loại tệp (trước đây bị nhãn che chữ tiêu đề, "orkshop") */
+.thumb.pptx{justify-content:flex-end;padding-right:14px}
+.thumb.pptx .pg{width:min(185px,calc(100% - 150px));height:auto;aspect-ratio:16/9;border-radius:7px;margin-bottom:12px}
 .type{position:absolute;left:10px;top:10px;display:inline-flex;padding:3px 8px 3px 4px;border-radius:9px;background:var(--chip);backdrop-filter:blur(6px)}
 .docFileLabel,[data-file-kind]{--file-solid:#df5865;--file-soft:#d64a5c0d;--file-edge:#c9465421}
 [data-file-kind="docx"]{--file-solid:#4a83d9;--file-soft:#4283de0e;--file-edge:#3874c921}

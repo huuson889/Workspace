@@ -229,7 +229,10 @@
     try { document = await task.promise; } catch (e) { await task.destroy(); throw e; }
     if (document.numPages > MAX_PAGES) { await document.destroy(); throw new Error('documentsPageLimit'); }
     const pages = [];
-    try {
+    // v3.5.768: đã phân tích lần trước (js/dashboard/documents-cache.js) → dùng lại chữ + bố cục, không đọc lại từng trang
+    const cachedPages = hooks.cached?.kind === 'pdf' && hooks.cached.pages?.length === document.numPages ? hooks.cached.pages : null;
+    if (cachedPages) pages.push(...cachedPages);
+    else try {
       for (let index = 1; index <= document.numPages; index++) {
         hooks.check?.(); const page = await document.getPage(index), viewport = page.getViewport({ scale:1 }), content = await page.getTextContent();
         if(viewport.width>40000||viewport.height>40000)throw new Error('documentsPageLimit');
@@ -251,7 +254,8 @@
       canvas.style.width = spec.width + 'px'; canvas.style.height = spec.height + 'px';
       return canvas;
     }
-    return { kind:'pdf', pages, passwordProtected, sourceDocument:document,
+    return { kind:'pdf', pages, passwordProtected, sourceDocument:document, fromCache:!!cachedPages,
+      cacheData() { return disposed || cachedPages ? null : { kind:'pdf', pages }; },
       async ocrCanvas(number, shortSide=1280){
         if(disposed)throw Error('cancelled');const page=await document.getPage(number),base=page.getViewport({scale:1});
         const scale=Math.min(shortSide/Math.min(base.width,base.height),Math.sqrt(16000000/(base.width*base.height))),viewport=page.getViewport({scale});
@@ -311,8 +315,17 @@
         const scale = rasterScale(target, spec), canvas = makeCanvas(spec, scale), layer = window.document.createElement('div'); layer.className = 'textLayer pdfTextLayer';
         layer.style.setProperty('--total-scale-factor', 1); layer.style.setProperty('--scale-factor', 1);
         target.replaceChildren(canvas, layer);
+        // v3.5.768: ảnh trang đã lưu lần trước phủ lên trong lúc PDF.js đang vẽ (khỏi thấy trang trắng), vẽ xong thì gỡ
+        let rendered = false, preview = null;
+        void hooks.pageImage?.get(number).then(blob => {
+          if (!blob || rendered || disposed || !target.isConnected) return;
+          preview = window.document.createElement('img'); preview.className = 'pdfPreview'; preview.alt = ''; preview.src = URL.createObjectURL(blob);
+          Object.assign(preview.style, { position:'absolute', left:'0', top:'0', width:spec.width + 'px', height:spec.height + 'px', pointerEvents:'none' });
+          target.insertBefore(preview, layer);
+        }).catch(() => {});
         const render = page.render({ canvasContext:canvas.getContext('2d'), viewport, transform:[scale,0,0,scale,0,0] }); jobs.add(render);
         const textLayer = new lib.TextLayer({ textContentSource:spec.textContent, container:layer, viewport }); jobs.add(textLayer);
+        void render.promise.then(() => { rendered = true; if (preview) { URL.revokeObjectURL(preview.src); preview.remove(); preview = null; } if (!disposed && canvas.width) hooks.pageImage?.put(number, canvas); }, () => { rendered = true; if (preview) { URL.revokeObjectURL(preview.src); preview.remove(); preview = null; } });
         try {
           await Promise.all([render.promise, textLayer.render()]);
           const textDivs = textLayer.textDivs.filter(el => el.textContent.trim());
@@ -332,7 +345,35 @@
       dispose() { disposed = true; for (const job of jobs) { try { job.cancel(); } catch {} } jobs.clear(); void document.destroy(); }
     };
   }
+  // v3.5.768: DOCX đã dàn trang lần trước → dựng lại trang từ HTML đã lưu (đã làm sạch lúc phân tích), bỏ qua giải nén + dàn trang
+  function officeEngine(kind, pages, nodes, css, layoutReport, fromCache) {
+    let styleNode = null;
+    if (css) { styleNode = document.createElement('style'); styleNode.textContent = css; document.head.append(styleNode); }
+    return { kind, pages, layoutReport, fromCache,
+      async render(target, page) { target.replaceChildren(nodes[page - 1].cloneNode(true)); },
+      async thumbnail(pageNumber = 1, {width=960,height=1320} = {}) {
+        const spec=pages[Math.max(1,Math.min(pages.length,Math.round(+pageNumber)||1))-1]||pages[0];
+        const canvas = document.createElement('canvas'); const scale=Math.min(width/120,height/(kind==='pptx'?68:160));canvas.width=Math.ceil(120*scale);canvas.height=Math.ceil((kind==='pptx'?68:160)*scale);const ctx=canvas.getContext('2d');ctx.scale(scale,scale);const logicalHeight=kind==='pptx'?68:160;
+        ctx.fillStyle = '#fff'; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.fillStyle = '#374151'; ctx.font = '6px sans-serif';
+        let y = 11; for (const text of spec.texts) { let line = ''; for (const word of text.split(/\s+/)) { if (ctx.measureText(line + ' ' + word).width > 104) { ctx.fillText(line,8,y); y += 8; line = word; } else line += (line ? ' ' : '') + word; if (y > logicalHeight - 10) break; } ctx.fillText(line,8,y); y += 10; if (y > logicalHeight - 10) break; }
+        return canvas.toDataURL('image/png');
+      },
+      // Lưu được khi HTML đọc lại y hệt (trình duyệt không "sửa" lồng thẻ) → mốc tô sáng/đoạn văn không lệch
+      cacheData() {
+        if (fromCache || kind !== 'docx' || !nodes.length) return null;
+        const html = nodes.map(node => node.outerHTML), probe = document.createElement('template');
+        for (const text of html) { probe.innerHTML = text; if (probe.content.childNodes.length !== 1 || probe.content.firstElementChild?.outerHTML !== text) return null; }
+        return { kind, pages, html, css };
+      },
+      dispose() { styleNode?.remove(); nodes.length = 0; }
+    };
+  }
   async function office(blob, kind, hooks) {
+    const saved = hooks.cached;
+    if (kind === 'docx' && saved?.kind === 'docx' && Array.isArray(saved.html) && saved.html.length && saved.html.length === saved.pages?.length) {
+      const probe = document.createElement('template'), nodes = saved.html.map(text => { probe.innerHTML = text; return probe.content.firstElementChild; });
+      if (nodes.every(Boolean)) return officeEngine(kind, saved.pages, nodes, saved.css, undefined, true);
+    }
     const lib = await officeLibrary(), zip = await checkedZip(blob, lib, kind); hooks.check?.(); hooks.progress?.(.35);
     if(kind==='pptx'){const {preparePptx}=await import('./documents-pptx.mjs');return preparePptx(zip,hooks,attachBlocks);}
     const holder = document.createElement('div'), styles = document.createElement('div'); holder.className = 'officeMeasure docsSource';
@@ -365,18 +406,7 @@
       if (!pages.length || pages.length > MAX_PAGES) throw new Error('documentsPageLimit');
       hooks.progress?.(.95);
       const css = styles.textContent; holder.remove(); styles.remove();
-      if (css) { styleNode = document.createElement('style'); styleNode.textContent = css; document.head.append(styleNode); }
-      return { kind, pages, layoutReport:holder._layoutReport,
-        async render(target, page) { target.replaceChildren(nodes[page - 1].cloneNode(true)); },
-        async thumbnail(pageNumber = 1, {width=960,height=1320} = {}) {
-          const spec=pages[Math.max(1,Math.min(pages.length,Math.round(+pageNumber)||1))-1]||pages[0];
-          const canvas = document.createElement('canvas'); const scale=Math.min(width/120,height/(kind==='pptx'?68:160));canvas.width=Math.ceil(120*scale);canvas.height=Math.ceil((kind==='pptx'?68:160)*scale);const ctx=canvas.getContext('2d');ctx.scale(scale,scale);const logicalHeight=kind==='pptx'?68:160;
-          ctx.fillStyle = '#fff'; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.fillStyle = '#374151'; ctx.font = '6px sans-serif';
-          let y = 11; for (const text of spec.texts) { let line = ''; for (const word of text.split(/\s+/)) { if (ctx.measureText(line + ' ' + word).width > 104) { ctx.fillText(line,8,y); y += 8; line = word; } else line += (line ? ' ' : '') + word; if (y > logicalHeight - 10) break; } ctx.fillText(line,8,y); y += 10; if (y > logicalHeight - 10) break; }
-          return canvas.toDataURL('image/png');
-        },
-        dispose() { styleNode?.remove(); nodes.length = 0; }
-      };
+      return officeEngine(kind, pages, nodes, css, holder._layoutReport, false);
     } catch (error) { holder.remove(); styles.remove(); styleNode?.remove(); throw error; }
   }
   async function prepare(blob, kind, hooks = {}) {
@@ -384,5 +414,5 @@
     if (kind === 'pdf') return pdf(blob, hooks);
     return office(blob, kind, hooks);
   }
-  globalThis.KeepitDocumentRenderers = Object.freeze({ prepare, thumbnailVersion:2 });
+  globalThis.KeepitDocumentRenderers = Object.freeze({ prepare, thumbnailVersion:2, cacheVersion:1 });   // cacheVersion: đổi cách phân tích PDF/DOCX thì tăng → bỏ cache cũ
 })();

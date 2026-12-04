@@ -4607,6 +4607,7 @@ load().then(async () => {
   window.setTimeout(() => {
     try {
       if (activeDashboardView === "documents") return;
+      if (document.documentElement.classList.contains("kp-settings-embed")) return;   // v3.5.768: Cài đặt nhúng trên trang web không cần khung tài liệu
       if (dashboardDocumentsFrame.hasAttribute("src")) return;
       dashboardDocumentsFrame.src = dashboardDocumentsFrame.dataset.src;
     } catch { /* khung chưa sẵn sàng */ }
@@ -4617,5 +4618,6 @@ load().then(async () => {
   if (new URLSearchParams(location.search).get("openFavorites") === "1") openFavoriteVideos(0, false);
   if (new URLSearchParams(location.search).get("openAccount") === "1") await openAccountEntry(new URLSearchParams(location.search).get("signInToContinue") === "1");
   else if (new URLSearchParams(location.search).get("openSettings") === "1") { const params = new URLSearchParams(location.search); openDashboardSettings(params.get("openSettingsTab") || "account", params.get("singlePage") === "1", DASHBOARD_SETTINGS_TAB_NAMES.has(params.get("openSettingsTab"))); }
+  document.dispatchEvent(new Event("keepit:dashboard-ready"));   // v3.5.768: js/dashboard/settings-embed.js chờ mốc này
 });
 

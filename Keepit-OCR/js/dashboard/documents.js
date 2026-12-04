@@ -139,7 +139,7 @@ function typeChip(d){return `<span class="type">${fileLabel(d.type)}</span>`;}
 function thumb(d){return d.thumbnail?`<img data-thumbnail-id="${d.id}" src="${esc(d.thumbnail)}" alt="" loading="lazy">`:`<span class="fileFallback" data-thumbnail-id="${d.id}">${esc(TYPE[d.type].label)}</span>`;}
 // Upgrade only visible library previews, one source document at a time; never prompt for passwords.
 let libraryThumbObserver, libraryThumbQueue=Promise.resolve();
-const libraryThumbPending=new Set(),libraryThumbFailed=new Set();
+const libraryThumbPending=new Set(),libraryThumbFailed=new Map();   // v3.5.768: id → lúc lỗi; thử lại sau 1 phút thay vì bỏ hẳn cả phiên
 async function saveThumbnail(meta,engine){
  if(engine.passwordProtected)return;
  const thumbnail=await engine.thumbnail();if(!thumbnail)return;
@@ -153,16 +153,17 @@ async function saveThumbnail(meta,engine){
  }
 }
 function enqueueLibraryThumbnail(id){
- if(typeof id!=='string'||libraryThumbPending.has(id)||libraryThumbFailed.has(id))return;
+ if(typeof id!=='string'||libraryThumbPending.has(id)||Date.now()-(libraryThumbFailed.get(id)||0)<60000)return;
  libraryThumbPending.add(id);
  libraryThumbQueue=libraryThumbQueue.then(async()=>{
   let engine;try{
    if($('#viewer').classList.contains('show'))return;
    const latest=await Store.get('meta',id),file=await Store.get('files',id);
    if(!latest||latest.deletedAt||(latest.thumbnail&&latest.thumbnailVersion===KeepitDocumentRenderers.thumbnailVersion)||!file?.blob)return;
-   engine=await KeepitDocumentRenderers.prepare(file.blob,latest.type,{password:()=>null});
-   await saveThumbnail(latest,engine);
-  }catch{libraryThumbFailed.add(id);}finally{engine?.dispose();libraryThumbPending.delete(id);}
+   // dùng lại phân tích đã lưu; một tệp treo không được chặn cả hàng đợi (tối đa 30 giây)
+   let timer,late=false;const job=(async()=>{const prepared=await prepareDocument(latest,file,{password:()=>null});if(late){prepared.dispose();return;}engine=prepared;await saveThumbnail(latest,prepared);})();job.catch(()=>{});
+   await Promise.race([job,new Promise((_,reject)=>{timer=setTimeout(()=>{late=true;reject(new Error('thumbnailTimeout'));},30000);})]).finally(()=>clearTimeout(timer));
+  }catch{libraryThumbFailed.set(id,Date.now());}finally{engine?.dispose();libraryThumbPending.delete(id);}
  });
 }
 function observeLibraryThumbnails(){
@@ -186,9 +187,13 @@ function renderLibrary(){
  const stats=[['title',docs.length],['readPages',docs.reduce((n,d)=>n+(d.image||d.scan?0:d.at),0)],['highlights',docs.reduce((n,d)=>n+(d.hl||0),0)],['notes',docs.reduce((n,d)=>n+(d.notes||0),0)]];$('#stats').innerHTML=stats.map(([key,n])=>`<div><small>${t(key)}</small><b>${n}</b></div>`).join('');
 }
 let libraryRefreshCycle=0;
-async function refreshLibrary(){const cycle=++libraryRefreshCycle,result=await Store.all('meta');if(cycle!==libraryRefreshCycle)return;try{const records=await LHN_MESSAGING.sendMessage({type:'GET_ALL'});if(Array.isArray(records))for(const d of result){if(!d.nativeNotesMigrated)continue;const current=records.filter(n=>n.documentAnchor?.documentId===d.id),hl=current.filter(n=>!n.dictionaryOnly&&!n.documentAnchor?.fileLevel).length,notes=current.filter(n=>String(n.note||'').trim()).length;if(d.hl!==hl||d.notes!==notes){d.hl=hl;d.notes=notes;void Store.patch(d.id,{hl,notes});}}}catch{}if(cycle!==libraryRefreshCycle)return;docs=result.filter(d=>!d.deletedAt).sort(compareRecentlyOpened);renderLibrary();}
+async function refreshLibrary(){const cycle=++libraryRefreshCycle,result=await Store.all('meta');if(cycle!==libraryRefreshCycle)return;try{const records=await LHN_MESSAGING.sendMessage({type:'GET_ALL'});if(Array.isArray(records))for(const d of result){if(!d.nativeNotesMigrated)continue;const current=records.filter(n=>n.documentAnchor?.documentId===d.id),hl=current.filter(n=>!n.dictionaryOnly&&!n.documentAnchor?.fileLevel).length,notes=current.filter(n=>String(n.note||'').trim()).length;if(d.hl!==hl||d.notes!==notes){d.hl=hl;d.notes=notes;void Store.patch(d.id,{hl,notes});}}}catch{}if(cycle!==libraryRefreshCycle)return;docs=result.filter(d=>!d.deletedAt).sort(compareRecentlyOpened);renderLibrary();
+ /* v3.5.768: lúc rảnh — chuẩn bị sẵn tài liệu "Tiếp tục đọc"; dọn cache của tệp đã xoá vĩnh viễn (Thùng rác vẫn giữ) */
+ const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:4000}):setTimeout(fn,1500);
+ idle(()=>{if(cycle===libraryRefreshCycle)prewarmDocument($('#continueCard [data-open]')?.dataset.open);void docCache?.keepOnly(result.map(cacheKey));});}
 $('#filters').onclick=e=>{const b=e.target.closest('[data-f]');if(b){filter=b.dataset.f;renderLibrary();}};$('#q').oninput=e=>{q=e.target.value;renderLibrary();};$('#sort').onchange=e=>{sort=e.target.value;renderLibrary();};
 document.addEventListener('click',e=>{const choose=e.target.closest('[data-choose]');if(choose){$('#file').click();return;}const del=e.target.closest('[data-del]');if(del){e.preventDefault();e.stopPropagation();void moveToTrash(del.dataset.del);return;}const open=e.target.closest('[data-open]');if(open&&!open.closest('#viewer'))void openViewer(open.dataset.open,open.dataset.mode);});
+document.addEventListener('pointerdown',e=>{const open=e.target.closest('[data-open]');if(open&&!open.closest('#viewer')&&!e.target.closest('[data-del]'))prewarmDocument(open.dataset.open);},true);
 $('#grid').addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)&&e.target.matches('.card')){e.preventDefault();void openViewer(e.target.dataset.open);}});
 async function moveToTrash(id){const doc=docs.find(d=>d.id===id);if(!doc)return;if(!confirm(`${t('trashMove')}: ${doc.title}?`))return;try{if(!await Store.softDelete(id))throw new Error('documentsStorageFailed');toast(t('trashMoved'),{label:t('trashUndo'),run:async()=>{try{if(!await Store.restore(id))throw new Error('documentsStorageFailed');toast(t('trashRestored'));}catch{toast(t('storageFailed'));}void refreshLibrary();}});void refreshLibrary();}catch{toast(t('storageFailed'));}}
 addEventListener('message',event=>{if(event.source!==parent||event.origin!==location.origin)return;const data=event.data||{};if(data.type==='KEEPIT_DOCUMENTS_TOAST_RUN'&&data.id){const run=toastRuns.get(data.id);toastRuns.delete(data.id);if(run)void run();return;}if(data.type==='KEEPIT_DOCUMENTS_REFRESH')void refreshLibrary();if(data.type==='KEEPIT_DOCUMENTS_REVEAL'){revealLibrary();return;}});
@@ -256,8 +261,36 @@ let pageObserver=null,thumbnailObserver=null,thumbnailJobs=new Map(),drawn=new M
    chưa được gắn → bôi đen không có thanh Tô sáng/Dịch/AI, phải reload mới được.
    Mọi lần mở tệp giờ đợi khung khởi tạo xong. */
 let bootResolve; const bootReady=new Promise(resolve=>{bootResolve=resolve;});
+/* v3.5.768: mở nhanh hơn — (1) kết quả phân tích PDF/DOCX lưu ở js/dashboard/documents-cache.js, lần sau dùng lại;
+   (2) tài liệu "Tiếp tục đọc" được chuẩn bị sẵn lúc rảnh, thẻ khác thì chuẩn bị ngay khi vừa chạm (pointerdown, trước click). */
+const docCache=globalThis.KeepitDocumentsCache,cacheKey=meta=>`${meta.id}|${meta.type}|${meta.bytes||0}|${KeepitDocumentRenderers.cacheVersion}`;
+async function prepareDocument(meta,file,hooks){
+ const cached=['pdf','docx'].includes(meta.type)?await docCache?.get(cacheKey(meta)):null;hooks.check?.();
+ const key=cacheKey(meta),early=new Map();
+ if(meta.type==='pdf'&&docCache)for(const page of[meta.at||1,(meta.at||1)+1,(meta.at||1)-1])if(page>=1)early.set(page,docCache.getPage(key,page));   // đọc sẵn song song với bước mở PDF
+ const pageImage=meta.type==='pdf'&&docCache?{get:page=>{const ready=early.get(page);early.delete(page);return ready||docCache.getPage(key,page);},put:(page,canvas)=>{
+  const width=Math.min(1100,canvas.width),height=Math.round(canvas.height*width/canvas.width);if(!width||!height)return;
+  const copy=document.createElement('canvas');copy.width=width;copy.height=height;copy.getContext('2d').drawImage(canvas,0,0,width,height);
+  copy.toBlob(blob=>{copy.width=copy.height=0;if(blob)void docCache.putPage(key,meta.id,page,blob);},'image/webp',.8);
+ }}:null;
+ return KeepitDocumentRenderers.prepare(file.blob,meta.type,{...hooks,cached,pageImage});
+}
+function saveParsedWhenIdle(meta,engine){
+ if(!docCache||engine.fromCache||!engine.cacheData)return;
+ const run=()=>{try{const data=engine.cacheData();if(data)void docCache.put(cacheKey(meta),meta.id,data,JSON.stringify(data).length*2);}catch{}};
+ if(window.requestIdleCallback)requestIdleCallback(run,{timeout:5000});else setTimeout(run,1500);
+}
+let warm=null;
+function prewarmDocument(id){
+ if(!id||warm?.id===id||$('#viewer').classList.contains('show'))return;
+ warm?.promise.then(engine=>engine?.dispose()).catch(()=>{});
+ const promise=(async()=>{const meta=await Store.get('meta',id);if(!meta||meta.deletedAt||meta.image)return null;const file=await Store.get('files',id);if(!file?.blob)return null;return prepareDocument(meta,file,{password:()=>null});})().catch(()=>null);
+ warm={id,promise};
+}
+function takePrewarmed(id){const w=warm;warm=null;if(!w)return null;if(w.id===id)return w.promise;w.promise.then(engine=>engine?.dispose()).catch(()=>{});return null;}
 async function openViewer(id,mode='orig',prepared=null){
  const cycle=++viewCycle;finishRestorePrompt(false);
+ if(!prepared){const pending=takePrewarmed(id);if(pending)prepared=await pending;}else takePrewarmed(null);
  try{
   await bootReady;if(cycle!==viewCycle)return false;
   let meta=await Store.get('meta',id);if(!meta)throw new Error('documentsBadFile');if(cycle!==viewCycle)return false;
@@ -273,7 +306,7 @@ async function openViewer(id,mode='orig',prepared=null){
   activeEngine?.dispose();activeEngine=null;V={doc:meta,page:Math.max(1,Math.min(meta.pages,meta.at||1)),mode:meta.image?'orig':mode,flow:lastFlow,zoom:'fit',tools:new Set(),panel:null};
   $('#viewer').dataset.nativeReady='false';$('#viewer').setAttribute('aria-busy','true');$('#viewer').classList.add('show');
   try{lockSelectionUntilQuiet(cycle);}catch{ /* không được làm hỏng việc mở tệp */ }$('#viewer').classList.remove('notesOpen','aiOpen','transOpen','translate','ttsOn');$('#viewer').classList.toggle('imageMode',!!meta.image);notifyParent(true);$('#stage').innerHTML=`<div class="docsViewerBusy">${t('loading')}</div>`;$('#vName').textContent=meta.name;$('#vName').title=meta.name;$('#vType').innerHTML=fileLabel(meta.type,true);
-  const engine=prepared||await KeepitDocumentRenderers.prepare(file.blob,meta.type,{password:reason=>askPassword(reason,meta.name,true),check:()=>{if(cycle!==viewCycle)throw new Error('cancelled');}});if(cycle!==viewCycle){engine.dispose();return;}activeEngine=engine;await globalThis.KeepitOCR?.open();V.doc.pages=engine.pages.length;V.page=Math.min(V.page,engine.pages.length);V.flow=V.doc.pages===1?'single':lastFlow;if(cycle!==viewCycle)return;
+  const engine=prepared||await prepareDocument(meta,file,{password:reason=>askPassword(reason,meta.name,true),check:()=>{if(cycle!==viewCycle)throw new Error('cancelled');}});if(cycle!==viewCycle){engine.dispose();return;}activeEngine=engine;saveParsedWhenIdle(meta,engine);await globalThis.KeepitOCR?.open();V.doc.pages=engine.pages.length;V.page=Math.min(V.page,engine.pages.length);V.flow=V.doc.pages===1?'single':lastFlow;if(cycle!==viewCycle)return;
   if(cycle!==viewCycle)return;
   for(const el of[$('.pageNav'),$('#flowGroup')])el.style.display=meta.image?'none':'';applyRail();document.body.style.overflow='hidden';hideWordClassLegend();$('#toast').classList.remove('show');nativeCards.clear();translationView.doc=null;applyTools();renderViewer();layoutPanelWidths();await ensurePage(V.page);await migrateDocumentNotes();await refreshNativeSource();$('#viewer').dataset.nativeReady='true';$('#viewer').setAttribute('aria-busy','false');if(EMBEDDED){try{parent.postMessage({type:'KEEPIT_DOCUMENTS_VIEWER_READY'},location.origin);}catch{}}$('#stage').setAttribute('tabindex','-1');$('#stage').setAttribute('aria-label',meta.name);$('#stage').focus({preventScroll:true});await Store.patch(id,{opened:Date.now()});
   if(meta.thumbnailVersion!==KeepitDocumentRenderers.thumbnailVersion)setTimeout(()=>{if(cycle===viewCycle&&activeEngine===engine)void saveThumbnail(meta,engine).catch(()=>{});},0);

@@ -136,6 +136,14 @@ button,input{font-family:inherit}
 .shead .logo svg{width:28px;height:28px;display:block}
 .shead b{font-size:17px;font-weight:800}
 .shead .sp{flex:1}
+.shead .hicon{width:34px;height:34px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}
+.shead .hicon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.shead .hicon:active,.desk .shead .hicon:hover{background:rgba(148,163,184,.15)}
+.shead .hplan{display:inline-flex;flex:none;align-items:center;gap:4px;height:21px;padding:0 8px;border:1px solid transparent;border-radius:999px;color:#fff;font-weight:600;font-size:10.5px;line-height:1;font-family:inherit;white-space:nowrap;cursor:pointer;text-shadow:0 1px 1px rgba(0,0,0,.12);background:linear-gradient(135deg,#8b5cf6,#5b21b6);box-shadow:0 2px 8px rgba(109,40,217,.35)}
+.shead .hplan svg{display:block;width:12px;height:12px;flex:none}
+.shead .hplan:is([data-plan="keyA"],[data-plan="pro"],[data-plan="trial"]){background:linear-gradient(135deg,#f59e0b,#b45309);box-shadow:0 2px 8px rgba(180,83,9,.3)}
+.shead .hplan:is([data-plan="free"],[data-plan="unknown"]){border-color:#b9b3ff;background:#f2efff;color:#6b5ce0;text-shadow:none;box-shadow:none}
+.dark .shead .hplan:is([data-plan="free"],[data-plan="unknown"]){border-color:rgba(165,169,255,.6);background:rgba(165,169,255,.12);color:#b9b3ff}
 .lchip{display:flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 9px;border-radius:16px;border:1px solid rgba(148,163,184,.4);background:none;color:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
 .lchip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .lchip:active,.desk .lchip:hover{background:rgba(148,163,184,.15)}
@@ -144,6 +152,13 @@ button,input{font-family:inherit}
 .lchip .av svg{width:15px;height:15px;color:inherit}
 .lchip.signed-in{width:32px;padding:0;border:0;justify-content:center}
 .lchip.signed-in .av{width:28px;height:28px;margin:0;overflow:hidden;background:var(--kp-avatar-bg);color:var(--kp-avatar-text);font-size:13px}
+.lchip.signed-in{width:34px;height:34px;flex:none}
+.lchip.signed-in .av{width:30px;height:30px;font-size:14px;font-weight:600;background:#7262df;color:#fff;box-shadow:inset 0 2px 5px #0002}
+.lchip.signed-in .av img{width:100%;height:100%;object-fit:cover}
+.lchip.signed-in:is([data-plan="keyA"],[data-plan="pro"],[data-plan="trial"]) .av{outline:2px solid #d97706;outline-offset:2px}
+.lchip.signed-in:is([data-plan="keyB"],[data-plan="ultra"]) .av{outline:2px solid #7c3aed;outline-offset:2px;box-shadow:0 0 14px 4px rgba(124,58,237,.32)}
+.dark .lchip.signed-in:is([data-plan="keyA"],[data-plan="pro"],[data-plan="trial"]) .av{outline-color:#fbbf24}
+.dark .lchip.signed-in:is([data-plan="keyB"],[data-plan="ultra"]) .av{outline-color:#a78bfa;box-shadow:0 0 14px 4px rgba(139,92,246,.38)}
 .lchip .av img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .q small{display:block;font-size:11px;font-weight:500;margin-top:-3px}
 .sx{width:38px;height:38px;flex:none;border:0;border-radius:10px;background:none;display:grid;place-items:center;cursor:pointer}

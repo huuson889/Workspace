@@ -72,13 +72,20 @@
     finally { busy = false; google.disabled = false; google.removeAttribute("aria-busy"); }
   }
 
-  // v3.5.761: ☰ › Đăng nhập trên trang web (js/content/keepit-bar.js): khách → popup ngay tại trang; đã đăng nhập → Tài khoản trong Dashboard
+  // v3.5.761: ☰ › Đăng nhập trên trang web (js/content/keepit-bar.js): khách → popup ngay tại trang; đã đăng nhập → Cài đặt › Tài khoản (v3.5.768: ngay tại trang)
   async function account() {
     const r = await LHN_MESSAGING.sendMessage({ type:"KEEPIT_AUTH_PROFILE_VIEW" }).catch(() => null);
     if (r?.ok && !r.profile) return open(false);
-    return LHN_MESSAGING.sendMessage({ type:"OPEN_DASHBOARD_ACCOUNT" }).catch(() => null);
+    return LHN_MESSAGING.sendMessage({ type:"OPEN_DASHBOARD_SETTINGS", settingsTab:"account" }).catch(() => null);   // v3.5.768: Cài đặt › Tài khoản ngay tại trang (settings-popup.js), lỗi → Dashboard
   }
-  globalThis.LHN_SIGN_IN_POPUP = Object.freeze({ account });
+  // v3.5.768: mở sheet Keepit (khách) → dựng sẵn khung ẩn + nạp CSS trước; bấm Đăng nhập là popup hiện ngay, không chờ CSS
+  async function prewarm() {
+    if (dialog) return;
+    settings = (await globalThis.LHN_SETTINGS?.get?.().catch(() => null)) || {};
+    if (dialog) return;
+    void build(); document.documentElement.appendChild(host);
+  }
+  globalThis.LHN_SIGN_IN_POPUP = Object.freeze({ account, prewarm });
   LHN_MESSAGING.onMessage.addListener(message => {
     if (message?.type !== "KEEPIT_SIGN_IN_POPUP") return;
     return open().then(() => ({ ok:true }), () => ({ ok:false }));

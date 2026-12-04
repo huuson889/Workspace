@@ -1,0 +1,72 @@
+/* v3.5.768: Cài đặt mở NGAY trên trang web đang xem (như popup Đăng nhập, js/content/sign-in-popup.js), không chuyển
+   sang Bảng quản lý. Khung = chính Bảng quản lý ở chế độ nhúng (js/dashboard/settings-embed.js): cùng hộp Cài đặt,
+   cùng responsive, kéo xuống / bấm nền để đóng. Kính mờ trong khung không làm mờ được trang bên dưới → lớp làm mờ
+   vẽ ở đây, sau khung. background.js chuyển OPEN_DASHBOARD_SETTINGS từ trang web sang đây (KEEPIT_SETTINGS_POPUP);
+   không mở được (trang chặn, quá 6 giây) → Bảng quản lý như cũ.
+   Khung giữ lại sau khi đóng → lần sau mở ngay; chạm/rê vào nút Cài đặt là nạp trước (prewarm). */
+(() => {
+  if (window.top !== window || !/^https?:$/.test(location.protocol) || !globalThis.LHN_MESSAGING) return;
+  const API = globalThis.browser, ORIGIN = new URL(API.runtime.getURL("")).origin;
+  let host = null, frame = null, shade = null, token = "", loading = null, markReady = null, wanted = null, revealTimer = 0;
+  const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function teardown() { host?.remove(); host = frame = shade = null; token = ""; loading = null; wanted = null; }
+  function build() {
+    host = document.createElement("keepit-settings");
+    host.style.cssText = "all:initial;position:fixed;inset:0;z-index:2147483646;pointer-events:none;visibility:hidden;";
+    const root = host.attachShadow({ mode:"closed" });
+    shade = document.createElement("div");
+    shade.style.cssText = "position:absolute;inset:0;opacity:0;-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);transition:opacity .2s ease;";
+    frame = document.createElement("iframe");
+    frame.title = "Keepit"; frame.setAttribute("allowtransparency", "true");
+    frame.style.cssText = "position:absolute;inset:0;width:100%;height:100%;border:0;margin:0;padding:0;background:transparent;color-scheme:normal;";
+    frame.src = `${API.runtime.getURL("pages/dashboard.html")}?settingsEmbed=${encodeURIComponent(token)}`;
+    root.append(shade, frame);
+    document.documentElement.appendChild(host);
+  }
+  function load() {
+    if (loading) return loading;
+    loading = (async () => {
+      const r = await LHN_MESSAGING.sendMessage({ type:"KEEPIT_SETTINGS_EMBED_TOKEN" }).catch(() => null);
+      if (!r?.token) throw new Error("settingsEmbedUnavailable");
+      token = r.token; build();
+      await new Promise((resolve, reject) => { markReady = resolve; setTimeout(() => reject(new Error("settingsEmbedTimeout")), 6000); });
+    })();
+    loading.catch(teardown);
+    return loading;
+  }
+  // trang web tự xoá khung (SPA) → gắn lại sẽ nạp lại trang nhúng → làm lại từ đầu
+  const alive = () => host?.isConnected && frame?.contentWindow;
+  function show() {
+    clearTimeout(revealTimer);
+    host.style.visibility = "visible"; host.style.pointerEvents = "auto";
+    requestAnimationFrame(() => { if (shade) shade.style.opacity = "1"; });
+    frame.focus();
+  }
+  function hide() {
+    if (!host) return;
+    if (shade) shade.style.opacity = "0";
+    host.style.pointerEvents = "none";
+    revealTimer = setTimeout(() => { if (host) host.style.visibility = "hidden"; }, reduce() ? 0 : 200);
+  }
+  async function open(tab, targeted) {
+    if (host && !alive()) teardown();
+    wanted = tab || "account";
+    try { await load(); } catch { return false; }
+    if (!alive()) return false;
+    frame.contentWindow.postMessage({ type:"keepit-settings", cmd:"open", tab:wanted, targeted:targeted === true, token }, ORIGIN);
+    return true;
+  }
+  addEventListener("message", event => {
+    const data = event.data;
+    if (!frame || event.source !== frame.contentWindow || event.origin !== ORIGIN || data?.type !== "keepit-settings" || data.token !== token) return;
+    if (data.event === "ready") markReady?.();
+    else if (data.event === "opened") show();
+    else if (data.event === "closed") hide();
+  });
+  LHN_MESSAGING.onMessage.addListener(message => {
+    if (message?.type !== "KEEPIT_SETTINGS_POPUP") return;
+    return open(message.settingsTab, message.targeted).then(ok => ({ ok }), () => ({ ok:false }));
+  });
+  globalThis.LHN_SETTINGS_POPUP = Object.freeze({ prewarm:() => { if (host && !alive()) teardown(); void load().catch(() => {}); } });
+})();

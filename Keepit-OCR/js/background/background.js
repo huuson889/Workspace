@@ -83,7 +83,7 @@ browser.tabs.onActivated.addListener(async({tabId,previousTabId})=>{
   if(Number.isInteger(previous)&&previous!==tabId)void removePdfHint(previous);
   try{const tab=await browser.tabs.get(tabId);if(!tab.url||tab.url==="about:blank")return;void syncPdfTabBadge(tabId,tab.url);if(pdfTabSource(tab.url))void showPdfHint(tab,tab.url);else void removePdfHint(tabId);}catch{}
 });
-browser.tabs.onRemoved.addListener(tabId=>{void removePdfHint(tabId);});
+browser.tabs.onRemoved.addListener(tabId=>{void removePdfHint(tabId);settingsEmbedTokens?.delete(tabId);void browser.storage.session?.remove(`settingsEmbed:${tabId}`).catch(()=>{});});
 browser.tabs.query({}).then(tabs=>tabs.forEach(tab=>{if(Number.isInteger(tab.id)){void syncPdfTabBadge(tab.id,tab.url);if(tab.active&&pdfTabSource(tab.url))void showPdfHint(tab,tab.url);}})).catch(()=>{});
 async function resetLegacyDictationWrongWordStats() {
   const storage = browser?.storage?.local;
@@ -238,6 +238,7 @@ async function fetchTtsAudio(message) {
 // v3.5.281: favorites = Keepit bar "Yêu thích" (YouTube) → Highlights & Notes, quick filter "Yêu thích" (hearted videos)
 // Guest allowance used up: open the Login popup (once per burst of requests) with "Sign in to continue".
 let signInPromptAt = 0;
+const settingsEmbedTokens = new Map();   // v3.5.768: tabId → mã nhúng Cài đặt (bản sao ở storage.session khi service worker ngủ)
 function promptSignIn() {
   if (Date.now() - signInPromptAt < 15000) return;
   signInPromptAt = Date.now();
@@ -434,6 +435,11 @@ LHN_MESSAGING.onMessage.addListener(async (message, sender) => {
   if (!message || !message.type) return;
   if (typeof message.type === "string" && message.type.startsWith("KEEPIT_AUTH_")) {
     const result = await LHN_AUTH.handle(message, sender);
+    // v3.5.768: sheet Keepit (mọi trang) hiện nhãn gói + viền avatar như Bảng quản lý → kèm planId (giống Home: chưa có trạng thái gói = "unknown")
+    if (message.type === "KEEPIT_AUTH_PROFILE_VIEW" && result?.ok && result.profile) {
+      const usage = await Promise.race([USAGE_LIMITS.status().catch(() => null), new Promise(resolve => setTimeout(resolve, 1500, null))]);
+      result.profile.planId = usage?.state === "ready" && usage.planId ? usage.planId : "unknown";
+    }
     if (result?.ok && ["KEEPIT_AUTH_SIGN_OUT", "KEEPIT_AUTH_DRIVE_DISCONNECT"].includes(message.type)) await KeepitDriveAuto.stop().catch(() => {});
     return result;
   }
@@ -490,8 +496,28 @@ LHN_MESSAGING.onMessage.addListener(async (message, sender) => {
     const pdfUrl = typeof message.pdfUrl === "string" ? pdfTabSource(message.pdfUrl) : "";
     return openDashboardDocuments(Number.isInteger(message.sourceTabId) ? message.sourceTabId : null, pdfUrl, message.fileAccessDenied === true);
   }
+  // v3.5.768: Cài đặt mở ngay trên trang web (js/content/settings-popup.js nhúng Bảng quản lý, js/dashboard/settings-embed.js).
+  // Mã nhúng chỉ cấp cho content script khung chính của trang web; khung nhúng phải trình đúng mã của chính tab đó.
+  if (message.type === "KEEPIT_SETTINGS_EMBED_TOKEN") {
+    if (sender?.id !== browser.runtime.id || !Number.isInteger(sender?.tab?.id) || sender.frameId !== 0 || !/^https?:\/\//.test(String(sender.url || ""))) return { ok:false };
+    const token = crypto.randomUUID(), key = `settingsEmbed:${sender.tab.id}`;
+    settingsEmbedTokens.set(sender.tab.id, token);
+    await browser.storage.session?.set({ [key]:token }).catch(() => {});
+    return { ok:true, token };
+  }
+  if (message.type === "KEEPIT_SETTINGS_EMBED_CHECK") {
+    const tabId = sender?.tab?.id, key = `settingsEmbed:${tabId}`;
+    if (sender?.id !== browser.runtime.id || !Number.isInteger(tabId) || !(sender.frameId > 0) || String(sender.url || "").split(/[?#]/)[0] !== browser.runtime.getURL("pages/dashboard.html") || typeof message.token !== "string") return { ok:false };
+    let token = settingsEmbedTokens.get(tabId);
+    if (!token) token = (await browser.storage.session?.get(key).catch(() => null))?.[key];
+    return { ok:!!token && token === message.token };
+  }
   if (message.type === "OPEN_DASHBOARD_SETTINGS") {
     const direct = CONFIG.DASHBOARD_SETTINGS_TABS.includes(message.settingsTab);
+    if (Number.isInteger(sender?.tab?.id) && sender.frameId === 0 && /^https?:\/\//.test(String(sender.url || ""))) {
+      const shown = await browser.tabs.sendMessage(sender.tab.id, { type:"KEEPIT_SETTINGS_POPUP", settingsTab:direct ? message.settingsTab : "account", targeted:direct }, { frameId:0 }).catch(() => null);
+      if (shown?.ok) return { ok:true, popup:true };
+    }
     return openDashboard(true, false, direct ? message.settingsTab : "account", false, direct);
   }
   if (message.type === "OPEN_DASHBOARD_ACCOUNT") return openDashboard(true, true);

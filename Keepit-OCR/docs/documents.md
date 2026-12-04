@@ -28,6 +28,7 @@ Tài liệu dùng bố cục demo v13 nhưng phải gọi module app có sẵn c
 | [`js/dashboard/documents.js`](../js/dashboard/documents.js) | Import, render, progress, source blocks/anchors/geometry. |
 | [`js/dashboard/documents-context.js`](../js/dashboard/documents-context.js) | Context của tệp sở hữu, adapter Reader, cập nhật nguồn và nhận AI sheet. |
 | [`js/dashboard/documents-store.js`](../js/dashboard/documents-store.js) | IndexedDB `keepit-documents`; blob và metadata. |
+| [`js/dashboard/documents-cache.js`](../js/dashboard/documents-cache.js) | v3.5.768: IndexedDB `keepit-documents-cache` (dữ liệu PDF/DOCX đã phân tích + ảnh WebP trang đang đọc ±2), LRU ~200 MB, `keepOnly` khi tệp bị xoá hẳn → mở lại nhanh. |
 | [`js/dashboard/documents-renderers.js`](../js/dashboard/documents-renderers.js) | PDF.js, DOCX/ảnh, ZIP guard, sanitizer và điểm gọi PPTX. |
 | [`js/dashboard/documents-docx.mjs`](../js/dashboard/documents-docx.mjs) | `createDocxLayout(docx,secureBase)`: adapter DOCX v4, DrawingML, đo/ngắt textbox và phân trang. |
 | [`js/dashboard/documents-pptx.mjs`](../js/dashboard/documents-pptx.mjs) | `preparePptx(zip,hooks,attachBlocks)`: metadata toàn bộ slide, SVG/chữ lazy theo trang, notes và dispose. |
