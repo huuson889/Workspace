@@ -1014,15 +1014,17 @@
   function computeMainBlocks() {
     const info = mcDetect();
     const custom = mcCustomSelector();
-    const matched = info ? mcTextBlocks(document.body).filter(el => {
-      const raw = visibleReaderText(el), t = mcNorm(raw);
-      return t && mcMatches(t, info.texts, info.arr) && !mcSkipReason(el, raw, custom);
+    // v3.5.777: mỗi đoạn chỉ đọc chữ / xét loại trừ MỘT lần trong một lượt (trước: hai lần — lúc dò bài và lúc lập danh sách)
+    const textMemo = new Map(), reasonMemo = new Map();
+    const textOf = el => { let text = textMemo.get(el); if (text === undefined) { text = visibleReaderText(el); textMemo.set(el, text); } return text; };
+    const reasonOf = el => { if (!reasonMemo.has(el)) reasonMemo.set(el, mcSkipReason(el, textOf(el), custom)); return reasonMemo.get(el); };
+    const bodyBlocks = info ? mcTextBlocks(document.body) : null;
+    const matched = info ? bodyBlocks.filter(el => {
+      const t = mcNorm(textOf(el));
+      return t && mcMatches(t, info.texts, info.arr) && !reasonOf(el);
     }) : [];
     const root = mcChooseRoot(info, matched);
-    const analyzed = mcTextBlocks(root).map(el => {
-      const text = visibleReaderText(el);
-      return {el, text, reason:mcSkipReason(el, text, custom)};
-    });
+    const analyzed = (root === document.body && bodyBlocks ? bodyBlocks : mcTextBlocks(root)).map(el => ({el, text:textOf(el), reason:reasonOf(el)}));
     if (mcDebugEnabled() && root !== document.body) {
       mcTextBlocks(document.body).filter(el => !root.contains(el)).forEach(el => {
         const text = visibleReaderText(el);
@@ -1051,16 +1053,19 @@
     return result.sort((a, b) => a === b ? 0 : (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) ? -1 : 1);
   }
   // Alt+R and Alt+A both read from this list. Alt+D uses blocks() (whole page).
-  function readerBlocks(force = false) {
+  // v3.5.777: cached = chỉ dùng danh sách đã có (lướt trang / nút loa), không tính lại toàn trang
+  let mainBlocksCost = 0;
+  function readerBlocks(force = false, cached = false) {
     if (pageContext) return (pageContext.readerBlocks() || []).filter(el => el?.isConnected);
     const fresh = Date.now() - mainBlocksAt < 1500;
-    if (!force && (!mainBlocksDirty || fresh) && mainBlocksCache.length) {
+    if (!force && (cached || !mainBlocksDirty || fresh) && mainBlocksCache.length) {
       mainBlocksCache = mainBlocksCache.filter(el => el.isConnected);
       if (mainBlocksCache.length) return mainBlocksCache;
     }
+    const started = performance.now();
     const computed = computeMainBlocks();
     mainBlocksCache = (computed && computed.length) ? computed : legacyReaderBlocks();
-    mainBlocksAt = Date.now(); mainBlocksDirty = false;
+    mainBlocksAt = Date.now(); mainBlocksDirty = false; mainBlocksCost = performance.now() - started;
     return mainBlocksCache;
   }
   function rawText(block) {
@@ -1119,10 +1124,26 @@
     if (custom?.anchor?.rect) return custom;
     return { anchor:lastReaderCharacterRect(block), bounds:block.getBoundingClientRect() };
   }
+  // v3.5.777: đo (chỉ đọc) và đặt (chỉ ghi) tách riêng → cả trang chỉ tính bố cục MỘT lần cho mọi nút loa.
+  // Trước đây mỗi đoạn: đo → chèn/ghi vị trí → đoạn sau đo lại = trình duyệt dựng lại bố cục cả trang N lần
+  // (trang dài / trang tự thêm bài như báo, mạng xã hội → khựng, có lúc treo hẳn).
   function positionSpeakerAfterText(block, speaker, geometry = speakerGeometry(block)) {
     if (pageContext?.positionReaderSpeaker?.(block, speaker, geometry) === true) return;
+    const spot = measureSpeakerSpot(block, speaker, geometry);
+    if (spot) placeSpeaker(speaker, spot);
+  }
+  function placeSpeaker(speaker, spot) {
+    speaker.style.setProperty("left", `${spot.left}px`, "important");
+    speaker.style.setProperty("top", `${spot.top}px`, "important");
+  }
+  function positionSpeakersBatch(pairs) {
+    if (pageContext?.positionReaderSpeaker) { pairs.forEach(([block, speaker, geometry]) => positionSpeakerAfterText(block, speaker, geometry || speakerGeometry(block))); return; }
+    const spots = pairs.map(([block, speaker, geometry]) => measureSpeakerSpot(block, speaker, geometry || speakerGeometry(block)));   // chỉ đọc
+    pairs.forEach(([, speaker], index) => { if (spots[index]) placeSpeaker(speaker, spots[index]); });   // chỉ ghi
+  }
+  function measureSpeakerSpot(block, speaker, geometry) {
     const anchor = geometry?.anchor;
-    if (!anchor) return;
+    if (!anchor) return null;
     const textRect = anchor.rect, blockRect = geometry.bounds || block.getBoundingClientRect();
     const iconWidth = speaker.offsetWidth || 18, iconHeight = speaker.offsetHeight || 18, gap = 3;
     const rtl = anchor.direction === "rtl";
@@ -1136,20 +1157,13 @@
     const parentRect = containingBlock.getBoundingClientRect();
     const left = x - parentRect.left + containingBlock.scrollLeft - containingBlock.clientLeft;
     const top = y - parentRect.top + containingBlock.scrollTop - containingBlock.clientTop;
-    speaker.style.setProperty("left", `${left}px`, "important");
-    speaker.style.setProperty("top", `${top}px`, "important");
+    return { left, top };
   }
   const speakerPositionObserver = typeof ResizeObserver === "function" ? new ResizeObserver(entries => {
-    entries.forEach(entry => {
-      const speaker = readerSpeakerFor(entry.target);
-      if (speaker) positionSpeakerAfterText(entry.target, speaker);
-    });
+    positionSpeakersBatch(entries.map(entry => [entry.target, readerSpeakerFor(entry.target)]).filter(([, speaker]) => speaker));
   }) : null;
   function repositionReaderSpeakers() {
-    document.querySelectorAll(".lhn-bilingual-speaker").forEach(speaker => {
-      const block = speakerOwner.get(speaker) || speaker.parentElement;
-      if (block) positionSpeakerAfterText(block, speaker);
-    });
+    positionSpeakersBatch([...document.querySelectorAll(".lhn-bilingual-speaker")].map(speaker => [speakerOwner.get(speaker) || speaker.parentElement, speaker]).filter(([block]) => block));
   }
   let speakerRepositionFrame = 0;
   window.addEventListener("resize", () => {
@@ -1159,10 +1173,26 @@
   function removeAllReaderSpeakers() {
     document.querySelectorAll(".lhn-bilingual-speaker").forEach(removeReaderSpeaker);
   }
-  function updateSpeakers() {
+  // v3.5.777: chỉ dựng / đặt nút loa cho đoạn đang ở gần màn hình (±800px); lướt tới đâu nút hiện tới đó.
+  // Trang dài hàng nghìn đoạn không còn phải đo và chèn hàng nghìn nút cùng lúc.
+  const nearBlocks = new WeakSet(), watchedBlocks = new Set();
+  let speakerUpdateFrame = 0;
+  const scheduleSpeakerUpdate = () => { if (!speakerUpdateFrame) speakerUpdateFrame = requestAnimationFrame(() => { speakerUpdateFrame = 0; updateSpeakers({ cached:true }); }); };
+  const nearObserver = typeof IntersectionObserver === "function" ? new IntersectionObserver(entries => {
+    let entered = false;
+    entries.forEach(entry => { if (entry.isIntersecting) { if (!nearBlocks.has(entry.target)) { nearBlocks.add(entry.target); entered = true; } } else nearBlocks.delete(entry.target); });
+    if (entered) scheduleSpeakerUpdate();
+  }, { rootMargin:"800px 0px" }) : null;
+  function watchNearBlocks(blocks) {
+    if (!nearObserver) return;
+    const keep = new Set(blocks);
+    for (const block of watchedBlocks) if (!keep.has(block) || !block.isConnected) { nearObserver.unobserve(block); watchedBlocks.delete(block); nearBlocks.delete(block); }
+    for (const block of keep) if (!watchedBlocks.has(block)) { watchedBlocks.add(block); nearObserver.observe(block); }
+  }
+  function updateSpeakers({ cached = false } = {}) {
     if (pageContext && pageContext.readerSpeakersAllowed() === false) { removeAllReaderSpeakers(); return; }
     if (websiteDisabled || !settings.enableTTS || isReaderDisabledOnThisWebsite()) return;
-    const readableBlocks = readerBlocks();
+    const readableBlocks = readerBlocks(false, cached);
     const blockSet = new Set(readableBlocks);
     const liveSpeakers = new Set(readableBlocks.map(readerSpeakerFor).filter(Boolean));
     document.querySelectorAll(".lhn-bilingual-speaker").forEach(speaker => {
@@ -1170,15 +1200,25 @@
       removeReaderSpeaker(speaker);
     });
     const isNestedBlock = block => { for (let parent = block.parentElement; parent; parent = parent.parentElement) if (blockSet.has(parent)) return true; return false; };
-    readableBlocks.forEach((block, index) => {
-      block.dataset.lhnBilingualIndex = String(index);
+    watchNearBlocks(readableBlocks);
+    // 1) chỉ đọc: khối nào có nút, vị trí chữ cuối của từng khối (đoạn xa màn hình: để nguyên, tới gần mới làm)
+    const plan = readableBlocks.map((block, index) => {
+      if (isNestedBlock(block)) return { block, index, nested:true };
+      if (nearObserver && !nearBlocks.has(block)) return { block, index, far:true };
+      const geometry = speakerGeometry(block);
+      return { block, index, geometry, anchor:geometry?.anchor, speakerHost:pageContext?.readerSpeakerHost?.(block) };
+    });
+    // 2) chỉ ghi: gắn / gỡ nút
+    const placed = [];
+    plan.forEach(({ block, index, nested, far, geometry, anchor, speakerHost }) => {
+      if (block.dataset.lhnBilingualIndex !== String(index)) block.dataset.lhnBilingualIndex = String(index);
+      if (far) return;
       // Chỉ khối trong vùng Reader mới có nút; khối điều hướng/widget của trang không bị chèn thêm.
-      if (isNestedBlock(block)) {
+      if (nested) {
         const nestedSpeaker = readerSpeakerFor(block);
         if (nestedSpeaker) removeReaderSpeaker(nestedSpeaker);
         return;
       }
-      const geometry = speakerGeometry(block), anchor = geometry?.anchor, speakerHost = pageContext?.readerSpeakerHost?.(block);
       let speaker = readerSpeakerFor(block);
       if (!anchor) {
         if (speaker) removeReaderSpeaker(speaker);
@@ -1196,10 +1236,12 @@
         speakerByBlock.set(block, speaker); speakerOwner.set(speaker, block);
         if (speakerHost && speaker.parentElement !== speakerHost) speakerHost.appendChild(speaker);
       }
-      speaker.dataset.visibility = settings.speakerIconVisibility;
-      positionSpeakerAfterText(block, speaker, geometry);
-      speakerPositionObserver?.observe(block);
+      if (speaker.dataset.visibility !== settings.speakerIconVisibility) speaker.dataset.visibility = settings.speakerIconVisibility;
+      placed.push([block, speaker, geometry]);
     });
+    // 3) đo một lượt rồi đặt một lượt
+    positionSpeakersBatch(placed);
+    placed.forEach(([block]) => speakerPositionObserver?.observe(block));
   }
   // Thông báo một lần mỗi lần tải trang khi bỏ qua đoạn cùng ngôn ngữ (dùng style toast có sẵn)
   let sameLangToastShown = false;
@@ -1639,13 +1681,21 @@
     const hasPageChange = records.some(record => !isOwn(record.target) && [...record.addedNodes, ...record.removedNodes].some(node => !isOwn(node)));
     if (!hasPageChange) return;
     clearTimeout(pageMutationTimer);
-    mainBlocksDirty = true; pageMutationTimer = setTimeout(() => {
-      if (!shouldObserveReaderMutations()) return;
-      readerBlocks(true);
-      if (settings.enableTTS && !isReaderDisabledOnThisWebsite()) updateSpeakers();
-      if (window.__lhnBilingualLazy) observeLazy();
-      syncToolbar();
-    }, 900);
+    // v3.5.777: tìm lại vùng bài viết (sao chép cả trang + Readability) rất tốn trên trang dài / trang tự thêm bài.
+    // Trước: chạy lại sau MỖI lần trang đổi (900ms) → báo, mạng xã hội, YouTube bị khựng liên tục khi lướt.
+    // Nay: chờ trang yên, cách lần trước ít nhất ~8 lần thời gian lần trước đã tốn (tối đa 20 giây) và chạy lúc trình duyệt rảnh.
+    mainBlocksDirty = true;
+    const wait = Math.max(900, Math.min(20000, mainBlocksCost * 8 - (Date.now() - mainBlocksAt)));
+    pageMutationTimer = setTimeout(() => {
+      const run = () => {
+        if (!shouldObserveReaderMutations()) return;
+        readerBlocks(true);
+        if (settings.enableTTS && !isReaderDisabledOnThisWebsite()) updateSpeakers({ cached:true });
+        if (window.__lhnBilingualLazy) observeLazy();
+        syncToolbar();
+      };
+      if (typeof requestIdleCallback === "function") requestIdleCallback(run, { timeout:2000 }); else run();
+    }, wait);
   });
   pageObserver.observe(document.documentElement, { childList:true, subtree:true });
 })();

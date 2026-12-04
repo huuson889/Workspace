@@ -1461,7 +1461,7 @@
     if (dy && !onHome()) scrollOff(dy, y);
     lastTop.set(target, y);
     updBtop();
-    if (!ovRaf) ovRaf = requestAnimationFrame(() => { ovRaf = 0; checkOverlap(); });
+    if (!ovRaf) ovRaf = setTimeout(() => requestAnimationFrame(() => { ovRaf = 0; checkOverlap(); }), 200);   // v3.5.777: khi lướt dò thanh của trang tối đa ~5 lần/giây (trước: mỗi khung hình, mỗi lần buộc trình duyệt tính lại bố cục)
   }
   // keyboard open (focus in a page text field on touch / visual viewport shrinks) or full-screen video → hide bar, line, top button
   const editable = el => el?.closest?.("input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=range]):not([type=color]):not([type=file]),textarea,select,[contenteditable]:not([contenteditable=false])");
@@ -1574,7 +1574,7 @@
     bodyWatch = new MutationObserver(watchSidebar); bodyWatch.observe(document.documentElement, { childList:true }); watchSidebar();
     if (DASHBOARD) { docsWatch = new MutationObserver(syncExtDocs); docsWatch.observe(document.body, { attributes:true, attributeFilter:["class"] }); syncExtDocs(); }
     watchExt();
-    ticker = setInterval(() => { if (!host.isConnected) document.documentElement.appendChild(host); watchSidebar(); watchExt(); syncState(); checkOverlap(); syncExtDocs(); }, 700);
+    ticker = setInterval(() => { if (document.visibilityState === "hidden") return; if (!host.isConnected) document.documentElement.appendChild(host); watchSidebar(); watchExt(); syncState(); checkOverlap(); syncExtDocs(); }, 700);   // v3.5.777: tab ẩn thì nghỉ (mở lại tab: visibilitychange vẫn làm mới)
     requestAnimationFrame(checkOverlap);
     // mounted before the page's styles/content finished loading: re-read page colours, video layout and page bars then
     const settle = () => { if (!mounted) return; syncState(); relayout(false); checkOverlap(); };
@@ -1621,7 +1621,7 @@
     addEventListener("keepit-ui-zoom", () => { relayout(false); if ($("sheet")?.classList.contains("open")) anchorPanel(); if ($("srch")?.classList.contains("open")) layoutSearch(); placeOffDot(); });
     addEventListener("resize", () => { relayout(false); if ($("sheet")?.classList.contains("open")) anchorPanel(); if ($("srch")?.classList.contains("open")) layoutSearch(); if (mounted) checkOverlap(); });
     addEventListener("online", onNetwork); addEventListener("offline", onNetwork);
-    addEventListener("popstate", () => relayout(false)); document.addEventListener("yt-navigate-finish", () => relayout(false)); setInterval(() => { if (mounted && layoutKey() !== lastLayout) relayout(false); }, 1000);
+    addEventListener("popstate", () => relayout(false)); document.addEventListener("yt-navigate-finish", () => relayout(false)); setInterval(() => { if (mounted && document.visibilityState !== "hidden" && layoutKey() !== lastLayout) relayout(false); }, 1000);
     document.fonts?.ready?.then(() => { if (mounted) fitLabels(); });
     // v3.5.161: loaded at document_start → draw the bar as soon as <body> exists, so it is in the new page's first frame
     // (Chromium keeps the previous page on screen until then, so the bar does not blink or reload between pages)
