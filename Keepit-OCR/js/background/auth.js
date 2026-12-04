@@ -354,8 +354,13 @@
   function callbackCode(returned, redirect) {
     let callback; try { callback = new URL(returned); } catch { throw fail('authFailed'); }
     const expected = new URL(redirect);
-    if (callback.protocol !== expected.protocol || callback.host !== expected.host || callback.pathname !== expected.pathname || callback.username || callback.password || callback.hash) throw fail('authFailed');
-    if (callback.searchParams.has('error')) throw fail(isBanned({ error_code:callback.searchParams.get('error_code'), msg:callback.searchParams.get('error_description') }) ? 'authBanned' : 'authCancelled');
+    if (callback.protocol !== expected.protocol || callback.host !== expected.host || callback.pathname !== expected.pathname || callback.username || callback.password) throw fail('authFailed');
+    // v3.5.784: Supabase Auth sends an error (e.g. error_code=user_banned) in the query AND the #fragment.
+    // Read it before refusing a fragment, otherwise a locked account looked like a generic failure.
+    let hash; try { hash = new URLSearchParams(callback.hash.slice(1)); } catch { hash = new URLSearchParams(); }
+    const errorOf = key => callback.searchParams.get(key) || hash.get(key);
+    if (callback.searchParams.has('error') || hash.has('error') || hash.has('error_code')) throw fail(isBanned({ error_code:errorOf('error_code'), msg:errorOf('error_description') }) ? 'authBanned' : 'authCancelled');
+    if (callback.hash) throw fail('authFailed');
     const code = callback.searchParams.get('code');
     if (!code || callback.searchParams.getAll('code').length !== 1) throw fail('authFailed');
     return code;
