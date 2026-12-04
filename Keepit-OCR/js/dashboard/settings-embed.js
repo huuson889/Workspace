@@ -6,6 +6,9 @@
   if (window.top === window) return;
   const root = document.documentElement, token = new URLSearchParams(location.search).get("settingsEmbed") || "";
   root.classList.add("kp-settings-embed");
+  // v3.5.770: bỏ ngay lớp "chờ giao diện" (nền #000 + color-scheme:dark). Lớp này chỉ được gỡ sau 2 requestAnimationFrame,
+  // mà khung ẩn trên trang web bị trình duyệt hãm vẽ → lớp ở lại → color-scheme khác khung chứa → Chrome tô nền khung đen kín cả trang.
+  root.classList.remove("dashboard-theme-pending");
   if (!/^[\w-]{20,80}$/.test(token)) return;
   let approved = false;
   const post = event => { try { parent.postMessage({ type:"keepit-settings", event, token }, "*"); } catch {} };   // chỉ báo mở/đóng, không kèm dữ liệu

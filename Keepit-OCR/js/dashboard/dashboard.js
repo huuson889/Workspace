@@ -107,6 +107,7 @@ function syncDashboardTheme() {
   syncSelectionToolbarPreviewTheme();
   if (root.classList.contains("dashboard-theme-pending")) {
     requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("dashboard-theme-pending")));
+    setTimeout(() => root.classList.remove("dashboard-theme-pending"), 120);   // v3.5.770: khung/tab bị hãm requestAnimationFrame vẫn gỡ được
   }
   const state = $("profileAppearanceState");
   if (state) state.textContent = t(dark ? "darkMode" : "lightMode");

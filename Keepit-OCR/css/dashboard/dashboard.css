@@ -1320,7 +1320,8 @@ body.dashboard-home-active #dashboardSidebar, body.dashboard-home-active #dashbo
 
 /* v3.5.768: Cài đặt nhúng trên trang web (js/dashboard/settings-embed.js + js/content/settings-popup.js):
    cả Bảng quản lý ẩn, nền trong suốt; chỉ hộp thoại đang mở (Cài đặt và các hộp/menu mở từ nó) hiện, sau khi được xác nhận. */
-html.kp-settings-embed,html.kp-settings-embed body{background:transparent!important;overflow:hidden!important;overscroll-behavior:none}
+html.kp-settings-embed[class],html.kp-settings-embed[class] body{background:transparent!important;overflow:hidden!important;overscroll-behavior:none}   /* v3.5.770: [class] để thắng `html.dark, html.dark body{background:…!important}` (ui-theme.css nạp sau) — trước đây chế độ tối phủ đen cả trang web */
+html.kp-settings-embed{color-scheme:normal!important}   /* v3.5.770: gốc khung phải cùng color-scheme với <iframe> (normal), khác là Chrome tô nền khung đặc (đen ở chế độ tối) */
 html.kp-settings-embed body,html.kp-settings-embed body :not(dialog,dialog *,[popover],[popover] *){visibility:hidden}   /* cả phần có :host{all:initial} (Trang chủ) */
 html.kp-settings-embed.kp-settings-embed-ok :is(dialog[open],:popover-open){visibility:visible}
 /* v3.5.768: quay lại Bảng quản lý → lần dựng đầu không chạy hiệu ứng vào trang (js/dashboard/reveal-effects.js) */
