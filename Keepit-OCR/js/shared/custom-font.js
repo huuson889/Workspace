@@ -17,6 +17,11 @@
   style.id = "custom-font-style";
   let lastFontSettings = { customFontEnabled:false, fontKey:"auto" };
   let websiteDisabled = false;
+  // Icons/code keep the site's own font: empty icon tags, icon-font classes, ligature icon tags, code blocks,
+  // and elements whose only text is Private-Use-Area glyphs (marked at runtime with data-lhn-keep-font).
+  const KEEP_FONT = `:is(:empty:not(input,textarea,select,option),mat-icon,mat-icon *,svg,svg *,math,math *,pre,pre *,code,code *,kbd,kbd *,samp,samp *,.fa,.fas,.far,.fab,.fal,.fad,.fa-solid,.fa-regular,.fa-brands,[class^="fa-"],[class*=" fa-"],[class*="icon" i],[class*="material-icons"],[class*="material-icons"] *,[class*="material-symbols"],[class*="material-symbols"] *,[class*="google-symbols"],[class*="google-symbols"] *,[class*="glyph" i],[class^="ic-"],[class*=" ic-"],.ic,[data-icon],[fonticon],[data-lhn-keep-font])`;
+  const ICON_TEXT = /^[\s\u200b]*[\uE000-\uF8FF\u{F0000}-\u{FFFFD}\u{100000}-\u{10FFFD}][\s\u200b\uE000-\uF8FF\u{F0000}-\u{FFFFD}\u{100000}-\u{10FFFD}]*$/u;
+  let iconObserver = null, iconQueue = [], iconTimer = 0;
   const fontStylesheet = document.querySelector('link[data-lhn-bilingual-fonts]') || document.createElement("link");
   function attachFontStylesheet() {
     if (document.querySelector('link[data-lhn-bilingual-fonts]')?.isConnected || fontStylesheet.isConnected) return;
@@ -42,6 +47,7 @@
     lastFontSettings = { customFontEnabled, fontKey };
     if (websiteDisabled || !customFontEnabled || fontKey === "auto") {
       style.textContent = "";
+      watchIcons(false);
       document.documentElement?.removeAttribute("data-lhn-custom-font");
       document.querySelectorAll('link[data-lhn-bilingual-fonts]').forEach(link => link.remove());
       if (fontStylesheet.isConnected) fontStylesheet.remove();
@@ -54,7 +60,42 @@
     } else attachFontStylesheet();
     document.documentElement?.setAttribute("data-lhn-custom-font", fontKey);
     const pageText = `body, body :not(#lhn-panel):not(#lhn-panel *):not(#lhn-note-pop):not(#lhn-note-pop *):not(#lhn-sidebar):not(#lhn-sidebar *):not(#lhn-direct-translation):not(#lhn-direct-translation *):not(#lhn-full-english-dictionary):not(#lhn-full-english-dictionary *):not(#lhn-translate-icon):not(#lhn-highlight-actions):not(#lhn-bilingual-reading-bar):not(.lhn-bilingual-card):not(.lhn-bilingual-card *):not(.lhn-bilingual-speaker):not(.lhn-bilingual-speaker *)`;
-    style.textContent = `html[data-lhn-custom-font="${fontKey}"] ${pageText}{font-family:${family}!important}`;
+    // v3.5.794: never re-font icons/code — an icon font (Font Awesome, Material Symbols, site icon fonts) shown in Inter
+    // becomes empty boxes or ligature words ("edit_square"). Empty elements only draw ::before/::after (icon glyphs).
+    style.textContent = `html[data-lhn-custom-font="${fontKey}"] ${pageText}:not(${KEEP_FONT}){font-family:${family}!important}`;
+    watchIcons(true);
+  }
+  function markIconText(node) {
+    const value = node.nodeValue;
+    if (!value || value.length > 12 || !ICON_TEXT.test(value)) return;
+    const parent = node.parentElement;
+    if (parent && !parent.hasAttribute("data-lhn-keep-font")) parent.setAttribute("data-lhn-keep-font", "");
+  }
+  function scanIcons(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { markIconText(root); return; }
+    if (root.nodeType !== 1 || root.id?.startsWith?.("lhn-")) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let node, count = 0; (node = walker.nextNode()) && count < 50000; count++) markIconText(node);
+  }
+  function flushIcons() {
+    iconTimer = 0;
+    const roots = iconQueue; iconQueue = [];
+    for (const root of roots) if (root.isConnected) scanIcons(root);
+  }
+  function watchIcons(on) {
+    if (!on) { iconObserver?.disconnect(); iconObserver = null; iconQueue = []; return; }
+    if (iconObserver || !document.documentElement) return;
+    iconObserver = new MutationObserver(records => {
+      for (const record of records) {
+        if (record.type === "characterData") iconQueue.push(record.target);
+        else for (const node of record.addedNodes) iconQueue.push(node);
+      }
+      if (iconQueue.length > 20000) iconQueue = [document.documentElement];
+      if (!iconTimer) iconTimer = setTimeout(flushIcons, 60);
+    });
+    iconObserver.observe(document.documentElement, { childList:true, subtree:true, characterData:true });
+    scanIcons(document.documentElement);
   }
   function fromBilingualSettings(settings = {}) {
     const key = FONT_KEYS_BY_STACK[settings.webFontFamily || ""] || "auto";
