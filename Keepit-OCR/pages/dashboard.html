@@ -785,15 +785,18 @@
     </div>
   </div>
 </dialog>
-<dialog id="accountDeleteConfirmDialog" class="settings-reset-confirm-dialog kp-delete-dialog" aria-labelledby="accountDeleteConfirmTitle">
-  <form method="dialog" id="accountDeleteForm">
-    <h2 id="accountDeleteConfirmTitle" data-i18n="kpDeleteAskTitle">Delete your Keepit account?</h2>
-    <p data-i18n="accountDeleteConfirm">After 30 days your Keepit account, plan, gifts and history on the server, and Keepit's backup on Google Drive, are deleted for good. Until then you can sign in again to restore it. You will be signed out on all devices now.</p>
-    <p class="kp-delete-warn" data-i18n="accountDeletePaidWarn">A paid plan that is still running is lost too.</p>
-    <label class="kp-delete-field"><span id="accountDeleteEmailLabel"></span><input id="accountDeleteEmail" type="email" autocomplete="off" spellcheck="false" inputmode="email"></label>
-    <label class="kp-delete-check"><input id="accountDeleteWipe" type="checkbox"><span><b data-i18n="accountDeleteWipeLocal">Also erase Keepit data on this device</b><small data-i18n="accountDeleteWipeHelp">Highlights, notes, documents, history and settings on this device. Cannot be undone. Otherwise this device keeps working without an account.</small></span></label>
-    <p class="kp-delete-error" id="accountDeleteError" role="alert" hidden></p>
-    <div class="settings-reset-confirm-actions"><button type="submit" value="cancel" class="settings-action-button" data-i18n="cancel" formnovalidate>Cancel</button><button type="submit" value="confirm" class="settings-danger-button" id="accountDeleteSubmit" data-i18n="accountDeleteButton" disabled>Delete account</button></div>
+<dialog id="accountDeleteConfirmDialog" class="profile-auth-dialog kp-account-notice-dialog kp-delete-dialog" data-kind="delete" aria-labelledby="accountDeleteConfirmTitle" aria-describedby="accountDeleteConfirmText">
+  <form method="dialog" id="accountDeleteForm"><span class="profile-auth-grip" aria-hidden="true"></span>
+    <div class="profile-auth-head"><div class="kp-account-notice-icon" aria-hidden="true"><svg class="kp-delete-icon" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></div><h2 id="accountDeleteConfirmTitle" class="profile-auth-title" data-i18n="kpDeleteAskTitle">Delete your Keepit account?</h2></div>
+    <div class="profile-auth-body">
+      <p id="accountDeleteConfirmText" class="kp-account-notice-text" data-i18n="accountDeleteConfirm">After 30 days your Keepit account, plan, gifts and history on the server, and Keepit's backup on Google Drive, are deleted for good. Until then you can sign in again to restore it. You will be signed out on all devices now.</p>
+      <p class="kp-account-notice-until kp-delete-warn" data-i18n="accountDeletePaidWarn">A paid plan that is still running is lost too.</p>
+      <label class="kp-delete-field"><span id="accountDeleteEmailLabel"></span><input id="accountDeleteEmail" type="email" autocomplete="off" spellcheck="false" inputmode="email"></label>
+      <label class="kp-delete-check"><input id="accountDeleteWipe" type="checkbox"><span><b data-i18n="accountDeleteWipeLocal">Also erase Keepit data on this device</b><small data-i18n="accountDeleteWipeHelp">Highlights, notes, documents, history and settings on this device. Cannot be undone. Otherwise this device keeps working without an account.</small></span></label>
+      <p class="profile-auth-error kp-delete-error" id="accountDeleteError" role="alert" hidden></p>
+      <button type="submit" value="confirm" class="profile-auth-submit kp-delete-submit" id="accountDeleteSubmit" data-i18n="accountDeleteButton" disabled>Delete account</button>
+      <button type="submit" value="cancel" class="profile-google-button" data-i18n="cancel" formnovalidate>Cancel</button>
+    </div>
   </form>
 </dialog>
 <dialog id="accountStatusNoticeDialog" class="profile-auth-dialog kp-account-notice-dialog" data-kind="banned"></dialog>

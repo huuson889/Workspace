@@ -816,6 +816,9 @@ function openAccountDelete() {
   label.replaceChildren(document.createTextNode(t("accountDeleteEmailLabel") + " "), strong);
   $("accountDeleteEmail").value = ""; $("accountDeleteWipe").checked = false; $("accountDeleteError").hidden = true;
   syncAccountDeleteSubmit();
+  // v3.5.788: same card/sheet as Login and the account notices (tap outside / swipe down on phones closes)
+  dialog.classList.toggle("is-coarse", document.documentElement.classList.contains("kp-coarse"));
+  LHN_AUTH_POPUP.attachNotice(dialog);
   dialog.returnValue = ""; dialog.showModal();
   requestAnimationFrame(() => (document.documentElement.classList.contains("kp-coarse") ? dialog.querySelector("button[value=cancel]") : $("accountDeleteEmail"))?.focus());
 }
@@ -4129,7 +4132,8 @@ LHN_AUTH_POPUP.attachNotice($("accountStatusNoticeDialog"));
 $("accountDeleteEmail").addEventListener("input", () => { $("accountDeleteError").hidden = true; syncAccountDeleteSubmit(); });
 $("accountDeleteForm").addEventListener("submit", event => { if (event.submitter?.value !== "confirm") { if (accountDeleteBusy) event.preventDefault(); return; } event.preventDefault(); void runAccountDelete(); });
 $("accountDeleteConfirmDialog").addEventListener("cancel", event => { if (accountDeleteBusy) event.preventDefault(); });
-$("accountDeleteConfirmDialog").addEventListener("click", event => { const dialog = event.currentTarget, rect = dialog.getBoundingClientRect(); if (!accountDeleteBusy && event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) dialog.close("cancel"); });
+// while deleting, a tap outside must not close the card (attachNotice closes on outside taps; this capture listener runs first)
+$("accountDeleteConfirmDialog").addEventListener("click", event => { if (accountDeleteBusy && event.target === event.currentTarget) event.stopImmediatePropagation(); }, true);
 $("settingsWindowClose").addEventListener("click", () => $("dashboardSettingsDialog").close());
 $("settingsWindowMaximize").addEventListener("click", () => $("dashboardSettingsDialog").classList.toggle("is-maximized"));
 $("dashboardSettingsDialog").addEventListener("click", event => { if (event.target === $("dashboardSettingsDialog")) $("dashboardSettingsDialog").close(); });
