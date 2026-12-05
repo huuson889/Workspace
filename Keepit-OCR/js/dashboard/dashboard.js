@@ -18,7 +18,7 @@ let bilingualPreviewRequestId = 0, bilingualPreviewPendingLanguage = null;
 const bilingualPreviewTranslations = new Map();
 let previewIdentityOverride = false;
 let drivePreviewSession = false; // RAM-only sample identity; never saved as an account.
-let authUiGeneration = 0, googleAuthBusy = false, signedInProfileFlight = null, accountEntryFlight = null;
+let authUiGeneration = 0, googleAuthBusy = false, signedInProfileFlight = null, accountEntryFlight = null, authChangedDuringSignIn = false;
 let demoProfile = null, profileAuthMode = "login", profileAuthAutoRegister = false;
 let overviewSessionsReady = false, overviewSessionsLoading = false;
 let editingDisabledWebsite = null;
@@ -688,8 +688,8 @@ function openProfileAuth(mode = "login") {
   if (!$("profileAuthDialog").open) $("profileAuthDialog").showModal();
   if (!document.documentElement.classList.contains("kp-coarse")) $(LHN_AUTH_POPUP.GOOGLE_ONLY ? "profileGoogleLogin" : "profileUsername").focus(); else document.activeElement?.blur?.();
 }
-function refreshSignedInProfile() {
-  if (signedInProfileFlight?.epoch === authUiGeneration) return signedInProfileFlight.promise;
+function refreshSignedInProfile(fresh = false) {   // fresh: the account changed after a running read began → read again
+  if (!fresh && signedInProfileFlight?.epoch === authUiGeneration) return signedInProfileFlight.promise;
   const epoch = ++authUiGeneration;
   const promise = (async () => {
     let result;
@@ -772,6 +772,7 @@ async function signInGoogle(event) {
   if (googleAuthBusy) return;
   const anchor = LHN_AUTH_POPUP.anchor(event);   // v3.5.789: Google window centred on this Login card (read before the card closes)
   googleAuthBusy = true;
+  authChangedDuringSignIn = false;
   const epoch = ++authUiGeneration;
   hideProfileAuthError();
   $("profilePassword").value = $("profileRetypePassword").value = "";
@@ -794,7 +795,7 @@ async function signInGoogle(event) {
     if (result.notice) showAccountStatusNotice(result.notice);   // same email as a deleted account → new Free account
     void globalThis.LHN_SETTINGS_PREVIEWS?.afterLogin?.(result.profile.id);
   } catch { if (epoch === authUiGeneration) toast(t("authNetwork")); }
-  finally { googleAuthBusy = false; syncGoogleAuthButtons(); }
+  finally { googleAuthBusy = false; syncGoogleAuthButtons(); if (authChangedDuringSignIn) { authChangedDuringSignIn = false; void refreshSignedInProfile(true); } }
 }
 // v3.5.786 (SQL010): real account deletion. The server deletes after 30 days; signing in again before that offers
 // [Khôi phục tài khoản]. Signed out on all devices; "Xoá luôn dữ liệu Keepit trên máy này" erases this device too.
@@ -4634,7 +4635,8 @@ LHN_MESSAGING.onMessage.addListener((message,sender) => {
     if(sender?.id===browser.runtime.id&&(!sender.url||sender.url===browser.runtime.getURL('js/background/background.js'))&&message.accountId===demoProfile?.id)void refreshUsageLimitSettings();
     return;
   }
-  if (message?.type === "KEEPIT_AUTH_CHANGED") { if (!googleAuthBusy) void refreshSignedInProfile(); return; }
+  // v3.5.794: a change during Google sign-in (e.g. the Google photo saved right after) is replayed when sign-in ends, not dropped
+  if (message?.type === "KEEPIT_AUTH_CHANGED") { if (!googleAuthBusy) void refreshSignedInProfile(true); else authChangedDuringSignIn = true; return; }
   // v3.5.769: runtime.sendMessage của content script (trang web) cũng tới mọi trang tiện ích — gồm Bảng quản lý đang mở ở tab khác
   // và chính khung Cài đặt nhúng trên trang đó. Lệnh OPEN_DASHBOARD_* chỉ nhận từ background (tabs.sendMessage), không từ trang web.
   if (/^OPEN_DASHBOARD_/.test(String(message?.type || "")) && sender?.tab && !String(sender.url || "").startsWith(browser.runtime.getURL(""))) return;
