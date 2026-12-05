@@ -212,3 +212,6 @@
 @media (prefers-reduced-motion:reduce){.kp-fire-wrap,.kp-streak-week li i,.kp-streak-chip,#headerNotificationsToggle svg,.kp-header-unread{animation:none!important}}
 .kp-streak-chip{position:relative;z-index:1}
 .kp-streak-rain{top:34px}
+/* v3.5.802: đã học hôm nay → 🔥 lay nhẹ liên tục cả ngày (demo v1 «Lay nhẹ liên tục»); tắt khi hệ thống giảm chuyển động */
+.kp-streak[data-state=on] .kp-fire-wrap:not(.is-ignite):not(.is-douse),.kp-streak-panel[data-state=on] .kp-streak-flame .kp-fire-wrap{animation:kpStreakFlicker 2.6s ease-in-out infinite}
+@keyframes kpStreakFlicker{0%,100%{transform:scale(1) rotate(0)}20%{transform:scale(1.05,.97) rotate(-2deg)}40%{transform:scale(.97,1.05) rotate(2deg)}60%{transform:scale(1.03,.98) rotate(-1deg)}80%{transform:scale(.99,1.03) rotate(1deg)}}

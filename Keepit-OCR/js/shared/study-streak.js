@@ -25,7 +25,7 @@
   const flame = '<span class="kp-fire" aria-hidden="true">\u{1F525}</span>';
   const markup = () => `<button id="headerStreakToggle" class="kp-header-icon kp-streak" type="button" data-state="off" aria-haspopup="dialog" aria-controls="headerStreak" aria-expanded="false" hidden><span class="kp-fire-wrap">${flame}</span><span class="kp-streak-count">0</span></button>`;
   const panelMarkup = () => `<section id="headerStreak" class="kp-notifications kp-streak-panel" popover="auto" role="dialog" aria-labelledby="headerStreakTitle" hidden>
-      <div class="kp-streak-hero"><span class="kp-streak-flame" aria-hidden="true">${flame}</span><div><strong id="headerStreakTitle"></strong><span class="kp-streak-big"></span></div></div>
+      <div class="kp-streak-hero"><span class="kp-streak-flame" aria-hidden="true"><span class="kp-fire-wrap">${flame}</span></span><div><strong id="headerStreakTitle"></strong><span class="kp-streak-big"></span></div></div>
       <p class="kp-streak-hint" role="status"></p>
       <div class="kp-streak-stats"><div><span data-streak-label="current"></span><b data-streak-value="current"></b></div><div><span data-streak-label="longest"></span><b data-streak-value="longest"></b></div></div>
       <div class="kp-streak-week-title" data-streak-label="week"></div>
