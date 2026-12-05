@@ -52,7 +52,7 @@ code{font:13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background
 .card{display:block;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--tx);text-decoration:none}.card:hover{border-color:var(--brand)}
 .card b{display:block;font-size:16px;margin-bottom:4px}.card span{color:var(--mu);font-size:14.5px}
 .nf{max-width:600px;margin:16px auto 0;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:34px 34px 32px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 24px 48px -28px rgba(91,75,214,.45)}
-.nf-art svg{width:100%;max-width:260px;height:auto;display:block;margin:0 auto 4px;overflow:visible}
+.nf-art svg{width:100%;max-width:252px;height:auto;display:block;margin:0 auto;overflow:visible}
 .nf-tile{transform-box:fill-box;transform-origin:center;animation:nf-float 6s ease-in-out infinite}
 .nf-badge{fill:url(#nfA);stroke:var(--card);stroke-width:2.5}
 @keyframes nf-float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-7px) rotate(2deg)}}
@@ -66,7 +66,7 @@ code{font:13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background
 .btn-primary{background:linear-gradient(135deg,#7c6cf0,#5b4bd6);border-color:transparent;color:#fff;box-shadow:0 8px 18px -10px rgba(91,75,214,.9)}
 .btn-primary:hover{color:#fff;filter:brightness(1.06);border-color:transparent}
 .nf-hint{margin:22px 0 0;color:var(--mu);font-size:13.5px}
-@media (max-width:640px){.nf{padding:26px 20px 26px;border-radius:16px;margin-top:4px}.nf h1{font-size:25px}.nf-text{font-size:15.5px}}
+@media (max-width:640px){.nf{padding:26px 20px 26px;border-radius:16px;margin-top:4px}.nf h1{font-size:25px}.nf-text{font-size:15.5px}.nf-actions{flex-direction:column;align-items:stretch}.nf-actions .btn{width:100%}}
 @media print{.top,.foot{display:none}.doc{border:0;padding:0}}
 """
 
