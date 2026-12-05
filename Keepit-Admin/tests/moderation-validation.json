@@ -1,5 +1,5 @@
 {
-  "artifact": "Keepit Admin SQL007 + SQL008 + SQL009 + SQL010 + SQL011 + SQL012",
+  "artifact": "Keepit Admin SQL007 + SQL008 + SQL009 + SQL010 + SQL011 + SQL012 + SQL013",
   "engine": "PGlite PostgreSQL WASM",
   "migration_sha256": {
     "007": "744ad43e894935bb28aabed8d8bc99aa9c04651e4262f9bbbeb640f1df90b0c8",
@@ -7,9 +7,10 @@
     "009": "c2eed815740ba784a892fe38a6cd6eeb2d90adc8b58cc2b2e305550e214c7e24",
     "010": "230b8f27dd648ac1150613969017501097c9f533f1c5246ff944f5644f4051bb",
     "011": "db4c7c2b8d156683906345b2af686cdaf15b722862a2613df004f39e45559944",
-    "012": "2bffaedd1ba0129a3fab172bf8ab9e7fc0b82125c9b343cc4a121656932761b4"
+    "012": "2bffaedd1ba0129a3fab172bf8ab9e7fc0b82125c9b343cc4a121656932761b4",
+    "013": "16e4da23067320a98a0e4801c4aa8777300ed903cb89b31dbcf5f41553ce14ab"
   },
-  "pass": 65,
+  "pass": 77,
   "fail": 0,
   "tests": [
     {
@@ -262,6 +263,54 @@
     },
     {
       "name": "012 reset + delete now = same Google account signs up like brand new (trial); without reset = Free",
+      "pass": true
+    },
+    {
+      "name": "013 installs once after 012",
+      "pass": true
+    },
+    {
+      "name": "013 team list: every admin can view, only owner can manage; anon/user refused",
+      "pass": true
+    },
+    {
+      "name": "013 invite: owner only, validated, not for members or blocked accounts, no duplicates; audited",
+      "pass": true
+    },
+    {
+      "name": "013 invited person signs in with that verified e-mail -> becomes admin (aal1 ok, then MFA); once",
+      "pass": true
+    },
+    {
+      "name": "013 unverified e-mail or expired invitation is not accepted; expired one can be re-issued",
+      "pass": true
+    },
+    {
+      "name": "013 cancel invitation: owner only; cancelled one is not accepted; second cancel is a no-op",
+      "pass": true
+    },
+    {
+      "name": "013 change role: owner only, never self/owner, no-op is not audited",
+      "pass": true
+    },
+    {
+      "name": "013 disable = no Admin access (extension account still works); enable restores",
+      "pass": true
+    },
+    {
+      "name": "013 reset MFA deletes the member TOTP factors (owner only), audited",
+      "pass": true
+    },
+    {
+      "name": "013 transfer owner: needs typed e-mail, enabled target with TOTP; swaps roles atomically; single owner kept",
+      "pass": true
+    },
+    {
+      "name": "013 remove: member row gone, Admin refused, audit kept; extension account untouched",
+      "pass": true
+    },
+    {
+      "name": "013 invitations and helpers are private",
       "pass": true
     },
     {

@@ -18,6 +18,8 @@ await writeFile(new URL('DEPLOY.txt',site),`KEEPIT ADMIN WEB ${version}
 UPGRADE FROM 0.2.11 (SQL005 already installed):
 Unzip this package and upload ALL SIX static files to the existing Cloudflare deployment.
 index.html must be at root. Verify UI version ${version}. No build/GitHub needed on Cloudflare.
+0.2.19 NEEDS SQL013 ONCE (Keepit-Backend-AdminTeam-013.zip): run Keepit-Admin/migrations/013_admin_team.sql AFTER 012. No Edge deploy, no extension change.
+0.2.19: Quản trị viên page is real: team list (Google name/photo, role, Admin status, MFA, last Admin use, added by), invitations by e-mail (7 days, no automatic e-mail; accepted when that Google e-mail signs in + sets TOTP), change role manager/support, disable/enable, remove, reset MFA, transfer owner (single owner). Owner only, reason required, audited.
 0.2.18 (no SQL): the signed-in admin shows their Google name + photo (Quản trị viên row, top-right and sidebar avatars; initials if no photo). CSP img-src adds https://lh3.googleusercontent.com.
 0.2.17 NEEDS SQL012 ONCE (Keepit-Backend-TrialReset-012.zip): run Keepit-Admin/migrations/012_trial_reset.sql AFTER 011. No Edge deploy.
 0.2.17: delete form option \"Cho dùng thử lại khi đăng ký lại\" (owner): resets the trial mark first, then deletes, so the same Google account signs up again like a brand-new account (gets the Ultra trial). Disabled together with \"Chặn đăng ký lại\". Audited as trial_reset.

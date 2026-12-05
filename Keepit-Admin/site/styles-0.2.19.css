@@ -274,3 +274,20 @@ body.dark .deletion-card{border-color:#743e48;background:#24151980}
 .moderation-delete summary svg{width:14px;height:14px;vertical-align:-2px;margin-right:5px}
 
 .avatar>img{width:100%;height:100%;display:block;border-radius:inherit;object-fit:cover}.avatar:has(>img){overflow:hidden;padding:0}
+/* 0.2.19 admin team */
+.adminrow small .badge{font-size:9px;padding:2px 6px;margin-right:4px}
+.badge.team-ok{color:#2f8a63;border-color:#2f8a6340;background:#2f8a6310}
+.badge.team-warn{color:#b26a12;border-color:#b26a1240;background:#b26a1210}
+.badge.team-off{color:#cc5569;border-color:#cc556944;background:#cc556910}
+.adminrow.team-disabled>.avatar,.adminrow.team-disabled>div{opacity:.62}
+.adminrow.team-invite>.avatar{background:var(--soft);color:var(--muted)}
+.team-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.team-h{font-size:13px;margin:22px 0 6px}
+.team-inline{display:flex;gap:10px;align-items:center}
+.team-inline select{flex:1}
+.team-panel .account-line{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.team-panel .account-line small{display:block;color:var(--muted)}
+#inviteMessage{font-family:inherit;line-height:1.5}
+body.dark .badge.team-ok{color:#8ad4b7}
+body.dark .badge.team-warn{color:#f0c27a}
+@media(min-width:1051px){.adminlist .adminrow{grid-template-columns:36px minmax(160px,1.15fr) minmax(170px,1fr) 250px}.adminlist .adminrow>.btn,.adminlist .adminrow>.team-actions{justify-self:end}}
