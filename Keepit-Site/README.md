@@ -7,3 +7,4 @@ Static Privacy Policy + Terms of Use for Google OAuth Branding and store listing
 - Upload: Cloudflare → Workers & Pages → Create → Pages → Upload assets → drop the ZIP (or `public/`). Later updates: project → Create deployment.
 - URLs: `/privacy/`, `/terms/`; `logo-120.png` is the 120×120 logo for Google Auth Platform → Branding.
 - `_redirects` keeps old addresses working (301) if paths ever change; `_headers` sets a strict CSP (no scripts, no external resources).
+- Links are relative (`privacy/index.html`), so pages also work opened straight from disk. `<!--email_off-->` stops Cloudflare Scrape Shield from replacing e-mails with “[email protected]”.

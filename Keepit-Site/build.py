@@ -79,14 +79,27 @@ def page(key, body):
 <style>{CSS.strip()}</style>
 </head>
 <body>
+<!--email_off-->
 <header class="top"><div class="top-in"><a class="brand" href="/">{LOGO}<span>Keepit</span></a><nav class="nav" aria-label="Keepit">{links}</nav></div></header>
 <main>
 {fill(body)}
 </main>
 <footer class="foot"><div>{foot}</div></footer>
+<!--/email_off-->
 </body>
 </html>
 '''
+
+def relative(text, path):
+    """Absolute site links -> relative file links, so pages work both on Cloudflare and opened from disk (file://).
+    /privacy/ -> privacy/index.html (Cloudflare serves it, then tidies the address to /privacy/)."""
+    up = '../' * path.count('/')
+    def fix(m):
+        target, frag = m.group(1), m.group(2) or ''
+        target = target[1:]
+        if target == '' or target.endswith('/'): target += 'index.html'
+        return f'href="{up}{target}{frag}"'
+    return re.sub(r'href="(/[^"#]*)(#[^"]*)?"', fix, text)
 
 def read(name):
     with open(os.path.join(SRC, name), encoding='utf-8') as f:
@@ -99,6 +112,8 @@ def main():
     for path, key in files.items():
         os.makedirs(os.path.dirname(os.path.join(OUT, path)) or OUT, exist_ok=True)
         text = page(key, read(f'{key}.html'))
+        if key != '404':   # 404.html is served at any depth, so it keeps absolute links
+            text = relative(text, path)
         assert '{{' not in text, f'unfilled placeholder in {path}'
         with open(os.path.join(OUT, path), 'w', encoding='utf-8') as f: f.write(text)
     with open(os.path.join(OUT, 'icon.svg'), 'w', encoding='utf-8') as f:
