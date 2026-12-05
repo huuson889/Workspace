@@ -1,13 +1,14 @@
 {
-  "artifact": "Keepit Admin SQL007 + SQL008 + SQL009 + SQL010",
+  "artifact": "Keepit Admin SQL007 + SQL008 + SQL009 + SQL010 + SQL011",
   "engine": "PGlite PostgreSQL WASM",
   "migration_sha256": {
     "007": "744ad43e894935bb28aabed8d8bc99aa9c04651e4262f9bbbeb640f1df90b0c8",
     "008": "5a7bb1be07d92fffaf82665a39673a5cc0b074accdeb6c546a467599df1253ce",
     "009": "c2eed815740ba784a892fe38a6cd6eeb2d90adc8b58cc2b2e305550e214c7e24",
-    "010": "230b8f27dd648ac1150613969017501097c9f533f1c5246ff944f5644f4051bb"
+    "010": "230b8f27dd648ac1150613969017501097c9f533f1c5246ff944f5644f4051bb",
+    "011": "db4c7c2b8d156683906345b2af686cdaf15b722862a2613df004f39e45559944"
   },
-  "pass": 52,
+  "pass": 60,
   "fail": 0,
   "tests": [
     {
@@ -208,6 +209,38 @@
     },
     {
       "name": "010 service/hook functions are not callable by clients",
+      "pass": true
+    },
+    {
+      "name": "011 installs once after 010; default ON, 7 days",
+      "pass": true
+    },
+    {
+      "name": "011 first sign-in of a new account = Ultra trial 7 days, once, audited",
+      "pass": true
+    },
+    {
+      "name": "011 setting: owner only, 1..30 days, reason, audited; running trial keeps its end",
+      "pass": true
+    },
+    {
+      "name": "011 same Google account after deletion: no second trial",
+      "pass": true
+    },
+    {
+      "name": "011 OFF: no trial and not consumed; ON again: granted on next sign-in",
+      "pass": true
+    },
+    {
+      "name": "011 active manual Ultra keeps the trial for later; banned/pending accounts get none",
+      "pass": true
+    },
+    {
+      "name": "011 trial grants Ultra daily quotas to usage enforcement",
+      "pass": true
+    },
+    {
+      "name": "011 helpers and tables are private",
       "pass": true
     },
     {
