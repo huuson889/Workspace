@@ -34,13 +34,54 @@ code{font:13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:28px}
 .card{display:block;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--tx);text-decoration:none}.card:hover{border-color:var(--brand)}
 .card b{display:block;font-size:16px;margin-bottom:4px}.card span{color:var(--mu);font-size:14.5px}
+.nf{max-width:600px;margin:16px auto 0;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:34px 34px 32px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 24px 48px -28px rgba(91,75,214,.45)}
+.nf-art svg{width:100%;max-width:260px;height:auto;display:block;margin:0 auto 4px;overflow:visible}
+.nf-tile{transform-box:fill-box;transform-origin:center;animation:nf-float 6s ease-in-out infinite}
+.nf-badge{fill:url(#nfA);stroke:var(--card);stroke-width:2.5}
+@keyframes nf-float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-7px) rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){.nf-tile{animation:none}}
+.nf-code{display:inline-block;margin:2px 0 12px;padding:3px 13px;border-radius:999px;background:var(--soft);color:var(--brand-tx);font:700 13px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.16em}
+.nf h1{font-size:30px;margin:0 0 8px}
+.nf-text{color:var(--mu);font-size:16.5px;max-width:430px;margin:0 auto 24px}
+.nf-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-block;padding:10px 18px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--tx);text-decoration:none;font-weight:600;font-size:14.5px;line-height:1.4}
+.btn:hover{border-color:var(--brand);color:var(--brand-tx)}
+.btn-primary{background:linear-gradient(135deg,#7c6cf0,#5b4bd6);border-color:transparent;color:#fff;box-shadow:0 8px 18px -10px rgba(91,75,214,.9)}
+.btn-primary:hover{color:#fff;filter:brightness(1.06);border-color:transparent}
+.nf-hint{margin:22px 0 0;color:var(--mu);font-size:13.5px}
+@media (max-width:640px){.nf{padding:26px 20px 26px;border-radius:16px;margin-top:4px}.nf h1{font-size:25px}.nf-text{font-size:15.5px}}
 @media print{.top,.foot{display:none}.doc{border:0;padding:0}}</style>
 </head>
 <body>
 <!--email_off-->
 <header class="top"><div class="top-in"><a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="kpm" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#kpm)"/><g transform="translate(32 0) scale(-1 1)"><g transform="translate(-4.187 -2.393) scale(0.299065)"><path fill="#fff" d="M 35 32 C 34 32 33.5 34 33.2 37 C 31.3 51 34.3 65 42 74 C 48.5 81.5 57 84.6 67 84.5 C 77.5 84.4 84.2 80.3 89.7 73.4 C 92.5 77.3 94.3 81.5 95.4 86.8 C 95.9 89.6 97.8 90.9 99.9 90.2 C 102.1 89.5 102.9 87.5 101.8 84.7 C 98.6 75.9 93.3 69.4 85.4 65.1 C 79.7 62 72.9 61.1 66.1 59.6 C 58.9 58 53.1 54.9 51.6 49.4 C 55.3 52.8 60.2 54.8 67.5 55.8 C 78.7 57.3 87.7 58.3 94.7 65 C 97.3 54.1 92 44.5 82.5 39.9 C 75.4 36.4 68 36.8 59.7 37.6 C 48.6 38.8 41.9 38.6 36.5 32.8 C 36 32.3 35.5 32 35 32 Z"/></g></g></svg><span>Keepit</span></a><nav class="nav" aria-label="Keepit"><a href="/">Home</a><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Use</a></nav></div></header>
 <main>
-<article class="doc"><h1>Page not found</h1><p>The page you are looking for does not exist. See the <a href="/privacy/">Privacy Policy</a>, the <a href="/terms/">Terms of Use</a> or go to the <a href="/">home page</a>.</p></article>
+<section class="nf">
+<div class="nf-art" aria-hidden="true">
+<svg viewBox="0 0 240 176">
+<defs><linearGradient id="nfA" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>
+<ellipse cx="122" cy="94" rx="100" ry="66" fill="#8b7cf6" opacity=".10"/>
+<ellipse cx="82" cy="72" rx="40" ry="30" fill="#6d5ce6" opacity=".08"/>
+<g fill="#8b7cf6"><circle cx="8" cy="150" r="2.4" opacity=".20"/><circle cx="21" cy="147" r="2.4" opacity=".23"/><circle cx="35" cy="147" r="2.4" opacity=".26"/><circle cx="48" cy="148" r="2.4" opacity=".28"/><circle cx="63" cy="151" r="2.4" opacity=".31"/><circle cx="78" cy="153" r="2.4" opacity=".34"/><circle cx="91" cy="152" r="2.4" opacity=".37"/><circle cx="106" cy="150" r="2.4" opacity=".40"/><circle cx="120" cy="149" r="2.4" opacity=".43"/><circle cx="133" cy="150" r="2.4" opacity=".45"/><circle cx="146" cy="151" r="2.4" opacity=".48"/><circle cx="160" cy="153" r="2.4" opacity=".51"/><circle cx="175" cy="152" r="2.4" opacity=".54"/><circle cx="190" cy="150" r="2.4" opacity=".57"/><circle cx="203" cy="147" r="2.4" opacity=".59"/><circle cx="215" cy="142" r="2.4" opacity=".62"/><circle cx="227" cy="135" r="2.4" opacity=".65"/></g>
+<path d="M0-8C1.4-3 3-1.4 8 0 3 1.4 1.4 3 0 8-1.4 3-3 1.4-8 0-3-1.4-1.4-3 0-8Z" fill="#a394ff" opacity=".9" transform="translate(46 52)"/>
+<path d="M0-8C1.4-3 3-1.4 8 0 3 1.4 1.4 3 0 8-1.4 3-3 1.4-8 0-3-1.4-1.4-3 0-8Z" fill="#a394ff" opacity=".75" transform="translate(203 64) scale(.7)"/>
+<path d="M0-8C1.4-3 3-1.4 8 0 3 1.4 1.4 3 0 8-1.4 3-3 1.4-8 0-3-1.4-1.4-3 0-8Z" fill="#a394ff" opacity=".6" transform="translate(191 124) scale(.5)"/>
+<ellipse cx="120" cy="126" rx="42" ry="7" fill="#4b3ea8" opacity=".10"/>
+<g class="nf-tile"><g transform="translate(120 88) rotate(-6) translate(-32 -32) scale(2)"><rect width="32" height="32" rx="8" fill="url(#nfA)"/><g transform="translate(32 0) scale(-1 1)"><g transform="translate(-4.187 -2.393) scale(0.299065)"><path fill="#fff" d="M 35 32 C 34 32 33.5 34 33.2 37 C 31.3 51 34.3 65 42 74 C 48.5 81.5 57 84.6 67 84.5 C 77.5 84.4 84.2 80.3 89.7 73.4 C 92.5 77.3 94.3 81.5 95.4 86.8 C 95.9 89.6 97.8 90.9 99.9 90.2 C 102.1 89.5 102.9 87.5 101.8 84.7 C 98.6 75.9 93.3 69.4 85.4 65.1 C 79.7 62 72.9 61.1 66.1 59.6 C 58.9 58 53.1 54.9 51.6 49.4 C 55.3 52.8 60.2 54.8 67.5 55.8 C 78.7 57.3 87.7 58.3 94.7 65 C 97.3 54.1 92 44.5 82.5 39.9 C 75.4 36.4 68 36.8 59.7 37.6 C 48.6 38.8 41.9 38.6 36.5 32.8 C 36 32.3 35.5 32 35 32 Z"/></g></g></g></g>
+<circle class="nf-badge" cx="157" cy="50" r="15"/>
+<text x="157" y="56" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="17" font-weight="800" fill="#fff">?</text>
+</svg>
+</div>
+<p class="nf-code">404</p>
+<h1>This page went exploring</h1>
+<p class="nf-text">We looked everywhere but couldn’t find this page. It may have moved, or the link might have a small typo.</p>
+<div class="nf-actions">
+<a class="btn btn-primary" href="/">Back to home</a>
+<a class="btn" href="/privacy/">Privacy Policy</a>
+<a class="btn" href="/terms/">Terms of Use</a>
+</div>
+<p class="nf-hint">Still stuck? Write to <a href="mailto:huuson889@gmail.com">huuson889@gmail.com</a>.</p>
+</section>
 
 </main>
 <footer class="foot"><div>© 2026 Keepit · <a href="mailto:huuson889@gmail.com">huuson889@gmail.com</a> · <a href="/privacy/">Privacy Policy</a> · <a href="/terms/">Terms of Use</a></div></footer>
