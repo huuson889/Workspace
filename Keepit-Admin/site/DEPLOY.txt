@@ -1,8 +1,10 @@
-KEEPIT ADMIN WEB 0.2.16
+KEEPIT ADMIN WEB 0.2.17
 
 UPGRADE FROM 0.2.11 (SQL005 already installed):
 Unzip this package and upload ALL SIX static files to the existing Cloudflare deployment.
-index.html must be at root. Verify UI version 0.2.16. No build/GitHub needed on Cloudflare.
+index.html must be at root. Verify UI version 0.2.17. No build/GitHub needed on Cloudflare.
+0.2.17 NEEDS SQL012 ONCE (Keepit-Backend-TrialReset-012.zip): run Keepit-Admin/migrations/012_trial_reset.sql AFTER 011. No Edge deploy.
+0.2.17: delete form option "Cho dùng thử lại khi đăng ký lại" (owner): resets the trial mark first, then deletes, so the same Google account signs up again like a brand-new account (gets the Ultra trial). Disabled together with "Chặn đăng ký lại". Audited as trial_reset.
 0.2.16: all toasts appear at the top centre (were bottom centre), matching the Keepit extension. No SQL change.
 0.2.15: trial settings form never fails silently: Lưu disabled until something changed + reason given, live hint explains why/what happens (with number of running trials), toast after save. No SQL change (SQL011 stays).
 0.2.14 NEEDS SQL011 ONCE (Keepit-Backend-Trial-011.zip): run Keepit-Admin/migrations/011_new_account_trial.sql AFTER 010 in the Supabase SQL Editor. No Edge deploy, no extension change. Without SQL011 the trial card shows "Cần SQL011" and nobody gets a trial.

@@ -1,14 +1,15 @@
 {
-  "artifact": "Keepit Admin SQL007 + SQL008 + SQL009 + SQL010 + SQL011",
+  "artifact": "Keepit Admin SQL007 + SQL008 + SQL009 + SQL010 + SQL011 + SQL012",
   "engine": "PGlite PostgreSQL WASM",
   "migration_sha256": {
     "007": "744ad43e894935bb28aabed8d8bc99aa9c04651e4262f9bbbeb640f1df90b0c8",
     "008": "5a7bb1be07d92fffaf82665a39673a5cc0b074accdeb6c546a467599df1253ce",
     "009": "c2eed815740ba784a892fe38a6cd6eeb2d90adc8b58cc2b2e305550e214c7e24",
     "010": "230b8f27dd648ac1150613969017501097c9f533f1c5246ff944f5644f4051bb",
-    "011": "db4c7c2b8d156683906345b2af686cdaf15b722862a2613df004f39e45559944"
+    "011": "db4c7c2b8d156683906345b2af686cdaf15b722862a2613df004f39e45559944",
+    "012": "2bffaedd1ba0129a3fab172bf8ab9e7fc0b82125c9b343cc4a121656932761b4"
   },
-  "pass": 60,
+  "pass": 65,
   "fail": 0,
   "tests": [
     {
@@ -241,6 +242,26 @@
     },
     {
       "name": "011 helpers and tables are private",
+      "pass": true
+    },
+    {
+      "name": "012 installs once after 011",
+      "pass": true
+    },
+    {
+      "name": "012 reset trial: owner only, reason, not_found",
+      "pass": true
+    },
+    {
+      "name": "012 reset clears the mark left by a deleted account of the same Google account; next sign-in = trial",
+      "pass": true
+    },
+    {
+      "name": "012 reset ends a running trial and grants a fresh one on next sign-in",
+      "pass": true
+    },
+    {
+      "name": "012 reset + delete now = same Google account signs up like brand new (trial); without reset = Free",
       "pass": true
     },
     {
