@@ -291,3 +291,16 @@ body.dark .deletion-card{border-color:#743e48;background:#24151980}
 body.dark .badge.team-ok{color:#8ad4b7}
 body.dark .badge.team-warn{color:#f0c27a}
 @media(min-width:1051px){.adminlist .adminrow{grid-template-columns:36px minmax(160px,1.15fr) minmax(170px,1fr) 250px}.adminlist .adminrow>.btn,.adminlist .adminrow>.team-actions{justify-self:end}}
+/* 0.2.20 centred auth / MFA cards (same rhythm as the login card) */
+.authcard:not(.login-card)>.brand{justify-content:center}
+.authcard:not(.login-card)>.eyebrow,.authcard:not(.login-card)>h1,.authcard:not(.login-card)>.sub,.authcard:not(.login-card)>.authfoot{text-align:center}
+.authcard:not(.login-card)>.btn{display:flex;width:100%;justify-content:center;margin-top:20px}
+.authcard:not(.login-card)>.btn+.btn{margin-top:10px}
+.authcard:not(.login-card)>p:not(.sub){text-align:center}
+.authcard .qr svg{display:block;width:230px;max-width:100%;height:auto}
+.authcard details{text-align:center;margin:4px 0 6px;font-size:12px}
+.authcard details>summary{cursor:pointer;color:var(--muted)}
+.authcard details>code{display:block;margin-top:10px;word-break:break-all;letter-spacing:1px;font-size:13px}
+.authcard .qr svg,.authcard .qr svg *{stroke:none}
+.authcard:not(.login-card)>p:not(.sub):not(.mfa-backrow){margin:10px 0 0}
+.authcard:not(.login-card)>p:not(.sub):not(.mfa-backrow)>.btn{display:flex;width:100%;justify-content:center}

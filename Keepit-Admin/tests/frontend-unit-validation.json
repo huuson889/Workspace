@@ -1,5 +1,5 @@
 {
-  "pass": 87,
+  "pass": 90,
   "fail": 0,
   "checks": [
     "valid public configuration normalized",
@@ -80,14 +80,17 @@
     "0.2.13 pending deletion label counts days left",
     "0.2.13 pending: owner restores or deletes now (block kept checked); manager only sees status",
     "0.2.13 deletion errors have Vietnamese messages",
-    "0.2.19 team page: owner sees invite/transfer, manage only for non-owner others, escaped names, photo host allow-list",
-    "0.2.19 invitations: pending can copy/cancel, expired can re-invite",
-    "0.2.19 non-owner sees list read-only, no team controls",
-    "0.2.19 missing SQL013 explained, no fake rows",
-    "0.2.19 transfer offers only enabled members with MFA; member panel MFA reset off without MFA",
-    "0.2.19 permission matrix matches server roles (support read-only, owner-only team/delete/catalog)",
-    "0.2.19 invite message names the e-mail, role and Admin link",
-    "0.2.19 team errors have Vietnamese messages and app binds team RPCs",
+    "0.2.20 team page: owner sees invite/transfer, manage only for non-owner others, escaped names, photo host allow-list",
+    "0.2.20 invitations: pending can copy/cancel, expired can re-invite",
+    "0.2.20 non-owner sees list read-only, no team controls",
+    "0.2.20 missing SQL013 explained, no fake rows",
+    "0.2.20 transfer offers only enabled members with MFA; member panel MFA reset off without MFA",
+    "0.2.20 permission matrix matches server roles (support read-only, owner-only team/delete/catalog)",
+    "0.2.20 invite message names the e-mail, role and Admin link",
+    "0.2.20 team errors have Vietnamese messages and app binds team RPCs",
+    "0.2.20 TOTP QR: level H, logo area centred, ≤6% of modules, never over finder patterns",
+    "0.2.20 TOTP QR rejects non-otpauth input; app falls back to Supabase QR",
+    "0.2.20 TOTP enroll sets issuer Keepit Admin (authenticator shows \"Keepit Admin: email\")",
     "moderation errors have Vietnamese messages"
   ]
 }

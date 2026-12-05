@@ -1,6 +1,6 @@
 {
   "name": "keepit-admin",
-  "version": "0.2.19",
+  "version": "0.2.20",
   "private": true,
   "type": "module",
   "scripts": {
@@ -16,6 +16,7 @@
     "esbuild": "0.25.12"
   },
   "dependencies": {
-    "@supabase/supabase-js": "2.109.0"
+    "@supabase/supabase-js": "2.109.0",
+    "qrcode-generator": "2.0.4"
   }
 }

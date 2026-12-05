@@ -18,6 +18,7 @@ await writeFile(new URL('DEPLOY.txt',site),`KEEPIT ADMIN WEB ${version}
 UPGRADE FROM 0.2.11 (SQL005 already installed):
 Unzip this package and upload ALL SIX static files to the existing Cloudflare deployment.
 index.html must be at root. Verify UI version ${version}. No build/GitHub needed on Cloudflare.
+0.2.20 (no SQL): login/MFA/TOTP cards centred like the login card (logo, title, text, full-width buttons). New TOTP setups are named \"Keepit Admin: <email>\" in Google Authenticator (issuer was the Supabase Site URL host localhost:3000). TOTP QR is drawn locally from the same otpauth URI with the Keepit logo in the centre (error correction H; bundles qrcode-generator 2.0.4, MIT). Existing authenticator entries keep their old name (rename in the app).
 0.2.19 NEEDS SQL013 ONCE (Keepit-Backend-AdminTeam-013.zip): run Keepit-Admin/migrations/013_admin_team.sql AFTER 012. No Edge deploy, no extension change.
 0.2.19: Quản trị viên page is real: team list (Google name/photo, role, Admin status, MFA, last Admin use, added by), invitations by e-mail (7 days, no automatic e-mail; accepted when that Google e-mail signs in + sets TOTP), change role manager/support, disable/enable, remove, reset MFA, transfer owner (single owner). Owner only, reason required, audited.
 0.2.18 (no SQL): the signed-in admin shows their Google name + photo (Quản trị viên row, top-right and sidebar avatars; initials if no photo). CSP img-src adds https://lh3.googleusercontent.com.
@@ -46,5 +47,7 @@ User screenshots confirm hosted manual grant/revoke and audit. Hosted gifts and 
 `);
 const lock=JSON.parse(await readFile(new URL('package-lock.json',root),'utf8'));let notices='Keepit Admin — bundled runtime dependencies\n\n';
 for(const [path,info]of Object.entries(lock.packages)){if(!path||info.dev)continue;notices+=path.replace('node_modules/','')+' '+info.version+' ('+info.license+')\n';for(const f of ['LICENSE','LICENSE.md','LICENSE.txt','CopyrightNotice.txt']){try{notices+=await readFile(new URL(path+'/'+f,root),'utf8')+'\n'}catch{}}notices+='\n'}
+// qrcode-generator ships no LICENSE file; its MIT header (dist/qrcode.mjs) carries the copyright notice.
+if(lock.packages['node_modules/qrcode-generator'])notices+='\nqrcode-generator: Copyright (c) 2009 Kazuhiko Arase. Licensed under the MIT license (https://opensource.org/licenses/MIT). The word \'QR Code\' is a registered trademark of DENSO WAVE INCORPORATED.\n';
 await writeFile(new URL('THIRD-PARTY-NOTICES.txt',site),notices);
 const bytes=(await readFile(new URL(js,site))).length;console.log('Built site/ with root index.html; JS '+bytes+' bytes. No credential file.');
