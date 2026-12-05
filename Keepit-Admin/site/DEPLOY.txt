@@ -1,8 +1,9 @@
-KEEPIT ADMIN WEB 0.2.17
+KEEPIT ADMIN WEB 0.2.18
 
 UPGRADE FROM 0.2.11 (SQL005 already installed):
 Unzip this package and upload ALL SIX static files to the existing Cloudflare deployment.
-index.html must be at root. Verify UI version 0.2.17. No build/GitHub needed on Cloudflare.
+index.html must be at root. Verify UI version 0.2.18. No build/GitHub needed on Cloudflare.
+0.2.18 (no SQL): the signed-in admin shows their Google name + photo (Quản trị viên row, top-right and sidebar avatars; initials if no photo). CSP img-src adds https://lh3.googleusercontent.com.
 0.2.17 NEEDS SQL012 ONCE (Keepit-Backend-TrialReset-012.zip): run Keepit-Admin/migrations/012_trial_reset.sql AFTER 011. No Edge deploy.
 0.2.17: delete form option "Cho dùng thử lại khi đăng ký lại" (owner): resets the trial mark first, then deletes, so the same Google account signs up again like a brand-new account (gets the Ultra trial). Disabled together with "Chặn đăng ký lại". Audited as trial_reset.
 0.2.16: all toasts appear at the top centre (were bottom centre), matching the Keepit extension. No SQL change.

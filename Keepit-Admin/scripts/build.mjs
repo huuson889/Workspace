@@ -6,7 +6,7 @@ await rm(site,{recursive:true,force:true});await mkdir(site,{recursive:true});
 await build({entryPoints:[new URL('web/app.js',root).pathname],outfile:new URL(js,site).pathname,bundle:true,format:'esm',platform:'browser',target:['es2022'],minify:true,sourcemap:false,legalComments:'eof',define:{'process.env.NODE_ENV':'"production"'}});
 let html=await readFile(new URL('web/index.html',root),'utf8');html=html.replace('./app.js','./'+js).replace('./styles.css','./'+css);await writeFile(new URL('index.html',site),html);await copyFile(new URL('web/styles.css',root),new URL(css,site));
 await writeFile(new URL('_headers',site),`/*
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://*.supabase.co; font-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://lh3.googleusercontent.com; connect-src https://*.supabase.co; font-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   X-Frame-Options: DENY
@@ -18,6 +18,7 @@ await writeFile(new URL('DEPLOY.txt',site),`KEEPIT ADMIN WEB ${version}
 UPGRADE FROM 0.2.11 (SQL005 already installed):
 Unzip this package and upload ALL SIX static files to the existing Cloudflare deployment.
 index.html must be at root. Verify UI version ${version}. No build/GitHub needed on Cloudflare.
+0.2.18 (no SQL): the signed-in admin shows their Google name + photo (Quản trị viên row, top-right and sidebar avatars; initials if no photo). CSP img-src adds https://lh3.googleusercontent.com.
 0.2.17 NEEDS SQL012 ONCE (Keepit-Backend-TrialReset-012.zip): run Keepit-Admin/migrations/012_trial_reset.sql AFTER 011. No Edge deploy.
 0.2.17: delete form option \"Cho dùng thử lại khi đăng ký lại\" (owner): resets the trial mark first, then deletes, so the same Google account signs up again like a brand-new account (gets the Ultra trial). Disabled together with \"Chặn đăng ký lại\". Audited as trial_reset.
 0.2.16: all toasts appear at the top centre (were bottom centre), matching the Keepit extension. No SQL change.
