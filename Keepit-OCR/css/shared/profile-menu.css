@@ -167,3 +167,6 @@
 .kp-streak-flame .kp-fire{font-size:26px}
 .kp-streak-week i .kp-fire{font-size:15px}
 @media(max-width:420px){.kp-streak .kp-fire{font-size:18px}}
+/* v3.5.799: 🔥 rộng đúng bằng glyph (không ép 1.1em) để centre() căn ngang theo mực thật */
+.kp-fire{width:auto;text-align:left}
+.kp-streak-flame,.kp-streak-week i{overflow:visible}

@@ -52,7 +52,10 @@
     }
     const base = (line - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent;
     const shift = line / 2 - (base + (m.actualBoundingBoxDescent - m.actualBoundingBoxAscent) / 2);
-    el.style.transform = Math.abs(shift) < 0.25 || Math.abs(shift) > size / 2 ? "" : `translateY(${shift.toFixed(2)}px)`;
+    // v3.5.799: horizontal too — Segoe UI Emoji draws 🔥 right of its advance centre.
+    const across = el.classList.contains("kp-fire") ? m.width / 2 - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2 : 0;
+    const ok = v => Math.abs(v) >= 0.25 && Math.abs(v) <= size / 2 ? v : 0, x = ok(across), y = ok(shift);
+    el.style.transform = x || y ? `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)` : "";
   }
   const isExtensionPage = () => { try { return location.href.startsWith(globalThis.browser.runtime.getURL("")); } catch { return false; } };
   function attach(root, { t, openReview, lang = () => document.documentElement.lang || "en", onOpen = () => {} }) {
@@ -80,6 +83,8 @@
       let weekday; try { weekday = new Intl.DateTimeFormat(lang(), { weekday:"narrow" }); } catch { weekday = new Intl.DateTimeFormat("en", { weekday:"narrow" }); }
       const long = (() => { try { return new Intl.DateTimeFormat(lang(), { weekday:"long", day:"numeric", month:"numeric" }); } catch { return new Intl.DateTimeFormat("en", { weekday:"long", day:"numeric", month:"numeric" }); } })();
       panel.querySelector(".kp-streak-week").innerHTML = s.last7.map(d => `<li class="${d.studied ? "is-on" : ""} ${d.today ? "is-today" : ""}" title="${long.format(d.date)}"><i>${d.studied ? flame : ""}</i><span>${weekday.format(d.date)}</span></li>`).join("");
+      centre(panel.querySelector(".kp-streak-flame .kp-fire"), 26);
+      for (const fire of panel.querySelectorAll(".kp-streak-week .kp-fire")) centre(fire, 15);
       const review = panel.querySelector("[data-streak-review]"); review.textContent = t("streakReviewNow"); review.hidden = typeof openReview !== "function";
       panel.querySelector(".kp-streak-rule").textContent = t("streakRule");
     };
