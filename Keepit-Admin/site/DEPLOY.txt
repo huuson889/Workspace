@@ -1,8 +1,9 @@
-KEEPIT ADMIN WEB 0.2.21
+KEEPIT ADMIN WEB 0.2.22
 
 UPGRADE FROM 0.2.11 (SQL005 already installed):
 Unzip this package and upload ALL SIX static files to the existing Cloudflare deployment.
-index.html must be at root. Verify UI version 0.2.21. No build/GitHub needed on Cloudflare.
+index.html must be at root. Verify UI version 0.2.22. No build/GitHub needed on Cloudflare.
+0.2.22 (no SQL): login/MFA/TOTP cards are vertically centred on phones and small windows too (were pinned to the top); a card taller than the screen still starts at the top and scrolls. Stacked TOTP card centres the authenticator name.
 0.2.21 (no SQL): compact TOTP setup card — QR + manual key on the left, authenticator name, notice, 6-digit code and buttons on the right (stacks on narrow screens); duplicate ADMIN CONSOLE eyebrow hidden on all auth cards. Fits one laptop screen without scrolling.
 0.2.20 (no SQL): login/MFA/TOTP cards centred like the login card (logo, title, text, full-width buttons). New TOTP setups are named "Keepit Admin: <email>" in Google Authenticator (issuer was the Supabase Site URL host localhost:3000). TOTP QR is drawn locally from the same otpauth URI with the Keepit logo in the centre (error correction H; bundles qrcode-generator 2.0.4, MIT). Existing authenticator entries keep their old name (rename in the app).
 0.2.19 NEEDS SQL013 ONCE (Keepit-Backend-AdminTeam-013.zip): run Keepit-Admin/migrations/013_admin_team.sql AFTER 012. No Edge deploy, no extension change.

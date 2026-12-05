@@ -322,3 +322,7 @@ body.dark .badge.team-warn{color:#f0c27a}
 .enroll-name b{display:block;color:var(--strong);font-size:13px;font-weight:650;overflow-wrap:anywhere}
 .enroll-card>.authfoot{margin-top:18px}
 @media(max-width:760px){.authcard.enroll-card{padding:22px 18px 0}.enroll-grid{grid-template-columns:1fr;gap:16px}.enroll-qr{display:grid;justify-items:center}.enroll-qr .qr svg{width:200px}}
+/* 0.2.22 auth cards centred vertically on every screen; auto margins = safe centring (a taller card starts at the top, never clipped) */
+.authstage>.authcard{margin-block:auto}
+@media(max-width:760px){.enroll-name{text-align:center}}
+@media(max-width:760px){.authcard.enroll-card{padding-top:18px}.enroll-card>.brand{padding-bottom:6px}.enroll-card>.sub{margin-bottom:10px}.enroll-grid{gap:10px}.enroll-qr .qr{padding:6px}.enroll-qr .qr svg{width:172px}.enroll-qr details{margin-top:4px}.enroll-side .notice{margin-top:8px}.enroll-side .field{margin-top:10px}.enroll-card>.authfoot{margin-top:10px}}
