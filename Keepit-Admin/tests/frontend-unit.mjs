@@ -27,7 +27,7 @@ const authSource=await readFile(new URL('../../Keepit-OCR/js/shared/auth-popup.j
 check('Google logo is exact shared Keepit auth SVG',()=>assert.equal(googleIcon,authSource.match(/const GOOGLE = '([^']+)';/)[1]));
 check('frontend UI has no demo or test labels',()=>assert.ok(!/demo|thử nghiệm|KEEPIT TEST/i.test(app.replaceAll('class="demo"','class="release-tag"'))));
 const builtHTML=await readFile(new URL('../site/index.html',import.meta.url),'utf8');
-check('entry CSS and JS URLs are versioned to prevent mixed old assets',()=>assert.ok(builtHTML.includes('app-0.2.14.js')&&builtHTML.includes('styles-0.2.14.css')));
+check('entry CSS and JS URLs are versioned to prevent mixed old assets',()=>assert.ok(builtHTML.includes('app-0.2.15.js')&&builtHTML.includes('styles-0.2.15.css')));
 const {referenceViews}=await import('../web/reference-views.js');
 check('all approved v4 primary and finance layouts are present',()=>assert.deepEqual(Object.keys(referenceViews),['overview','plans','offers','usage','security','finance_actual','finance_simulate','finance_pricing','finance_billing']));
 check('approved overview contains all operational blocks',()=>{for(const t of ['Bức tranh vận hành','Phân bố gói đang hiệu lực','Thử giá mới.','Hoạt động gần đây','Cần chú ý'])assert.ok(referenceViews.overview.includes(t))});
