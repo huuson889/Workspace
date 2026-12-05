@@ -1511,7 +1511,7 @@ globalThis.LHN_LANGUAGES?.extendPages?.(
   "authCompleting": ["Completing sign-in…", "Đang hoàn tất đăng nhập…", "로그인을 완료하는 중…"],
   "authCompletingHelp": ["This window will close automatically.", "Cửa sổ này sẽ tự đóng.", "이 창은 자동으로 닫힙니다."],
   "authNoDrive": ["Google Drive is not connected. No cloud sync or backup is active; data stays on this device.", "Chưa kết nối Google Drive. Chưa có đồng bộ hay sao lưu đám mây; dữ liệu vẫn trên thiết bị này.", "Google Drive에 연결되지 않았습니다. 클라우드 동기화나 백업 없이 데이터는 이 기기에 보관됩니다."],
-  "authProfileReadOnly": ["Account editing and deletion are not connected yet. Manage your Google profile in your Google Account.", "Chưa kết nối chỉnh sửa hoặc xóa tài khoản. Quản lý hồ sơ Google trong Tài khoản Google của bạn.", "계정 수정 및 삭제는 아직 연결되지 않았습니다. Google 계정에서 프로필을 관리하세요."],
+  "authProfileReadOnly": ["Profile editing is not connected yet. Manage your Google profile in your Google Account.", "Chưa kết nối chỉnh sửa hồ sơ. Quản lý hồ sơ Google trong Tài khoản Google của bạn.", "프로필 수정은 아직 연결되지 않았습니다. Google 계정에서 프로필을 관리하세요."],
   "driveConnect": ["Connect Google Drive", "Kết nối Google Drive", "Google Drive 연결"],
   "driveSyncNow": ["Sync now", "Đồng bộ ngay", "지금 동기화"],
   "driveReady": ["Manual sync is not connected", "Chưa kết nối đồng bộ thủ công", "수동 동기화 연결 안 됨"],

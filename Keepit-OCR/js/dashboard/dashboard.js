@@ -336,7 +336,8 @@ function refreshDashboardSettings() {
     setDisabledTooltip(emailField, emailField.closest(".settings-account-controls"), emailField.disabled ? t("disabledEmail") : "");
   }
   if (demoProfile) {
-    accountState.querySelectorAll("input, button:not(#settingsAccountSignOut)").forEach(control => {
+    // v3.5.787: Xoá tài khoản is live (SQL010) → stays enabled; only profile editing is read-only
+    accountState.querySelectorAll("input, button:not(#settingsAccountSignOut):not(#settingsAccountDelete)").forEach(control => {
       control.disabled = true;
       control.title = t("authProfileReadOnly");
     });
@@ -4028,7 +4029,9 @@ $("profileOpenSettings").addEventListener("click", openDashboardSettings);
 $("settingsAccountState").addEventListener("click", async event => {
   if (event.target.closest("#settingsAccountSignIn")) { openProfileAuth("login"); return; }
   if (event.target.closest("#settingsAccountSignOut")) { await signOutDemoProfile(); return; }
-  if (demoProfile) { toast(t("authProfileReadOnly")); return; }
+  if (event.target.closest("#settingsAccountDelete")) { if (demoProfile) openAccountDelete(); return; }
+  if (demoProfile && event.target.closest("input, button")) { toast(t("authProfileReadOnly")); return; }
+  if (demoProfile) return;
   if (event.target.closest("#settingsProfilePictureOpen")) { openAvatarDialog(); return; }
   if (event.target.closest("#settingsAccountChangeEmail")) {
     const field = $("settingsAccountState").querySelector("#settingsAccountEmail"), button = event.target.closest("#settingsAccountChangeEmail");
@@ -4052,10 +4055,6 @@ $("settingsAccountState").addEventListener("click", async event => {
     demoProfile = { ...demoProfile, username };
     if (!drivePreviewSession) await LHN_ACCOUNT.saveProfile(browser, demoProfile);
     renderProfileMenu(); refreshDashboardSettings(); toast(t("settingsSaved")); return;
-  }
-  if (event.target.closest("#settingsAccountDelete")) {
-    if (!demoProfile) return;
-    openAccountDelete();
   }
 });
 $("settingsAccountState").addEventListener("change", async event => {
