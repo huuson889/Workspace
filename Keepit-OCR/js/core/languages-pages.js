@@ -1515,7 +1515,7 @@ globalThis.LHN_LANGUAGES?.extendPages?.(
   "driveConnect": ["Connect Google Drive", "Kết nối Google Drive", "Google Drive 연결"],
   "driveSyncNow": ["Sync now", "Đồng bộ ngay", "지금 동기화"],
   "driveReady": ["Manual sync is not connected", "Chưa kết nối đồng bộ thủ công", "수동 동기화 연결 안 됨"],
-  "driveConnectHelp": ["Google sign-in connects Drive too. Reconnect if access has expired.", "Đăng nhập Google đã kèm kết nối Drive. Kết nối lại nếu quyền hết hạn.", "Google 로그인 시 Drive도 연결됩니다. 권한이 만료되면 다시 연결하세요."],
+  "driveConnectHelp": ["Didn't allow Google Drive at sign-in, or has access expired? Click Connect Google Drive.", "Chưa cho phép Google Drive lúc đăng nhập, hoặc quyền đã hết hạn? Bấm Kết nối Google Drive.", "로그인할 때 Google Drive를 허용하지 않았거나 권한이 만료되었나요? Google Drive 연결을 누르세요."],
   "driveConnectedHelp": ["Connected. Press Sync now to send and receive.", "Đã kết nối. Bấm Đồng bộ ngay để gửi và nhận.", "연결됨. 지금 동기화를 눌러 보내고 받으세요."],
   "driveWorking": ["Syncing...", "Đang đồng bộ...", "동기화 중..."],
   "drivePreparing": ["Checking Drive before confirmation…", "Đang kiểm tra Drive trước khi xác nhận…", "확인 전 Drive 검사 중…"],
