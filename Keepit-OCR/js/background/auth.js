@@ -345,16 +345,16 @@
         options.top = Math.round(parent.top + (parent.height - options.height) / 2);
         // v3.5.789: centre on the Login card instead (the page is offset by vertical tabs / side panels). Page zoom scales the
         // CSS-px offset; the click point is taken as-is or ×zoom, whichever lies inside the window. Kept inside the window.
+        // v3.5.790: horizontal only — the vertical position stays centred on the browser window (as before 789).
         if (anchor) {
           let zoom = 1;
           try { if (Number.isInteger(anchor.tab)) zoom = Number(await browser.tabs.getZoom(anchor.tab)) || 1; } catch {}
           const inside = (x, y) => x >= parent.left && x <= parent.left + parent.width && y >= parent.top && y <= parent.top + parent.height;
           const point = [1, zoom].map(k => [anchor.sx * k, anchor.sy * k]).find(([x, y]) => inside(x, y));
           if (point) {
-            const cx = point[0] + anchor.dx * zoom, cy = point[1] + anchor.dy * zoom;
+            const cx = point[0] + anchor.dx * zoom;
             const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), Math.max(lo, hi));
             options.left = Math.round(clamp(cx - options.width / 2, parent.left, parent.left + parent.width - options.width));
-            options.top = Math.round(clamp(cy - options.height / 2, parent.top, parent.top + parent.height - options.height));
           }
         }
       }
