@@ -339,13 +339,15 @@
       const options = { url:'about:blank', type:'popup', width:520, height:680, focused:true };
       if (parent && ['left','top','width','height'].every(key => Number.isFinite(parent[key])) && parent.width > 0 && parent.height > 0) {
         options.width = Math.min(options.width, Math.round(parent.width));
-        options.height = Math.min(options.height, Math.round(parent.height));
+        // v3.5.792: full height of the browser window (user choice) — Google's first-time consent page (~850px) then
+        // fits with its «Tiếp tục» button, no scrolling. 680 stays only as the fallback when the window is unknown.
+        options.height = Math.round(parent.height);
         // Preserve negative screen coordinates for monitors left/above the primary display.
         options.left = Math.round(parent.left + (parent.width - options.width) / 2);
-        options.top = Math.round(parent.top + (parent.height - options.height) / 2);
+        options.top = Math.round(parent.top);
         // v3.5.789: centre on the Login card instead (the page is offset by vertical tabs / side panels). Page zoom scales the
         // CSS-px offset; the click point is taken as-is or ×zoom, whichever lies inside the window. Kept inside the window.
-        // v3.5.790: horizontal only — the vertical position stays centred on the browser window (as before 789).
+        // v3.5.790: horizontal only (v3.5.792: the window is full height, so there is no vertical position to choose).
         if (anchor) {
           let zoom = 1;
           try { if (Number.isInteger(anchor.tab)) zoom = Number(await browser.tabs.getZoom(anchor.tab)) || 1; } catch {}
