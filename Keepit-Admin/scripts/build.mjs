@@ -18,6 +18,7 @@ await writeFile(new URL('DEPLOY.txt',site),`KEEPIT ADMIN WEB ${version}
 UPGRADE FROM 0.2.11 (SQL005 already installed):
 Unzip this package and upload ALL SIX static files to the existing Cloudflare deployment.
 index.html must be at root. Verify UI version ${version}. No build/GitHub needed on Cloudflare.
+0.2.16: all toasts appear at the top centre (were bottom centre), matching the Keepit extension. No SQL change.
 0.2.15: trial settings form never fails silently: Lưu disabled until something changed + reason given, live hint explains why/what happens (with number of running trials), toast after save. No SQL change (SQL011 stays).
 0.2.14 NEEDS SQL011 ONCE (Keepit-Backend-Trial-011.zip): run Keepit-Admin/migrations/011_new_account_trial.sql AFTER 010 in the Supabase SQL Editor. No Edge deploy, no extension change. Without SQL011 the trial card shows \"Cần SQL011\" and nobody gets a trial.
 0.2.14: \"Ultra cho tài khoản mới\" is real: owner turns it on/off and sets 1-30 days (default 7, ON), audited (trial_settings). First Keepit sign-in grants Ultra for N days (source trial, Ultra daily quotas), once per Google account even after deletion (hash only). Existing accounts that never had a trial get it on their next sign-in. Changing days affects only new trials.
