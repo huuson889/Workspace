@@ -104,7 +104,10 @@
         track(tx, store, value); tx.objectStore(store).put(value);
       });
     });
-    if (store !== 'translations') notify(value.documentId); return value;
+    if (store !== 'translations') notify(value.documentId);
+    // v3.5.797: an OCR result or a PDF note counts as a study day (header streak).
+    if (store !== 'translations') { if (globalThis.KeepitStudyDays) globalThis.KeepitStudyDays.record(Date.now()).catch(() => {}); else globalThis.LHN_MESSAGING?.sendMessage({ type:'STUDY_DAYS_MARK' }).catch(() => {}); }
+    return value;
   }
   async function patch(id, patchValue) {
     if ('deletedAt' in patchValue || 'id' in patchValue) throw new Error('documentsStorageFailed');

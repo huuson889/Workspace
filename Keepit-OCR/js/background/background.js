@@ -489,6 +489,8 @@ LHN_MESSAGING.onMessage.addListener(async (message, sender) => {
   if (message.type === "FETCH_TTS_AUDIO") return fetchTtsAudio(message);
   if (ASK_AI_MESSAGE_TYPES.has(message.type)) {
     const askAIResult = await handleAskAIMessage(message, sender);
+    // v3.5.797: a question sent to (or drafted for) Ask AI counts as a study day.
+    if ((message.type === "AI_LINK_PREPARE" && askAIResult?.ok) || (message.type === "AI_LINK_DRAFT_READY" && askAIResult?.ok !== false)) globalThis.KeepitStudyDays?.record(Date.now()).catch(() => {});
     if (askAIResult !== ASK_AI_UNHANDLED) return askAIResult;
   }
   if (message.type === "OPEN_DASHBOARD") return openDashboard();
@@ -546,7 +548,7 @@ LHN_MESSAGING.onMessage.addListener(async (message, sender) => {
   if (message.type === "GET_BATCH") return ANNOTATIONS.getBatch(message);
   if (message.type === "GET_PAGE") return ANNOTATIONS.getPage(message.url);
   if (message.type === "GET_ONE") return ANNOTATIONS.getOne(message.id);
-  if (message.type === "ADD") { const saved = await ANNOTATIONS.addOne(message.item || {}); ANNOTATIONS.notifyAnnotationsChanged({ type: "upsert", item: saved }, message.origin); return saved; }
+  if (message.type === "ADD") { const saved = await ANNOTATIONS.addOne(message.item || {}); if (saved) globalThis.KeepitStudyDays?.record(Date.now()).catch(() => {}); ANNOTATIONS.notifyAnnotationsChanged({ type: "upsert", item: saved }, message.origin); return saved; }
   if (message.type === "UPDATE") { const saved = await ANNOTATIONS.updateOne(message.item); ANNOTATIONS.notifyAnnotationsChanged({ type: "upsert", item: saved }, message.origin); return saved; }
   if (message.type === "REVIEW_ANNOTATION") {
     if (typeof message.id !== "string" || !message.review || typeof message.review !== "object") return { updated: false };
@@ -556,6 +558,11 @@ LHN_MESSAGING.onMessage.addListener(async (message, sender) => {
       globalThis.KeepitStudyDays?.record(message.review.reviewedAt).catch(error => console.warn("Could not save study day", error));
     }
     return { updated: Boolean(item), item };
+  }
+  if (message.type === "STUDY_DAYS_MARK") {
+    // v3.5.797: Dashboard documents (OCR, PDF notes) — extension pages only, always "now".
+    if (sender?.id !== browser.runtime.id || !String(sender?.url || "").startsWith(browser.runtime.getURL(""))) return { ok:false };
+    await globalThis.KeepitStudyDays.record(Date.now()); return { ok:true };
   }
   if (message.type === "STUDY_DAYS_GET") {
     // Header streak (v3.5.796): extension pages only; day keys, no content.

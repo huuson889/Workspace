@@ -1,6 +1,7 @@
 // v3.5.796: study days behind the header streak. Stores local day keys only ("2026-12-05"),
-// never counts, cards or lesson content. A day counts when a card is graded or a dictation
-// sentence is solved (lesson record gains solved sentences). Pro/Ultra devices see each other's
+// never counts, cards or lesson content. A day counts when a card is graded, a dictation
+// sentence is solved (lesson record gains solved sentences), and since v3.5.797 when a
+// highlight/note is saved, Ask AI is sent, or a document page is OCR'd / noted. Pro/Ultra devices see each other's
 // days through the already-synced cards (review.reviewedAt) and lesson records; the list itself
 // stays local so older Keepit versions never receive an unknown sync entity.
 (() => {
@@ -66,7 +67,9 @@
         if (!session?.deletedAt && Number(session?.solvedCount) > 0 && Number(session?.updatedAt) > 0) stamps.push(Number(session.updatedAt));
       }
     }
-    const days = await add(stamps);
+    let days = await add(stamps);
+    // v3.5.797: first run (new install or update with no study yet) starts the streak at 1 today.
+    if (!flag && !days.length) days = await add([Date.now()]);
     if (!flag) await browser.storage.local.set({ [BACKFILL]: { version:1, at:Date.now() } });
     return days;
   }

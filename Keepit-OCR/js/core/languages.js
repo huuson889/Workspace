@@ -86,7 +86,7 @@
   "streakKeepHint": ["Study 1 card to keep your streak", "Học 1 thẻ để giữ chuỗi", "카드 1장을 학습해 연속 기록을 지키세요"],
   "streakDoneToday": ["You studied today. See you tomorrow!", "Hôm nay bạn đã học rồi. Hẹn gặp lại ngày mai!", "오늘 학습 완료! 내일 또 만나요."],
   "streakReviewNow": ["Review now", "Ôn ngay", "지금 복습"],
-  "streakRule": ["A day counts when you review a card or get a dictation sentence right.", "Một ngày được tính khi bạn ôn 1 thẻ hoặc làm đúng 1 câu Dictation.", "카드 1장을 복습하거나 받아쓰기 한 문장을 맞히면 하루로 계산돼요."],
+  "streakRule": ["A day counts when you review a card, get a dictation sentence right, save a highlight or note, ask AI, or OCR a document.", "Một ngày được tính khi bạn ôn thẻ, làm đúng câu Dictation, lưu tô sáng/ghi chú, hỏi AI hoặc OCR tài liệu.", "카드 복습, 받아쓰기 문장 맞히기, 하이라이트·메모 저장, AI에게 질문, 문서 OCR 중 하나를 하면 하루로 계산돼요."],
   "backup": ["Backup", "Sao lưu", "백업"],
   "about": ["About", "Giới thiệu", "정보"],
   "version": ["Version", "Phiên bản", "버전"],

@@ -155,3 +155,7 @@
 .kp-streak-review[hidden]{display:none}
 .kp-streak-rule{display:block;font-size:10.5px;line-height:1.4;color:var(--kp-menu-muted)}
 @media(max-width:420px){.kp-header-icon.kp-streak{padding:0 6px 0 4px;gap:2px;font-size:12.5px}#dashboardSharedTopbar:has(.kp-streak:not([hidden])) .ov-crumb{display:none}}
+/* v3.5.797: 🔥 to ngang chuông/mặt trời (lửa đầy hơn, số 15px) */
+.kp-header-actions .kp-streak svg{width:22px;height:22px}
+.kp-header-icon.kp-streak{gap:4px;padding:0 10px 0 7px;font-size:15px;font-weight:700}
+@media(max-width:420px){.kp-header-actions .kp-streak svg{width:20px;height:20px}.kp-header-icon.kp-streak{padding:0 6px 0 4px;gap:2px;font-size:14px}}

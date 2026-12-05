@@ -21,7 +21,7 @@
     const last7 = Array.from({ length:7 }, (_, i) => { const d = shift(now, i - 6); return { day:dayKey(d), date:d, studied:set.has(dayKey(d)), today:i === 6 }; });
     return { total:set.size, current, longest:Math.max(longest, current), studiedToday, last7 };
   }
-  const flame = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.6 3.1-1 5-2.6 6.8C8 10.9 6.5 12.6 6.5 15.4A5.5 5.5 0 0 0 12 21a5.5 5.5 0 0 0 5.5-5.6c0-2.2-1-4-2.2-5.4-.3 1.4-1 2.4-2 2.9.4-3.6-.4-7.2-1.3-10.4Z"/></svg>';
+  const flame = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5Z"/></svg>';
   const markup = () => `<button id="headerStreakToggle" class="kp-header-icon kp-streak" type="button" data-state="off" aria-haspopup="dialog" aria-controls="headerStreak" aria-expanded="false" hidden>${flame}<span class="kp-streak-count">0</span></button>`;
   const panelMarkup = () => `<section id="headerStreak" class="kp-notifications kp-streak-panel" popover="auto" role="dialog" aria-labelledby="headerStreakTitle" hidden>
       <div class="kp-streak-hero"><span class="kp-streak-flame" aria-hidden="true">${flame}</span><div><strong id="headerStreakTitle"></strong><span class="kp-streak-big"></span></div></div>
