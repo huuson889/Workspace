@@ -635,12 +635,6 @@ function clearProfileAuthMarkup() {
     input.closest("label")?.classList.remove("is-invalid");
   }
 }
-function setProfileLegalPanel(open) {
-  const panel = $("profileLegalPanel");
-  if (!panel) return;
-  panel.classList.toggle("is-open", !!open);
-  panel.setAttribute("aria-hidden", open ? "false" : "true");
-}
 function hideProfileAuthError() {
   const error = $("profileAuthError");
   if (error) { error.hidden = true; error.textContent = ""; }
@@ -682,7 +676,6 @@ function setProfileAuthMode(mode) {
     button.setAttribute("aria-label", showing ? t("profileHidePassword") : t("profileShowPassword"));
   }
   $("profileTermsRow").hidden = !isRegister;
-  setProfileLegalPanel(false);
   if (!isRegister) $("profileTerms").checked = false;
   hideProfileAuthError();
   profileAuthMode = mode;
@@ -3294,25 +3287,14 @@ $("profileTerms").addEventListener("change", () => {
   $("profileTerms").removeAttribute("aria-invalid");
   if ($("profileTerms").checked && $("profileAuthError").textContent === t("profileTermsRequired")) hideProfileAuthError();
 });
-// hai link mở nội dung ngay trong popup (bản demo: không có trang web điều khoản riêng)
+// v3.5.791: Điều khoản / Bảo mật = website công khai (LHN_CONFIG.LEGAL_URLS), mở ở TAB MỚI để không mất chữ đã gõ trong form
 function openLegalPage(doc = "terms") {
-  const base = globalThis.chrome?.runtime?.getURL ? chrome.runtime.getURL("pages/legal.html") : "legal.html";
-  window.open(`${base}#${doc === "privacy" ? "privacy" : "terms"}`, "_blank", "noopener");
+  window.open(LHN_CONFIG.LEGAL_URLS[doc === "privacy" ? "privacy" : "terms"], "_blank", "noopener");
 }
-let profileLegalDoc = "terms";
 for (const button of document.querySelectorAll("#profileAuthDialog [data-legal]")) {
-  button.addEventListener("click", () => {
-    const terms = button.dataset.legal === "terms";
-    profileLegalDoc = terms ? "terms" : "privacy";
-    $("profileLegalTitle").textContent = t(terms ? "profileTermsLink" : "profilePrivacyLink");
-    $("profileLegalBody").textContent = t(terms ? "profileTermsBody" : "profilePrivacyBody");
-    setProfileLegalPanel(true);
-  });
+  button.addEventListener("click", () => openLegalPage(button.dataset.legal));
 }
-$("profileLegalClose").addEventListener("click", () => setProfileLegalPanel(false));
-// bản đầy đủ (chỉ tiếng Anh) mở ở TAB MỚI để không mất chữ đã gõ trong form đăng ký
-$("profileLegalFull").addEventListener("click", () => openLegalPage(profileLegalDoc));
-$("openLegalDocs").addEventListener("click", () => openLegalPage("terms"));
+$("openLegalDocs").addEventListener("click", () => openLegalPage("privacy"));
 // gắn MỘT lần (refreshDashboardSettings chạy lại nhiều lần, gắn trong đó sẽ chồng listener)
 $("settingsCheckUpdate").addEventListener("click", () => {
   toast(`${t("settingsUpToDate")} · v${browser.runtime.getManifest().version}`);

@@ -14,7 +14,7 @@ Optional Drive sync requests `drive.appdata` together with Google sign-in, throu
 | Short description (manifest) | Translate web pages bilingually. Highlights, notes, dictionary, video player, Ask AI, speaking and listening practice, flashcards. | 130 / 132 (CWS) |
 | Slogan | Keep Exploring Everything | — |
 | Category | Education (CWS) / Language Support or Education (AMO) — decide at submission | — |
-| Privacy policy URL | `[PUBLIC HTTPS URL]` (user task at submission) | — |
+| Privacy policy URL | https://getkeepit.pages.dev/privacy/ (Terms: https://getkeepit.pages.dev/terms/) — source `Keepit-Site/` | — |
 | Screenshots | 1280×800 (user task at submission) | — |
 
 ## 2. Single purpose (CWS)

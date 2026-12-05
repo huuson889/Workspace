@@ -6,14 +6,13 @@
   if (window.top !== window || !/^https?:$/.test(location.protocol) || !globalThis.LHN_AUTH_POPUP || !globalThis.LHN_MESSAGING) return;
   const API = globalThis.browser;
   const DARK_Q = matchMedia("(prefers-color-scheme: dark)");
-  let settings = {}, host = null, root = null, link = null, dialog = null, popup = null, busy = false, legalDoc = "terms", noticeDialog = null;
+  let settings = {}, host = null, root = null, link = null, dialog = null, popup = null, busy = false, noticeDialog = null;
   const lang = () => { const c = globalThis.LHN_LANGUAGES?.languageFor?.(settings) || "en"; return ["vi", "en", "ko"].includes(c) ? c : "en"; };
   const t = key => globalThis.LHN_LANGUAGES?.t?.(key, {}, lang()) || key;
   const isDark = () => settings.sidebarTheme === "dark" || (settings.sidebarTheme !== "light" && DARK_Q.matches);
   const $ = id => root?.getElementById(id);
 
   function showError(text) { const el = $("profileAuthError"); if (!el) return; el.textContent = text; el.hidden = !text; }
-  function setLegal(open) { const panel = $("profileLegalPanel"); if (!panel) return; panel.classList.toggle("is-open", !!open); panel.setAttribute("aria-hidden", open ? "false" : "true"); }
 
   function build() {
     host = document.createElement("keepit-sign-in");
@@ -29,17 +28,12 @@
     popup = globalThis.LHN_AUTH_POPUP.attach(dialog, { dark:isDark, coarse:() => matchMedia("(pointer: coarse)").matches });
     dialog.addEventListener("click", event => { if (event.target === dialog) popup.close(); });
     // v3.5.762: đóng thì GIỮ khung trên trang (như Dashboard) — gỡ ra rồi gắn lại thì CSS nạp lại, popup hiện trước khi có CSS → mất hiệu ứng
-    dialog.addEventListener("close", () => setLegal(false));
     $("profileAuthForm").addEventListener("submit", event => { event.preventDefault(); showError(t("authGoogleOnly")); });
     $("profileGoogleLogin").addEventListener("click", event => { if (event.isTrusted) void signIn(globalThis.LHN_AUTH_POPUP.anchor(event)); });
+    // v3.5.791: Điều khoản / Bảo mật mở website công khai ở tab mới (background biết địa chỉ)
     for (const button of root.querySelectorAll("[data-legal]")) button.addEventListener("click", () => {
-      const terms = button.dataset.legal === "terms"; legalDoc = terms ? "terms" : "privacy";
-      $("profileLegalTitle").textContent = t(terms ? "profileTermsLink" : "profilePrivacyLink");
-      $("profileLegalBody").textContent = t(terms ? "profileTermsBody" : "profilePrivacyBody");
-      setLegal(true);
+      void LHN_MESSAGING.sendMessage({ type:"OPEN_LEGAL", doc:button.dataset.legal === "privacy" ? "privacy" : "terms" }).catch(() => {});
     });
-    $("profileLegalClose").addEventListener("click", () => setLegal(false));
-    $("profileLegalFull").addEventListener("click", () => { void LHN_MESSAGING.sendMessage({ type:"OPEN_LEGAL", doc:legalDoc }).catch(() => {}); });
     return ready;
   }
 

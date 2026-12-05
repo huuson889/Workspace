@@ -32,6 +32,13 @@
     DASHBOARD_SETTINGS_TABS: Object.freeze(["account", "documents", "notes", "translate", "dictionary", "wordClass", "iconDisplay", "askAI", "speech", "bilingualReader", "disableWeb", "appearance", "keepitBar", "shortcuts", "notifications", "backup", "upgrade", "reset", "about"]),
     DEFAULT_READER_DISABLED_WEBSITES,
     DEFAULT_BAR_HIDDEN_WEBSITES,
+    // v3.5.791: public Terms/Privacy website (Keepit-Site, Cloudflare Pages). The ONLY place the address lives —
+    // change it here when the site moves (custom domain); the old address should 301-redirect to the new one.
+    LEGAL_URLS: Object.freeze({
+      site: "https://getkeepit.pages.dev/",
+      privacy: "https://getkeepit.pages.dev/privacy/",
+      terms: "https://getkeepit.pages.dev/terms/"
+    }),
     DATABASE: Object.freeze({
       NAME: "local-highlight-notes",
       VERSION: 2,

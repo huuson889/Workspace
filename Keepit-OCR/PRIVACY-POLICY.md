@@ -4,7 +4,7 @@
 >
 > **Owner / controller:** `[LEGAL NAME]`  
 > **Privacy contact:** `[PRIVACY CONTACT EMAIL]`  
-> **Public policy URL:** `[PUBLIC HTTPS URL]`  
+> **Public policy URL:** https://getkeepit.pages.dev/privacy/ — **v3.5.791: the published English policy/terms live in `Keepit-Site/content/` (Cloudflare Pages). That text is authoritative; this file is the older internal draft.**  
 > **Effective date:** `[DATE]`
 
 ---

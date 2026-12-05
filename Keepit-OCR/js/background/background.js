@@ -529,7 +529,7 @@ LHN_MESSAGING.onMessage.addListener(async (message, sender) => {
     const url = browser.runtime.getURL("pages/dashboard.html?view=home");   // v3.5.760: Trang chủ = view "home" của Dashboard
     try { await browser.tabs.update(sender.tab.id, { url }); return { ok: true }; } catch (error) { return { ok: false, error: String(error?.message || error) }; }
   }
-  if (message.type === "OPEN_LEGAL") return browser.tabs.create({ url:browser.runtime.getURL(`pages/legal.html#${message.doc === "privacy" ? "privacy" : "terms"}`) }).then(() => ({ ok:true }), () => ({ ok:false }));   // v3.5.760: popup Đăng nhập trên trang web
+  if (message.type === "OPEN_LEGAL") return browser.tabs.create({ url:CONFIG.LEGAL_URLS[message.doc === "privacy" ? "privacy" : "terms"] }).then(() => ({ ok:true }), () => ({ ok:false }));   // v3.5.791: mở website Điều khoản/Bảo mật (thay pages/legal.html)
  if (message.type === "OPEN_DASHBOARD_BILINGUAL_SETTINGS") return openDashboard(true, false, "bilingualReader");
   if (message.type === "OPEN_HIGHLIGHT") return openHighlight(message.url, message.id);
   if (message.type === "TAB_NEIGHBORS" || message.type === "SWITCH_TAB") return tabNeighbors(message, sender);

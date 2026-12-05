@@ -1134,17 +1134,6 @@
   .profile-auth-terms.is-invalid { color: var(--au-err); }
   .profile-auth-terms.is-invalid input[type="checkbox"] { outline: 2px solid var(--au-err); outline-offset: 1px; }
   .profile-auth-terms.is-invalid .profile-auth-legal { color: var(--au-err); }
-  /* nội dung điều khoản / bảo mật mở ngay trong popup */
-  /* mở/thu mượt: grid 0fr → 1fr (không dùng display:none nên mới chuyển động được) */
-  .profile-auth-legal-panel { display: grid; grid-template-rows: 0fr; margin: 0; padding: 0; border: 0 solid var(--au-line); border-radius: 10px; background: var(--au-tile); opacity: 0; visibility: hidden; overflow: hidden;
-    transition: grid-template-rows .28s cubic-bezier(.32, .72, 0, 1), padding .28s cubic-bezier(.32, .72, 0, 1), border-width .28s ease, opacity .16s ease, visibility 0s .28s; }
-  .profile-auth-legal-panel.is-open { grid-template-rows: 1fr; padding: 11px 12px; border-width: 1px; opacity: 1; visibility: visible;
-    transition: grid-template-rows .28s cubic-bezier(.32, .72, 0, 1), padding .28s cubic-bezier(.32, .72, 0, 1), border-width .28s ease, opacity .22s ease .06s, visibility 0s; }
-  .profile-auth-legal-inner { display: grid; gap: 7px; min-height: 0; overflow: hidden; }
-  .profile-auth-legal-actions { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 6px 18px; margin-top: 3px; }
-  .profile-auth-legal-panel strong { color: var(--au-tx); font-size: 13px; font-weight: 650; }
-  .profile-auth-legal-panel p { margin: 0; color: var(--au-mu); font-size: 12.5px; line-height: 18px; }
-  .profile-auth-dialog .profile-auth-legal-panel button { all: unset; justify-self: start; color: var(--au-brand-tx); font-size: 12.5px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
   .profile-auth-dialog label.is-invalid input { border-color: var(--au-err); }
   .profile-auth-dialog label.is-invalid input:focus { border-color: var(--au-err); box-shadow: 0 0 0 3px color-mix(in srgb, var(--au-err) 18%, transparent); }
   .profile-auth-dialog label.is-invalid > span:first-child { color: var(--au-err); }
@@ -1163,7 +1152,6 @@
   .profile-auth-dialog .is-google-only :is(.profile-auth-divider, .profile-auth-fields, .profile-auth-switch) { display: none; }
   .is-google-only .profile-auth-google-notice { display: grid; gap: 10px; }
   .profile-auth-google-notice p { margin: 0; color: var(--au-mu); font-size: 12.5px; line-height: 19px; text-align: center; }
-  .is-google-only .profile-auth-legal-panel:not(.is-open) { display: none; }
 
   /* sheet điện thoại (dọc + ngang): y như sheet Cài đặt (#dashboardSettingsDialog) — chính hộp thoại là sheet nằm ở đáy, trượt lên bằng
      transform + @starting-style, kéo lên / xuống bằng js/shared/sheet-kit.js gắn vào hộp thoại; nền tối = ::backdrop mờ dần.

@@ -32,16 +32,6 @@
         <button id="profileAuthSubmit" class="profile-auth-submit" type="submit">${t("profileLoginNow")}</button>
       </div>
       <p id="profileAuthError" class="profile-auth-error" role="status" hidden></p>
-      <div id="profileLegalPanel" class="profile-auth-legal-panel" aria-hidden="true">
-          <div class="profile-auth-legal-inner">
-            <strong id="profileLegalTitle"></strong>
-            <p id="profileLegalBody"></p>
-            <div class="profile-auth-legal-actions">
-              <button id="profileLegalFull" type="button">${t("profileLegalFull")}</button>
-              <button id="profileLegalClose" type="button">${t("profileLegalClose")}</button>
-            </div>
-          </div>
-        </div>
       <p class="profile-auth-switch is-login">${t("profileNoAccount")} <button id="profileSwitchRegister" type="button">${t("profileRegister")}</button></p>
       <p class="profile-auth-switch is-register">${t("profileHaveAccount")} <button id="profileSwitchLogin" type="button">${t("profileLogin")}</button></p>
     </div></form>`;
