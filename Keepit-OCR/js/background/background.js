@@ -1,5 +1,5 @@
 if (typeof importScripts === "function") {
-  importScripts("/js/core/browser-polyfill.js", "/js/core/messaging.js", "/js/core/error-logger.js", "/js/core/defaults.js", "/js/core/config.js", "/js/core/settings.js", "/js/core/cache.js", "/js/translate/translate.js", "/js/background/usage-limits.js", "/js/background/entitlements.js", "/js/core/local-outbox.js", "/js/background/storage-data.js", "/js/background/annotations.js", "/js/dashboard/documents-store.js", "/js/background/document-lifecycle.js", "/js/ask-ai/providers.js", "/js/ask-ai/prompt-format.js", "/js/ask-ai/service.js", "/js/shared/selection-toolbar.js", "/js/word-class/core.js", "/js/background/auth.js", "/js/background/sync-scope.js", "/js/core/sync-payload.js", "/js/background/sync-batch.js", "/js/core/sync-merge.js", "/js/background/sync-inbox.js", "/js/core/sync-native.js", "/js/background/sync-sources.js", "/js/background/sync-library.js", "/js/background/drive-sync.js", "/js/background/drive-auto-sync.js");
+  importScripts("/js/core/browser-polyfill.js", "/js/core/messaging.js", "/js/core/error-logger.js", "/js/core/defaults.js", "/js/core/config.js", "/js/core/settings.js", "/js/core/cache.js", "/js/translate/translate.js", "/js/background/usage-limits.js", "/js/background/entitlements.js", "/js/core/local-outbox.js", "/js/background/storage-data.js", "/js/background/annotations.js", "/js/background/study-days.js", "/js/dashboard/documents-store.js", "/js/background/document-lifecycle.js", "/js/ask-ai/providers.js", "/js/ask-ai/prompt-format.js", "/js/ask-ai/service.js", "/js/shared/selection-toolbar.js", "/js/word-class/core.js", "/js/background/auth.js", "/js/background/sync-scope.js", "/js/core/sync-payload.js", "/js/background/sync-batch.js", "/js/core/sync-merge.js", "/js/background/sync-inbox.js", "/js/core/sync-native.js", "/js/background/sync-sources.js", "/js/background/sync-library.js", "/js/background/drive-sync.js", "/js/background/drive-auto-sync.js");
 }
 const CONFIG = globalThis.LHN_CONFIG;
 const USAGE_LIMITS = globalThis.LHN_USAGE_LIMITS.create({ browser });
@@ -551,8 +551,16 @@ LHN_MESSAGING.onMessage.addListener(async (message, sender) => {
   if (message.type === "REVIEW_ANNOTATION") {
     if (typeof message.id !== "string" || !message.review || typeof message.review !== "object") return { updated: false };
     const item = await ANNOTATIONS.updateReview(message.id, message.review);
-    if (item) ANNOTATIONS.notifyAnnotationsChanged({ type:"upsert", item }, message.origin);
+    if (item) {
+      ANNOTATIONS.notifyAnnotationsChanged({ type:"upsert", item }, message.origin);
+      globalThis.KeepitStudyDays?.record(message.review.reviewedAt).catch(error => console.warn("Could not save study day", error));
+    }
     return { updated: Boolean(item), item };
+  }
+  if (message.type === "STUDY_DAYS_GET") {
+    // Header streak (v3.5.796): extension pages only; day keys, no content.
+    if (sender?.id !== browser.runtime.id || !String(sender?.url || "").startsWith(browser.runtime.getURL(""))) return { ok:false };
+    return { ok:true, days: await globalThis.KeepitStudyDays.get() };
   }
   if (message.type === "RESET_STUDY_PROGRESS") {
     const ids = new Set(Array.isArray(message.ids) ? message.ids.filter(id => typeof id === "string") : []);

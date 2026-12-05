@@ -33,7 +33,7 @@
   const sun = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>';
   const moon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
   const trigger = () => `<div class="kp-header-actions kp-account-plan is-guest"><style>${LHN_THEME.css(".kp-header-actions")}</style>
-    <button id="headerNotificationsToggle" class="kp-header-icon" type="button" aria-haspopup="dialog" aria-controls="headerNotifications" aria-expanded="false">${bell}<span class="kp-header-unread" aria-hidden="true"></span></button>
+    ${globalThis.LHN_STUDY_STREAK?.markup() || ""}<button id="headerNotificationsToggle" class="kp-header-icon" type="button" aria-haspopup="dialog" aria-controls="headerNotifications" aria-expanded="false">${bell}<span class="kp-header-unread" aria-hidden="true"></span></button>
     <button id="headerThemeToggle" class="kp-header-icon" type="button" aria-pressed="false"></button>
     <span id="headerProfilePlan" class="kp-plan-badge kp-header-plan" data-plan="free"></span>
     <button id="dashboardHeaderProfileToggle" class="dashboard-header-profile-toggle" type="button" aria-haspopup="true" aria-controls="profileMenu" aria-expanded="false"><span id="dashboardHeaderProfileAvatar" class="profile-avatar profile-avatar-guest kp-account-avatar">${guest}</span></button>
@@ -41,7 +41,7 @@
       <div class="kp-notice-heading"><strong id="headerNotificationsTitle"></strong><button type="button" class="kp-header-icon" data-notice-settings>${globalThis.LHN_ICONS.render("settings")}</button></div>
       <div class="kp-notice-tools"><div role="group"><button type="button" data-notice-filter="all"></button><button type="button" data-notice-filter="unread"></button></div><button type="button" data-notice-readall></button></div>
       <div class="kp-notice-list"></div>
-    </section></div>`;
+    </section>${globalThis.LHN_STUDY_STREAK?.panelMarkup() || ""}</div>`;
 
   const identityBindings = new WeakSet();
   function render(root, profile, t) {
@@ -85,10 +85,12 @@
   }
   // Demonstration only: read state stays in RAM, never in account, Drive or notification settings.
   const demoRead = new Set();
-  function attachHeader(root, {t, isDark, toggleTheme, openSettings, beforeOpen = () => {}}) {
+  function attachHeader(root, {t, isDark, toggleTheme, openSettings, beforeOpen = () => {}, openReview = () => globalThis.LHN_DASHBOARD_START_REVIEW?.()}) {
     const button = root.querySelector('#headerNotificationsToggle'), panel = root.querySelector('#headerNotifications'), theme = root.querySelector('#headerThemeToggle');
     if (!button || !panel || !theme) return () => {};
     let filter = 'all', disposed = false, placeFrame = 0;
+    // v3.5.796: study streak left of the bell (extension pages only; see study-streak.js).
+    const streak = globalThis.LHN_STUDY_STREAK?.attach(root, { t, openReview, onOpen:() => { close(); beforeOpen(); } }) || { close() {}, dispose() {} };
     const samples = ['Welcome','Tip','Update'];
     const close = (focus = false) => {
       cancelAnimationFrame(placeFrame); placeFrame = 0;
@@ -141,7 +143,7 @@
     geometryObserver.observe(content); geometryObserver.observe(anchor);
     const open = event => {
       if (!panel.hidden) { close(); return; }
-      beforeOpen(); paint(); panel.hidden = false;
+      beforeOpen(); streak.close(); paint(); panel.hidden = false;
       if (typeof panel.showPopover === 'function') panel.showPopover();
       place(); button.setAttribute('aria-expanded','true');
       if (event.detail === 0) panel.querySelector('[data-notice-settings]').focus({preventScroll:true});
@@ -156,7 +158,7 @@
       if (!target.isConnected) (panel.querySelector(`[data-notice-id="${target.dataset.noticeId}"]`) || panel.querySelector('[data-notice-filter]')).focus({preventScroll:true});
     };
     const themeClick = async () => {
-      close(); theme.disabled = true;
+      close(); streak.close(); theme.disabled = true;
       try { await toggleTheme(); }
       catch (error) { console.warn('Could not save header theme',error); theme.title = t('headerThemeError'); }
       finally { if (!disposed) { theme.disabled = false; syncHeaderTheme(root,isDark(),t); } }
@@ -169,7 +171,7 @@
     const key = event => { if (event.key === 'Escape' && !panel.hidden) { event.preventDefault(); close(true); } };
     const scroll = event => { if (!event.composedPath().includes(panel)) close(); };
     const toggle = event => { if (event.newState === 'closed' && !panel.matches(':popover-open')) { panel.hidden = true; button.setAttribute('aria-expanded','false'); } };
-    const avatar = () => close();
+    const avatar = () => { close(); streak.close(); };
     button.addEventListener('click',open); panel.addEventListener('click',click); panel.addEventListener('toggle',toggle); theme.addEventListener('click',themeClick);
     const profile = root.querySelector('#dashboardHeaderProfileToggle'); profile?.addEventListener('click',avatar);
     root.addEventListener('pointerdown',outside); root.addEventListener('keydown',key); root.addEventListener('scroll',scroll,true);
@@ -177,7 +179,7 @@
     window.addEventListener('resize',resize);
     viewport?.addEventListener('resize',resize); viewport?.addEventListener('scroll',resize);
     panel.hidden = true; syncHeaderTheme(root,isDark(),t); paint();
-    return () => { disposed = true;close();geometryObserver.disconnect();viewport?.removeEventListener('resize',resize);viewport?.removeEventListener('scroll',resize);button.removeEventListener('click',open);panel.removeEventListener('click',click);panel.removeEventListener('toggle',toggle);theme.removeEventListener('click',themeClick);profile?.removeEventListener('click',avatar);root.removeEventListener('pointerdown',outside);root.removeEventListener('keydown',key);root.removeEventListener('scroll',scroll,true);if(root!==document){document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',key);}window.removeEventListener('resize',resize); };
+    return () => { disposed = true;close();streak.dispose();geometryObserver.disconnect();viewport?.removeEventListener('resize',resize);viewport?.removeEventListener('scroll',resize);button.removeEventListener('click',open);panel.removeEventListener('click',click);panel.removeEventListener('toggle',toggle);theme.removeEventListener('click',themeClick);profile?.removeEventListener('click',avatar);root.removeEventListener('pointerdown',outside);root.removeEventListener('keydown',key);root.removeEventListener('scroll',scroll,true);if(root!==document){document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',key);}window.removeEventListener('resize',resize); };
   }
   function attachHome(root, {t, notify}) {
     const menu = root.querySelector("#profileMenu"), button = root.querySelector("#dashboardHeaderProfileToggle");

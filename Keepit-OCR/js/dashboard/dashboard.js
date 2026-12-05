@@ -3787,6 +3787,7 @@ dashboardSidebar.querySelector('[data-dashboard-action="flashcards"]')?.addEvent
   event.preventDefault();
   startStudySession({ allSources:true });
 });
+globalThis.LHN_DASHBOARD_START_REVIEW = () => startStudySession({ allSources:true }); // v3.5.796: header streak «Ôn ngay»
 // The existing mobile AI sheet targets the top frame; an active local Documents viewport owns its sheet.
 LHN_MESSAGING.onMessage.addListener(message=>{
   if(message?.type!=="KEEPIT_AI_SHEET"||activeDashboardView!=="documents")return;
