@@ -159,3 +159,11 @@
 .kp-header-actions .kp-streak svg{width:22px;height:22px}
 .kp-header-icon.kp-streak{gap:4px;padding:0 10px 0 7px;font-size:15px;font-weight:700}
 @media(max-width:420px){.kp-header-actions .kp-streak svg{width:20px;height:20px}.kp-header-icon.kp-streak{padding:0 6px 0 4px;gap:2px;font-size:14px}}
+/* v3.5.798: 🔥 = emoji thật (màu như emoji hệ điều hành), xám bằng grayscale; căn giữa theo chiều dọc với chuông */
+.kp-fire{display:block;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif;font-style:normal;font-weight:400;line-height:1;font-size:19px;width:1.1em;height:1em;text-align:center}
+.kp-header-icon.kp-streak{align-items:center;gap:3px;padding:0 10px 0 7px}
+.kp-header-icon.kp-streak .kp-streak-count{display:block;line-height:1}
+.kp-streak[data-state=off] .kp-fire,.kp-streak-panel[data-state=off] .kp-streak-flame .kp-fire,.kp-streak-week li:not(.is-on) .kp-fire{filter:grayscale(1);opacity:.6}
+.kp-streak-flame .kp-fire{font-size:26px}
+.kp-streak-week i .kp-fire{font-size:15px}
+@media(max-width:420px){.kp-streak .kp-fire{font-size:18px}}

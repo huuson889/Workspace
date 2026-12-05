@@ -21,7 +21,8 @@
     const last7 = Array.from({ length:7 }, (_, i) => { const d = shift(now, i - 6); return { day:dayKey(d), date:d, studied:set.has(dayKey(d)), today:i === 6 }; });
     return { total:set.size, current, longest:Math.max(longest, current), studiedToday, last7 };
   }
-  const flame = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5Z"/></svg>';
+  // v3.5.798: the real 🔥 emoji (colour on every OS); grey state = CSS grayscale.
+  const flame = '<span class="kp-fire" aria-hidden="true">\u{1F525}</span>';
   const markup = () => `<button id="headerStreakToggle" class="kp-header-icon kp-streak" type="button" data-state="off" aria-haspopup="dialog" aria-controls="headerStreak" aria-expanded="false" hidden>${flame}<span class="kp-streak-count">0</span></button>`;
   const panelMarkup = () => `<section id="headerStreak" class="kp-notifications kp-streak-panel" popover="auto" role="dialog" aria-labelledby="headerStreakTitle" hidden>
       <div class="kp-streak-hero"><span class="kp-streak-flame" aria-hidden="true">${flame}</span><div><strong id="headerStreakTitle"></strong><span class="kp-streak-big"></span></div></div>
@@ -32,6 +33,27 @@
       <button type="button" class="kp-streak-review" data-streak-review></button>
       <small class="kp-streak-rule"></small>
     </section>`;
+  // v3.5.798: emoji/digit glyphs sit differently per OS font (Segoe UI Emoji vs Noto vs Apple).
+  // Measure the real ink box and nudge it onto the button's vertical centre, like the bell icon.
+  let measure;
+  // `ink` (px): also scale the glyph so its drawn height matches, e.g. Noto's flame is ~1.2em, Segoe's ~0.9em.
+  function centre(el, ink = 0) {
+    if (!el?.isConnected || !el.textContent) return;
+    el.style.fontSize = ""; el.style.lineHeight = ""; el.style.height = "";
+    const cs = getComputedStyle(el); let size = parseFloat(cs.fontSize); if (!size) return;
+    measure ||= document.createElement("canvas").getContext("2d");
+    measure.font = `${cs.fontStyle} ${cs.fontWeight} ${size}px ${cs.fontFamily}`;
+    let m = measure.measureText(el.textContent);
+    if (!m.fontBoundingBoxAscent || !(m.actualBoundingBoxAscent + m.actualBoundingBoxDescent)) return;
+    const line = parseFloat(cs.lineHeight) || size;
+    if (ink) {
+      const k = Math.max(.7, Math.min(1.3, ink / (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent)));
+      if (Math.abs(k - 1) > .03) { size *= k; el.style.fontSize = size.toFixed(2) + "px"; el.style.lineHeight = el.style.height = line + "px"; measure.font = `${cs.fontStyle} ${cs.fontWeight} ${size}px ${cs.fontFamily}`; m = measure.measureText(el.textContent); }
+    }
+    const base = (line - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent;
+    const shift = line / 2 - (base + (m.actualBoundingBoxDescent - m.actualBoundingBoxAscent) / 2);
+    el.style.transform = Math.abs(shift) < 0.25 || Math.abs(shift) > size / 2 ? "" : `translateY(${shift.toFixed(2)}px)`;
+  }
   const isExtensionPage = () => { try { return location.href.startsWith(globalThis.browser.runtime.getURL("")); } catch { return false; } };
   function attach(root, { t, openReview, lang = () => document.documentElement.lang || "en", onOpen = () => {} }) {
     const button = root.querySelector("#headerStreakToggle"), panel = root.querySelector("#headerStreak");
@@ -43,6 +65,7 @@
       button.hidden = s.total === 0;
       button.dataset.state = s.studiedToday ? "on" : "off";
       button.querySelector(".kp-streak-count").textContent = s.current;
+      centre(button.querySelector(".kp-fire"), 19); centre(button.querySelector(".kp-streak-count"));
       const label = fill("streakAria", s.current) + (s.studiedToday ? "" : " · " + t("streakKeepHint"));
       button.title = label; button.setAttribute("aria-label", label);
       panel.dataset.state = button.dataset.state;
@@ -96,6 +119,7 @@
     window.addEventListener("resize", close); document.addEventListener("visibilitychange", visible);
     browser.storage.onChanged.addListener(changed); scheduleMidnight();
     panel.hidden = true; paint();
+    document.fonts?.ready.then(() => { if (!disposed) paint(); }).catch(() => {});
     browser.storage.local.get(KEY).then(got => { if (disposed) return; days = Array.isArray(got[KEY]?.days) ? got[KEY].days : []; paint(); }).catch(() => {});
     // Background folds in cards reviewed on other synced devices and the one-time backfill.
     LHN_MESSAGING.sendMessage({ type:"STUDY_DAYS_GET" }).then(r => { if (!disposed && r?.ok && Array.isArray(r.days)) { days = r.days; paint(); } }).catch(() => {});
