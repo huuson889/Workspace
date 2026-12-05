@@ -23,7 +23,7 @@
   }
   // v3.5.798: the real 🔥 emoji (colour on every OS); grey state = CSS grayscale.
   const flame = '<span class="kp-fire" aria-hidden="true">\u{1F525}</span>';
-  const markup = () => `<button id="headerStreakToggle" class="kp-header-icon kp-streak" type="button" data-state="off" aria-haspopup="dialog" aria-controls="headerStreak" aria-expanded="false" hidden>${flame}<span class="kp-streak-count">0</span></button>`;
+  const markup = () => `<button id="headerStreakToggle" class="kp-header-icon kp-streak" type="button" data-state="off" aria-haspopup="dialog" aria-controls="headerStreak" aria-expanded="false" hidden><span class="kp-fire-wrap">${flame}</span><span class="kp-streak-count">0</span></button>`;
   const panelMarkup = () => `<section id="headerStreak" class="kp-notifications kp-streak-panel" popover="auto" role="dialog" aria-labelledby="headerStreakTitle" hidden>
       <div class="kp-streak-hero"><span class="kp-streak-flame" aria-hidden="true">${flame}</span><div><strong id="headerStreakTitle"></strong><span class="kp-streak-big"></span></div></div>
       <p class="kp-streak-hint" role="status"></p>
@@ -32,7 +32,7 @@
       <ol class="kp-streak-week"></ol>
       <button type="button" class="kp-streak-review" data-streak-review></button>
       <small class="kp-streak-rule"></small>
-    </section>`;
+    </section><div class="kp-streak-burst" popover="manual" role="status" aria-live="polite" hidden></div>`;
   // v3.5.798: emoji/digit glyphs sit differently per OS font (Segoe UI Emoji vs Noto vs Apple).
   // Measure the real ink box and nudge it onto the button's vertical centre, like the bell icon.
   let measure;
@@ -57,18 +57,50 @@
     const ok = v => Math.abs(v) >= 0.25 && Math.abs(v) <= size / 2 ? v : 0, x = ok(across), y = ok(shift);
     el.style.transform = x || y ? `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)` : "";
   }
+  // v3.5.801: effects from Keepit-OCR-Demo/streak-effects-demo-v1.html — ignite D (pop + glow + sparks
+  // + number roll), grey "breathing", missed days as grey flames, douse + smoke on a lost streak,
+  // 7/30/100/365-day milestone chip with a short flame rain. Each runs once (per day / per milestone).
+  const FX = "keepit-streak-fx:v1", MILESTONES = [7, 30, 100, 365];
+  const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fxRead = () => { try { return JSON.parse(localStorage.getItem(FX) || "null") || {}; } catch { return {}; } };
+  const fxSave = value => { try { localStorage.setItem(FX, JSON.stringify(value)); } catch {} };
+  const replay = (el, cls, ms) => { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); };
+  function sparks(host, n = 14) {
+    for (let i = 0; i < n; i++) {
+      const dot = document.createElement("span"), a = Math.PI * 2 * i / n + Math.random() * .4, r = 20 + Math.random() * 14;
+      dot.className = "kp-streak-spark" + (i % 3 ? "" : " is-gold");
+      dot.style.setProperty("--x", (Math.cos(a) * r).toFixed(1) + "px"); dot.style.setProperty("--y", (Math.sin(a) * r - 5).toFixed(1) + "px");
+      host.append(dot); setTimeout(() => dot.remove(), 800);
+    }
+  }
+  function smoke(host) {
+    for (let i = 0; i < 3; i++) {
+      const puff = document.createElement("span"); puff.className = "kp-streak-smoke";
+      puff.style.setProperty("--x", (i - 1) * 8 + "px"); puff.style.animationDelay = i * 120 + "ms";
+      host.append(puff); setTimeout(() => puff.remove(), 1400);
+    }
+  }
+  function roll(count, from, to, done) {
+    const out = document.createElement("i"), into = document.createElement("i");
+    out.textContent = from; into.textContent = to; out.className = "kp-roll-out"; into.className = "kp-roll-in";
+    count.classList.add("is-rolling"); count.style.minWidth = Math.max(count.offsetWidth, String(to).length * 9) + "px";
+    count.replaceChildren(out, into);
+    setTimeout(() => { count.classList.remove("is-rolling"); count.style.minWidth = ""; count.textContent = to; done?.(); }, 470);
+  }
+  const escapeHtml = v => String(v).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
   const isExtensionPage = () => { try { return location.href.startsWith(globalThis.browser.runtime.getURL("")); } catch { return false; } };
   function attach(root, { t, openReview, lang = () => document.documentElement.lang || "en", onOpen = () => {} }) {
     const button = root.querySelector("#headerStreakToggle"), panel = root.querySelector("#headerStreak");
     if (!button || !panel || !isExtensionPage() || !globalThis.browser?.storage?.local) return { close() {}, dispose() {} };
-    let days = [], disposed = false, midnight = 0;
+    let days = [], disposed = false, midnight = 0, loaded = false, lastToday = null, rolling = false;
+    const burst = root.querySelector(".kp-streak-burst"), wrap = button.querySelector(".kp-fire-wrap"), count = button.querySelector(".kp-streak-count");
     const fill = (key, n) => t(key).replace("{n}", n);
     const paint = () => {
       const s = compute(days);
       button.hidden = s.total === 0;
       button.dataset.state = s.studiedToday ? "on" : "off";
-      button.querySelector(".kp-streak-count").textContent = s.current;
-      centre(button.querySelector(".kp-fire"), 19); centre(button.querySelector(".kp-streak-count"));
+      if (!rolling) count.textContent = s.current;
+      centre(button.querySelector(".kp-fire"), 19); if (!rolling) centre(count);
       const label = fill("streakAria", s.current) + (s.studiedToday ? "" : " · " + t("streakKeepHint"));
       button.title = label; button.setAttribute("aria-label", label);
       panel.dataset.state = button.dataset.state;
@@ -82,12 +114,46 @@
       panel.querySelector('[data-streak-label="week"]').textContent = t("streakLast7");
       let weekday; try { weekday = new Intl.DateTimeFormat(lang(), { weekday:"narrow" }); } catch { weekday = new Intl.DateTimeFormat("en", { weekday:"narrow" }); }
       const long = (() => { try { return new Intl.DateTimeFormat(lang(), { weekday:"long", day:"numeric", month:"numeric" }); } catch { return new Intl.DateTimeFormat("en", { weekday:"long", day:"numeric", month:"numeric" }); } })();
-      panel.querySelector(".kp-streak-week").innerHTML = s.last7.map(d => `<li class="${d.studied ? "is-on" : ""} ${d.today ? "is-today" : ""}" title="${long.format(d.date)}"><i>${d.studied ? flame : ""}</i><span>${weekday.format(d.date)}</span></li>`).join("");
+      // Missed days show a grey flame; today (not yet studied) is an empty pulsing ring.
+      const fillToday = lastToday === false && s.studiedToday; lastToday = s.studiedToday;
+      panel.querySelector(".kp-streak-week").innerHTML = s.last7.map(d => `<li class="${d.studied ? "is-on" : d.today ? "" : "is-miss"} ${d.today ? "is-today" : ""} ${d.today && fillToday ? "is-fill" : ""}" title="${long.format(d.date)}"><i>${d.studied || !d.today ? flame : ""}</i><span>${weekday.format(d.date)}</span></li>`).join("");
       centre(panel.querySelector(".kp-streak-flame .kp-fire"), 26);
       for (const fire of panel.querySelectorAll(".kp-streak-week .kp-fire")) centre(fire, 15);
       const review = panel.querySelector("[data-streak-review]"); review.textContent = t("streakReviewNow"); review.hidden = typeof openReview !== "function";
       panel.querySelector(".kp-streak-rule").textContent = t("streakRule");
+      effects(s);
     };
+    const shown = () => !button.hidden && button.getClientRects().length > 0 && document.visibilityState === "visible";
+    function milestone(n) {
+      if (!burst || typeof burst.showPopover !== "function") return;
+      const box = button.getBoundingClientRect(), vw = document.documentElement.clientWidth, width = 260;
+      burst.innerHTML = `<span class="kp-streak-chip">${escapeHtml(fill("streakMilestone", n))}</span>`;
+      burst.style.width = width + "px"; burst.style.left = Math.max(8, Math.min(box.left + box.width / 2 - width / 2, vw - width - 8)) + "px"; burst.style.top = box.bottom + 8 + "px";
+      burst.hidden = false; burst.showPopover();
+      if (!still()) for (let i = 0; i < 14; i++) {
+        const f = document.createElement("span"); f.className = "kp-streak-rain"; f.innerHTML = flame;
+        f.style.left = (6 + Math.random() * 88) + "%"; f.style.setProperty("--r", (Math.random() * 80 - 40).toFixed(0) + "deg"); f.style.animationDelay = Math.floor(Math.random() * 400) + "ms";
+        burst.append(f);
+      }
+      setTimeout(() => { if (burst.matches(":popover-open")) burst.hidePopover(); burst.hidden = true; burst.replaceChildren(); }, 3000);
+    }
+    function effects(s) {
+      if (!loaded || disposed || !s.total || !shown()) return;
+      const fx = fxRead(), today = s.last7[6].day, motion = !still();
+      if (s.studiedToday && fx.ignited !== today) {
+        fx.ignited = today;
+        if (motion) {
+          replay(wrap, "is-ignite", 800); replay(button, "is-glow", 1000); sparks(button);
+          if (s.current > 0) { rolling = true; roll(count, Math.max(0, s.current - 1), s.current, () => { rolling = false; centre(count); }); }
+        }
+        const hit = MILESTONES.includes(s.current) ? `${s.current}:${today}` : "";
+        if (hit && fx.milestone !== hit) { fx.milestone = hit; setTimeout(() => !disposed && milestone(s.current), motion ? 450 : 0); }
+      } else if (!s.studiedToday && s.current === 0 && Number(fx.current) > 0 && fx.lost !== today) {
+        fx.lost = today;
+        if (motion) { replay(wrap, "is-douse", 950); smoke(button); rolling = true; const from = fx.current; setTimeout(() => roll(count, from, 0, () => { rolling = false; centre(count); }), 450); }
+      }
+      fx.current = s.current; fxSave(fx);
+    }
     const close = (focus = false) => {
       if (panel.matches(":popover-open")) panel.hidePopover();
       panel.hidden = true; button.setAttribute("aria-expanded", "false");
@@ -125,13 +191,16 @@
     browser.storage.onChanged.addListener(changed); scheduleMidnight();
     panel.hidden = true; paint();
     document.fonts?.ready.then(() => { if (!disposed) paint(); }).catch(() => {});
-    browser.storage.local.get(KEY).then(got => { if (disposed) return; days = Array.isArray(got[KEY]?.days) ? got[KEY].days : []; paint(); }).catch(() => {});
+    browser.storage.local.get(KEY).then(got => { if (disposed) return; days = Array.isArray(got[KEY]?.days) ? got[KEY].days : []; loaded = true; paint(); }).catch(() => {});
+    // The Dashboard top bar and Home each have a header; effects play on whichever becomes visible.
+    const seen = typeof IntersectionObserver === "function" ? new IntersectionObserver(entries => { if (entries.some(e => e.isIntersecting) && loaded && !disposed) effects(compute(days)); }) : null;
+    seen?.observe(button);
     // Background folds in cards reviewed on other synced devices and the one-time backfill.
     LHN_MESSAGING.sendMessage({ type:"STUDY_DAYS_GET" }).then(r => { if (!disposed && r?.ok && Array.isArray(r.days)) { days = r.days; paint(); } }).catch(() => {});
     return {
       close,
       dispose() {
-        disposed = true; clearTimeout(midnight); close();
+        disposed = true; clearTimeout(midnight); close(); seen?.disconnect();
         button.removeEventListener("click", open); panel.removeEventListener("click", click); panel.removeEventListener("toggle", toggle);
         root.removeEventListener("keydown", key); root.removeEventListener("pointerdown", outside); root.removeEventListener("scroll", scroll, true);
         if (root !== document) { document.removeEventListener("pointerdown", outside); document.removeEventListener("keydown", key); }

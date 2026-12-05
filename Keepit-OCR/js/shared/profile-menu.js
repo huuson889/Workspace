@@ -88,7 +88,7 @@
   function attachHeader(root, {t, isDark, toggleTheme, openSettings, beforeOpen = () => {}, openReview = () => globalThis.LHN_DASHBOARD_START_REVIEW?.()}) {
     const button = root.querySelector('#headerNotificationsToggle'), panel = root.querySelector('#headerNotifications'), theme = root.querySelector('#headerThemeToggle');
     if (!button || !panel || !theme) return () => {};
-    let filter = 'all', disposed = false, placeFrame = 0;
+    let filter = 'all', disposed = false, placeFrame = 0, lastUnread = null;
     // v3.5.796: study streak left of the bell (extension pages only; see study-streak.js).
     const streak = globalThis.LHN_STUDY_STREAK?.attach(root, { t, openReview, onOpen:() => { close(); beforeOpen(); } }) || { close() {}, dispose() {} };
     const samples = ['Welcome','Tip','Update'];
@@ -102,6 +102,11 @@
       const unread = samples.filter(id => !demoRead.has(id)).length;
       button.title = t('notifications'); button.setAttribute('aria-label', `${t('notifications')} · ${unread}`);
       const count = button.querySelector('.kp-header-unread'); count.textContent = unread; count.hidden = unread === 0;
+      // v3.5.801: a new notification rings the bell once and bumps the badge (demo: streak-effects-demo-v1).
+      if (lastUnread !== null && unread > lastUnread && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        for (const [el, cls, ms] of [[button,'is-ringing',950],[count,'is-bump',550]]) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); }
+      }
+      lastUnread = unread;
       panel.querySelector('#headerNotificationsTitle').textContent = t('notifications');
       for (const el of panel.querySelectorAll('[data-notice-text]')) el.textContent = t(el.dataset.noticeText);
       const settings = panel.querySelector('[data-notice-settings]'), label = t('settings') + ': ' + t('notifications'); settings.title = label; settings.setAttribute('aria-label',label);
