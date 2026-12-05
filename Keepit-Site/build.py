@@ -9,7 +9,7 @@ import html, os, re, shutil, subprocess, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC, OUT = os.path.join(HERE, 'content'), os.path.join(HERE, 'public')
-VERSION = '1.1'
+VERSION = '1.2'
 UPDATED = '5 December 2026'
 CONTACT = 'huuson889@gmail.com'
 
@@ -137,17 +137,17 @@ def main():
     for name in ('_redirects', '_headers'):
         shutil.copy(os.path.join(HERE, name), os.path.join(OUT, name))
     # 120×120 logo for Google Auth Platform → Branding (also served at /logo-120.png).
-    # ImageMagick's SVG renderer drops gradients, so: gradient square + rounded mask + white leaf.
+    # ImageMagick's SVG renderer drops gradients, so: gradient square + white leaf.
     png, tmp = os.path.join(OUT, 'logo-120.png'), os.path.join(HERE, '.leaf.svg')
     leaf = re.search(r'<g transform="translate\(32 0\).*</g></g>', LOGO).group(0)
     with open(tmp, 'w') as f:
         f.write(f'<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 32 32">{leaf}</svg>')
     try:
-        subprocess.run(['convert', '-size', '120x120', 'gradient:#8b5cf6-#4f46e5', '-distort', 'SRT', '45', '-crop', '120x120+0+0', '+repage',
-                        '(', '-size', '120x120', 'xc:none', '-fill', 'white', '-draw', 'roundrectangle 0,0,119,119,30,30', ')',
-                        '-compose', 'DstIn', '-composite',
+        # Full-bleed square, NO transparency: Google rounds/crops the logo itself, and transparent
+        # corners show up as black in its preview (v1.2 fix). 8-bit RGB, no alpha.
+        subprocess.run(['convert', '-size', '120x120', '-define', 'gradient:direction=NorthEast', 'gradient:#4f46e5-#8b5cf6',
                         '(', '-background', 'none', tmp, ')',
-                        '-compose', 'Over', '-composite', png], check=True)
+                        '-compose', 'Over', '-composite', '-alpha', 'off', '-depth', '8', '-strip', png], check=True)
     finally:
         os.remove(tmp)
     zip_path = os.path.join(HERE, f'Keepit-Site-v{VERSION}.zip')
