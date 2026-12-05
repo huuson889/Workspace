@@ -13,7 +13,7 @@ export function validateConfig(input){
  return {url:url.origin,key,confirmed:true};
 }
 export function readConfig(){try{return validateConfig(DEPLOYMENT)}catch{return null}}
-export function connect(config){return createClient(config.url,config.key,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:sessionStorage,storageKey:'keepit-admin-'+new URL(config.url).hostname},global:{headers:{'X-Client-Info':'keepit-admin-web-0.2.20'}}})}
+export function connect(config){return createClient(config.url,config.key,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:sessionStorage,storageKey:'keepit-admin-'+new URL(config.url).hostname},global:{headers:{'X-Client-Info':'keepit-admin-web-0.2.21'}}})}
 const messages={
  PGRST202:'Thiếu RPC hoặc schema cache chưa cập nhật. Quản lý quản trị viên cần migration 013; «Cho dùng thử lại» cần 012; dùng thử Ultra cần 011; xoá/khôi phục tài khoản cần 010; khoá tài khoản cần 007; đổi gói thủ công cần 005. Cài rồi tải lại.',
  admin_owner_required:'Chỉ Chủ hệ thống được sửa catalog gói.',invalid_plan:'Dữ liệu gói không hợp lệ.',invalid_quotas:'Hạn mức phải là số nguyên từ 0 đến 100.000.000 hoặc không giới hạn.',originals_requires_sync:'Cần bật đồng bộ dữ liệu trước khi bật đồng bộ tệp gốc.',lesson_max_five_minutes:'Thời lượng bài phải từ 1 đến 5 phút.',daily_exceeds_monthly:'Hạn mức ngày không được lớn hơn hạn mức tháng.',plan_conflict:'Catalog đã được sửa ở phiên khác. Tải lại catalog rồi kiểm tra lại trước khi lưu.',

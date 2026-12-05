@@ -304,3 +304,21 @@ body.dark .badge.team-warn{color:#f0c27a}
 .authcard .qr svg,.authcard .qr svg *{stroke:none}
 .authcard:not(.login-card)>p:not(.sub):not(.mfa-backrow){margin:10px 0 0}
 .authcard:not(.login-card)>p:not(.sub):not(.mfa-backrow)>.btn{display:flex;width:100%;justify-content:center}
+/* 0.2.21 compact TOTP setup: QR left, steps right (stacks on narrow screens); no duplicate eyebrow */
+.authcard>.eyebrow{display:none}
+.authcard.enroll-card{max-width:780px;padding:26px 30px 0}
+.enroll-card>.brand{padding-bottom:12px}
+.enroll-card>h1{margin:4px 0 4px}
+.enroll-card>.sub{margin:0 0 18px}
+.enroll-grid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;align-items:center}
+.enroll-qr .qr{margin:0;padding:10px}
+.enroll-qr .qr svg{width:228px}
+.enroll-qr details{margin-top:10px}
+.enroll-side .notice{margin:12px 0 0;padding:10px 13px;line-height:1.6}
+.enroll-side .field{margin-top:14px}
+.enroll-side form>.btn{margin-top:12px}
+.enroll-side .mfa-backrow{margin:8px 0 0}
+.enroll-name{margin:0;font-size:12px;color:var(--muted);line-height:1.6}
+.enroll-name b{display:block;color:var(--strong);font-size:13px;font-weight:650;overflow-wrap:anywhere}
+.enroll-card>.authfoot{margin-top:18px}
+@media(max-width:760px){.authcard.enroll-card{padding:22px 18px 0}.enroll-grid{grid-template-columns:1fr;gap:16px}.enroll-qr{display:grid;justify-items:center}.enroll-qr .qr svg{width:200px}}
