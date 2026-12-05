@@ -1,3 +1,7 @@
+# Google Search Console ownership file: serve it with 200 at the exact .html URL (Cloudflare Pages would
+# otherwise 308 it to the extensionless path). Keep the file and this rule permanently.
+/google40970ee963c6ce65.html  /google40970ee963c6ce65  200
+
 # Old / alternative addresses → the canonical pages (301 = permanent). When the address changes later,
 # add a line here: /old-path  /new-path  301   (or a full https:// URL on a new domain).
 /privacy-policy        /privacy/   301

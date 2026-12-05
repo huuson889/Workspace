@@ -9,7 +9,7 @@ import html, os, re, shutil, subprocess, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC, OUT = os.path.join(HERE, 'content'), os.path.join(HERE, 'public')
-VERSION = '1.2'
+VERSION = '1.3'
 UPDATED = '5 December 2026'
 CONTACT = 'huuson889@gmail.com'
 
@@ -136,6 +136,9 @@ def main():
         f.write(LOGO.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" ', 1).replace(' aria-hidden="true"', ''))
     for name in ('_redirects', '_headers'):
         shutil.copy(os.path.join(HERE, name), os.path.join(OUT, name))
+    # static/: files served byte-for-byte (e.g. Google Search Console verification file)
+    for name in sorted(os.listdir(os.path.join(HERE, 'static'))):
+        shutil.copy(os.path.join(HERE, 'static', name), os.path.join(OUT, name))
     # 120×120 logo for Google Auth Platform → Branding (also served at /logo-120.png).
     # ImageMagick's SVG renderer drops gradients, so: gradient square + white leaf.
     png, tmp = os.path.join(OUT, 'logo-120.png'), os.path.join(HERE, '.leaf.svg')
