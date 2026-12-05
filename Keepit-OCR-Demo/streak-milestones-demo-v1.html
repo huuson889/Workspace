@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keepit · Demo mốc chuỗi 🔥 kiểu TikTok</title>
+<style>
+:root{--bg:#f4f3fb;--card:#fff;--tx:#1e293b;--muted:#64748b;--line:#e2e8f0;--hover:#f1f5f9;--accent:#7262df;--pop:#fff;--box:#f8fafc;--hero:linear-gradient(180deg,#e7e3ff 0%,#efeafd 60%,#f4f3fb 100%)}
+.dark{--bg:#111114;--card:#18181b;--tx:#e2e2e5;--muted:#95959c;--line:#2a2a2f;--hover:#1f1f23;--accent:#8b7cf0;--pop:#0d0d0f;--box:#151518;--hero:linear-gradient(180deg,#3a2a5c 0%,#262035 60%,#111114 100%)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:background .25s,color .25s}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 18px 70px}
+h1{font-size:20px;margin:0}
+h2{font-size:16px;margin:36px 0 4px}
+.sub{color:var(--muted);margin:0 0 14px;font-size:13px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--tx);padding:7px 12px;border-radius:10px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{padding:5px 9px;font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(114,98,223,.14);color:var(--accent)}
+.tag.up{background:linear-gradient(90deg,#f97316,#e040fb);color:#fff}
+.note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13px;color:var(--muted)}
+.note b{color:var(--tx)}
+
+/* ---------- emoji flame + tiers ---------- */
+.fire{display:inline-block;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;line-height:1;font-style:normal;font-weight:400;filter:var(--tf,none)}
+.fw{position:relative;display:inline-grid;place-items:center;line-height:0}
+[data-tier="1"]{--tc:#f97316;--tg:rgba(249,115,22,.45);--tt:rgba(249,115,22,.14);--tf:none}
+[data-tier="2"]{--tc:#ef4444;--tg:rgba(239,68,68,.5);--tt:rgba(239,68,68,.14);--tf:hue-rotate(-28deg) saturate(2.2) brightness(.92)}
+[data-tier="3"]{--tc:#d946ef;--tg:rgba(217,70,239,.5);--tt:rgba(217,70,239,.15);--tf:hue-rotate(-72deg) saturate(1.5)}
+[data-tier="4"]{--tc:#3b82f6;--tg:rgba(59,130,246,.5);--tt:rgba(59,130,246,.15);--tf:hue-rotate(188deg) saturate(1.35) brightness(1.05)}
+[data-tier="5"]{--tc:#eab308;--tg:rgba(234,179,8,.6);--tt:rgba(234,179,8,.16);--tf:sepia(.35) hue-rotate(22deg) saturate(2.2) brightness(1.2)}
+[data-tier="6"]{--tf:none;--tc:#ec4899;--tg:rgba(168,85,247,.55);--tt:rgba(168,85,247,.15)}
+[data-tier="7"]{--tf:none;--tc:#a78bfa;--tg:rgba(255,255,255,.75);--tt:rgba(167,139,250,.18)}
+[data-tier="6"] .fire,[data-tier="7"] .fire{animation:rainbow 3.2s linear infinite}
+@keyframes rainbow{from{filter:hue-rotate(0deg) saturate(1.6)}to{filter:hue-rotate(360deg) saturate(1.6)}}
+/* tier glow / aura */
+[data-tier="5"] .fw::after,[data-tier="7"] .fw::after{content:"✦";position:absolute;right:-14%;top:-10%;font-size:.42em;line-height:1;color:#fde68a;animation:twinkle 1.6s ease-in-out infinite}
+[data-tier="7"] .fw::after{color:#fff;text-shadow:0 0 6px #c4b5fd}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1) rotate(90deg)}}
+[data-tier="7"] .fw::before{content:"";position:absolute;inset:-22%;border-radius:50%;background:conic-gradient(from 0deg,#f472b6,#a78bfa,#60a5fa,#34d399,#facc15,#f472b6);filter:blur(5px);opacity:.55;animation:spin 3s linear infinite;z-index:-1}
+@keyframes spin{to{transform:rotate(360deg)}}
+.glow .fire{filter:var(--tf,none) drop-shadow(0 0 5px var(--tg))}
+[data-tier="6"].glow .fire,[data-tier="7"].glow .fire,[data-tier="6"] .glow .fire,[data-tier="7"] .glow .fire{animation:rainbowGlow 3.2s linear infinite}
+@keyframes rainbowGlow{from{filter:hue-rotate(0deg) saturate(1.6) drop-shadow(0 0 5px rgba(255,255,255,.5))}to{filter:hue-rotate(360deg) saturate(1.6) drop-shadow(0 0 5px rgba(255,255,255,.5))}}
+.tnum{color:var(--tc)}
+[data-tier="6"] .tnum,[data-tier="7"] .tnum{background:linear-gradient(90deg,#f472b6,#a78bfa,#60a5fa,#34d399,#facc15,#f472b6);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:slide 3s linear infinite}
+@keyframes slide{to{background-position:200% 0}}
+[data-tier="6"] .slot.tnum,[data-tier="7"] .slot.tnum{background:none;color:var(--tc);-webkit-background-clip:border-box;background-clip:border-box;animation:none}
+[data-tier="6"] .slot .col div,[data-tier="7"] .slot .col div{background:linear-gradient(90deg,#f472b6,#a78bfa,#60a5fa,#34d399,#facc15,#f472b6);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:slide 3s linear infinite}
+/* not studied today -> grey whatever the tier */
+.off .fire{filter:grayscale(1)!important;opacity:.6;animation:breathe 2.4s ease-in-out infinite!important}
+.off .fw::before,.off .fw::after{display:none}
+.off .tnum{color:var(--muted)!important;background:none!important;animation:none!important}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+
+/* ---------- header mock ---------- */
+.hero{background:var(--hero);border-radius:22px;padding:16px 22px 150px;position:relative;border:1px solid var(--line)}
+.hdr{display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px}
+.logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#7c6cf0,#5b4bd6);display:grid;place-items:center;color:#fff;font-size:15px}
+.actions{display:flex;align-items:center;gap:7px;position:relative}
+.icon{position:relative;display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer;padding:0}
+.icon:hover{background:rgba(127,127,127,.14)}
+.icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.plan{font-size:12px;font-weight:650;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.avatar{width:34px;height:34px;border-radius:50%;border:2px solid rgba(127,127,127,.35);display:grid;place-items:center;color:var(--muted);font-size:14px}
+.badge{position:absolute;right:0;top:0;min-width:14px;height:14px;padding:0 3px;display:grid;place-items:center;border-radius:8px;background:var(--accent);color:#fff;font:650 9px/1 system-ui}
+.greet{text-align:center;margin-top:38px}
+.greet b{display:block;font-size:30px}
+.greet span{color:var(--muted)}
+.streak{width:auto;min-width:34px;padding:0 10px 0 7px;border-radius:17px;display:flex;align-items:center;gap:4px;font:700 15px/1 system-ui;font-variant-numeric:tabular-nums}
+.streak .fire{font-size:19px}
+.num{position:relative;display:inline-block;height:1em;overflow:hidden;line-height:1}
+.num i{display:block;font-style:normal}
+.pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.6)}55%{transform:scale(1.35)}100%{transform:scale(1)}}
+
+/* chip + rain (small milestones) */
+.chip{position:absolute;top:44px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:6px 12px;border-radius:99px;background:var(--pop);border:1px solid var(--line);box-shadow:0 10px 26px rgba(0,0,0,.18);font-size:12.5px;font-weight:650;z-index:3;animation:chip 3.2s ease forwards}
+.chip b{color:var(--tc)}
+@keyframes chip{0%{opacity:0;transform:translate(-50%,-6px) scale(.9)}10%,82%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-4px)}}
+.rain{position:absolute;left:-60px;right:-60px;top:34px;height:120px;pointer-events:none;overflow:visible;z-index:2}
+.rain .fire{position:absolute;top:0;animation:fall 1.8s ease-in forwards}
+@keyframes fall{0%{opacity:0;transform:translateY(-6px) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translateY(110px) rotate(var(--r,40deg))}}
+.spark{position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;background:var(--tc);pointer-events:none;animation:spark .6s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+
+/* ---------- popover ---------- */
+.popover{position:absolute;top:44px;right:-40px;width:288px;background:var(--pop);border:1px solid var(--line);border-radius:16px;box-shadow:0 25px 50px -12px rgba(0,0,0,.35);padding:14px;z-index:5;display:none;color:var(--tx)}
+.popover.open{display:block}
+.ph{display:flex;align-items:center;gap:12px}
+.ph .tile{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:var(--tt)}
+.ph .fire{font-size:26px}
+.ph small{display:block;color:var(--muted);font-size:12px}
+.ph strong{font-size:20px;line-height:1.2}
+.tierchip{display:inline-flex;align-items:center;gap:4px;margin-top:3px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--tt);color:var(--tc)}
+[data-tier="6"] .tierchip,[data-tier="7"] .tierchip{color:#fff;background:linear-gradient(90deg,#f472b6,#a78bfa,#60a5fa)}
+.msg{margin:12px 0 10px;padding:9px 11px;border-radius:10px;background:var(--box);font-size:12.5px}
+.next{margin:0 0 10px;padding:10px 11px;border-radius:10px;border:1px solid var(--line)}
+.next .l{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:7px}
+.next .l span{color:var(--muted);white-space:nowrap;margin-left:8px}
+.bar{height:7px;border-radius:9px;background:var(--hover);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--tc),var(--nc,var(--tc)));transition:width .6s}
+.ladder{display:flex;justify-content:space-between;margin-top:10px}
+.ladder div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--muted);font-weight:650}
+.ladder .fire{font-size:16px}
+.ladder .lock .fire{filter:grayscale(1)!important;opacity:.35;animation:none!important}
+.ladder .lock .fw::before,.ladder .lock .fw::after{display:none}
+.ladder .cur{color:var(--tc)}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.boxes div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:11.5px;color:var(--muted)}
+.boxes b{display:block;color:var(--tx);font-size:15px}
+.week{list-style:none;display:flex;justify-content:space-between;padding:0;margin:8px 0 12px}
+.week li{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;color:var(--muted)}
+.week span{width:26px;height:26px;border-radius:50%;border:1px dashed var(--line);display:grid;place-items:center}
+.week .on span{border:0;background:var(--tt)}
+.week .fire{font-size:14px}
+.week .today{font-weight:800;color:var(--tx)}
+.review{width:100%;border:0;border-radius:10px;padding:9px;background:#7262df;color:#fff;font:inherit;font-weight:650;cursor:pointer}
+
+/* ---------- gallery ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.card h3{margin:0;font-size:14px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.card h3 .tag{flex:none}
+.card p{margin:0;color:var(--muted);font-size:12px}
+.split{display:grid;grid-template-columns:1fr 1fr 1fr;border-radius:12px;overflow:hidden;height:86px}
+.split>div{display:grid;place-items:center}
+.split .l{background:#f1f5f9;color:#1e293b}
+.split .d{background:#0d0d0f;color:#e2e2e5}
+.split .h{background:var(--hover)}
+.split .h .fire{font-size:44px}
+
+/* ---------- milestone table ---------- */
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--muted);font-weight:650;background:var(--box)}
+tr:last-child td{border-bottom:0}
+td .fire{font-size:18px}
+
+/* ---------- celebration overlay (TikTok-like) ---------- */
+.ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(8,6,20,.55);backdrop-filter:blur(3px);animation:fade .25s ease}
+@keyframes fade{from{opacity:0}}
+.cel{position:relative;width:min(340px,calc(100vw - 32px));border-radius:26px;padding:26px 22px 18px;text-align:center;color:#fff;overflow:hidden;background:radial-gradient(120% 70% at 50% 0%,var(--tg) 0%,transparent 70%),linear-gradient(180deg,#1d1530 0%,#120e1d 100%);box-shadow:0 30px 70px rgba(0,0,0,.5);animation:celIn .5s cubic-bezier(.2,1.4,.4,1)}
+.light .cel{background:radial-gradient(120% 70% at 50% 0%,var(--tg) 0%,transparent 70%),linear-gradient(180deg,#fff 0%,#f6f3ff 100%);color:#1e293b}
+@keyframes celIn{from{opacity:0;transform:scale(.8) translateY(20px)}}
+.cel .ribbon{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.12);margin-bottom:8px}
+.light .cel .ribbon{background:var(--tt);color:var(--tc)}
+.stagec{position:relative;height:150px;display:grid;place-items:center}
+.rays{position:absolute;width:230px;height:230px;border-radius:50%;background:repeating-conic-gradient(from 0deg,var(--tg) 0 8deg,transparent 8deg 22deg);-webkit-mask:radial-gradient(circle,#000 25%,transparent 68%);mask:radial-gradient(circle,#000 25%,transparent 68%);opacity:0;animation:spin 9s linear infinite;transition:opacity .5s}
+.cel.up .rays{opacity:1}
+.stagec .fw{z-index:1}
+.stagec .fire{font-size:84px}
+.flash{position:absolute;width:40px;height:40px;border-radius:50%;background:#fff;opacity:0;pointer-events:none;z-index:2}
+.flash.go{animation:flash .55s ease-out}
+@keyframes flash{0%{opacity:.95;transform:scale(.3)}100%{opacity:0;transform:scale(6)}}
+.shake{animation:shake .5s ease-in-out}
+@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-8deg) scale(1.05)}40%{transform:rotate(8deg) scale(1.1)}60%{transform:rotate(-6deg) scale(1.12)}80%{transform:rotate(4deg) scale(.9)}}
+.born{animation:born .7s cubic-bezier(.2,1.7,.4,1)}
+@keyframes born{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.25);opacity:1}100%{transform:scale(1)}}
+.slot{height:56px;overflow:hidden;font:900 48px/56px system-ui;font-variant-numeric:tabular-nums;margin-top:-4px}
+.slot .col{transition:transform 1.25s cubic-bezier(.15,.85,.25,1)}
+.slot .col div{height:56px}
+.slot .col div:not(:last-child){opacity:.45}
+.slot.land{animation:land .45s cubic-bezier(.2,1.8,.4,1)}
+@keyframes land{50%{transform:scale(1.18)}}
+.cel h3{margin:2px 0 4px;font-size:19px}
+.cel .sub2{margin:0 0 14px;font-size:13px;opacity:.75}
+.reveal{opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s}
+.cel.done .reveal{opacity:1;transform:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stats div{padding:8px 4px;border-radius:12px;background:rgba(255,255,255,.08);font-size:10.5px;opacity:.95}
+.light .stats div{background:rgba(15,23,42,.05)}
+.stats b{display:block;font-size:16px}
+.nexttier{display:block;font-size:12px;opacity:.8;margin-bottom:14px}
+.nexttier .fw{vertical-align:-3px;margin:0 2px}
+.cel .acts{display:flex;gap:8px}
+.cel .acts button{flex:1;border:0;border-radius:12px;padding:10px;font:inherit;font-weight:700;cursor:pointer}
+.cel .ok{background:#7262df;color:#fff}
+.cel .share{background:rgba(255,255,255,.12);color:inherit}
+.light .cel .share{background:rgba(15,23,42,.07)}
+canvas.conf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:560px){.popover{right:-90px}.plan{display:none}}
+</style>
+</head>
+<body class="light">
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Keepit · Demo mốc chuỗi 🔥 kiểu TikTok</h1>
+      <p class="sub" style="margin:4px 0 0">Nhiều mốc chúc mừng hơn và lửa đổi màu khi lên cấp (30 · 100 · 200 · 365 · 500 · 1000 ngày). Bấm thử mọi thứ.</p>
+    </div>
+    <div class="row"><button class="btn" id="theme">🌙 Tối</button></div>
+  </div>
+
+  <!-- 1 -->
+  <h2>1. Thanh trên — chạy thử</h2>
+  <p class="sub">Chọn số ngày rồi bấm <b>«Học hôm nay (+1)»</b>. Rơi vào mốc nhỏ sẽ hiện nhãn + mưa 🔥, rơi vào mốc lên cấp sẽ hiện màn hình chúc mừng và lửa đổi màu. Bấm 🔥 để mở bảng chuỗi.</p>
+  <div class="row" style="margin-bottom:10px">
+    <span style="font-size:13px;color:var(--muted)">Chuỗi hiện tại:</span>
+    <input id="days" type="number" min="0" max="3000" value="99" style="width:84px;padding:6px 8px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit">
+    <label style="font-size:13px;display:flex;gap:5px;align-items:center"><input type="checkbox" id="studied"> hôm nay đã học</label>
+    <button class="btn primary" id="study">Học hôm nay (+1)</button>
+  </div>
+  <div class="row" style="margin-bottom:14px" id="presets"></div>
+  <div class="hero" id="hero">
+    <div class="hdr">
+      <div class="brand"><span class="logo">✦</span> Keepit</div>
+      <div class="actions" id="acts">
+        <button class="icon streak" id="sbtn" title="Chuỗi ngày học"><span class="fw"><span class="fire">🔥</span></span><span class="num tnum"><i id="snum">0</i></span></button>
+        <button class="icon" title="Thông báo"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="badge">3</span></button>
+        <button class="icon" title="Giao diện"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+        <span class="plan">⛉ Miễn phí</span>
+        <span class="avatar">◯</span>
+        <section class="popover" id="pop"></section>
+      </div>
+    </div>
+    <div class="greet"><b>Chào buổi tối!</b><span>Hôm nay bạn muốn học gì?</span></div>
+  </div>
+
+  <!-- 2 -->
+  <h2>2. Các cấp màu lửa</h2>
+  <p class="sub">Mỗi cấp: nút trên thanh (sáng · tối) và lửa lớn trong bảng chuỗi. Khi <b>hôm nay chưa học</b>, cấp nào cũng thành 🔥 xám phồng xẹp (giữ như hiện tại). Bấm «Xem chúc mừng» để xem màn hình lên cấp đó.</p>
+  <div class="grid" id="gallery"></div>
+
+  <!-- 3 -->
+  <h2>3. Danh sách mốc chúc mừng</h2>
+  <p class="sub"><span class="tag up">Lên cấp</span> = màn hình chúc mừng lớn + lửa đổi màu. <span class="tag">Mốc nhỏ</span> = nhãn dưới 🔥 + mưa 🔥 (như 3.5.801). Sau 1000 ngày: mỗi 100 ngày là 1 mốc nhỏ. Mỗi mốc chỉ chúc mừng 1 lần.</p>
+  <table id="mtable"><thead><tr><th>Ngày</th><th>Kiểu</th><th>Lửa</th><th>Lời chúc</th><th></th></tr></thead><tbody></tbody></table>
+
+  <!-- 4 -->
+  <h2>4. Ghi chú</h2>
+  <div class="note">
+    <b>Cách đổi màu:</b> vẫn dùng emoji 🔥 như bây giờ, chỉ đổi màu bằng CSS (<code>hue-rotate</code>), nên căn giữa vẫn giữ nguyên. Trên Windows (Segoe) màu có thể hơi khác một chút so với ảnh demo này.<br>
+    <b>Số liệu trong màn hình chúc mừng</b> (thẻ đã ôn, câu chép, ngày học) là số giả trong demo; bản thật sẽ lấy từ dữ liệu học của bạn.<br>
+    <b>Nút «Chia sẻ»</b> chỉ để minh hoạ, chưa làm (có thể là lưu ảnh huy hiệu sau này).<br>
+    <b>Giảm chuyển động:</b> khi máy bật, chỉ đổi màu và hiện chữ, không có hiệu ứng.
+  </div>
+</div>
+
+<script>
+const TIERS=[
+  {t:1,min:1,name:"Lửa cam",short:"Cam",desc:"Mới bắt đầu. Giữ màu cam như hiện tại."},
+  {t:2,min:30,name:"Lửa đỏ",short:"Đỏ",desc:"1 tháng liên tục: lửa đỏ rực hơn."},
+  {t:3,min:100,name:"Lửa hồng tím",short:"Hồng tím",desc:"100 ngày: đổi màu hồng tím, giống TikTok."},
+  {t:4,min:200,name:"Lửa xanh",short:"Xanh",desc:"200 ngày: lửa xanh như bếp ga."},
+  {t:5,min:365,name:"Lửa vàng",short:"Vàng",desc:"Tròn 1 năm: lửa vàng có ánh lấp lánh ✦."},
+  {t:6,min:500,name:"Lửa cầu vồng",short:"Cầu vồng",desc:"500 ngày: lửa đổi màu cầu vồng liên tục."},
+  {t:7,min:1000,name:"Lửa huyền thoại",short:"Huyền thoại",desc:"1000 ngày: cầu vồng + vầng sáng xoay + lấp lánh."}
+];
+const tierOf=n=>{let r=TIERS[0];for(const x of TIERS)if(n>=x.min)r=x;return r};
+const SMALL={3:"🔥 3 ngày! Ngọn lửa đã bén",7:"🎉 1 tuần liên tiếp! Giữ lửa nhé",10:"💪 10 ngày! Thói quen đang thành hình",14:"✨ 2 tuần không nghỉ!",50:"⭐ 50 ngày! Đã nửa đường tới 100",150:"🚀 150 ngày bền bỉ!",250:"💎 250 ngày! Quá đỉnh",300:"🏅 300 ngày! Sắp tròn 1 năm",400:"🔥 400 ngày! Không gì cản được bạn",600:"🔥 600 ngày liên tiếp!",700:"🔥 700 ngày liên tiếp!",800:"🔥 800 ngày liên tiếp!",900:"🔥 900 ngày! Sắp chạm 1000"};
+const UP={30:["1 tháng học liên tục!","Lửa của bạn đã chuyển sang đỏ rực."],100:["100 ngày học liên tiếp!","Lửa đổi màu hồng tím. Bạn thuộc nhóm rất ít người làm được."],200:["200 ngày không nghỉ!","Lửa xanh như bếp ga, cháy đều và bền."],365:["Tròn 1 năm học mỗi ngày!","Lửa vàng lấp lánh cho một năm trọn vẹn."],500:["500 ngày liên tiếp!","Lửa cầu vồng đã được mở khoá."],1000:["1000 ngày! Huyền thoại","Lửa huyền thoại: cầu vồng có vầng sáng."]};
+const milestoneOf=n=>UP[n]?"up":(SMALL[n]||(n>1000&&n%100===0))?"small":null;
+const smallText=n=>SMALL[n]||`🔥 ${n} ngày liên tiếp! Huyền thoại vẫn tiếp tục`;
+const MILE_LIST=()=>{const a=[3,7,10,14,30,50,100,150,200,250,300,365,400,500,600,700,800,900,1000,1100,1200];return a};
+const nextMile=n=>{for(const m of MILE_LIST())if(m>n)return m;return Math.floor(n/100)*100+100};
+const nextTier=n=>TIERS.find(x=>x.min>n);
+const flame=(t,size,extra="")=>`<span class="fw ${extra}" data-tier="${t}"><span class="fire" style="font-size:${size}px">🔥</span></span>`;
+const $=s=>document.querySelector(s);
+const state={n:99,studied:false,longest:120};
+
+/* theme */
+$("#theme").onclick=()=>{const d=document.body.classList.toggle("dark");document.body.classList.toggle("light",!d);$("#theme").textContent=d?"☀️ Sáng":"🌙 Tối"};
+
+/* header render */
+function renderHeader(){
+  const b=$("#sbtn"),tier=tierOf(Math.max(state.n,1));
+  b.dataset.tier=tier.t;b.classList.toggle("off",!state.studied);b.classList.toggle("glow",state.studied&&tier.t>1);
+  $("#snum").textContent=state.n;$("#days").value=state.n;$("#studied").checked=state.studied;
+  renderPop();
+}
+function renderPop(){
+  const n=state.n,tier=tierOf(Math.max(n,1)),nm=nextMile(n),nt=nextTier(n),prevM=[0,...MILE_LIST()].filter(m=>m<=n).pop()||0;
+  const pct=Math.max(4,Math.min(100,(n-prevM)/(nm-prevM)*100));
+  const nextIsUp=!!UP[nm];const ntier=tierOf(nm);
+  const days=["CN","T2","T3","T4","T5","T6","T7"];const today=new Date().getDay();
+  let week="";for(let i=6;i>=0;i--){const d=(today-i+7)%7;const on=i===0?state.studied:(state.studied?i<=n-1:i<=n);week+=`<li class="${on?"on":""} ${i===0?"today":""}"><span>${on?flame(tier.t,14):""}</span>${days[d]}</li>`}
+  $("#pop").dataset.tier=tier.t;
+  $("#pop").innerHTML=`
+    <div class="ph"><div class="tile ${state.studied?"":"off"}">${flame(tier.t,26,state.studied?"glow":"")}</div><div><small>Chuỗi ngày học</small><strong>${n} ngày</strong><br><span class="tierchip">${flame(tier.t,11)} ${tier.name}</span></div></div>
+    <div class="msg">${state.studied?"Hôm nay bạn đã học rồi. Hẹn gặp lại ngày mai!":"Học 1 thẻ để giữ chuỗi"}</div>
+    <div class="next" style="--nc:var(--nc2)"><div class="l"><b>Mốc tới: ${nm} ngày ${nextIsUp?"· "+ntier.name:""}</b><span>còn ${nm-n} ngày</span></div><div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="ladder">${TIERS.map(x=>`<div class="${n>=x.min?"":"lock"} ${x.t===tier.t?"cur":""}">${flame(x.t,16)}<span>${x.min===1?"1":x.min}</span></div>`).join("")}</div></div>
+    <div class="boxes"><div>Chuỗi hiện tại<b>${n} ngày</b></div><div>Chuỗi dài nhất<b>${Math.max(n,state.longest)} ngày</b></div></div>
+    <div style="font-size:11.5px;color:var(--muted);margin-top:10px">7 ngày qua</div>
+    <ul class="week">${week}</ul>
+    <button class="review">Ôn ngay</button>`;
+}
+$("#sbtn").onclick=e=>{e.stopPropagation();$("#pop").classList.toggle("open")};
+document.addEventListener("click",e=>{if(!e.target.closest("#pop"))$("#pop").classList.remove("open")});
+$("#days").onchange=()=>{state.n=Math.max(0,Math.min(3000,+$("#days").value||0));renderHeader()};
+$("#studied").onchange=()=>{state.studied=$("#studied").checked;renderHeader()};
+
+/* presets */
+[[1,"1"],[2,"2→3"],[6,"6→7"],[9,"9→10"],[29,"29→30 🔴"],[49,"49→50"],[99,"99→100 🟣"],[199,"199→200 🔵"],[364,"364→365 🟡"],[499,"499→500 🌈"],[999,"999→1000 👑"],[1099,"1099→1100"]].forEach(([v,l])=>{
+  const b=document.createElement("button");b.className="btn sm";b.textContent=l;b.onclick=()=>{state.n=v;state.studied=false;renderHeader()};$("#presets").append(b)});
+
+/* study +1 */
+function rollTo(el,from,to){const box=el.parentElement;box.innerHTML=`<i style="transition:transform .5s cubic-bezier(.2,.8,.2,1)">${from}</i><i>${to}</i>`;const a=box.firstChild,b2=box.lastChild;b2.style.cssText="position:absolute;left:0;top:0;transform:translateY(100%);transition:transform .5s cubic-bezier(.2,.8,.2,1)";requestAnimationFrame(()=>requestAnimationFrame(()=>{a.style.transform="translateY(-100%)";b2.style.transform="translateY(0)"}));setTimeout(()=>{box.innerHTML=`<i id="snum">${to}</i>`},560)}
+function sparks(host){for(let i=0;i<10;i++){const s=document.createElement("i");s.className="spark";const a=i/10*Math.PI*2;s.style.setProperty("--dx",Math.cos(a)*22+"px");s.style.setProperty("--dy",Math.sin(a)*22+"px");host.append(s);setTimeout(()=>s.remove(),700)}}
+$("#study").onclick=()=>{
+  if(state.studied){state.n++;}else{state.n++;state.studied=true}
+  const n=state.n,from=n-1,b=$("#sbtn"),kind=milestoneOf(n);
+  $("#pop").classList.remove("open");
+  if(kind==="up"){const old=tierOf(Math.max(from,1));b.dataset.tier=old.t;b.classList.remove("off");$("#snum").textContent=from;celebrate(n,old.t,()=>{renderHeader();const w=b.querySelector(".fw");w.classList.remove("pop");void w.offsetWidth;w.classList.add("pop");sparks(b.querySelector(".fw"))});return}
+  const tier=tierOf(n);b.dataset.tier=tier.t;b.classList.remove("off");b.classList.toggle("glow",tier.t>1);
+  const w=b.querySelector(".fw");w.classList.remove("pop");void w.offsetWidth;w.classList.add("pop");sparks(w);
+  rollTo($("#snum"),from,n);
+  setTimeout(()=>{$("#days").value=n;$("#studied").checked=true;renderPop()},600);
+  if(kind==="small")setTimeout(()=>chip(n),450);
+};
+function chip(n){
+  const acts=$("#acts"),t=tierOf(n).t;acts.querySelectorAll(".chip,.rain").forEach(x=>x.remove());
+  const sb=$("#sbtn"),left=sb.offsetLeft+sb.offsetWidth/2;
+  const c=document.createElement("div");c.className="chip";c.dataset.tier=t;c.style.left=left+"px";
+  const txt=smallText(n);c.innerHTML=txt.replace(/(\d+ ngày|1 tuần|2 tuần)/,"<b>$1</b>");acts.append(c);
+  const r=document.createElement("div");r.className="rain";r.style.left=(left-90)+"px";r.style.right="auto";r.style.width="180px";r.dataset.tier=t;
+  for(let i=0;i<14;i++){const f=document.createElement("span");f.className="fire";f.textContent="🔥";f.style.left=Math.random()*100+"%";f.style.fontSize=(11+Math.random()*8)+"px";f.style.animationDelay=(Math.random()*.9)+"s";f.style.setProperty("--r",(Math.random()*120-60)+"deg");r.append(f)}
+  acts.append(r);setTimeout(()=>{c.remove();r.remove()},3300);
+}
+
+/* celebration overlay */
+const FAKE=n=>({cards:Math.round(n*11.7),dict:Math.round(n*3.4),hours:Math.round(n*0.28)});
+function fmt(v){return v>=1000?(v/1000).toFixed(1).replace(".0","")+"K":v}
+function celebrate(n,oldT,onClose){
+  const nt=tierOf(n),nx=nextTier(n),f=FAKE(n),[title,sub]=UP[n]||[`${n} ngày liên tiếp!`,""];
+  const ov=document.createElement("div");ov.className="ov";
+  const start=Math.max(0,n-8),nums=[];for(let i=start;i<=n;i++)nums.push(i);
+  ov.innerHTML=`<div class="cel" data-tier="${oldT}">
+    <canvas class="conf"></canvas>
+    <span class="ribbon">Huy hiệu chuỗi đã nâng cấp</span>
+    <div class="stagec"><div class="rays"></div><div class="flash"></div><span class="holder">${flame(oldT,84,"glow")}</span></div>
+    <div class="slot tnum"><div class="col">${nums.map(x=>`<div>${x}</div>`).join("")}</div></div>
+    <h3 class="reveal">${title}</h3>
+    <p class="sub2 reveal">${sub}</p>
+    <div class="stats reveal"><div><b>${fmt(f.cards)}</b>thẻ đã ôn</div><div><b>${fmt(f.dict)}</b>câu đã chép</div><div><b>${n}</b>ngày học</div></div>
+    <div class="nexttier reveal">${nx?`Cấp tiếp theo: ${flame(nx.t,16)} <b>${nx.name}</b> ở ${nx.min} ngày`:"Bạn đã đạt cấp cao nhất 👑"}</div>
+    <div class="acts reveal"><button class="share">Chia sẻ</button><button class="ok">Tuyệt vời!</button></div>
+  </div>`;
+  document.body.append(ov);
+  const cel=ov.querySelector(".cel"),col=ov.querySelector(".col"),slot=ov.querySelector(".slot");
+  col.style.transform="translateY(0)";
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{col.style.transform=`translateY(-${(nums.length-1)*56}px)`}));
+  setTimeout(()=>slot.classList.add("land"),1250);
+  setTimeout(()=>ov.querySelector(".holder .fw").classList.add("shake"),900);
+  setTimeout(()=>{
+    ov.querySelector(".flash").classList.add("go");
+    cel.dataset.tier=nt.t;
+    ov.querySelector(".holder").innerHTML=flame(nt.t,84,"glow born");
+    cel.classList.add("up");confetti(ov.querySelector("canvas"),nt.t);
+  },1400);
+  setTimeout(()=>cel.classList.add("done"),1750);
+  const close=()=>{ov.remove();onClose&&onClose()};
+  ov.querySelector(".ok").onclick=close;ov.querySelector(".share").onclick=()=>{ov.querySelector(".share").textContent="(chưa làm)"};
+  ov.onclick=e=>{if(e.target===ov)close()};
+}
+const PAL={1:["#f97316","#fb923c","#facc15"],2:["#ef4444","#f97316","#fca5a5"],3:["#d946ef","#a855f7","#f472b6"],4:["#3b82f6","#60a5fa","#22d3ee"],5:["#eab308","#facc15","#fde68a"],6:["#f472b6","#a78bfa","#60a5fa","#34d399","#facc15"],7:["#ffffff","#f472b6","#a78bfa","#60a5fa","#34d399","#facc15"]};
+function confetti(cv,t){
+  const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;const c=cv.getContext("2d");c.scale(dpr,dpr);
+  const P=[],cols=PAL[t];for(let i=0;i<90;i++)P.push({x:r.width/2,y:150,vx:(Math.random()-.5)*9,vy:-Math.random()*9-3,s:4+Math.random()*5,a:Math.random()*6,va:(Math.random()-.5)*.4,c:cols[i%cols.length],sh:Math.random()<.5});
+  const t0=performance.now();(function f(now){const k=(now-t0)/2600;c.clearRect(0,0,r.width,r.height);for(const p of P){p.vy+=.22;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;c.save();c.globalAlpha=Math.max(0,1-k);c.translate(p.x,p.y);c.rotate(p.a);c.fillStyle=p.c;p.sh?c.fillRect(-p.s/2,-p.s/4,p.s,p.s/2):(c.beginPath(),c.arc(0,0,p.s/2.4,0,7),c.fill());c.restore()}if(k<1)requestAnimationFrame(f);else c.clearRect(0,0,r.width,r.height)})(t0);
+}
+
+/* gallery */
+$("#gallery").innerHTML=TIERS.map(x=>{const nxt=TIERS.find(y=>y.min>x.min);const range=nxt?`${x.min}–${nxt.min-1} ngày`:`${x.min}+ ngày`;const demoN=x.min===1?12:x.min;
+  return `<div class="card"><h3>${flame(x.t,18)} ${x.name} <span class="tag" style="margin-left:auto">${range}</span></h3>
+  <div class="split"><div class="l"><span class="streak icon ${x.t>1?"glow":""}" data-tier="${x.t}" style="width:auto">${'<span class="fw"><span class="fire" style="font-size:19px">🔥</span></span>'}<span class="tnum">${demoN}</span></span></div><div class="d"><span class="streak icon ${x.t>1?"glow":""}" data-tier="${x.t}" style="width:auto"><span class="fw"><span class="fire" style="font-size:19px">🔥</span></span><span class="tnum">${demoN}</span></span></div><div class="h">${flame(x.t,44,"glow")}</div></div>
+  <p>${x.desc}</p>
+  <div class="row">${x.min>1?`<button class="btn sm" data-cel="${x.min}">Xem chúc mừng</button>`:""}<span class="streak icon off" data-tier="${x.t}" style="width:auto;font-size:13px"><span class="fw"><span class="fire" style="font-size:16px">🔥</span></span><span class="tnum">${demoN}</span></span><span style="font-size:11.5px;color:var(--muted)">← khi hôm nay chưa học</span></div></div>`}).join("");
+document.querySelectorAll("[data-cel]").forEach(b=>b.onclick=()=>{const n=+b.dataset.cel;celebrate(n,tierOf(n-1).t)});
+
+/* table */
+$("#mtable tbody").innerHTML=MILE_LIST().map(n=>{const k=milestoneOf(n),t=tierOf(n);return `<tr><td><b>${n}</b></td><td>${k==="up"?'<span class="tag up">Lên cấp</span>':'<span class="tag">Mốc nhỏ</span>'}</td><td>${flame(t.t,18)} <span style="font-size:12px;color:var(--muted)">${t.short}</span></td><td>${k==="up"?UP[n][0]+" <span style='color:var(--muted)'>"+UP[n][1]+"</span>":smallText(n)}</td><td><button class="btn sm" data-play="${n}">Xem</button></td></tr>`}).join("");
+document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{state.n=+b.dataset.play-1;state.studied=false;renderHeader();$("#hero").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>$("#study").click(),500)});
+
+renderHeader();
+</script>
+</body>
+</html>
