@@ -97,7 +97,7 @@
 .kp-header-actions .kp-plan-badge svg{fill:currentColor;stroke:none}   /* v3.5.771: nhãn gói trên thanh trên dùng icon đặc như thẻ hồ sơ / chân sidebar (trước bị quy tắc icon viền của thanh trên biến vương miện thành nét viền) */
 .kp-header-actions button:focus-visible{outline:2px solid var(--kp-avatar-bg);outline-offset:2px}
 .kp-header-unread{position:absolute;right:0;top:0;min-width:14px;height:14px;padding:0 3px;display:grid;place-items:center;border-radius:8px;background:var(--kp-avatar-bg);color:var(--kp-avatar-text);font:650 9px/1 system-ui}
-.kp-notifications{position:fixed;inset:auto;margin:0;width:min(276px,calc(100vw - 24px));z-index:1200;overflow:hidden;overscroll-behavior:contain;font:13px/1.4 var(--lhn-app-font-family,system-ui,-apple-system,"Segoe UI",sans-serif);text-align:left}
+.kp-notifications{position:fixed;inset:auto;margin:0;width:min(288px,calc(100vw - 24px));z-index:1200;overflow:hidden;overscroll-behavior:contain;font:13px/1.4 var(--lhn-app-font-family,system-ui,-apple-system,"Segoe UI",sans-serif);text-align:left}
 .kp-notifications:not([hidden]){display:flex;flex-direction:column}
 .kp-notice-list{min-height:0;overflow:auto;overscroll-behavior:contain}
 .kp-notifications>.kp-notice-heading{position:relative;display:flex;flex:none;align-items:center;justify-content:space-between;flex-direction:row;min-height:0;padding:var(--kp-menu-heading-pad) 46px var(--kp-menu-heading-pad) 6px;gap:8px;font-size:14px;background:transparent;border:0;box-shadow:none}
@@ -170,3 +170,5 @@
 /* v3.5.799: 🔥 rộng đúng bằng glyph (không ép 1.1em) để centre() căn ngang theo mực thật */
 .kp-fire{width:auto;text-align:left}
 .kp-streak-flame,.kp-streak-week i{overflow:visible}
+/* v3.5.800: Trang chủ (shadow root) có `.dev button{font:inherit;color:inherit}` đè chữ «Ôn ngay» thành màu chữ thường; ép trắng + cỡ chữ ở cả sáng/tối */
+.kp-streak-panel button.kp-streak-review{color:#fff;font-family:inherit;font-size:13px;font-weight:650;line-height:1.3}

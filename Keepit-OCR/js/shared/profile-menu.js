@@ -123,7 +123,7 @@
       const viewLeft = viewport?.offsetLeft || 0, viewTop = viewport?.offsetTop || 0;
       const viewWidth = viewport?.width || document.documentElement.clientWidth, viewHeight = viewport?.height || innerHeight;
       const left = Math.max(viewLeft, area.left), right = Math.min(viewLeft + viewWidth, area.right);
-      const width = Math.max(0, Math.min(276, right - left - gap * 2));
+      const width = Math.max(0, Math.min(288, right - left - gap * 2)); // v3.5.800: = streak popover width
       panel.style.width = width + 'px';
       const x = matchMedia('(orientation: portrait)').matches ? (left + right - width) / 2 : box.right - width;
       panel.style.left = Math.max(left + gap, Math.min(x, right - gap - width)) + 'px';
