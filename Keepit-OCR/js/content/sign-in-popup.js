@@ -31,7 +31,7 @@
     // v3.5.762: đóng thì GIỮ khung trên trang (như Dashboard) — gỡ ra rồi gắn lại thì CSS nạp lại, popup hiện trước khi có CSS → mất hiệu ứng
     dialog.addEventListener("close", () => setLegal(false));
     $("profileAuthForm").addEventListener("submit", event => { event.preventDefault(); showError(t("authGoogleOnly")); });
-    $("profileGoogleLogin").addEventListener("click", event => { if (event.isTrusted) void signIn(); });
+    $("profileGoogleLogin").addEventListener("click", event => { if (event.isTrusted) void signIn(globalThis.LHN_AUTH_POPUP.anchor(event)); });
     for (const button of root.querySelectorAll("[data-legal]")) button.addEventListener("click", () => {
       const terms = button.dataset.legal === "terms"; legalDoc = terms ? "terms" : "privacy";
       $("profileLegalTitle").textContent = t(terms ? "profileTermsLink" : "profilePrivacyLink");
@@ -59,13 +59,13 @@
     if (!matchMedia("(pointer: coarse)").matches) $("profileGoogleLogin").focus(); else document.activeElement?.blur?.();
   }
 
-  async function signIn() {
+  async function signIn(anchor = null) {
     if (busy) return;
     busy = true;
     const google = $("profileGoogleLogin"); google.disabled = true; google.setAttribute("aria-busy", "true");
     showError("");
     try {
-      const result = await LHN_MESSAGING.sendMessage({ type:"KEEPIT_AUTH_GOOGLE" });
+      const result = await LHN_MESSAGING.sendMessage({ type:"KEEPIT_AUTH_GOOGLE", ...(anchor ? { anchor } : {}) });
       if (result?.ok && result.profile) { popup.close(); if (result.notice) showNotice(result.notice); return; }
       // v3.5.783: locked account → Login popup gives way to the lock notice (same card/sheet, same as the Dashboard)
       if (result?.notice) { popup.close({ immediate:true }); showNotice(result.notice); return; }

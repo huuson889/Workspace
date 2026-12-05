@@ -775,8 +775,9 @@ function syncGoogleAuthButtons() {
   if (googleAuthBusy) google.setAttribute("aria-busy", "true");
   else google.removeAttribute("aria-busy");
 }
-async function signInGoogle() {
+async function signInGoogle(event) {
   if (googleAuthBusy) return;
+  const anchor = LHN_AUTH_POPUP.anchor(event);   // v3.5.789: Google window centred on this Login card (read before the card closes)
   googleAuthBusy = true;
   const epoch = ++authUiGeneration;
   hideProfileAuthError();
@@ -784,7 +785,7 @@ async function signInGoogle() {
   AUTH_POPUP.close({ immediate:true });
   syncGoogleAuthButtons();
   try {
-    const result = await LHN_MESSAGING.sendMessage({ type:"KEEPIT_AUTH_GOOGLE" });
+    const result = await LHN_MESSAGING.sendMessage({ type:"KEEPIT_AUTH_GOOGLE", ...(anchor ? { anchor } : {}) });
     if (epoch !== authUiGeneration) return;
     if (!result?.ok || !result.profile) {
       // v3.5.783: locked account → the lock notice (with the last known end date), not just a toast

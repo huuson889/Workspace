@@ -286,7 +286,15 @@
   if(!useLoginTab())browser.windows?.onRemoved?.addListener(windowId => {
     if (popupFlow?.windowId === windowId) popupFlow.finish(fail('authCancelled'));
   });
-  async function login(parentWindowId, driveIdentity = null, consentAccount = null) {
+  // v3.5.789: { sx, sy, dx, dy, tab } from LHN_AUTH_POPUP.anchor (screen point of the click + CSS-px offset to the Login card centre)
+  function anchorOf(value, tabId) {
+    if (!value || typeof value !== 'object') return null;
+    const n = (v, max) => Number.isFinite(v) && Math.abs(v) <= max ? Math.round(v) : null;
+    const out = { sx:n(value.sx, 100000), sy:n(value.sy, 100000), dx:n(value.dx, 4000), dy:n(value.dy, 4000) };
+    if (Object.values(out).some(v => v === null)) return null;
+    return Number.isInteger(tabId) ? { ...out, tab:tabId } : out;
+  }
+  async function login(parentWindowId, driveIdentity = null, consentAccount = null, anchor = null) {
     logLogin('start','pending',{reconnect:!!driveIdentity});
     const mobileTab=useLoginTab();
     if (!browser.identity?.getRedirectURL || !browser.tabs?.update || !browser.webNavigation || (mobileTab ? !browser.tabs?.create||!browser.tabs?.get||!browser.tabs?.remove : !browser.windows?.create||!browser.windows?.get||!browser.windows?.remove)) {logLogin('start','authUnsupported');throw fail('authUnsupported');}
@@ -335,6 +343,20 @@
         // Preserve negative screen coordinates for monitors left/above the primary display.
         options.left = Math.round(parent.left + (parent.width - options.width) / 2);
         options.top = Math.round(parent.top + (parent.height - options.height) / 2);
+        // v3.5.789: centre on the Login card instead (the page is offset by vertical tabs / side panels). Page zoom scales the
+        // CSS-px offset; the click point is taken as-is or ×zoom, whichever lies inside the window. Kept inside the window.
+        if (anchor) {
+          let zoom = 1;
+          try { if (Number.isInteger(anchor.tab)) zoom = Number(await browser.tabs.getZoom(anchor.tab)) || 1; } catch {}
+          const inside = (x, y) => x >= parent.left && x <= parent.left + parent.width && y >= parent.top && y <= parent.top + parent.height;
+          const point = [1, zoom].map(k => [anchor.sx * k, anchor.sy * k]).find(([x, y]) => inside(x, y));
+          if (point) {
+            const cx = point[0] + anchor.dx * zoom, cy = point[1] + anchor.dy * zoom;
+            const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), Math.max(lo, hi));
+            options.left = Math.round(clamp(cx - options.width / 2, parent.left, parent.left + parent.width - options.width));
+            options.top = Math.round(clamp(cy - options.height / 2, parent.top, parent.top + parent.height - options.height));
+          }
+        }
       }
       loginStage(flow,'popup');
       const window = await browser.windows.create(options);
@@ -500,13 +522,13 @@
     }
     return refreshFlight;
   }
-  async function loginWithConnection(parentWindowId, driveIdentity = null) {
+  async function loginWithConnection(parentWindowId, driveIdentity = null, anchor = null) {
     const epoch = generation, stamp = driveGeneration;
-    try { return await login(parentWindowId, driveIdentity); }
+    try { return await login(parentWindowId, driveIdentity, null, anchor); }
     catch (error) {
       if (!CLOUD_DRIVE_CONNECTION || error.authCode !== 'driveGrantRequired') throw error;
       if (epoch !== generation || stamp !== driveGeneration) throw fail('authCancelled');
-      return login(parentWindowId, driveIdentity, error.accountId);
+      return login(parentWindowId, driveIdentity, error.accountId, anchor);
     }
   }
   async function cloudDriveWithGrant(session, refresh, current = () => {}) {
@@ -873,7 +895,7 @@
       else if (message.type === 'KEEPIT_AUTH_PENDING_SIGN_OUT') value = await discardPending();
       else {
         if (!loginFlight) {
-          const flight = loginWithConnection(sender.tab?.windowId); loginFlight = flight;
+          const flight = loginWithConnection(sender.tab?.windowId, null, anchorOf(message.anchor, sender.tab?.id)); loginFlight = flight;
           flight.finally(() => { if (loginFlight === flight) loginFlight = null; }).catch(() => {});
         } else { void focusPopup(popupFlow); }
         value = await loginFlight;

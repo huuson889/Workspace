@@ -192,5 +192,14 @@
       SK.attach(dialog, { isOpen:() => dialog.open, close:() => dialog.close(), watch:dialog, get drag() { return PHONE.matches ? undefined : false; } }); };
     kit(); dialog.addEventListener("toggle", kit);
   }
-  globalThis.LHN_AUTH_POPUP = Object.freeze({ attach, check, markup, accountExists, validEmail, PHONE, GOOGLE_ONLY, noticeMarkup, fillNotice, attachNotice });
+  // v3.5.789: where the Login card is on screen, so the Google account window opens centred on it (not on the whole browser
+  // window, which includes vertical tabs / side panels). From the click on [Tiếp tục với Google]: screen point of the click +
+  // offset (CSS px) from it to the card centre. Keyboard activation (detail 0, no coordinates) → null → background centres on the window.
+  function anchor(event) {
+    if (!event?.isTrusted || event.detail === 0 || (!event.screenX && !event.screenY)) return null;
+    const form = event.currentTarget?.closest?.("form"); if (!form) return null;
+    const box = form.getBoundingClientRect(); if (!box.width || !box.height) return null;
+    return { sx:Math.round(event.screenX), sy:Math.round(event.screenY), dx:Math.round(box.left + box.width / 2 - event.clientX), dy:Math.round(box.top + box.height / 2 - event.clientY) };
+  }
+  globalThis.LHN_AUTH_POPUP = Object.freeze({ attach, check, markup, accountExists, validEmail, PHONE, GOOGLE_ONLY, noticeMarkup, fillNotice, attachNotice, anchor });
 })();
