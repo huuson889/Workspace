@@ -1,0 +1,10 @@
+# Old / alternative addresses → the canonical pages (301 = permanent). When the address changes later,
+# add a line here: /old-path  /new-path  301   (or a full https:// URL on a new domain).
+/privacy-policy        /privacy/   301
+/privacy-policy/       /privacy/   301
+/privacy.html          /privacy/   301
+/terms-of-use          /terms/     301
+/terms-of-use/         /terms/     301
+/terms.html            /terms/     301
+/tos                   /terms/     301
+/legal                 /privacy/   301
